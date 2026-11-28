@@ -35,6 +35,15 @@ def total_text(snapshots: Sequence, fields, base: Base = Base.DECIMAL) -> str:
     return " · ".join(parts)
 
 
+def meter_fraction(summary) -> Optional[float]:
+    """How full a device's bar is (0–1): its usage, a percentage. A device
+    without one (a network connection: two speeds, no "full") gets no bar:
+    a bar would mean nothing there. None when there's nothing to show."""
+    if summary is None or summary.usage is None:
+        return None
+    return max(0.0, min(1.0, summary.usage / 100))
+
+
 class GroupPage(OverviewPage):
     def __init__(self, spec: GroupSpec, settings, navigate: Callable[[str], None],
                  profile=None) -> None:
@@ -43,6 +52,7 @@ class GroupPage(OverviewPage):
         self.spec = spec
         self.sort_name = ""                 # before its devices, which have names
         self.members: list[ResourcePage] = []
+        self.member_colors: dict[str, Optional[int]] = {}
         self._member_handlers: list[tuple] = []
         self.total = ""
 
@@ -54,6 +64,7 @@ class GroupPage(OverviewPage):
         """The group's devices ``(page, color index)``, in sidebar order."""
         self._forget_members()
         self.members = [page for page, _ in entries]
+        self.member_colors = {page.page_id: color for page, color in entries}
         for page in self.members:
             self._member_handlers.append(
                 (page, page.connect("summary-changed", lambda *_: self._member_changed())))
@@ -76,6 +87,23 @@ class GroupPage(OverviewPage):
         return SidebarSummary(usage=None, usage_text=self.total,
                               series=list(first.series) if first else [],
                               max_value=first.max_value if first else 100.0)
+
+    def member_meters(self) -> list[tuple[str, float, Optional[int], str, str]]:
+        """``(page ID, fraction, color index, hover text, name)`` for each
+        device with a percentage: a collapsed group's bars. The name is the
+        device's own (its description: "Demo Intel Graphics"), since every
+        device of a kind has the same title ("GPU")."""
+        out = []
+        for page in self.members:
+            summary = page.sidebar_summary()
+            fraction = meter_fraction(summary)
+            if fraction is None:
+                continue
+            text = summary.text() if summary is not None else ""
+            out.append((page.page_id, fraction, self.member_colors.get(page.page_id),
+                        f"{page.title}: {page.description}\n{text}".strip(),
+                        page.description or page.title))
+        return out
 
     def _forget_members(self) -> None:
         for page, handler in self._member_handlers:

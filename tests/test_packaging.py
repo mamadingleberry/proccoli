@@ -294,8 +294,10 @@ class DebTest(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
+        # the release's version, whatever state the checkout is in
         r = subprocess.run([os.path.join(ROOT, "packaging", "build-deb.sh")],
-                           capture_output=True, text=True)
+                           capture_output=True, text=True,
+                           env={**os.environ, "PROCCOLI_DEB_VERSION": __version__})
         assert r.returncode == 0, r.stderr
         cls.debs = {name: os.path.join(ROOT, "dist", f"{name}_{__version__}_all.deb")
                     for name in ("proccoli", "proccoli-gui")}
@@ -448,6 +450,43 @@ class IconsTest(unittest.TestCase):
             path = data(f"icons/hicolor/{size}x{size}/apps/{APP_ID}.png")
             pix = GdkPixbuf.Pixbuf.new_from_file(path)
             self.assertEqual((pix.get_width(), pix.get_height()), (size, size))
+
+
+
+class DebVersionTest(unittest.TestCase):
+    """Only the clean, tagged release is called by its version; any other
+    build gets its own, so apt replaces both packages together."""
+
+    def setUp(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "deb_version", os.path.join(ROOT, "packaging", "deb_version.py"))
+        self.dv = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.dv)
+        from datetime import datetime, timezone
+        self.now = datetime(2026, 11, 28, 15, 46, tzinfo=timezone.utc)
+
+    def test_the_tagged_clean_release(self):
+        self.assertEqual(self.dv.deb_version("0.6.0", "v0.6.0", False, "2fd9db0", self.now),
+                         "0.6.0")
+
+    def test_work_in_progress_gets_its_own_version(self):
+        for tag, dirty in (("v0.6.0", True), (None, False), ("v0.5.0", False)):
+            with self.subTest(tag=tag, dirty=dirty):
+                self.assertEqual(self.dv.deb_version("0.6.0", tag, dirty, "ba1e13d", self.now),
+                                 "0.6.0+dev.20261128T1546.ba1e13d")
+
+    def test_it_sorts_between_releases(self):
+        import shutil
+        if not shutil.which("dpkg"):
+            self.skipTest("no dpkg")
+        dev = self.dv.deb_version("0.6.0", None, True, "ba1e13d", self.now)
+        for older, newer in (("0.6.0", dev), (dev, "0.6.1")):
+            r = subprocess.run(["dpkg", "--compare-versions", older, "lt", newer])
+            self.assertEqual(r.returncode, 0, (older, newer))
+
+    def test_the_base_is_the_package_version(self):
+        self.assertEqual(self.dv.base_version(), __version__)
 
 
 if __name__ == "__main__":

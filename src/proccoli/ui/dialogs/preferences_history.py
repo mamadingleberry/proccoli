@@ -18,7 +18,7 @@ class HistoryRows:
         row = Adw.ActionRow(title="Size on Disk")
         button = Gtk.Button(label="Delete History…", valign=Gtk.Align.CENTER)
         button.add_css_class("destructive-action")
-        button.connect("clicked", lambda *_: self.offer_delete())
+        self.connections.connect(button, "clicked", lambda *_: self.offer_delete())
         row.add_suffix(button)
         self._add(group, row)
         self.size_row, self.delete_button = row, button
@@ -29,7 +29,7 @@ class HistoryRows:
                             subtitle="This session's readings as CSV files, with what "
                                      "each device is")
         button = Gtk.Button(label="Export…", valign=Gtk.Align.CENTER)
-        button.connect("clicked", lambda *_: self.export())
+        self.connections.connect(button, "clicked", lambda *_: self.export())
         row.add_suffix(button)
         self._add(group, row)
         self.export_button = button
@@ -44,9 +44,9 @@ class HistoryRows:
         for row in (self.background_row, self.linger_row):
             self._add(group, row)
         self._background_busy = True                 # until the first answer
-        self.background_row.connect("notify::active", lambda r, _p: self._set_background(
+        self.connections.connect(self.background_row, "notify::active", lambda r, _p: self._set_background(
             r.get_active()))
-        self.linger_row.connect("notify::active", lambda r, _p: self._set_linger(
+        self.connections.connect(self.linger_row, "notify::active", lambda r, _p: self._set_linger(
             r.get_active()))
         self._watch("history", lambda *_: self._show_background(self.background.state))
 
@@ -98,7 +98,7 @@ class HistoryRows:
         alert.set_response_appearance("delete", Adw.ResponseAppearance.DESTRUCTIVE)
         alert.set_default_response("keep")
         alert.set_close_response("keep")
-        alert.connect("response", self._on_delete_response)
+        self.connections.connect(alert, "response", self._on_delete_response)
         self.delete_alert = alert
         alert.present(self)
 
@@ -111,7 +111,7 @@ class HistoryRows:
     def _log_file_row(self, group) -> None:
         row = Adw.ActionRow(title="Log File", subtitle=str(self.log_file))
         button = Gtk.Button(label="Open Folder", valign=Gtk.Align.CENTER)
-        button.connect("clicked", lambda *_: self.open_log_folder())
+        self.connections.connect(button, "clicked", lambda *_: self.open_log_folder())
         row.add_suffix(button)
         self._add(group, row)
         self.log_button = button

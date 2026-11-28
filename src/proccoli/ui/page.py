@@ -56,6 +56,9 @@ class SidebarSummary:
     # Graph meter scale: 100 for percentages, None to scale to the data
     # (network speeds, which have no percentage and no progress bar).
     max_value: Optional[float] = 100.0
+    # The unit of a fixed ``max_value`` that isn't a percentage ("B/s"):
+    # the meter labels its top with it when graph axes are on.
+    max_unit: str = ""
     # Current readings for the Overview card: processor temperature;
     # GPU temperature and memory ("Memory 598.7 MB / 8.5 GB").
     facts: list[str] = field(default_factory=list)

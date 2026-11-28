@@ -14,6 +14,7 @@ from ...core.ticker import CUSTOM, CUSTOM_KEY, clamp_range_s, update_interval_ms
 from ..time_range import CUSTOM_LABEL, limit_note
 from ..toolbar_items import GRAPH_TIME_RANGES
 from ..widgets.range_editor import RangeEditor
+from ..sidebar_style import MODE_LABELS, STYLE_SETTING, Mode, choose, menu_modes, mode_of
 from ..preferences_layout import APP_COLUMNS, PAGES, PROCESS_COLUMNS  # noqa: F401
 from .preferences_rows import FIXED_ICON, FIXED_TIP, RowBuilders, fixed_icon, fixed_notice  # noqa: F401
 from .preferences_appearance import AppearanceRows
@@ -30,7 +31,7 @@ LOG_LEVELS = [("off", "Off"), ("error", "Errors"), ("warning", "Warnings"),
 GRAPH_TYPES = [("progress-bar", "Progress Bar"), ("graph", "Graph")]
 # An entry's own: the default first ("Default (Graph)", named when shown).
 ENTRY_GRAPH_TYPES = [("default", "Default"), ("graph", "Graph"), ("progress-bar", "Progress Bar")]
-SIDEBAR_STYLES = [("full", "Full"), ("icons", "Icons Only")]
+# The sidebar's modes are the main menu's (sidebar_style.menu_modes).
 
 # (The column lists live with the layout; imported here for the dialog's users.)
 
@@ -93,13 +94,13 @@ class PreferencesDialog(Adw.PreferencesDialog, RowBuilders, AppearanceRows, Hist
         # greyed out with a padlock before its title (the padlock's tooltip
         # says why), and a notice at the top of every page that has one.
         for key, row in self.rows.items():
-            if is_pinned(settings, key):
+            if is_pinned(settings, key) and not getattr(row, "handles_pin", False):
                 row.set_sensitive(False)
                 row.add_prefix(fixed_icon())
                 notice = self._notices.get(row.get_ancestor(Adw.PreferencesPage))
                 if notice is not None:
                     notice.set_visible(True)
-        self.connect("closed", self._on_closed)
+        self._closed_handler = self.connect("closed", self._on_closed)
 
     def _builders(self) -> dict:
         """Each layout item's row builder: ``item → build(group)``."""
@@ -136,12 +137,14 @@ class PreferencesDialog(Adw.PreferencesDialog, RowBuilders, AppearanceRows, Hist
             "temperature-unit": lambda g: combo(g, "temperature-unit", "Temperature Unit",
                                                 TEMPERATURE_UNITS),
             # Sidebar
-            "sidebar-style": lambda g: combo(g, "sidebar-style", "Style", SIDEBAR_STYLES,
-                                             "Icons Only shows each entry's icon; hover for "
-                                             "its name and usage"),
+            "sidebar-style": self._sidebar_mode_row,
             "sidebar-details": lambda g: sw(g, "sidebar-details", "Show Usage Details",
                                             "If enabled, the usage along with other "
                                             "information will be displayed"),
+            "sidebar-collapsed-meters": lambda g: sw(
+                g, "sidebar-collapsed-meters", "Show Devices on Collapsed Groups",
+                "A bar per device on a group whose devices are hidden; each group "
+                "can turn its own off"),
             "sidebar-description": lambda g: sw(g, "sidebar-description",
                                                 "Show Device Descriptions",
                                                 "If enabled, a device identifier like its "
@@ -211,6 +214,44 @@ class PreferencesDialog(Adw.PreferencesDialog, RowBuilders, AppearanceRows, Hist
             "log-file": when(self.log_file is not None, self._log_file_row),
         }
 
+    def _sidebar_mode_row(self, group) -> Adw.ComboRow:
+        """*Style*: the same modes as the main menu's *Sidebar* section
+        (*Full*, *Icons Only*, *Hidden*; no *Full* in Lightweight Mode),
+        set the same way (``sidebar_style.choose``), and following F9 and
+        the menu."""
+        full_allowed = not is_pinned(self.settings, STYLE_SETTING)
+        modes = menu_modes(full_allowed)
+        row = Adw.ComboRow(title="Style",
+                           subtitle="Icons Only shows each entry's icon; hover for its name "
+                                    "and usage. F9 hides and shows the sidebar",
+                           model=Gtk.StringList.new([MODE_LABELS[m] for m in modes]))
+        row.handles_pin = True                # Lightweight Mode leaves out Full, not the row
+
+        def current() -> Mode:
+            return mode_of(self.settings.get("sidebar-shown"), self.settings.get(STYLE_SETTING))
+
+        def follow(*_a) -> None:
+            mode = current()
+            if mode in modes and row.get_selected() != modes.index(mode):
+                row.set_selected(modes.index(mode))
+
+        def picked(r, _p) -> None:
+            mode = modes[r.get_selected()]
+            if mode == current():
+                return
+            shown, style = choose(mode, self.settings.get(STYLE_SETTING), full_allowed)
+            if full_allowed:
+                self._set(STYLE_SETTING, style.value)
+            self._set("sidebar-shown", shown)
+
+        follow()
+        self.connections.connect(row, "notify::selected", picked)
+        self._watch("sidebar-shown", follow)
+        self._watch(STYLE_SETTING, follow)
+        self._add(group, row)
+        self.rows[STYLE_SETTING] = row
+        return row
+
     def _custom_range_row(self, group) -> None:
         """*Custom…*'s number and unit, shown only while it's chosen."""
         row = Adw.ActionRow(title="Custom Time Range",
@@ -259,7 +300,7 @@ class PreferencesDialog(Adw.PreferencesDialog, RowBuilders, AppearanceRows, Hist
                                 activatable=True)
             row.add_prefix(Gtk.Image(icon_name=item.page.icon_name))
             row.add_suffix(Gtk.Image(icon_name="go-next-symbolic"))
-            row.connect("activated", lambda _r, pid=page_id: self.open_entry(pid))
+            self.connections.connect(row, "activated", lambda _r, pid=page_id: self.open_entry(pid))
             self.entry_rows[page_id] = row
             self._add(group, row)
 
@@ -279,7 +320,13 @@ class PreferencesDialog(Adw.PreferencesDialog, RowBuilders, AppearanceRows, Hist
     # -- recording in the background -------------------------------------------
 
     def _on_closed(self, *_a) -> None:
-        self.connections.disconnect_all()
+        self._let_go()
+        editor = getattr(self, "range_editor", None)
+        if editor is not None:
+            editor.on_change = None
+        if self._closed_handler:                  # this handler, too, refers to us
+            self.disconnect(self._closed_handler)
+            self._closed_handler = 0
         for sub in self.entry_pages.values():
             sub.shutdown()
 
@@ -291,6 +338,7 @@ class EntryPage(Adw.NavigationPage):
     def __init__(self, sidebar, page_id: str, settings) -> None:
         item = sidebar.items[page_id]
         super().__init__(title=item.page.title, tag=page_id)
+        self.connections = Connections()            # let go of in shutdown()
         self.sidebar = sidebar
         self.page_id = page_id
         self.settings = settings
@@ -304,22 +352,41 @@ class EntryPage(Adw.NavigationPage):
         for field in Field:
             row = Adw.SwitchRow(title=FIELD_LABELS[field], subtitle=details[field],
                                 active=sidebar.field_shown(page_id, field))
-            row.connect("notify::active", lambda r, _p, f=field: self._on_switch(f, r))
+            self.connections.connect(row, "notify::active", lambda r, _p, f=field: self._on_switch(f, r))
             self.switches[field] = row
             shown.add(row)
         prefs.add(shown)
         layout = Adw.PreferencesGroup(title="Layout")
         self.minimized = Adw.SwitchRow(title="Minimized", subtitle="Only the icon and name",
                                        active=page_id in sidebar.minimized_ids())
-        self.minimized.connect("notify::active", lambda r, _p: r.get_active() != (
+        self.connections.connect(self.minimized, "notify::active", lambda r, _p: r.get_active() != (
             page_id in sidebar.minimized_ids()) and sidebar.set_minimized(page_id, r.get_active()))
         layout.add(self.minimized)
         # Its own Graph Type, or the default one (Sidebar → All Entries).
         self.graph_type = Adw.ComboRow(title="Graph Type",
                                        model=Gtk.StringList.new([label for _, label in
                                                                  ENTRY_GRAPH_TYPES]))
-        self.graph_type.connect("notify::selected", lambda r, _p: self._on_graph_type(r))
+        self.connections.connect(self.graph_type, "notify::selected", lambda r, _p: self._on_graph_type(r))
         layout.add(self.graph_type)
+        # A group: a bar per device while its devices are hidden.
+        self.device_bars = self.device_names = None
+        if item.page.is_group:
+            self.device_bars = Adw.SwitchRow(
+                title="Device Bars When Collapsed",
+                subtitle="A bar per device while the group's devices are hidden",
+                active=sidebar.group_bars_shown(page_id))
+            self.connections.connect(self.device_bars, "notify::active", lambda r, _p: (
+                r.get_active() != sidebar.group_bars_shown(page_id)
+                and sidebar.set_group_bars(page_id, r.get_active())))
+            layout.add(self.device_bars)
+            self.device_names = Adw.SwitchRow(
+                title="Device Names Above Bars",
+                subtitle="Each device's name over its bar",
+                active=sidebar.group_bar_names_shown(page_id))
+            self.connections.connect(self.device_names, "notify::active", lambda r, _p: (
+                r.get_active() != sidebar.group_bar_names_shown(page_id)
+                and sidebar.set_group_bar_names(page_id, r.get_active())))
+            layout.add(self.device_names)
         self.position = Adw.ActionRow(title="Position")
         self.up = Gtk.Button(icon_name="go-up-symbolic", tooltip_text="Move Up",
                              valign=Gtk.Align.CENTER)
@@ -327,16 +394,17 @@ class EntryPage(Adw.NavigationPage):
                                valign=Gtk.Align.CENTER)
         for button, delta in ((self.up, -1), (self.down, 1)):
             button.add_css_class("flat")
-            button.connect("clicked", lambda _b, d=delta: sidebar.move(page_id, d))
+            self.connections.connect(button, "clicked", lambda _b, d=delta: sidebar.move(page_id, d))
             self.position.add_suffix(button)
         layout.add(self.position)
         prefs.add(layout)
         self.set_child(Adw.ToolbarView(content=prefs))
         self.get_child().add_top_bar(Adw.HeaderBar())
-        self.connections = Connections()
         self.connections.watch(settings, ("sidebar-hidden-fields", "sidebar-minimized",
                                           "sidebar-order", "sidebar-graph-types",
-                                          "sidebar-meter-type"), lambda *_: self.sync())
+                                          "sidebar-meter-type", "sidebar-collapsed-meters",
+                                          "sidebar-group-bars-hidden",
+                                          "sidebar-group-bar-names-hidden"), lambda *_: self.sync())
         self.sync()
 
     def _on_graph_type(self, row) -> None:
@@ -357,6 +425,13 @@ class EntryPage(Adw.NavigationPage):
         minimized = self.page_id in self.sidebar.minimized_ids()
         if self.minimized.get_active() != minimized:
             self.minimized.set_active(minimized)
+        if self.device_bars is not None:
+            shown = self.sidebar.group_bars_shown(self.page_id)
+            if self.device_bars.get_active() != shown:
+                self.device_bars.set_active(shown)
+            names = self.sidebar.group_bar_names_shown(self.page_id)
+            if self.device_names.get_active() != names:
+                self.device_names.set_active(names)
         default = dict(GRAPH_TYPES)[self.settings.get("sidebar-meter-type")]
         self.graph_type.get_model().splice(0, 1, [f"Default ({default})"])
         index = [c for c, _ in ENTRY_GRAPH_TYPES].index(

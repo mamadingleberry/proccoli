@@ -44,6 +44,7 @@ class Application(Adw.Application):
         self.profile = None          # core.profile.Profile, chosen in do_startup
         self.restart_requested = False
         self._open_dialogs: dict[str, object] = {}   # name -> the one open dialog
+        self.window_factory = None       # (app, ctx) -> the main window; tests replace it
 
         for name, callback in (
                 ("quit", lambda *_: self.quit()),
@@ -166,8 +167,9 @@ class Application(Adw.Application):
             def forget(*_a):
                 if self._open_dialogs.get(name) is dialog:
                     del self._open_dialogs[name]
+                dialog.disconnect(handler)           # this handler refers to the dialog
                 return False                     # let a window close
-            dialog.connect(signal, forget)
+            handler = dialog.connect(signal, forget)
         self._present(dialog)
         return dialog
 
@@ -222,12 +224,30 @@ class Application(Adw.Application):
 
         win = self.get_active_window()
         if win is None:
-            win = MainWindow(self, self.ctx)        # opens on the Overview
+            try:
+                win = (self.window_factory or MainWindow)(self, self.ctx)   # the Overview
+            except Exception as exc:                 # never an app with no window
+                log.exception("the window couldn't be built")
+                self._show_start_error(exc)
+                return
+        elif not isinstance(win, MainWindow):
+            win.present()                            # the start-up error, again
+            return
         else:
             win.show_overview()                     # launched again: same rule
         win.present()
         self.ctx.ticker.start()
         self.offer_record_from_boot(win)
+
+    def _show_start_error(self, exc: Exception) -> None:
+        """The window failed to build: drop what's left of it (still
+        registered with the app, it kept an invisible process running) and
+        say so in a small window of its own, with *Quit*."""
+        from .ui.start_error import StartErrorWindow, explain
+        for window in list(self.get_windows()):
+            window.destroy()
+        log_path = getattr(getattr(self, "file_log", None), "path", None)
+        StartErrorWindow(self, explain(exc, log_path)).present()
 
     def offer_record_from_boot(self, window, background=None) -> None:
         """Once: ask whether the recorder should also run from boot, when it

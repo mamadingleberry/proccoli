@@ -2,7 +2,7 @@
 
 Plan: [plan/features/feature-37-software-prototype-skill.md](../../plan/features/feature-37-software-prototype-skill.md)
 
-*Proposed.*
+*Built.*
 
 ```mermaid
 flowchart LR

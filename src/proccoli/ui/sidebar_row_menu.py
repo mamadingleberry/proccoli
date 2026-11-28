@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from gi.repository import Gdk, Gio, GLib, Gtk
 from . import reorder
+from . import sidebar_groups as groups
 from .widgets.reorderable import make_reorderable
 from .sidebar_fields import FIELD_LABELS, Field
 
@@ -32,12 +33,12 @@ class SidebarRowMenu:
 
     def row_menu(self, page_id: str) -> Gio.Menu:
         """Move Up, Move Down, Minimize/Expand, Reset Order."""
-        order, pinned = self.order(), self.pinned_ids()
+        order, pinned, group_of = self.order(), self.pinned_ids(), self.group_of()
         target = GLib.Variant.new_string(page_id)
         menu, entries = Gio.Menu(), Gio.Menu()
         for label, action, enabled in (
-                ("Move Up", "move-up", reorder.can_move(order, page_id, -1, pinned)),
-                ("Move Down", "move-down", reorder.can_move(order, page_id, 1, pinned)),
+                ("Move Up", "move-up", groups.can_move(order, page_id, -1, pinned, group_of)),
+                ("Move Down", "move-down", groups.can_move(order, page_id, 1, pinned, group_of)),
                 ("Expand" if page_id in self.minimized_ids() else "Minimize",
                  "toggle-minimized", True)):
             if enabled:
@@ -48,6 +49,9 @@ class SidebarRowMenu:
         fields = Gio.Menu()
         for field in Field:
             fields.append(f"Show {FIELD_LABELS[field]}", f"row.show-{field.value}")
+        if self.items[page_id].page.is_group:
+            fields.append("Show Device Bars When Collapsed", "row.show-device-bars")
+            fields.append("Show Device Names Above Bars", "row.show-device-names")
         menu.append_section(None, fields)
         reset = Gio.Menu()
         reset.append("Reset Order", "sidebar.reset")
@@ -64,6 +68,18 @@ class SidebarRowMenu:
             action.connect("change-state", lambda a, v, f=field: (
                 a.set_state(v), self.set_field_shown(page_id, f, v.get_boolean())))
             group.add_action(action)
+        if self.items[page_id].page.is_group:
+            bars = Gio.SimpleAction.new_stateful(
+                "show-device-bars", None, GLib.Variant.new_boolean(self.group_bars_shown(page_id)))
+            bars.connect("change-state", lambda a, v: (
+                a.set_state(v), self.set_group_bars(page_id, v.get_boolean())))
+            group.add_action(bars)
+            names = Gio.SimpleAction.new_stateful(
+                "show-device-names", None,
+                GLib.Variant.new_boolean(self.group_bar_names_shown(page_id)))
+            names.connect("change-state", lambda a, v: (
+                a.set_state(v), self.set_group_bar_names(page_id, v.get_boolean())))
+            group.add_action(names)
         return group
 
     def popup_menu(self, item: StackSidebarItem, x: float = -1, y: float = -1):

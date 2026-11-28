@@ -11,6 +11,11 @@ practice is. This skill says *where* it lives in Proccoli, and where
 Proccoli is stricter. A change isn't finished until every section below
 is done and the tests pass.
 
+**A prototype** follows `software-prototype` instead, on a
+`prototype/<name>` branch in `prototypes/<name>/`; `tests/test_static.py`
+and the docs tests don't look there. Graduating it brings it under this
+skill.
+
 ## 1. Design for testing: Proccoli's seams
 
 - **The composition roots:** `context.build_context()` → `AppContext`

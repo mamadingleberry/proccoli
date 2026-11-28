@@ -46,6 +46,11 @@
   - `sidebar-graph-types`: page ID → `graph` or `progress-bar`, for the
     entries whose Graph Type differs from `sidebar-meter-type` (the
     default; [Feature 32's design](features/feature-32-graph-type-per-sidebar-entry.md))
+  - `sidebar-collapsed-meters` (on): a collapsed group shows a bar per
+    device ([Feature 36's design](features/feature-36-meters-on-collapsed-groups.md))
+  - `sidebar-group-bars-hidden`, `sidebar-group-bar-names-hidden`: the
+    groups whose collapsed bars, or the names above them, are off
+    ([Feature 39's design](features/feature-39-group-bars-per-group-with-names.md))
   - `sidebar-collapsed-groups`: the sidebar groups with their devices
     hidden ([Feature 18's design](features/feature-18-overview-pages-for-groups-of-devices.md))
   - `graph-time-range-custom` (seconds, 10–2592000, default 7200): the

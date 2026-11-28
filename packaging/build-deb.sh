@@ -8,7 +8,9 @@
 set -eu
 
 cd "$(dirname "$0")/.."
-VERSION=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' src/proccoli/__init__.py)
+# The tagged release is __version__; any other build gets its own version
+# (0.6.0+dev.<time>.<commit>), so apt replaces both packages together.
+VERSION=$(python3 packaging/deb_version.py)
 BUILD=build/deb
 MAINTAINER="The Proccoli contributors <maintainers@example.invalid>"
 # The single package before the split: these take its files over.

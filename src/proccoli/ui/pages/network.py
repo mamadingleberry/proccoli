@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from ...core.units import format_bytes, format_rate
+from ..axes import network_top
+from ..summaries import series_peak
 from ...devices.network import NetworkMonitor, NetworkSnapshot
 from ..page import PageKind
 from ..widgets.info_row import InfoRow
@@ -30,10 +32,17 @@ class NetworkPage(DevicePage):
         return format_rate(bps, self.base, bits=self.network_bits)
 
     def update_labels(self, snap: NetworkSnapshot) -> None:
+        # receiving and sending share the sidebar's top: the link speed, or
+        # a step above the busiest moment shown
+        series = [self.monitor.history.series("rx"), self.monitor.history.series("tx")]
+        top = network_top(snap.link_speed_mbps, series_peak(series))
+        for box in (self.receiving, self.sending):
+            if box.graph.max_value != top:
+                box.graph.set_max(top)
         self.receiving.set_info(self._rate(snap.rx_bps))
         self.sending.set_info(self._rate(snap.tx_bps))
         self.total_rx.set_value(format_bytes(snap.total_rx, self.base))
         self.total_tx.set_value(format_bytes(snap.total_tx, self.base))
         self.property_rows["Network Name"].set_value(snap.network_name)
         self.property_rows["Link Speed"].set_value(
-            f"{snap.link_speed_mbps} Mbit/s" if snap.link_speed_mbps else None)
+            f"{snap.link_speed_mbps:g} Mbit/s" if snap.link_speed_mbps else None)

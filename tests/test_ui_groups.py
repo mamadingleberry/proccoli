@@ -47,6 +47,48 @@ class TotalTextTest(unittest.TestCase):
         self.assertNotIn(PageKind.GPU, TOTALS)
 
 
+class MeterFractionTest(unittest.TestCase):
+    """How full a device's bar is on a collapsed group."""
+
+    def summary(self, **kw):
+        from proccoli.ui.page import SidebarSummary
+        return SidebarSummary(**kw)
+
+    def test_a_percentage(self):
+        from proccoli.ui.pages.group import meter_fraction
+        self.assertEqual(meter_fraction(self.summary(usage=42.0)), 0.42)
+        self.assertEqual(meter_fraction(self.summary(usage=120.0)), 1.0)
+
+    def test_a_network_connection_gets_no_bar(self):
+        """Two speeds and no "full": a bar would mean nothing."""
+        from proccoli.core.history import Series
+        from proccoli.ui.pages.group import meter_fraction
+        rx, tx = Series("rx", "B/s", 5), Series("tx", "B/s", 5)
+        rx.values.append(25_000.0)
+        tx.values.append(50_000.0)
+        summary = self.summary(usage=None, series=[rx, tx], max_value=125_000.0)
+        self.assertIsNone(meter_fraction(summary))
+
+    def test_nothing_to_show(self):
+        from proccoli.ui.pages.group import meter_fraction
+        self.assertIsNone(meter_fraction(None))
+        self.assertIsNone(meter_fraction(self.summary(usage=None, max_value=None)))
+
+
+def menu_labels(menu) -> list:
+    """Every item's label in ``menu`` and its sections."""
+    from gi.repository import GLib
+    out = []
+    for i in range(menu.get_n_items()):
+        label = menu.get_item_attribute_value(i, "label", GLib.VariantType("s"))
+        if label is not None:
+            out.append(label.get_string())
+        section = menu.get_item_link(i, "section")
+        if section is not None:
+            out += menu_labels(section)
+    return out
+
+
 @unittest.skipUnless(HAVE_DISPLAY, "no display")
 class WindowGroupsTest(unittest.TestCase):
     @classmethod
@@ -60,6 +102,7 @@ class WindowGroupsTest(unittest.TestCase):
         from proccoli.ui.window import MainWindow
         self.settings = Settings.for_tests()
         ctx = make_context(self, demo=True, settings=self.settings)
+        self.ticker = ctx.ticker
         ctx.start()
         win = MainWindow(self.app, ctx)
         self.addCleanup(win.destroy)
@@ -115,6 +158,95 @@ class WindowGroupsTest(unittest.TestCase):
         labels = dict((target, label) for label, target in menu_targets(win.navigation.goto_menu))
         self.assertTrue(labels["gpu-demo"].startswith(" "))
         self.assertFalse(labels["group-gpu"].startswith(" "))
+
+    def bars(self, item):
+        """Each device's bar (a row: its name above it)."""
+        out, child = [], item.member_bars.get_first_child()
+        while child is not None:
+            out.append(child.get_last_child())
+            child = child.get_next_sibling()
+        return out
+
+    def test_a_collapsed_group_shows_a_bar_per_device(self):
+        win = self.make()
+        group = win.sidebar.items["group-gpu"]
+        self.ticker.tick_now()
+        self.assertFalse(group.member_bars.get_visible())        # expanded: no bars
+        win.sidebar.toggle_group("group-gpu")
+        bars = self.bars(group)
+        self.assertEqual(len(bars), 2)                            # two GPUs
+        self.assertTrue(group.member_bars.get_visible())
+        first = win.sidebar.items["gpu-demo"].entry_color
+        self.assertIn(f"entry-color-{first}", bars[0].get_css_classes())
+        self.assertIn("Demo Intel Graphics", bars[0].get_tooltip_text())
+        self.settings.set("sidebar-collapsed-meters", False)     # the preference
+        self.assertFalse(group.member_bars.get_visible())
+        self.settings.set("sidebar-collapsed-meters", True)
+        win.sidebar.toggle_group("group-gpu")                    # expanded again
+        self.assertFalse(group.member_bars.get_visible())
+
+    def test_each_group_turns_its_own_bars_on_and_off(self):
+        win = self.make()
+        sidebar = win.sidebar
+        self.ticker.tick_now()
+        sidebar.toggle_group("group-gpu")
+        gpus = sidebar.items["group-gpu"]
+        self.assertTrue(gpus.member_bars.get_visible())
+        labels = menu_labels(sidebar.row_menu("group-gpu"))
+        self.assertIn("Show Device Bars When Collapsed", labels)
+        self.assertIn("Show Device Names Above Bars", labels)
+        actions = sidebar.row_actions("group-gpu")
+        actions.change_action_state("show-device-bars", __import__("gi").repository.GLib.Variant.new_boolean(False))
+        self.assertFalse(gpus.member_bars.get_visible())               # this group only
+        self.assertEqual(list(self.settings.get("sidebar-group-bars-hidden")), ["group-gpu"])
+        sidebar.set_group_bars("group-gpu", True)
+        self.assertTrue(gpus.member_bars.get_visible())
+
+    def test_the_option_for_every_group_still_wins(self):
+        win = self.make()
+        sidebar = win.sidebar
+        self.settings.set("sidebar-collapsed-meters", False)
+        self.assertFalse(sidebar.group_bars_shown("group-gpu"))
+        sidebar.set_group_bars("group-gpu", True)                       # asked for one
+        self.assertTrue(self.settings.get("sidebar-collapsed-meters"))
+        self.assertTrue(sidebar.group_bars_shown("group-gpu"))
+
+    def test_a_device_has_no_bars_item(self):
+        win = self.make()
+        labels = menu_labels(win.sidebar.row_menu("gpu-demo"))
+        self.assertNotIn("Show Device Bars When Collapsed", labels)
+        self.assertNotIn("Show Device Names Above Bars", labels)
+
+    def test_names_above_the_bars_turn_on_and_off_per_group(self):
+        from gi.repository import GLib
+        win = self.make()
+        sidebar = win.sidebar
+        self.ticker.tick_now()
+        sidebar.toggle_group("group-gpu")
+        row = sidebar.items["group-gpu"].member_bars.get_first_child()
+        name, bar = row.get_first_child(), row.get_last_child()
+        self.assertEqual(name.get_label(), "Demo Intel Graphics")     # the device's own name
+        self.assertTrue(name.get_visible())
+        sidebar.row_actions("group-gpu").change_action_state(
+            "show-device-names", GLib.Variant.new_boolean(False))
+        self.assertFalse(name.get_visible())
+        self.assertTrue(bar.get_visible())                              # the bar stays
+        self.assertEqual(list(self.settings.get("sidebar-group-bar-names-hidden")), ["group-gpu"])
+
+    def test_the_group_preferences_page_has_the_switch(self):
+        from proccoli.ui.dialogs.preferences import PreferencesDialog
+        win = self.make()
+        dialog = PreferencesDialog(self.settings, sidebar=win.sidebar)
+        page = dialog.open_entry("group-gpu")
+        self.assertIsNotNone(page.device_bars)
+        page.device_bars.set_active(False)
+        self.assertFalse(win.sidebar.group_bars_shown("group-gpu"))
+        page.device_names.set_active(False)
+        self.assertFalse(win.sidebar.group_bar_names_shown("group-gpu"))
+        win.sidebar.set_group_bars("group-gpu", True)                  # from the menu
+        self.assertTrue(page.device_bars.get_active())
+        self.assertIsNone(dialog.open_entry("gpu-demo").device_bars)   # devices: none
+        dialog.emit("closed")
 
     def test_the_group_goes_with_its_last_device(self):
         win = self.make()

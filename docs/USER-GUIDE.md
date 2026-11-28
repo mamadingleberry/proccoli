@@ -20,7 +20,7 @@ whose page compares them:
 | **Memory** | Memory and swap usage, and the memory modules' type and speed (e.g. "16.0 GB DDR4 @ 2667 MT/s") |
 | **GPU** (one per graphics card) | Usage, video engines, video memory, speed, power and temperature. On Intel graphics, *Details* and *Processes* tabs add per-engine statistics and per-app graphics use. On NVIDIA graphics, a *Details* tab adds utilisation, video engines, memory, clocks, temperature, power and fan from NVIDIA's own tools. On AMD graphics, a *Details* tab adds utilisation, engines, memory, clocks, temperatures, power, voltages and fan, with nothing extra to install. |
 | **Drives** (one per drive) | How busy the drive is, read and write speeds, and totals |
-| **Network** (one per connection) | Download and upload speeds, and totals |
+| **Network** (one per connection) | Download and upload speeds, and totals. Charts are scaled to the connection's speed (Wi-Fi: its current rate), so the same traffic always looks the same |
 | **Battery** (if you have one) | Charge, power draw and battery health |
 
 Drives and network connections come and go as you plug them in or
@@ -69,7 +69,7 @@ From the project folder:
 
 ```sh
 packaging/build-deb.sh
-sudo apt install ./dist/proccoli_0.6.0_all.deb ./dist/proccoli-gui_0.6.0_all.deb
+sudo apt install ./dist/proccoli_0.7.0_all.deb ./dist/proccoli-gui_0.7.0_all.deb
 ```
 
 Proccoli then appears in your app grid; from a terminal, the window is
@@ -86,7 +86,7 @@ On a machine without a screen, install only `proccoli` (build the
 packages there, or build them elsewhere and copy the file over):
 
 ```sh
-sudo apt install ./dist/proccoli_0.6.0_all.deb
+sudo apt install ./dist/proccoli_0.7.0_all.deb
 proccoli --start-at-boot                 # optional: record from boot
 proccoli --status                        # is it recording?
 ```
@@ -96,14 +96,20 @@ later shows everything recorded so far.
 
 ### Updating
 
-Build again and install the same way. If the version number hasn't
-changed (a build of work in progress), add `--reinstall`, or apt skips
-packages it thinks it already has:
+Build again and install both packages it names at the end. A build
+that isn't a tagged release gets a version of its own, such as
+`0.7.0+dev.20261129T0900.1a2b3c4`, so apt replaces both packages
+without `--reinstall`:
 
 ```sh
-sudo apt install --reinstall ./dist/proccoli_0.6.0_all.deb \
-     ./dist/proccoli-gui_0.6.0_all.deb
+packaging/build-deb.sh
+# then the line it prints, for example:
+sudo apt install ./dist/proccoli_0.7.0+dev.20261129T0900.1a2b3c4_all.deb \
+     ./dist/proccoli-gui_0.7.0+dev.20261129T0900.1a2b3c4_all.deb
 ```
+
+Always install both from the same build: the window won't start with an
+older `proccoli` (it says so, and how to fix it).
 
 Quit Proccoli first; a running recorder picks up the new version the next
 time it starts (`systemctl --user restart proccoli`).
@@ -147,8 +153,12 @@ and activity.
     a card per device side by side; Network and Drives also show their
     total (download and upload, reads and writes) on the group's entry.
     Click the arrow on a group to hide or show its devices; Proccoli
-    remembers. A device moves only within its group; a group moves with
-    its devices.
+    remembers. A group with its devices hidden shows a slim bar per
+    device that has a usage percentage (not network connections), in its
+    color, with the device's name above it. Right-click a group (or open
+    it in Preferences → Sidebar) to turn its bars or the names off;
+    *Show Devices on Collapsed Groups* turns the bars off for every group.
+    A device moves only within its group; a group moves with its devices.
 - **Apps and Processes:**
   - Right-click a row for *Information*, *End*, *Kill*, *Halt* and
     *Continue*. Processes also has *Options*, for priority and which
@@ -334,7 +344,8 @@ Six pages, chosen at the bottom; the search button finds any setting.
     *Custom…*, any number of seconds, minutes, hours or days from 10
     seconds to 30 days).
   - *Units:* data units, network speeds in bits, temperature unit.
-- **Sidebar:** full entries or icons only, the *Graph Type* (an area
+- **Sidebar:** its *Style*: *Full*, *Icons Only* or *Hidden*, as in the
+  main menu (no *Full* in Lightweight Mode); the *Graph Type* (an area
   chart or a progress bar), and for each entry what it shows, where it
   sits, and its own *Graph Type* if it should differ from the rest
   (*Default* follows the one for all entries).
@@ -434,6 +445,10 @@ and *Restart Now* to change.
 
 ## Troubleshooting
 
+- **"Proccoli Needs Reinstalling" or "Proccoli Couldn't Start":** the
+  window says what went wrong. *Needs Reinstalling* means `proccoli` and
+  `proccoli-gui` are from different builds: install both from the same
+  build (see *Updating*).
 - **No Details tab on an Intel GPU:** install `intel-gpu-tools`.
 - **No Details tab on an AMD GPU:** older AMD cards use the `radeon`
   driver, which doesn't publish these statistics; only cards using

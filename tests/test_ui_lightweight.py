@@ -158,6 +158,18 @@ class LightweightPreferencesTest(unittest.TestCase):
         dialog.restart_button.emit("clicked")
         self.assertEqual(restarts, [1])
 
+    def test_sidebar_style_leaves_out_full_but_still_hides(self):
+        from proccoli.ui.dialogs.preferences import PreferencesDialog
+        settings = light_settings(lightweight=True)
+        dialog = PreferencesDialog(settings, restart=lambda: None)
+        row = dialog.rows["sidebar-style"]
+        model = row.get_model()
+        self.assertEqual([model.get_string(i) for i in range(model.get_n_items())],
+                         ["Icons Only", "Hidden"])            # as the main menu offers
+        self.assertTrue(row.get_sensitive())                  # Hidden still works
+        row.set_selected(1)
+        self.assertFalse(settings.get("sidebar-shown"))
+
     def test_fixed_settings_have_a_padlock_and_pages_a_notice(self):
         from gi.repository import Adw, Gtk
         from proccoli.ui.dialogs.preferences import FIXED_ICON, FIXED_TIP, PreferencesDialog

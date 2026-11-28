@@ -136,6 +136,25 @@ class AxisGutter:
         return False
 
 
+# A network graph's top without a known link speed: 1, 10 and 100 Mb/s,
+# then 1, 10, 100 Gb/s, in bytes per second.
+NETWORK_STEPS = tuple(10 ** e * 1_000_000 / 8 for e in range(6))
+
+
+def network_top(link_mbps: Optional[float], peak_bps: float) -> float:
+    """The top of a network graph, in bytes per second: the link's speed
+    when it's known (wired: the negotiated speed; Wi-Fi: the current
+    bitrate), so the same traffic looks the same from minute to minute and
+    from one connection to another; otherwise the smallest step that holds
+    the peak. Traffic above a stated link speed (a virtual or bonded
+    link) still fits: the step above it is used."""
+    top = link_mbps * 1_000_000 / 8 if link_mbps and link_mbps > 0 else 0.0
+    if top and peak_bps <= top:
+        return top
+    return next((s for s in NETWORK_STEPS if s >= peak_bps and s >= top), NETWORK_STEPS[-1]
+                if peak_bps <= NETWORK_STEPS[-1] else peak_bps)
+
+
 class PaneAxes:
     """How a chart on a pane shows its axes: with *Show Graph Axes*, for a
     percentage graph or one with an ``axis_format``; as many labelled value

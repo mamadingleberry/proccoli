@@ -28,9 +28,9 @@ class AppearanceRows:
             name = item.get_item().get_string()
             style = next(s for s in STYLES if s.name == name)
             box.get_first_child().set_label(style.name)
-            box.get_last_child().set_draw_func(self._draw_style_swatch, style)
-        factory.connect("setup", setup)
-        factory.connect("bind", bind)
+            self._draws(box.get_last_child(), self._draw_style_swatch, style)
+        self.connections.connect(factory, "setup", setup)
+        self.connections.connect(factory, "bind", bind)
         row.set_factory(factory)
         return row
 
@@ -79,11 +79,11 @@ class AppearanceRows:
             name = item.get_item().get_string()
             palette = next(p for p in PALETTES if p.name == name)
             label.set_label(palette.name)
-            swatch.set_draw_func(self._draw_swatch, palette)
+            self._draws(swatch, self._draw_swatch, palette)
             swatch.update_property([Gtk.AccessibleProperty.LABEL],
                                    [f"{palette.name} colors"])
-        factory.connect("setup", setup)
-        factory.connect("bind", bind)
+        self.connections.connect(factory, "setup", setup)
+        self.connections.connect(factory, "bind", bind)
         row.set_factory(factory)
         return row
 

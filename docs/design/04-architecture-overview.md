@@ -103,7 +103,7 @@ proccoli/
 ├── packaging/  install.sh  build-deb.sh  split.py (which install each file is in, Feature 15's design)
 │               make-logo.py  render-icons.py
 └── tests/      helpers.py (FakeRoot, FakeSystem, make_context, pump, resize_window)  fixtures/  test_*.py
-                ui/shoot.py (screenshots)  ui/perf.py (CPU use)  run-headless.sh
+                ui/shoot.py (screenshots)  ui/perf.py (CPU use)  ui/dialog_memory.py  run-headless.sh
                 run_quiet.py (make test / check: one line, or the failures)
 ```
 

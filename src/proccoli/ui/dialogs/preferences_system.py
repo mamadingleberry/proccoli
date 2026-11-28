@@ -20,14 +20,14 @@ class SystemRows:
                             subtitle="As little memory as possible: pages are built when you "
                                      "open them, the Overview is a list, and charts, icons and "
                                      "GPU details are kept to a minimum")
-        row.connect("notify::active", lambda r, _p: self._choose_lightweight(r.get_active()))
+        self.connections.connect(row, "notify::active", lambda r, _p: self._choose_lightweight(r.get_active()))
         self._add(group, row)
         self.rows["lightweight"] = row
         row = Adw.ActionRow(title="Restart to Apply",
                             subtitle="Proccoli starts again with the new mode")
         button = Gtk.Button(label="Restart Now", valign=Gtk.Align.CENTER)
         button.add_css_class("suggested-action")
-        button.connect("clicked", lambda *_: self.restart and self.restart())
+        self.connections.connect(button, "clicked", lambda *_: self.restart and self.restart())
         row.add_suffix(button)
         self._add(group, row)
         self.restart_row, self.restart_button = row, button
@@ -52,7 +52,7 @@ class SystemRows:
         row = Adw.ActionRow(title="Proccoli Window Switching")
         button = Gtk.Button(valign=Gtk.Align.CENTER)
         button.add_css_class("suggested-action")
-        button.connect("clicked", lambda *_: self._on_window_switching())
+        self.connections.connect(button, "clicked", lambda *_: self._on_window_switching())
         row.add_suffix(button)
         self._add(group, row)
         self.switching_row, self.switching_button = row, button
@@ -107,7 +107,7 @@ class SystemRows:
             name += ", needs administrator rights"
         row = Adw.SwitchRow(title=title, subtitle=f"{controller.gpu.pci_slot} · {name}",
                             active=controller.details_enabled)
-        row.connect("notify::active",
+        self.connections.connect(row, "notify::active",
                     lambda r, _p: r.get_active() != controller.details_enabled
                     and controller.set_details_enabled(r.get_active()))
         self._add(group, row)

@@ -32,6 +32,10 @@ references in code). If it isn't installed:
 
 ## Our skills
 
+**Trying an idea fast** (a prototype, a spike, a proof of concept):
+`software-prototype`, a lighter version of this skill, with a checklist
+for turning a kept prototype into a Feature.
+
 On **every code change**, also consider:
 
 - **software-design**: docs layout, UML, data, refactoring, tracking,
@@ -52,6 +56,13 @@ standards live in that repo; follow it over this one where they differ.
    same change.
 5. Leave touched code a little better (see software-design).
 6. Never commit secrets (`.env`, keys, tokens, `settings.local.json`).
+
+## Time and tokens
+
+`scripts/usage.py` (in this skill's folder) sums this Claude Code
+session's model calls since a UTC time, from the session's transcript:
+minutes, calls, output tokens, new and cached input tokens. When and how
+to report it: `software-design`, *Time and tokens spent*.
 
 ## Committing
 

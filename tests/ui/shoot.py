@@ -41,6 +41,9 @@ SCENES = {
     "wide-overview": (1024, 768, "overview", {}, False),
     "wide-sidebar-hidden": (1024, 768, "demo", {"sidebar-shown": False}, False),
     "wide-sidebar-icons": (1024, 768, "demo", {"sidebar-style": "icons"}, False),
+    # a collapsed group: a bar per device
+    "sidebar-group-collapsed": (1024, 768, "overview",
+                                {"sidebar-collapsed-groups": ["group-gpu"]}, False),
     "narrow-sidebar-icons": (700, 600, "demo", {"sidebar-style": "icons"}, True),
     "portrait-overview": (480, 768, "overview", {}, False),
     # Lightweight Mode's Overview (small charts) and icons-only sidebar.

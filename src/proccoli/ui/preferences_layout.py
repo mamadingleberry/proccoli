@@ -45,7 +45,8 @@ PROCESS_COLUMNS = [("id", "Process ID"), ("user", "User")] + APP_COLUMNS + [
 SPECIAL: dict[str, tuple[str, ...]] = {
     "custom-range": ("graph-time-range-custom",),        # shown with Custom…
     "sidebar-entries": ("sidebar-order", "sidebar-minimized", "sidebar-hidden-fields",
-                        "sidebar-graph-types"),
+                        "sidebar-graph-types", "sidebar-group-bars-hidden",
+                        "sidebar-group-bar-names-hidden"),
     "apps-columns": tuple(f"apps-show-{k}" for k, _ in APP_COLUMNS),
     "processes-columns": tuple(f"processes-show-{k}" for k, _ in PROCESS_COLUMNS),
     "background": (),            # Record in the Background, Start at Boot (systemd)
@@ -65,7 +66,7 @@ ELSEWHERE: dict[str, str] = {
     "refresh-speed": "replaced by update-interval; read once to migrate",
     "show-toolbar": "the main menu",
     "toolbar-items": "the graph toolbar's ⋮ menu",
-    "sidebar-shown": "the main menu",
+    "sidebar-shown": "the main menu, F9, and Preferences' sidebar Style (Hidden)",
     "sidebar-collapsed-groups": "a sidebar group's arrow",
     "overview-top-by": "the Overview's busiest apps and processes",
     "show-logical-cpus": "the Processor page's toolbar",
@@ -87,7 +88,8 @@ PAGES: tuple[Page, ...] = (
     )),
     Page("sidebar", "Sidebar", "sidebar-show-symbolic", (
         Group("all-entries", "All Entries", ("sidebar-style", "sidebar-details",
-                                             "sidebar-description", "sidebar-meter-type")),
+                                             "sidebar-description", "sidebar-meter-type",
+                                             "sidebar-collapsed-meters")),
         Group("entries", "Entries", ("sidebar-entries",),
               "Apps and Processes always stay at the top"),
     )),

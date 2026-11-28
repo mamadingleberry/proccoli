@@ -67,9 +67,11 @@ class NetworkDiscoverer(Discoverer):
     settings_keys = ("show-virtual-network-interfaces",)
 
     def __init__(self, pci: pciids.PciIds,
-                 connection_name: Optional[Callable[[str], Optional[str]]] = None) -> None:
+                 connection_name: Optional[Callable[[str], Optional[str]]] = None,
+                 link_rate: Optional[Callable[[str], Optional[float]]] = None) -> None:
         self.pci = pci
         self.connection_name = connection_name     # e.g. NetworkManagerClient
+        self.link_rate = link_rate                 # Wi-Fi bitrate in Mb/s
 
     def discover(self, sysroot: SysRoot, settings) -> list[DeviceInfo]:
         show_virtual = settings.get("show-virtual-network-interfaces")
@@ -98,7 +100,7 @@ class NetworkDiscoverer(Discoverer):
 
     def create_monitor(self, info, sysroot, settings) -> Monitor:
         return NetworkMonitor(info, sysroot, graph_points(settings),
-                              connection_name=self.connection_name)
+                              connection_name=self.connection_name, link_rate=self.link_rate)
 
 
 @dataclass
@@ -107,7 +109,7 @@ class NetworkSnapshot(Snapshot):
     tx_bps: float = 0.0
     total_rx: int = 0
     total_tx: int = 0
-    link_speed_mbps: Optional[int] = None
+    link_speed_mbps: Optional[float] = None    # wired: negotiated; Wi-Fi: bitrate
     network_name: Optional[str] = None
 
     def history_values(self):
@@ -121,11 +123,16 @@ class NetworkMonitor(Monitor):
     NAME_REFRESH_EVERY = 10   # samples between connection-name lookups
 
     def __init__(self, info: DeviceInfo, sysroot: SysRoot, history_points: int = 60,
-                 connection_name: Optional[Callable[[str], Optional[str]]] = None) -> None:
+                 connection_name: Optional[Callable[[str], Optional[str]]] = None,
+                 link_rate: Optional[Callable[[str], Optional[float]]] = None) -> None:
+        """``link_rate(iface)``: a Wi-Fi interface's current bitrate in Mb/s
+        (its ``/sys`` speed is -1), asked as often as its network name."""
         super().__init__(info, history_points)
         self.sysroot = sysroot
         self.iface = info.id.removeprefix("net-")
         self.connection_name = connection_name
+        self.link_rate = link_rate
+        self._rate: Optional[float] = None
         self._name: Optional[str] = None
         self._samples = 0
         self._prev: Optional[tuple[float, int, int]] = None
@@ -144,8 +151,11 @@ class NetworkMonitor(Monitor):
         tx = self.sysroot.read_int(f"{base}/tx_bytes")
         if rx is None or tx is None:
             raise OSError(f"{self.iface}: no statistics")
-        if self.connection_name and self._samples % self.NAME_REFRESH_EVERY == 0:
-            self._name = self.connection_name(self.iface)
+        if self._samples % self.NAME_REFRESH_EVERY == 0:
+            if self.connection_name:
+                self._name = self.connection_name(self.iface)
+            if self.link_rate and net_type(self.sysroot, self.iface) == NetType.WIFI:
+                self._rate = self.link_rate(self.iface)
         self._samples += 1
         prev, self._prev = self._prev, (now, rx, tx)
         if prev is None or now <= prev[0]:
@@ -158,5 +168,5 @@ class NetworkMonitor(Monitor):
             time=now, usage=None,
             detail_text=f"↓ {format_rate(rx_bps)} · ↑ {format_rate(tx_bps)}",
             rx_bps=rx_bps, tx_bps=tx_bps, total_rx=rx, total_tx=tx,
-            link_speed_mbps=speed if speed and speed > 0 else None,
+            link_speed_mbps=speed if speed and speed > 0 else self._rate,
             network_name=self._name)

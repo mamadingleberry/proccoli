@@ -414,6 +414,23 @@ class SidebarPreferencesTest(unittest.TestCase):
         self.settings.set("sidebar-style", "full")            # from the main menu
         self.assertEqual(row.get_selected(), 0)
 
+    def test_style_lists_every_mode_the_main_menu_has(self):
+        from proccoli.ui.sidebar_style import MODE_LABELS, menu_modes
+        row = self.dialog.rows["sidebar-style"]
+        model = row.get_model()
+        self.assertEqual([model.get_string(i) for i in range(model.get_n_items())],
+                         [MODE_LABELS[m] for m in menu_modes()])
+        self.assertEqual(model.get_n_items(), 3)              # Full, Icons Only, Hidden
+
+    def test_hidden_keeps_the_style_and_follows_f9(self):
+        row = self.dialog.rows["sidebar-style"]
+        row.set_selected(1)                                   # Icons Only
+        row.set_selected(2)                                   # Hidden
+        self.assertFalse(self.settings.get("sidebar-shown"))
+        self.assertEqual(self.settings.get("sidebar-style"), "icons")     # kept for later
+        self.settings.set("sidebar-shown", True)              # F9 brings it back
+        self.assertEqual(row.get_selected(), 1)               # as Icons Only
+
     def test_parts_switches_reach_the_sidebar_and_back(self):
         from proccoli.ui.sidebar_fields import Field
         sub = self.dialog.open_entry("sda")
@@ -614,6 +631,59 @@ class AboutTest(unittest.TestCase):
         self.assertEqual(app.get_accels_for_action("app.quit"), ["<Control>q"])
 
 
+class StartErrorTextTest(unittest.TestCase):
+    """What the start-up error window says."""
+
+    def test_a_missing_settings_key_means_reinstall_both(self):
+        from proccoli.ui.start_error import explain
+        exc = KeyError("unknown settings key 'sidebar-collapsed-meters'")
+        text = explain(exc, "/home/u/.local/state/proccoli/proccoli-gui.log")
+        self.assertIn("Reinstalling", text.title)
+        self.assertIn("sidebar-collapsed-meters", text.body)
+        self.assertIn("--reinstall ./dist/proccoli_*.deb ./dist/proccoli-gui_*.deb", text.body)
+        self.assertIn("proccoli-gui.log", text.body)
+
+    def test_anything_else_points_at_the_log(self):
+        from proccoli.ui.start_error import explain
+        text = explain(RuntimeError("boom"))
+        self.assertIn("Couldn't Start", text.title)
+        self.assertIn("RuntimeError: boom", text.body)
+        self.assertIn("the log", text.body)
+
+
+@unittest.skipUnless(HAVE_DISPLAY, "no display")
+class StartErrorWindowTest(unittest.TestCase):
+    """A window that fails to build never leaves a process with nothing on
+    screen."""
+
+    def test_a_failed_window_is_replaced_by_the_error_window(self):
+        from proccoli.app import Application
+        from proccoli.ui.start_error import StartErrorWindow
+        import tempfile
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        app = Application(argparse.Namespace(demo=True, debug=False),
+                          context_factory=lambda s, d: make_context(
+                              self, demo=True, settings=Settings.for_tests()),
+                          log_file=os.path.join(tmp.name, "l.log"))
+        app.set_flags(app.get_flags() | Gio.ApplicationFlags.NON_UNIQUE)
+        app.register(None)
+
+        def broken(a, ctx):
+            # as the real one did: registered with the app, then failing
+            Adw.ApplicationWindow(application=a)
+            raise KeyError("unknown settings key 'sidebar-collapsed-meters'")
+        app.window_factory = broken
+        with self.assertLogs("proccoli.app", "ERROR"):
+            app.activate()
+        windows = app.get_windows()
+        self.addCleanup(lambda: [w.destroy() for w in app.get_windows()])
+        self.assertEqual([type(w) for w in windows], [StartErrorWindow])
+        self.assertIn("sidebar-collapsed-meters", windows[0].body.get_label())
+        app.activate()                                     # launched again: the same
+        self.assertEqual([type(w) for w in app.get_windows()], [StartErrorWindow])
+
+
 @unittest.skipUnless(HAVE_DISPLAY, "no display")
 class OneDialogEachTest(unittest.TestCase):
     """Pressing F2 (or F1, or About) again never stacks another dialog:
@@ -658,6 +728,20 @@ class OneDialogEachTest(unittest.TestCase):
         self.assertEqual(self.handlers(), before)             # every handler let go
         self.app.activate_action("preferences", None)
         self.assertIsNot(self.app._open_dialogs["preferences"], first)
+
+    def test_a_closed_preferences_dialog_is_freed(self):
+        """Its rows, factories and swatches gave GTK callbacks that refer
+        back to it; GTK keeps those where Python's collector can't see
+        them, so a closed dialog stayed alive (about 9 MiB an open)."""
+        import gc
+        import weakref
+        dialog = PreferencesDialog(self.settings, sidebar=None)
+        dialog.emit("closed")
+        ref = weakref.ref(dialog)
+        del dialog
+        for _ in range(3):
+            gc.collect()
+        self.assertIsNone(ref())
 
     def test_shortcuts_and_about_are_one_each_too(self):
         for name in ("shortcuts", "about"):

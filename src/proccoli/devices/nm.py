@@ -60,3 +60,13 @@ class NetworkManagerClient:
             return None
         name = self._property(active, f"{NM}.Connection.Active", "Id")
         return name or None
+
+    def wifi_bitrate_mbps(self, interface: str) -> Optional[float]:
+        """A Wi-Fi interface's current bitrate (NetworkManager's ``Bitrate``,
+        kbit/s) in Mb/s, or None (not Wi-Fi, not connected, no NetworkManager)."""
+        reply = self._call(NM_PATH, NM, "GetDeviceByIpIface",
+                           GLib.Variant("(s)", (interface,)), "(o)")
+        if not reply:
+            return None
+        kbits = self._property(reply[0], f"{NM}.Device.Wireless", "Bitrate")
+        return kbits / 1000 if isinstance(kbits, int) and kbits > 0 else None

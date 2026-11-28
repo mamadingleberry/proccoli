@@ -198,6 +198,18 @@
       <default>[]</default>
       <summary>Sidebar entries shown with only their icon and name</summary>
     </key>
+    <key name="sidebar-collapsed-meters" type="b">
+      <default>true</default>
+      <summary>A collapsed sidebar group shows a bar per device</summary>
+    </key>
+    <key name="sidebar-group-bar-names-hidden" type="as">
+      <default>[]</default>
+      <summary>Sidebar groups whose device bars show no names above them</summary>
+    </key>
+    <key name="sidebar-group-bars-hidden" type="as">
+      <default>[]</default>
+      <summary>Sidebar groups whose collapsed row shows no device bars</summary>
+    </key>
     <key name="sidebar-collapsed-groups" type="as">
       <default>[]</default>
       <summary>Sidebar groups (GPUs, Drives, Network, Batteries) with their devices hidden</summary>

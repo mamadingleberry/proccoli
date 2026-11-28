@@ -20,6 +20,8 @@ from gi.repository import GObject, Gtk, Pango
 from .sidebar_fields import (GRAPH_TYPES_SETTING, Field, graph_type_for, hidden,
                              set_graph_type, visible)
 from .sidebar_style import compact_tooltip
+from ..core.units import format_axis_label
+from .theme import ENTRY_CSS_COUNT
 from .chart_settings import ChartKind, ChartSettings
 from .page import ResourcePage, SidebarSummary
 from .widgets.meter import Meter, MeterType
@@ -91,6 +93,12 @@ class StackSidebarItem(Gtk.ListBoxRow):
                           margin_start=ICON_SIZE + ICON_SPACING)
         details.append(self.detail_label)
         details.append(self.usage_label)
+        # A collapsed group: a slim bar per hidden device, in its color.
+        self.member_bars = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3,
+                                   visible=False)
+        self.show_member_bars = False
+        self.show_member_names = True
+        details.append(self.member_bars)
         self.details = details
         box.append(details)
         self.set_child(box)
@@ -187,11 +195,56 @@ class StackSidebarItem(Gtk.ListBoxRow):
     def _indent(self) -> None:
         self.get_child().set_margin_start(NEST_INDENT if self.nested and not self.compact else 0)
 
+    def set_member_bars(self, on: bool, names: bool = True) -> None:
+        """Show each device's bar while this group is collapsed, with
+        (``names``) the device's name above it."""
+        self.show_member_bars = on
+        self.show_member_names = names
+        self._update_member_bars()
+
+    def _update_member_bars(self) -> None:
+        wanted = (self.page.is_group and not self.expanded and self.show_member_bars
+                  and not self.compact)
+        meters = self.page.member_meters() if wanted else []
+        rows = []                         # (name label, bar) per device
+        child = self.member_bars.get_first_child()
+        while child is not None:
+            rows.append(child)
+            child = child.get_next_sibling()
+        while len(rows) > len(meters):
+            self.member_bars.remove(rows.pop())
+        while len(rows) < len(meters):
+            row = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+            name = Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END)
+            name.add_css_class("caption")
+            name.add_css_class("dim-label")
+            bar = Gtk.ProgressBar()
+            bar.add_css_class("slim")
+            row.append(name)
+            row.append(bar)
+            self.member_bars.append(row)
+            rows.append(row)
+        for row, (page_id, fraction, color, text, title) in zip(rows, meters):
+            name, bar = row.get_first_child(), row.get_last_child()
+            name.set_label(title)
+            name.set_visible(self.show_member_names)
+            bar.set_fraction(fraction)
+            bar.set_tooltip_text(text)
+            bar.update_property([Gtk.AccessibleProperty.LABEL], [text])
+            css = f"entry-color-{color % ENTRY_CSS_COUNT}" if color is not None else None
+            for cls in [c for c in bar.get_css_classes() if c.startswith("entry-color-")]:
+                if cls != css:
+                    bar.remove_css_class(cls)
+            if css:
+                bar.add_css_class(css)
+        self.member_bars.set_visible(bool(meters))
+
     def set_expanded(self, expanded: bool) -> None:
         """A group's arrow: down while its devices show, right while hidden."""
         self.expanded = expanded
         self.expander.set_icon_name("pan-down-symbolic" if expanded else "pan-end-symbolic")
         self.expander.set_tooltip_text("Hide Devices" if expanded else "Show Devices")
+        self._update_member_bars()
 
     def set_style(self, show_details: bool, show_description: bool,
                   meter_type: str) -> None:
@@ -206,6 +259,8 @@ class StackSidebarItem(Gtk.ListBoxRow):
         summary: Optional[SidebarSummary] = self.page.sidebar_summary()
         if self.detail_label.get_label() != self.page.description:
             self.detail_label.set_label(self.page.description)   # a group's count changes
+        if self.page.is_group:
+            self._update_member_bars()
         self.label.set_visible(self.shows(Field.NAME))
         self.detail_label.set_visible(self.shows(Field.DESCRIPTION)
                                       and bool(self.page.description))
@@ -220,7 +275,8 @@ class StackSidebarItem(Gtk.ListBoxRow):
         if wants_meter or self._meter is not None:
             self.meter.set_visible(wants_meter)
         self.details.set_visible(self.detail_label.get_visible()
-                                 or self.usage_label.get_visible() or wants_meter)
+                                 or self.usage_label.get_visible() or wants_meter
+                                 or self.member_bars.get_visible())
         text = summary.text() if has_summary else None
         tooltip = (compact_tooltip(self.page.title, self.page.description, text)
                    if self.compact else None)
@@ -238,6 +294,11 @@ class StackSidebarItem(Gtk.ListBoxRow):
             meter.set_series(summary.series)
         if meter.graph.max_value != summary.max_value:
             meter.graph.set_max(summary.max_value)
+        if summary.max_unit and meter.graph.axis_format is None and self.charts is not None:
+            charts, unit = self.charts, summary.max_unit
+            # its scale's ends, in the user's units (bits when chosen)
+            meter.graph.set_axis_format(lambda v: format_axis_label(
+                v, unit, charts.base, charts.network_bits, charts.temperature))
         meter.refresh()
 
 
@@ -278,7 +339,8 @@ class StackSidebar(Gtk.ScrolledWindow, SidebarArrangement, SidebarRowMenu):
         self.charts = ChartSettings(settings) if settings is not None else None
         if settings is not None:
             for key in ("sidebar-details", "sidebar-description", "sidebar-meter-type",
-                        GRAPH_TYPES_SETTING):
+                        GRAPH_TYPES_SETTING, "sidebar-collapsed-meters",
+                        "sidebar-group-bars-hidden", "sidebar-group-bar-names-hidden"):
                 settings.connect_changed(key, lambda *_: self._apply_style())
             settings.connect_changed("sidebar-order", lambda *_: self._rearrange())
             settings.connect_changed("sidebar-minimized", lambda *_: self._apply_minimized())
@@ -341,6 +403,42 @@ class StackSidebar(Gtk.ScrolledWindow, SidebarArrangement, SidebarRowMenu):
         if self.settings is not None:
             self.settings.set("sidebar-graph-types",
                               set_graph_type(self.graph_type_overrides(), page_id, choice))
+
+    # -- a collapsed group's device bars ------------------------------------------------
+
+    def group_bars_shown(self, group_id: str) -> bool:
+        """Whether ``group_id`` shows a bar per device while collapsed: the
+        option for every group, and this group's own choice."""
+        if self.settings is None:
+            return True
+        return bool(self.settings.get("sidebar-collapsed-meters")) and \
+            group_id not in self.settings.get("sidebar-group-bars-hidden")
+
+    def set_group_bars(self, group_id: str, shown: bool) -> None:
+        """This group's own choice (the option for every group stays)."""
+        if self.settings is None:
+            return
+        hidden = [g for g in self.settings.get("sidebar-group-bars-hidden") if g != group_id]
+        if not shown:
+            hidden.append(group_id)
+        self.settings.set("sidebar-group-bars-hidden", sorted(hidden))
+        if shown and not self.settings.get("sidebar-collapsed-meters"):
+            self.settings.set("sidebar-collapsed-meters", True)   # asked for: show it
+
+    def group_bar_names_shown(self, group_id: str) -> bool:
+        """Whether ``group_id``'s device bars have each device's name above."""
+        if self.settings is None:
+            return True
+        return group_id not in self.settings.get("sidebar-group-bar-names-hidden")
+
+    def set_group_bar_names(self, group_id: str, shown: bool) -> None:
+        if self.settings is None:
+            return
+        hidden = [g for g in self.settings.get("sidebar-group-bar-names-hidden")
+                  if g != group_id]
+        if not shown:
+            hidden.append(group_id)
+        self.settings.set("sidebar-group-bar-names-hidden", sorted(hidden))
 
     def group_of(self) -> dict[str, str]:
         """``{device page ID: its group's page ID}`` for devices whose group
@@ -446,6 +544,9 @@ class StackSidebar(Gtk.ScrolledWindow, SidebarArrangement, SidebarRowMenu):
                        self.settings.get("sidebar-description"),
                        graph_type_for(item.page_id, self.graph_type_overrides(),
                                       self.settings.get("sidebar-meter-type")))
+        if item.page.is_group:
+            item.set_member_bars(self.group_bars_shown(item.page_id),
+                                 self.group_bar_names_shown(item.page_id))
 
     def _apply_style(self) -> None:
         for item in self.items.values():

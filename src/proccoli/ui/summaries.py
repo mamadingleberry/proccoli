@@ -9,6 +9,7 @@ from __future__ import annotations
 from typing import Optional
 
 from ..core.units import Base, TemperatureUnit, device_facts, format_rate
+from .axes import network_top
 from ..devices.base import DeviceKind
 from .page import SidebarSummary
 
@@ -17,6 +18,12 @@ def sort_name_for(monitor) -> str:
     """Where a device sorts within its sidebar group (``Monitor.sort_name()``:
     a local monitor knows it, a remote one was told by the collector)."""
     return monitor.sort_name()
+
+
+def series_peak(series) -> float:
+    """The highest value any of ``series`` holds (0 when they're empty)."""
+    return max((v for s in series if s is not None for v in s.values if v is not None),
+               default=0.0)
 
 
 def summary_for(monitor, settings) -> Optional[SidebarSummary]:
@@ -29,11 +36,14 @@ def summary_for(monitor, settings) -> Optional[SidebarSummary]:
     if kind == DeviceKind.NETWORK:
         series = [history.series("rx"), history.series("tx")]      # receive, send
         if snap is None:
-            return SidebarSummary(series=series, max_value=None)
+            return SidebarSummary(series=series, max_value=network_top(None, 0.0))
         bits = settings.get("network-bits")
+        # receive and send share one top: the link speed, or a step above
+        # the busiest moment shown
+        top = network_top(snap.link_speed_mbps, series_peak(series))
         return SidebarSummary(None, f"↓ {format_rate(snap.rx_bps, base, bits)}",
                               f"↑ {format_rate(snap.tx_bps, base, bits)}",
-                              series, max_value=None)
+                              series, max_value=top, max_unit="B/s")
     series = [history.series("usage")]
     if snap is None:
         return SidebarSummary(series=series)

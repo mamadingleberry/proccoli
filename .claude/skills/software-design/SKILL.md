@@ -182,15 +182,26 @@ The two sides link to each other on their first lines.
 | `*Open.*` → `*🚧 In progress.*` → `*✅ Built; in Unreleased.*` → `*✅ Built; in vX.Y.Z.*` | `*Open.*` → `*Fixed; in Unreleased.*` → `*Fixed in vX.Y.Z.*` |
 
 **How the indexes change** (`docs/PLAN.md` and `docs/DESIGN.md` hold one
-line per file and no detail):
+line or row per file and no detail):
 
 | Event | `docs/PLAN.md` | `docs/DESIGN.md` | Release files |
 |---|---|---|---|
-| New feature | a line under *Features* | a line under *Features' design notes* | — |
-| New bug | a line under *Open bugs* | a line under *Bugs' design notes*, marked *(open)* | — |
-| Needs the user's input | — | a bullet under *Features* (or *Bugs*) *that Require Human Input*; once settled it becomes a file and an index line, and the bullet goes | — |
-| Feature built | its line moves to the *Built* line | unchanged | added to `unreleased.md` |
-| Bug fixed | its line moves to the *Fixed* line | *(open)* → *(fixed)* | added to `unreleased.md` |
+| New feature | a line under *Features* | a row in the *Features' design notes* table (N/A, N/A, –) | — |
+| New bug | a line under *Open bugs* | a row in the *Bugs' design notes* table (N/A, N/A, –) | — |
+| Needs the user's input | — | a bullet under *Features* (or *Bugs*) *that Require Human Input*; once settled it becomes a file and an index row, and the bullet goes | — |
+| Feature built | its line moves to the *Built* line | its row: *Time Spent*, *Tokens Spent* from its *Cost*, *Status* ✅ | added to `unreleased.md` |
+| Bug fixed | its line moves to the *Fixed* line | its row: *Time Spent*, *Tokens Spent* from its *Cost*, *Status* ✅ | added to `unreleased.md` |
+
+**`docs/DESIGN.md`'s feature and bug tables** have these columns, in this
+order:
+
+| Feature No. (or Bug No.) | Description | Time Spent | Tokens Spent | Status |
+|---|---|---|---|---|
+| the number | the title, linked to its design note | minutes, from its *Cost* | its own output and new input tokens, with the cached re-reads in brackets: `39.3k (+14.7M cached)` | ✅ built or fixed, – otherwise |
+
+*Time* and *Tokens Spent* are N/A until it's built or fixed, and "not
+measured" for work finished before costs were tracked. Several *Cost*
+lines (work in stages) are added up.
 | Release cut | a line under *Releases* | — | `unreleased.md` becomes `vX.Y.Z.md`; statuses say *in vX.Y.Z* |
 
 Numbers are never reused; the next one is one more than the highest of
@@ -211,6 +222,22 @@ without the index (`docs/plan/features/feature-19-*.md`).
 - Keep idle cost near zero; batch writes (one transaction per few
   seconds, not per reading).
 
+## Time and tokens spent
+
+For every feature or bug implemented, measure what it cost:
+
+1. Before starting it, note the UTC time: `date -u +%Y-%m-%dT%H:%M:%SZ`.
+2. When it's done (tests pass, docs written), run
+   `python3 .claude/skills/software-project/scripts/usage.py --since <that time>`.
+3. Put its line (minutes, model calls, output tokens, new and cached
+   input tokens) in the response's summary and in the plan file as
+   *Cost:*. Work done together is measured together, and said so.
+4. Fill its row in `docs/DESIGN.md`'s table (*Time Spent*, *Tokens
+   Spent*, *Status* ✅; see *Tracking work*).
+
+Cached input is the conversation re-read on every call; it grows with a
+session's length, which is why long sessions cost more per change.
+
 ## The end of every response
 
 **Every** response ends with these three parts, whatever it was: a code
@@ -224,6 +251,9 @@ What changed or was fixed, or what was answered; the paths of the docs
 written or updated (or "no docs changed"); and which standing design
 sections (goals, technology, architecture, runtime, open decisions) were
 updated, or "none needed".
+**Time and tokens**, one line per feature or bug implemented: from the
+script in `software-project` (*Time and tokens*). Also record the line in
+the feature's or bug's plan file (*Cost:*).
 
 **2. Test report**
 The commands run and their results (ran, passed, failed, skipped); say

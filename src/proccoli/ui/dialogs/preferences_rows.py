@@ -58,13 +58,28 @@ class RowBuilders:
         page.add(group)
         return group
 
+    def _draws(self, area, draw, *data) -> None:
+        """``area.set_draw_func(draw, *data)``, remembered so ``_let_go``
+        can take it back: a drawing function refers to the dialog, and
+        GTK keeps it where Python's collector can't see it."""
+        area.set_draw_func(draw, *data)
+        self.__dict__.setdefault("_drawing_areas", []).append(area)
+
+    def _let_go(self) -> None:
+        """On ``closed``: every callback the dialog gave GTK (handlers,
+        drawing functions) is taken back, so nothing keeps the closed
+        dialog alive."""
+        self.connections.disconnect_all()
+        for area in self.__dict__.pop("_drawing_areas", []):
+            area.set_draw_func(None)
+
     def _watch(self, key: str, callback) -> None:
         self.connections.watch(self.settings, key, callback)
 
     def _switch(self, group, key: str, title: str, subtitle: str = "") -> Adw.SwitchRow:
         row = Adw.SwitchRow(title=title, subtitle=subtitle,
                             active=self.settings.get(key))
-        row.connect("notify::active", lambda r, _p: self._set(key, r.get_active()))
+        self.connections.connect(row, "notify::active", lambda r, _p: self._set(key, r.get_active()))
         self._watch(key, lambda _k, v: row.get_active() != v and row.set_active(v))
         self._add(group, row)
         self.rows[key] = row
@@ -76,7 +91,7 @@ class RowBuilders:
                            model=Gtk.StringList.new([label for _, label in choices]))
         current = self.settings.get(key)
         row.set_selected(nicks.index(current) if current in nicks else 0)
-        row.connect("notify::selected", lambda r, _p: self._set(key, nicks[r.get_selected()]))
+        self.connections.connect(row, "notify::selected", lambda r, _p: self._set(key, nicks[r.get_selected()]))
         self._watch(key, lambda _k, v: v in nicks and row.get_selected() != nicks.index(v)
                     and row.set_selected(nicks.index(v)))
         self._add(group, row)
@@ -87,7 +102,7 @@ class RowBuilders:
         row = Adw.SpinRow.new_with_range(low, high, 10)
         row.set_title(title)
         row.set_value(self.settings.get(key))
-        row.connect("notify::value", lambda r, _p: self._set(key, int(r.get_value())))
+        self.connections.connect(row, "notify::value", lambda r, _p: self._set(key, int(r.get_value())))
         self._watch(key, lambda _k, v: int(row.get_value()) != v and row.set_value(v))
         self._add(group, row)
         self.rows[key] = row

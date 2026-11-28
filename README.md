@@ -44,12 +44,13 @@ Ubuntu, and adds detailed statistics for Intel, AMD and NVIDIA graphics.
 
 ## Install
 
-From the project folder:
+From the project folder, at the release you want:
 
 ```sh
 sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-4.0 gir1.2-adw-1
+git checkout v0.7.0
 packaging/build-deb.sh
-sudo apt install ./dist/proccoli_0.6.0_all.deb ./dist/proccoli-gui_0.6.0_all.deb
+sudo apt install ./dist/proccoli_0.7.0_all.deb ./dist/proccoli-gui_0.7.0_all.deb
 ```
 
 Proccoli then appears in your app grid. To try it without installing, run

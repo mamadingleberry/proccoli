@@ -2,7 +2,7 @@
 
 Design note: [design/features/feature-38-cheaper-test-runs.md](../../design/features/feature-38-cheaper-test-runs.md)
 
-*✅ Built; in Unreleased* (options A and C, chosen by the user). Asked: refactor tests or run them on a local Jenkins (or
+*✅ Built; in v0.7.0* (options A and C, chosen by the user). Asked: refactor tests or run them on a local Jenkins (or
 similar) so test results cost the agent fewer tokens.
 
 **Measured (2026-11-28):**

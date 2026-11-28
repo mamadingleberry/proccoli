@@ -184,14 +184,16 @@ def standard_discoverers(system: System, pci: pciids.PciIds,
     from .gpu.controller import GpuDiscoverer
     from .gpu.registry import standard_registry
 
+    link_rate = None                 # a Wi-Fi interface's bitrate, from NetworkManager
     if connection_name is _DEFAULT:
         from .devices.nm import NetworkManagerClient
-        connection_name = NetworkManagerClient().connection_name
+        client = NetworkManagerClient()
+        connection_name, link_rate = client.connection_name, client.wifi_bitrate_mbps
     return [
         CpuDiscoverer(system.machine()),
         MemoryDiscoverer(),
         GpuDiscoverer(gpu_registry or standard_registry(), pci, system, helper),
         DriveDiscoverer(),
-        NetworkDiscoverer(pci, connection_name),
+        NetworkDiscoverer(pci, connection_name, link_rate),
         BatteryDiscoverer(),
     ]

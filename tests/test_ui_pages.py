@@ -75,7 +75,10 @@ class LaptopPagesTest(unittest.TestCase):
                 self.assertTrue(series.values, page_id)              # filled by the ticks
         net = self.pages["net-eno1"].sidebar_summary()
         self.assertEqual([s.name for s in net.series], ["rx", "tx"])  # receive and send
-        self.assertIsNone(net.max_value)                              # auto-scaled
+        # topped at the link speed (here none is known: the smallest step
+        # above the traffic), not auto-scaled
+        self.assertGreater(net.max_value, 0)
+        self.assertEqual(net.max_unit, "B/s")
         self.assertEqual(self.pages["cpu"].sidebar_summary().max_value, 100.0)
 
     def test_cpu_page(self):
@@ -145,7 +148,9 @@ class LaptopPagesTest(unittest.TestCase):
         self.assertEqual(wifi.receiving.pane.info_label.get_label(), "0 bit/s")
         summary = wifi.sidebar_summary()
         self.assertIsNone(summary.usage)
-        self.assertIsNone(summary.max_value)
+        self.assertGreater(summary.max_value, 0)                     # a fixed top
+        self.assertEqual(wifi.receiving.graph.max_value, summary.max_value)
+        self.assertEqual(wifi.sending.graph.max_value, summary.max_value)   # shared
 
     def test_sort_order(self):
         pages = sorted(self.pages.values(), key=lambda p: p.sort_key())

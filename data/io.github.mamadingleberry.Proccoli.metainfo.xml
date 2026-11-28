@@ -54,6 +54,18 @@
     <control>keyboard</control>
   </supports>
   <releases>
+    <release version="0.7.0" date="2026-11-28">
+      <description>
+        <p>Steadier network graphs, more from collapsed sidebar groups, and fixes for dialogs and installs.</p>
+        <ul>
+          <li>Network graphs are scaled to the connection's speed (Wi-Fi: its current rate)</li>
+          <li>Preferences offers every sidebar mode the main menu has</li>
+          <li>A collapsed sidebar group shows a bar and the name of each device</li>
+          <li>Preferences, Keyboard Shortcuts and About open once, and closing Preferences gives its memory back</li>
+          <li>A mismatched install says what's wrong instead of starting with no window</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.6.0" date="2026-11-28">
       <description>
         <p>Sidebar groups, a graph type per entry, and a steadier window.</p>

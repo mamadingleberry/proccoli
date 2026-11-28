@@ -2,7 +2,7 @@
 
 Design note: [design/bugs/bug-23-preferences-and-other-dialogs-stack.md](../../design/bugs/bug-23-preferences-and-other-dialogs-stack.md)
 
-*Fixed; in Unreleased.*
+*Fixed in v0.7.0.*
 
 **Seen:** "you can also use the keyboard shortcuts to open an unlimited
 amount of preferences dialog windows... no bueno".
