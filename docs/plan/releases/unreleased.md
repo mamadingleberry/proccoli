@@ -1,8 +1,6 @@
 # Unreleased
 
-*Not released yet.* Work done since v0.7.0; it becomes the next release.
-
-Nothing yet.
+*Not released yet.* Work done since v0.8.0; it becomes the next release.
 
 ## Features
 

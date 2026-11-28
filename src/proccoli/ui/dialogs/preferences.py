@@ -305,7 +305,10 @@ class PreferencesDialog(Adw.PreferencesDialog, RowBuilders, AppearanceRows, Hist
             self._add(group, row)
 
     def open_entry(self, page_id: str) -> "EntryPage":
-        """Show (push) the sub-page of one sidebar entry."""
+        """Show (push) the sub-page of one sidebar entry. Only one shows at
+        a time, so any page opened before it has been left: it's let go,
+        or its settings handlers would keep it (and its rows) alive."""
+        self._let_go_of_entry_pages()
         sub = EntryPage(self.sidebar, page_id, self.settings)
         self.entry_pages[page_id] = sub
         self.push_subpage(sub)
@@ -323,12 +326,16 @@ class PreferencesDialog(Adw.PreferencesDialog, RowBuilders, AppearanceRows, Hist
         self._let_go()
         editor = getattr(self, "range_editor", None)
         if editor is not None:
-            editor.on_change = None
+            editor.release()
         if self._closed_handler:                  # this handler, too, refers to us
             self.disconnect(self._closed_handler)
             self._closed_handler = 0
+        self._let_go_of_entry_pages()
+
+    def _let_go_of_entry_pages(self) -> None:
         for sub in self.entry_pages.values():
             sub.shutdown()
+        self.entry_pages.clear()
 
 
 class EntryPage(Adw.NavigationPage):

@@ -460,6 +460,48 @@ class SidebarPreferencesTest(unittest.TestCase):
         self.sidebar.set_field_shown("sdb", Field.CHART, False)
         self.assertTrue(sub.switches[Field.CHART].get_active())   # no longer followed
 
+    def test_opening_an_entry_again_lets_the_last_page_go(self):
+        """Each visit builds a new page; the one before it, gone from
+        the screen, kept following the settings for as long as the app
+        ran (8 handlers and its rows a visit)."""
+        import gc
+        import weakref
+        from proccoli.ui.sidebar_fields import Field
+        handlers = len(self.settings._store.handlers)
+        first = self.dialog.open_entry("sda")
+        self.dialog.pop_subpage()                                        # back
+        with_one = len(self.settings._store.handlers)
+        self.assertGreater(with_one, handlers)
+        ref = weakref.ref(first)
+        del first
+        for page_id in ("sdb", "sda", "cpu", "sda"):
+            self.dialog.open_entry(page_id)
+            self.dialog.pop_subpage()
+        self.dialog.open_entry("sda")
+        self.assertEqual(len(self.settings._store.handlers), with_one)   # only the last
+        self.assertEqual(list(self.dialog.entry_pages), ["sda"])
+        for _ in range(3):
+            gc.collect()
+        self.assertIsNone(ref())
+        self.sidebar.set_field_shown("sda", Field.CHART, False)          # the shown one follows
+        self.assertFalse(self.dialog.entry_pages["sda"].switches[Field.CHART].get_active())
+
+    def test_a_closed_dialog_with_entry_pages_is_freed(self):
+        import gc
+        import weakref
+        handlers = len(self.settings._store.handlers)
+        dialog = PreferencesDialog(self.settings, sidebar=self.sidebar)
+        refs = [weakref.ref(dialog)]
+        for page_id in ("cpu", "sda", "sdb", "sda"):
+            refs.append(weakref.ref(dialog.open_entry(page_id)))
+            dialog.pop_subpage()
+        dialog.emit("closed")
+        del dialog
+        for _ in range(3):
+            gc.collect()
+        self.assertEqual([r() for r in refs], [None] * len(refs))
+        self.assertEqual(len(self.settings._store.handlers), handlers)
+
 
 @unittest.skipUnless(HAVE_DISPLAY, "no display")
 class LaunchAuthTest(unittest.TestCase):
@@ -737,11 +779,22 @@ class OneDialogEachTest(unittest.TestCase):
         import weakref
         dialog = PreferencesDialog(self.settings, sidebar=None)
         dialog.emit("closed")
-        ref = weakref.ref(dialog)
+        refs = [weakref.ref(dialog), weakref.ref(dialog.range_editor)]
         del dialog
         for _ in range(3):
             gc.collect()
-        self.assertIsNone(ref())
+        self.assertEqual([r() for r in refs], [None, None])   # the custom range editor too
+
+    def test_about_is_built_once_and_shown_again(self):
+        """libadwaita keeps about 2 MiB of every About dialog it builds,
+        even once the dialog itself is freed; one shown again costs
+        nothing more."""
+        self.app.activate_action("about", None)
+        first = self.app._open_dialogs["about"]
+        first.emit("closed")                                  # as libadwaita does on close
+        self.assertNotIn("about", self.app._open_dialogs)
+        self.app.activate_action("about", None)
+        self.assertIs(self.app._open_dialogs["about"], first)
 
     def test_shortcuts_and_about_are_one_each_too(self):
         for name in ("shortcuts", "about"):

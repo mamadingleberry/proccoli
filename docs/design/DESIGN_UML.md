@@ -11,7 +11,7 @@ devices, [§7](07-the-gpu-carve-out.md) GPU, [§9](09-ui-layer.md) UI,
 package, a class shown here, or a link between them updates this file
 in the same change.
 
-## Deployment: two programs, two packages
+## Deployment: two programs, two packages, three clients of the recorder
 
 ```mermaid
 flowchart LR
@@ -25,11 +25,22 @@ flowchart LR
             RStore["HistoryStore (read-only)"] --> UI
             PM["ProcessMonitor"] --> UI
         end
+        subgraph Watch["proccoli --watch (package proccoli, a terminal)"]
+            WC["WatchClient"] --> WS["WatchState"] --> Term["render · Terminal (curses)"]
+            WPM["ProcessMonitor"] --> WS
+            LF["LogFollower"] --> WS
+            JF["JournalFollower"] --> WS
+        end
         Svc -- "Readings, DeviceAdded/Removed (signals)" --> RDM
         RDM -- "Devices(), Subscribe(), Flush()" --> Svc
+        Svc -- "Readings, DeviceAdded/Removed" --> WC
+        WC -- "Devices(), Subscribe()" --> Svc
     end
     Sys[("/proc, /sys,<br/>GPU tools")] --> Collector
     Sys --> PM
+    Sys --> WPM
+    Logs[("proccoli.log · proccoli-gui.log<br/>$XDG_STATE_HOME/proccoli")] --> LF
+    Journal[("systemd journal<br/>journalctl --follow")] -- "systemd's lines about proccoli.service" --> JF
     Store --> DB[("history.sqlite3<br/>$XDG_STATE_HOME/proccoli")]
     DB --> RStore
     UI -. "pkexec" .-> Helper["proccoli-helper (root)"]
@@ -37,7 +48,12 @@ flowchart LR
 
 The recorder reads every device; the window reads processes itself (they
 change too fast and are too many to send) and everything else from the
-recorder and the history.
+recorder and the history. `proccoli --watch` is the terminal's view of
+the same: the recorder's readings over D-Bus, the processes read itself
+(only while its Processes tab shows), the two log files, and systemd's
+own lines about the recorder's service from the journal; with
+`--plain` or into a pipe, a line per update instead
+([Feature 40](features/feature-40-a-terminal-watch-view.md)).
 
 ## Packages and layers
 
@@ -45,10 +61,11 @@ recorder and the history.
 flowchart TB
     subgraph gui["proccoli-gui"]
         app["app.py · ui/ · ui/pages · ui/widgets · ui/dialogs"]
-        procs["processes/"]
     end
     subgraph metrics["proccoli (no Gtk)"]
         rec["metrics.py · metrics_service.py"]
+        watch["watch/ (proccoli --watch)"]
+        procs["processes/"]
         ctx["context.py (composition roots)"]
         dev["devices/ · gpu/"]
         core["core/ (SysRoot, System, Settings, Ticker,<br/>HistoryDb, HistoryStore, Units)"]
@@ -56,6 +73,7 @@ flowchart TB
     end
     app --> ctx & dev & procs & core
     rec --> ctx --> dev --> core
+    rec --> watch --> procs
     procs --> core
 ```
 

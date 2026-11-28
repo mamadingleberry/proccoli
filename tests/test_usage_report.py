@@ -36,9 +36,35 @@ class UsageTest(unittest.TestCase):
     def test_the_report_line(self):
         text = usage.report({"input_tokens": 5, "cache_creation_input_tokens": 1000,
                              "cache_read_input_tokens": 250000, "output_tokens": 1500,
-                             "calls": 12, "minutes": 7.5})
+                             "calls": 12, "minutes": 7.5, "cost_usd": 0.12})
         self.assertEqual(text, "7.5 min; 12 model calls; 1,500 output tokens, "
-                               "1,005 new input tokens, 250,000 cached input tokens re-read")
+                               "1,005 new input tokens, 250,000 cached input tokens re-read; "
+                               "~$0.12 at API prices")
+
+    def test_a_call_is_priced_by_its_model(self):
+        u = {"input_tokens": 1_000_000, "output_tokens": 1_000_000}
+        self.assertAlmostEqual(usage.call_cost("claude-opus-5-5", u), 24.0)
+        self.assertAlmostEqual(usage.call_cost("claude-sonnet-5-5", u), 12.0)
+        self.assertAlmostEqual(usage.call_cost("claude-opus-5-5[1m]", u), 24.0)
+
+    def test_one_hour_cache_writes_cost_more(self):
+        five = {"cache_creation_input_tokens": 1_000_000}
+        hour = dict(five, cache_creation={"ephemeral_1h_input_tokens": 1_000_000})
+        self.assertAlmostEqual(usage.call_cost("claude-opus-5-5", five), 5.0)
+        self.assertAlmostEqual(usage.call_cost("claude-opus-5-5", hour), 8.0)
+        self.assertAlmostEqual(usage.call_cost("claude-opus-5-5",
+                                               {"cache_read_input_tokens": 1_000_000}), 0.2)
+
+    def test_an_unknown_model_uses_the_default_prices(self):
+        u = {"output_tokens": 1_000_000}
+        self.assertEqual(usage.call_cost("some-model", u), usage.call_cost(None, u))
+
+    def test_the_totals_carry_cost_and_models(self):
+        lines = [json.dumps({"timestamp": "2026-11-28T08:05:00Z", "message": {
+            "id": "a", "model": "claude-opus-5-5", "usage": {"output_tokens": 50_000}}})]
+        t = usage.usage(lines, usage.parse_time("2026-11-28T08:00:00Z"),
+                        usage.parse_time("2026-11-28T09:00:00Z"))
+        self.assertEqual((t["cost_usd"], t["models"]), (1.0, ["claude-opus-5-5"]))
 
     def test_the_transcript_folder_follows_the_working_folder(self):
         import tempfile

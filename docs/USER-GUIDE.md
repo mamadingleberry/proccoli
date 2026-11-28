@@ -69,7 +69,7 @@ From the project folder:
 
 ```sh
 packaging/build-deb.sh
-sudo apt install ./dist/proccoli_0.7.0_all.deb ./dist/proccoli-gui_0.7.0_all.deb
+sudo apt install ./dist/proccoli_0.8.0_all.deb ./dist/proccoli-gui_0.8.0_all.deb
 ```
 
 Proccoli then appears in your app grid; from a terminal, the window is
@@ -86,7 +86,7 @@ On a machine without a screen, install only `proccoli` (build the
 packages there, or build them elsewhere and copy the file over):
 
 ```sh
-sudo apt install ./dist/proccoli_0.7.0_all.deb
+sudo apt install ./dist/proccoli_0.8.0_all.deb
 proccoli --start-at-boot                 # optional: record from boot
 proccoli --status                        # is it recording?
 ```
@@ -98,14 +98,14 @@ later shows everything recorded so far.
 
 Build again and install both packages it names at the end. A build
 that isn't a tagged release gets a version of its own, such as
-`0.7.0+dev.20261129T0900.1a2b3c4`, so apt replaces both packages
+`0.8.0+dev.20261129T0900.1a2b3c4`, so apt replaces both packages
 without `--reinstall`:
 
 ```sh
 packaging/build-deb.sh
 # then the line it prints, for example:
-sudo apt install ./dist/proccoli_0.7.0+dev.20261129T0900.1a2b3c4_all.deb \
-     ./dist/proccoli-gui_0.7.0+dev.20261129T0900.1a2b3c4_all.deb
+sudo apt install ./dist/proccoli_0.8.0+dev.20261129T0900.1a2b3c4_all.deb \
+     ./dist/proccoli-gui_0.8.0+dev.20261129T0900.1a2b3c4_all.deb
 ```
 
 Always install both from the same build: the window won't start with an
@@ -220,7 +220,8 @@ and activity.
   of Proccoli; on *Processes* it's `proccoli`. *Recording* in
   Preferences says since when. From a terminal: `proccoli
   --status` says the same (and whether it records from boot), `proccoli
-  --watch` prints each reading as it's taken, and `proccoli
+  --watch` shows the readings, processes and logs in the terminal (see
+  [In a terminal](#in-a-terminal)), and `proccoli
   --start-at-boot` or `--no-start-at-boot` turns recording from boot on
   or off.
 - **Exporting statistics:** the logo → *Export Statistics…* (or
@@ -281,6 +282,44 @@ and activity.
   window as it can without any chart becoming taller than it is wide.
   When they'd get too small, the busiest apps and processes move
   below them, a scroll away.
+
+### In a terminal
+
+`proccoli --watch` shows Proccoli in the terminal, over SSH too and on a
+computer without a screen. It comes with the recorder, so it works
+where only `proccoli` is installed. It has three tabs:
+
+- **Overview:** each device with its readings, as the sidebar shows
+  them, and a bar: a thin line from 0 to the reading between two marks
+  (`│━━━━━━        │  37 %`). A network connection has its two speeds and no bar. If the
+  recorder isn't running, it says so and how to start it (`systemctl
+  --user start proccoli`), and fills in as soon as it starts.
+- **Processes:** every process with its processor and memory use, PID
+  and user (and GPU use, where the recorder reads it). You can sort it
+  and filter it by name; to end a process, use the window. It reads the
+  processes only while this tab is showing.
+- **Logs:** what the recorder and the window log
+  (`~/.local/state/proccoli/proccoli.log` and `proccoli-gui.log`), from
+  the moment `--watch` started. Each line says which program wrote it.
+  On systems with systemd, it also shows systemd's own lines about the
+  recorder, starting with its last 10: when it started, stopped or
+  failed, and how much memory it used. These explain a recorder that
+  went missing. Only the last 1000 lines are kept; `--log-lines N` keeps another
+  number (10 to 100 000).
+
+| Keys | Action |
+|---|---|
+| Tab / Shift+Tab, or 1, 2, 3 | Next or previous tab, or a tab by number |
+| ↑ ↓, Page Up / Page Down, Home / End | Scroll |
+| s / S | Processes: sort by the next column / reverse the order |
+| / then Enter | Processes: filter by name (Esc clears it) |
+| f | Logs: pause or follow new lines (scrolling up pauses; End follows) |
+| q or Ctrl+C | Quit |
+
+When the output goes to a pipe or a file, or with `--plain`, it prints a
+line per update instead, the way older versions did. It uses no colors,
+so it looks the same in any terminal, and it's light enough for a small
+computer such as a Raspberry Pi: about 30 MB of memory.
 
 ### Keyboard shortcuts
 

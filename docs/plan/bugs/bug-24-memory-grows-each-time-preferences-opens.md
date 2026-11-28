@@ -2,7 +2,7 @@
 
 Design note: [design/bugs/bug-24-memory-grows-each-time-preferences-opens.md](../../design/bugs/bug-24-memory-grows-each-time-preferences-opens.md)
 
-*Fixed in v0.7.0*, to confirm with one more run of `tests/ui/dialog_memory.py` on a real display.
+*Fixed in v0.7.0*; confirmed on a real display (30 opens: no dialog or handler left). What it missed, the dialog's parts, is [Bug 26](bug-26-about-1-mb-still-leaks-when-preferences-opens.md).
 
 **Seen:** "There still appears to be a memory leak with some of the
 Preferences menus" (Requires Human Input), then "it appears to leak

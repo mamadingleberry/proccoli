@@ -135,6 +135,21 @@ class GraphToolbarTest(unittest.TestCase):
         dialog.emit("response", "cancel")
         self.assertEqual(self.settings.get("graph-time-range-custom"), 30 * 86400)
 
+    def test_an_answered_custom_range_dialog_is_freed(self):
+        """The dialog and its editor handed GTK callbacks that refer
+        back to them, which kept every answered dialog alive."""
+        import gc
+        import weakref
+        bar = self.make()
+        for response in ("set", "cancel"):
+            dialog = bar.edit_custom_range()
+            refs = [weakref.ref(dialog), weakref.ref(dialog.editor)]
+            dialog.emit("response", response)
+            del dialog
+            for _ in range(3):
+                gc.collect()
+            self.assertEqual([r() for r in refs], [None, None], response)
+
     def test_dragging_and_alt_arrows_store_the_order(self):
         bar = self.make()
         self.assertTrue(bar.move_before("grids", "time-range"))

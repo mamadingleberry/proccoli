@@ -116,6 +116,13 @@ class DesignOverviewsTest(unittest.TestCase):
         self.assertIn("design/DESIGN_UML.md", links)
         self.assertIn("design/DESIGN_DB.md", links)
 
+    def test_the_design_index_points_at_the_log(self):
+        with open(indexes(DOCS)["design"], encoding="utf-8") as f:
+            text = f.read()
+        for section in ("## Features' design notes", "## Bugs' design notes"):
+            body = text.split(section, 1)[1].lstrip()
+            self.assertTrue(body.startswith("**Data:** [work-log.csv](work-log.csv)"), section)
+
     def test_the_database_doc_names_every_table(self):
         import sqlite3
         from proccoli.core.history_db import HistoryDb

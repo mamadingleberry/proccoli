@@ -213,7 +213,11 @@ class GraphToolbar(Gtk.Box):
                 self.set_custom_range(clamp_range_s(editor.seconds(),
                                                     update_interval_ms(self.settings)))
             self.custom_dialog = None
-        dialog.connect("response", respond)
+            # Answered, so closing: these handlers refer back to the
+            # dialog and its editor from GTK's side, and would keep both.
+            editor.release()
+            dialog.disconnect(handler)
+        handler = dialog.connect("response", respond)
         self.custom_dialog = dialog
         dialog.editor = editor
         if self.get_root() is not None:

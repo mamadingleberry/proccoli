@@ -32,15 +32,13 @@ from typing import Callable, Optional
 
 from gi.repository import Gio, GLib
 
-from . import APP_ID, __version__
+from . import __version__
+from .metrics_bus import BUS_NAME, INTERFACE, OBJECT_PATH
 from .core.connections import Connections
 from .devices import snapshot_codec
 
 log = logging.getLogger(__name__)
 
-BUS_NAME = f"{APP_ID}.Metrics"
-OBJECT_PATH = "/" + BUS_NAME.replace(".", "/")
-INTERFACE = BUS_NAME
 INTROSPECTION = f"""
 <node>
   <interface name="{INTERFACE}">
@@ -235,57 +233,3 @@ class MetricsService:
             json.dumps(payload, separators=(",", ":")))))
         self.sent += 1
         return True
-
-
-# -- a client: proccoli --watch --------------------------------------------------
-
-
-def watch(print_line: Callable[[str], None] = print, loop=None,
-          connection: Optional[Gio.DBusConnection] = None, count: int = 0) -> int:
-    """Print a line per update the running collector sends (``count``: stop
-    after that many; 0: until Ctrl+C). Returns how many were printed. Calls
-    are asynchronous, so it also works in the collector's own process
-    (tests)."""
-    connection = connection or Gio.bus_get_sync(Gio.BusType.SESSION, None)
-    loop = loop or GLib.MainLoop()
-    devices: dict[str, dict] = {}
-    seen = [0]
-    subscription = [0]
-
-    def on_readings(_c, _sender, _path, _iface, _signal, params):
-        from .core.units import iso_utc
-        time_ms, _mono, text = params.unpack()
-        parts = []
-        for device_id, data in json.loads(text).items():
-            snap = snapshot_codec.decode(data["snapshot"])
-            label = (snap.usage_text or (f"{snap.usage:.0f} %" if snap.usage is not None else "")
-                     or snap.detail_text or "–")
-            parts.append(f"{devices.get(device_id, {}).get('name', device_id)} {label}")
-        print_line(f"{iso_utc(time_ms / 1000)}  " + " · ".join(parts))
-        seen[0] += 1
-        if count and seen[0] >= count:
-            loop.quit()
-
-    def got_devices(conn, result):
-        try:
-            reply = conn.call_finish(result)
-        except GLib.Error as exc:
-            print_line(f"proccoli isn't running ({exc.message})")
-            loop.quit()
-            return
-        for d in json.loads(reply.unpack()[0]):
-            devices[d["id"]] = d
-        print_line(f"{len(devices)} devices: " + ", ".join(devices))
-        subscription[0] = conn.signal_subscribe(BUS_NAME, INTERFACE, "Readings", OBJECT_PATH,
-                                                None, Gio.DBusSignalFlags.NONE, on_readings)
-        conn.call(BUS_NAME, OBJECT_PATH, INTERFACE, "Subscribe", None, None,
-                  Gio.DBusCallFlags.NONE, 5000, None, None)
-
-    connection.call(BUS_NAME, OBJECT_PATH, INTERFACE, "Devices", None,
-                    GLib.VariantType.new("(s)"), Gio.DBusCallFlags.NONE, 5000, None, got_devices)
-    try:
-        loop.run()
-    finally:
-        if subscription[0]:
-            connection.signal_unsubscribe(subscription[0])
-    return seen[0]

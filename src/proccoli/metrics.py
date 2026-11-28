@@ -10,7 +10,8 @@ asks for a password, and never imports Gtk.
     proccoli run (what the unit runs)
     proccoli --once read every device once, print it, write nothing
     proccoli --status who's recording, since when, and the database
-    proccoli --watch print each update the running collector sends
+    proccoli --watch the readings, processes and logs in the terminal
+                     (a line per update with --plain, or into a pipe)
     proccoli --version
 
 Everything that touches the system is injected (``run(..., context=,
@@ -29,6 +30,7 @@ from pathlib import Path
 from typing import Callable, Optional, Sequence
 
 from . import COLLECTOR, WINDOW, __version__
+from .watch.state import DEFAULT_LOG_LINES, MAX_LOG_LINES, MIN_LOG_LINES
 
 log = logging.getLogger("proccoli.metrics")
 
@@ -50,14 +52,41 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     what.add_argument("--status", action="store_true",
                       help="say who's recording, since when, and how big the history is")
     what.add_argument("--watch", action="store_true",
-                      help="print each update the running collector sends (Ctrl+C stops)")
+                      help="show the readings, processes and logs in the terminal (q quits)")
     what.add_argument("--start-at-boot", action="store_true",
                       help="record from boot, not only while you're logged in "
                            "(turns on lingering for your account)")
     what.add_argument("--no-start-at-boot", action="store_true",
                       help="record only while you're logged in")
+    parser.add_argument("--plain", action="store_true",
+                        help="with --watch: print a line per update instead "
+                             "(also when the output isn't a terminal)")
+    parser.add_argument("--log-lines", type=log_lines, default=DEFAULT_LOG_LINES, metavar="N",
+                        help=f"with --watch: keep the last N log lines (default "
+                             f"{DEFAULT_LOG_LINES}, {MIN_LOG_LINES} to {MAX_LOG_LINES})")
     parser.add_argument("--debug", action="store_true", help="log debugging to stderr")
     return parser.parse_args(argv)
+
+
+def log_lines(text: str) -> int:
+    """``--log-lines``: a whole number in range."""
+    try:
+        n = int(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"not a whole number: {text!r}") from None
+    if not MIN_LOG_LINES <= n <= MAX_LOG_LINES:
+        raise argparse.ArgumentTypeError(
+            f"between {MIN_LOG_LINES} and {MAX_LOG_LINES}, not {n}")
+    return n
+
+
+def watch_mode(args, stdin=None, stdout=None) -> str:
+    """"screen" for the full-screen view, "plain" for a line per update:
+    with ``--plain``, or when either end isn't a terminal."""
+    stdin, stdout = stdin or sys.stdin, stdout or sys.stdout
+    if args.plain or not (stdin.isatty() and stdout.isatty()):
+        return "plain"
+    return "screen"
 
 
 def metrics_settings(settings=None):
@@ -238,6 +267,17 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     args = parse_args(sys.argv[1:] if argv is None else argv)
     from .core.runtime import console_logging
     console_logging(logging.DEBUG if args.debug else logging.INFO)
+    if args.watch:
+        # Before anything the recorder needs: --watch loads only what it shows.
+        try:
+            if watch_mode(args) == "screen":
+                from .watch.terminal import run_watch
+                return run_watch(args.log_lines)
+            from .watch.client import print_updates
+            print_updates(lambda line: print(line, flush=True))
+            return 0
+        except KeyboardInterrupt:
+            return 0
     from .core.history_store import history_path
     from .core.system import System
     if args.status:
@@ -249,12 +289,6 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         ok, text = start_at_boot(System(), args.start_at_boot)
         print(text)
         return 0 if ok else 1
-    if args.watch:
-        from .metrics_service import watch
-        try:
-            return 0 if watch(lambda line: print(line, flush=True)) else 1
-        except KeyboardInterrupt:
-            return 0
     from .context import build_metrics_context
     context = build_metrics_context(metrics_settings())
     if args.once:

@@ -135,6 +135,8 @@ and `dist/proccoli-gui_X.Y.Z_all.deb`, which the GitHub release attaches.
       for visual changes)
 - [ ] PLAN.md: the feature's or bug's file, its index line, *Unreleased*,
       test counts
+- [ ] `docs/work-log.csv`: its row added, then marked done with its cost
+      (`work_log.py`)
 - [ ] DESIGN.md: the section files, `DESIGN_UML.md` and `DESIGN_DB.md`
       match the code
 - [ ] docs/USER-GUIDE.md (and README.md if a task changed): user-visible changes described

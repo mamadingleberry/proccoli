@@ -1,7 +1,8 @@
 """Does a dialog give its memory back when it closes? Opens and closes one
 of Proccoli's dialogs many times in a real window, with made-up demo
 devices and in-memory settings (nothing of yours is read or changed),
-then reports what is left:
+then reports what is left. Preferences is also walked through: each
+sidebar entry's page is opened and left twice per open.
 
     python3 tests/ui/dialog_memory.py [preferences|shortcuts|about] [TIMES]
 
@@ -58,6 +59,25 @@ def live(cls) -> int:
     return sum(1 for o in gc.get_objects() if isinstance(o, cls))
 
 
+def own_widgets() -> int:
+    """Live widgets of Proccoli's own classes (the range editor, entry
+    pages...): one left per open is a leak even when the dialog is freed."""
+    from gi.repository import Gtk
+    gc.collect()
+    return sum(1 for o in gc.get_objects()
+               if isinstance(o, Gtk.Widget) and type(o).__module__.startswith("proccoli"))
+
+
+def walk(dialog) -> None:
+    """Into each sidebar entry's page and back, twice."""
+    for _ in range(2):
+        for page_id in list(getattr(dialog, "entry_rows", ())):
+            dialog.open_entry(page_id)
+            pump(0.05)
+            dialog.pop_subpage()
+            pump(0.05)
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("dialog", nargs="?", default="preferences",
@@ -89,6 +109,7 @@ def main(argv=None) -> int:
         dialog = app._open_dialogs.get(args.dialog)
         if dialog is None:
             return False
+        walk(dialog)
         dialog.close()
         return pump(CLOSE_WAIT_S, lambda: args.dialog not in app._open_dialogs)
 
@@ -99,15 +120,18 @@ def main(argv=None) -> int:
                   "not the headless display")
             return 2
         if n == 0:                       # the first build fills caches: measure after it
-            before = (len(store.handlers), live(cls), rss_mib())
+            before = (len(store.handlers), live(cls), rss_mib(), own_widgets())
     pump(1.0)
-    after = (len(store.handlers), live(cls), rss_mib())
+    after = (len(store.handlers), live(cls), rss_mib(), own_widgets())
     print(f"{args.times} × open and close {args.dialog}:")
     print(f"  settings handlers {before[0]} → {after[0]}")
     print(f"  live dialogs      {before[1]} → {after[1]}")
+    print(f"  Proccoli widgets  {before[3]} → {after[3]}")
     print(f"  memory (RSS)      {before[2]:.0f} → {after[2]:.0f} MiB "
           f"({(after[2] - before[2]) / args.times:+.2f} MiB per open)")
-    leaked = after[0] > before[0] or after[1] > before[1]
+    # A few widgets come and go with the window's own pages; one per open doesn't.
+    leaked = (after[0] > before[0] or after[1] > before[1]
+              or after[3] - before[3] >= args.times // 2)
     print("  verdict:", "LEAK: something stays behind" if leaked
           else "no dialog or handler stays behind")
     win = app.get_active_window()

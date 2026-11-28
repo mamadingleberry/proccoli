@@ -26,7 +26,7 @@ from proccoli.devices import snapshot_codec  # noqa: E402
 from proccoli.devices.cpu import CpuSnapshot  # noqa: E402
 from proccoli.gpu.amdgpu.backend import demo_sample  # noqa: E402
 from proccoli.metrics_service import (BUS_NAME, INTERFACE, OBJECT_PATH,  # noqa: E402
-                                      MetricsService, watch)
+                                      MetricsService)
 
 
 def collector_context(test, root=LAPTOP):
@@ -318,15 +318,6 @@ class ServiceTest(unittest.TestCase):
         with self.assertLogs("proccoli.metrics_service", "WARNING"):
             service._name_lost(conn)
         self.assertEqual(lost, [])
-
-    def test_watch_prints_each_update(self):
-        lines = []
-        loop = GLib.MainLoop()
-        GLib.timeout_add(50, lambda: self.ctx.ticker.tick_now() or True)
-        n = watch(lines.append, loop=loop, connection=self.client, count=2)
-        self.assertEqual(n, 2)
-        self.assertEqual(lines[0], "3 devices: cpu, memory, gpu-0000:03:00.0")
-        self.assertRegex(lines[1], r"^\d{4}-\d\d-\d\dT[\d:.]+Z  .*GPU \d")
 
 
 if __name__ == "__main__":

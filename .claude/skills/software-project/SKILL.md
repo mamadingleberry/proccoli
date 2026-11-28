@@ -61,8 +61,11 @@ standards live in that repo; follow it over this one where they differ.
 
 `scripts/usage.py` (in this skill's folder) sums this Claude Code
 session's model calls since a UTC time, from the session's transcript:
-minutes, calls, output tokens, new and cached input tokens. When and how
-to report it: `software-design`, *Time and tokens spent*.
+minutes, calls, output tokens, new and cached input tokens, and what they
+would cost at the Claude API's list prices. `scripts/work_log.py` keeps
+`docs/work-log.csv`, a row per Feature and Bug, and fills a row from
+`usage.py` when the work is done. When and how: `software-design`, *Time
+and tokens spent* and *The work log*.
 
 ## Committing
 

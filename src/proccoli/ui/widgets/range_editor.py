@@ -9,6 +9,7 @@ from typing import Callable, Optional
 
 from gi.repository import Gtk
 
+from ...core.connections import Connections
 from ..time_range import UNITS, split, to_seconds
 
 MAX_NUMBER = 30 * 86400            # in seconds, the largest any unit needs
@@ -29,8 +30,17 @@ class RangeEditor(Gtk.Box):
         self.append(self.number)
         self.append(self.unit)
         self.set_seconds(seconds)
-        self.number.connect("value-changed", lambda *_: self._changed())
-        self.unit.connect("notify::selected", lambda *_: self._changed())
+        # Both refer back to the editor from GTK's side, where Python's
+        # collector can't see them: release() takes them back.
+        self.connections = Connections()
+        self.connections.connect(self.number, "value-changed", lambda *_: self._changed())
+        self.connections.connect(self.unit, "notify::selected", lambda *_: self._changed())
+
+    def release(self) -> None:
+        """Done with it (its dialog closed): let go of its handlers and
+        ``on_change``, so it can be freed."""
+        self.connections.disconnect_all()
+        self.on_change = None
 
     def seconds(self) -> int:
         return to_seconds(self.number.get_value(), self.unit.get_selected())

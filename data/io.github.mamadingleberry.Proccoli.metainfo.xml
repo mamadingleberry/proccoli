@@ -54,6 +54,16 @@
     <control>keyboard</control>
   </supports>
   <releases>
+    <release version="0.8.0" date="2026-11-28">
+      <description>
+        <p>A terminal view for small computers and remote machines, and the last of the dialog memory leaks.</p>
+        <ul>
+          <li>proccoli --watch shows every device, the processes and the logs in three tabs in the terminal</li>
+          <li>Its Logs tab includes systemd's own lines about the recorder</li>
+          <li>Preferences' sidebar entry pages, the custom time range and About give their memory back</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.7.0" date="2026-11-28">
       <description>
         <p>Steadier network graphs, more from collapsed sidebar groups, and fixes for dialogs and installs.</p>

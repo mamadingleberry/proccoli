@@ -157,6 +157,7 @@ a few words of the title):
 | Release | `docs/plan/releases/vX.Y.Z.md` | — |
 | Unreleased work | `docs/plan/releases/unreleased.md` | — |
 | Older planning units (history) | `docs/plan/archive/<kind>/` | — |
+| Every Feature and Bug's dates, complexity and cost | `docs/work-log.csv` (see *The work log*) | — |
 
 The two sides link to each other on their first lines.
 
@@ -181,28 +182,62 @@ The two sides link to each other on their first lines.
 |---|---|
 | `*Open.*` → `*🚧 In progress.*` → `*✅ Built; in Unreleased.*` → `*✅ Built; in vX.Y.Z.*` | `*Open.*` → `*Fixed; in Unreleased.*` → `*Fixed in vX.Y.Z.*` |
 
-**How the indexes change** (`docs/PLAN.md` and `docs/DESIGN.md` hold one
-line or row per file and no detail):
+**How the indexes and the log change** (`docs/PLAN.md` and
+`docs/DESIGN.md` hold one line per file and no detail; the numbers are in
+the log):
 
-| Event | `docs/PLAN.md` | `docs/DESIGN.md` | Release files |
-|---|---|---|---|
-| New feature | a line under *Features* | a row in the *Features' design notes* table (N/A, N/A, –) | — |
-| New bug | a line under *Open bugs* | a row in the *Bugs' design notes* table (N/A, N/A, –) | — |
-| Needs the user's input | — | a bullet under *Features* (or *Bugs*) *that Require Human Input*; once settled it becomes a file and an index row, and the bullet goes | — |
-| Feature built | its line moves to the *Built* line | its row: *Time Spent*, *Tokens Spent* from its *Cost*, *Status* ✅ | added to `unreleased.md` |
-| Bug fixed | its line moves to the *Fixed* line | its row: *Time Spent*, *Tokens Spent* from its *Cost*, *Status* ✅ | added to `unreleased.md` |
-
-**`docs/DESIGN.md`'s feature and bug tables** have these columns, in this
-order:
-
-| Feature No. (or Bug No.) | Description | Time Spent | Tokens Spent | Status |
+| Event | `docs/PLAN.md` | `docs/DESIGN.md` | `docs/work-log.csv` | Release files |
 |---|---|---|---|---|
-| the number | the title, linked to its design note | minutes, from its *Cost* | its own output and new input tokens, with the cached re-reads in brackets: `39.3k (+14.7M cached)` | ✅ built or fixed, – otherwise |
+| Asked for, needs the user's input | — | a bullet under *Features* (or *Bugs*) *that Require Human Input* | `work_log.py add --kind … --title … --status needs-input` | — |
+| New feature (or a waiting one settled) | a line under *Features* | `- 💡 [Feature N: title](design/features/…)` under *Features' design notes*; the waiting bullet goes | `work_log.py add --kind feature --no N --title …` (the waiting row gets its number) | — |
+| New bug | a line under *Open bugs* | `- 💡 [Bug N: title](design/bugs/…)` under *Bugs' design notes* | `work_log.py add --kind bug --no N --title …` | — |
+| Work starts | — | the bullet's 💡 becomes 🚧 (if it takes more than one session) | `work_log.py set --kind … --no N --status in-progress` | — |
+| Feature built / bug fixed | its line moves to the *Built* (or *Fixed*) line | the bullet's mark becomes ✅ | `work_log.py done --kind … --no N --since <start> --complexity …` | added to `unreleased.md` |
+| Release cut | a line under *Releases* | — | `Release` of the rows done since the last tag: `Unreleased` → `vX.Y.Z` | `unreleased.md` becomes `vX.Y.Z.md`; statuses say *in vX.Y.Z* |
 
-*Time* and *Tokens Spent* are N/A until it's built or fixed, and "not
-measured" for work finished before costs were tracked. Several *Cost*
-lines (work in stages) are added up.
-| Release cut | a line under *Releases* | — | `unreleased.md` becomes `vX.Y.Z.md`; statuses say *in vX.Y.Z* |
+**`docs/DESIGN.md`'s feature and bug sections** are plain lists, one bullet
+per design note: a mark (✅ built or fixed, 🚧 in progress, 💡 not yet), then
+`[Feature N: title](link)`. Each section opens with a line linking the
+log: `**Data:** [work-log.csv](work-log.csv) …`.
+
+## The work log
+
+`docs/work-log.csv` is the record of every Feature and Bug: committed,
+public, and written only by
+`.claude/skills/software-project/scripts/work_log.py` (so its order and
+quoting stay stable; a test checks it). **Update it every time** work is
+asked for (even before it has a number), starts, is finished, or ships.
+It holds nothing private: no names, emails, prompts or paths outside the
+repository.
+
+| Column | Holds |
+|---|---|
+| Kind, No | `Feature` or `Bug`; the number (empty while it waits for input) |
+| Title | as its design note says |
+| Status | `needs-input`, `open`, `in-progress`, `done` |
+| Logged (UTC), Completed (UTC) | `YYYY-MM-DDTHH:MM:SSZ` (older work: the day) |
+| Release | `vX.Y.Z` or `Unreleased` |
+| Complexity | the scale below, judged when it's done |
+| Steps | rows in the plan's step table |
+| Minutes, Model Calls, Output Tokens, New Input Tokens, Cached Input Tokens | from `usage.py`; stages add up |
+| Cost (USD, API estimate) | the calls at the Claude API's list prices (a subscription isn't billed per token; this sizes the work in money) |
+| Models | the model IDs that did it |
+| Plan, Design | its two files, relative to `docs/` |
+| Notes | how a value was found when it wasn't measured |
+
+**Complexity:** Very Easy (a line or two; minutes) · Easy (one file and
+its test) · Moderate (a few files across a layer; a design note) ·
+Complex (several layers, new tests and docs; a decision recorded) · Very
+Complex (a new component or a cross-layer change in several steps) ·
+Astronomical (over several releases or sessions).
+
+```sh
+W=.claude/skills/software-project/scripts/work_log.py
+python3 $W add  --kind feature --no 41 --title "A work log"     # or --status needs-input, no --no
+python3 $W set  --kind feature --no 41 --status in-progress
+python3 $W done --kind feature --no 41 --since 2026-11-28T18:49:49Z --complexity Moderate
+python3 $W check
+```
 
 Numbers are never reused; the next one is one more than the highest of
 its kind, open or done. Keep both *Requires Human Input* subsections in
@@ -230,10 +265,12 @@ For every feature or bug implemented, measure what it cost:
 2. When it's done (tests pass, docs written), run
    `python3 .claude/skills/software-project/scripts/usage.py --since <that time>`.
 3. Put its line (minutes, model calls, output tokens, new and cached
-   input tokens) in the response's summary and in the plan file as
-   *Cost:*. Work done together is measured together, and said so.
-4. Fill its row in `docs/DESIGN.md`'s table (*Time Spent*, *Tokens
-   Spent*, *Status* ✅; see *Tracking work*).
+   input tokens, the API-price estimate) in the response's summary and in
+   the plan file as *Cost:*. Work done together is measured together, and
+   said so.
+4. Record it in the log: `work_log.py done --since <that time>
+   --complexity …` (see *The work log*), and mark its `docs/DESIGN.md`
+   bullet ✅.
 
 Cached input is the conversation re-read on every call; it grows with a
 session's length, which is why long sessions cost more per change.
@@ -253,7 +290,8 @@ sections (goals, technology, architecture, runtime, open decisions) were
 updated, or "none needed".
 **Time and tokens**, one line per feature or bug implemented: from the
 script in `software-project` (*Time and tokens*). Also record the line in
-the feature's or bug's plan file (*Cost:*).
+the feature's or bug's plan file (*Cost:*) and in `docs/work-log.csv`
+(`work_log.py done`).
 
 **2. Test report**
 The commands run and their results (ran, passed, failed, skipped); say

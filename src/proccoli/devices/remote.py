@@ -33,7 +33,7 @@ from ..core.history import History
 from ..core.ticker import PLAN_KEYS, graph_plan
 from ..gpu.backend import GpuProcessUsage, GpuSummary
 from ..gpu.controller import DetailState
-from ..metrics_service import BUS_NAME, INTERFACE, OBJECT_PATH
+from ..metrics_bus import BUS_NAME, INTERFACE, OBJECT_PATH
 from . import snapshot_codec
 from .base import DeviceInfo, DeviceKind, FailedMonitor, Monitor
 

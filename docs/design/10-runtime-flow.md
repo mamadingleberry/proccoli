@@ -1,7 +1,8 @@
 # 10. Runtime flow
 
 Two programs run: the recorder (`proccoli`) reads the devices and keeps
-the history; the window (`proccoli-gui`) shows them. See
+the history; the window (`proccoli-gui`) shows them, and so can
+`proccoli --watch` in a terminal (§10.4). See
 [DESIGN_UML.md](DESIGN_UML.md) for the deployment picture.
 
 ## 10.1 The recorder starts
@@ -79,3 +80,40 @@ sequenceDiagram
   shows its full history at once.
 - **The recorder goes away:** the window shows a banner with *Try Again*,
   and picks the readings up when the recorder is back.
+
+## 10.4 `proccoli --watch`
+
+A third client of the recorder, in the terminal
+([Feature 40](features/feature-40-a-terminal-watch-view.md)). One
+`GLib.MainLoop` drives it all.
+
+```mermaid
+sequenceDiagram
+    participant U as the user
+    participant A as WatchApp
+    participant WC as WatchClient
+    participant MS as MetricsService
+    participant PM as ProcessMonitor
+    participant LF as LogFollower
+    participant JF as JournalFollower
+    participant T as Terminal (curses)
+    U->>A: proccoli --watch (a terminal at both ends; else a line per update)
+    A->>WC: watch APP_ID.Metrics
+    WC->>MS: Devices(), Subscribe() (when the name appears)
+    A->>LF: open each log at its end
+    A->>JF: journalctl --follow (systemd's lines about proccoli.service, the last 10 first)
+    loop each update
+        MS-->>WC: Readings → WatchState (drawn only on the Overview)
+    end
+    loop every second
+        A->>LF: poll() → new lines into the bounded deque (drawn only on Logs)
+    end
+    JF-->>A: each new entry → the same deque, tagged systemd
+    U->>A: a key (Tab, 1-3, arrows, s, /, f, q)
+    A->>PM: refresh() at the Update Interval, only while Processes shows
+    A->>T: render(state, width, height) → draw
+```
+
+- **No recorder:** the Overview says so and how to start it; the name is
+  watched, so a recorder that starts later fills it in.
+- **A resize** (SIGWINCH) redraws at the new size.

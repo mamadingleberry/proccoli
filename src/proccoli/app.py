@@ -44,6 +44,7 @@ class Application(Adw.Application):
         self.profile = None          # core.profile.Profile, chosen in do_startup
         self.restart_requested = False
         self._open_dialogs: dict[str, object] = {}   # name -> the one open dialog
+        self._about = None          # built once: see show_about
         self.window_factory = None       # (app, ctx) -> the main window; tests replace it
 
         for name, callback in (
@@ -216,8 +217,12 @@ class Application(Adw.Application):
         self._present_once("shortcuts", shortcuts_dialog)
 
     def show_about(self) -> None:
+        """The same About dialog each time: libadwaita keeps about 2 MiB
+        of every About dialog it builds, even after freeing the dialog."""
         from .ui.dialogs.about import about_dialog
-        self._present_once("about", about_dialog)
+        if self._about is None:
+            self._about = about_dialog()
+        self._present_once("about", lambda: self._about)
 
     def do_activate(self) -> None:
         from .ui.window import MainWindow  # needs a display; import late

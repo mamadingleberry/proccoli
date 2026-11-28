@@ -61,6 +61,8 @@ proccoli/
 │   ├── context.py             # the composition root (§4.2): the window's and the recorder's
 │   ├── metrics.py             # proccoli, the background recorder (Feature 13's design; no Gtk)
 │   ├── metrics_service.py     # its D-Bus service: every reading, for the window (Feature 19's design)
+│   ├── metrics_bus.py         # the recorder's bus name, object path and interface, for its clients
+│   ├── watch/      client.py  state.py  logs.py  journal.py  render.py  terminal.py   # proccoli --watch (Feature 40)
 │   ├── core/       system.py  sysroot.py  settings.py  ticker.py  history.py  units.py
 │   │               pciids.py  jsonstream.py  runner.py  privileged.py  palette.py
 │   │               styles.py  applog.py  trust.py  watchdog.py
