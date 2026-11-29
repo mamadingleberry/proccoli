@@ -15,6 +15,7 @@ from typing import Optional
 from gi.repository import Adw, Gtk
 
 from .. import APP_NAME, COLLECTOR, WINDOW
+from .markup import plain
 
 
 @dataclass(frozen=True)
@@ -42,7 +43,7 @@ class StartErrorWindow(Adw.ApplicationWindow):
     def __init__(self, app, error: StartError) -> None:
         super().__init__(application=app, title=APP_NAME, default_width=520,
                          default_height=420)
-        page = Adw.StatusPage(icon_name="dialog-error-symbolic", title=error.title)
+        page = Adw.StatusPage(icon_name="dialog-error-symbolic", title=plain(error.title))
         body = Gtk.Label(label=error.body, wrap=True, selectable=True, justify=Gtk.Justification.CENTER)
         quit_button = Gtk.Button(label="Quit", halign=Gtk.Align.CENTER)
         quit_button.add_css_class("pill")

@@ -1,7 +1,10 @@
 """The collector's D-Bus service: every
 reading ``proccoli`` takes, for the window (and ``--watch``).
 
-On the session bus as the app ID plus ``.Metrics`` (``BUS_NAME``):
+On the session bus as the app ID plus ``.Metrics`` (``BUS_NAME``), or,
+for the machine recorder (``proccoli run --system``), on the system bus,
+where a D-Bus policy lets only the ``proccoli`` user own the name and the
+``proccoli`` group talk to it:
 
 - ``Devices() → s``: every device (JSON list: id, kind, name, description,
   icon, properties);
@@ -75,6 +78,58 @@ def reading(monitor) -> Optional[dict]:
     return monitor.reading(snapshot_codec.encode)
 
 
+# On the system bus, callers are other people (members of the proccoli
+# group): at most this many subscribers, and one Retry per caller per
+# interval, so one member can't make the recorder rescan or send without end.
+MAX_SUBSCRIBERS = 64
+RETRY_INTERVAL_S = 10.0
+
+
+class CallLimiter:
+    """At most one call per ``interval_s`` per caller (bus name)."""
+
+    def __init__(self, interval_s: float = RETRY_INTERVAL_S,
+                 clock: Callable[[], float] = time.monotonic) -> None:
+        self.interval_s = interval_s
+        self.clock = clock
+        self._last: dict[str, float] = {}
+
+    def allow(self, caller: str) -> bool:
+        now = self.clock()
+        last = self._last.get(caller)
+        if last is not None and now - last < self.interval_s:
+            return False
+        self._last[caller] = now
+        if len(self._last) > 4 * MAX_SUBSCRIBERS:        # forget the oldest callers
+            for name in sorted(self._last, key=self._last.get)[:MAX_SUBSCRIBERS]:
+                del self._last[name]
+        return True
+
+
+def watch_machine_recorder(appeared: Callable[[Optional[int]], None]) -> Callable[[], None]:
+    """Call ``appeared(pid)`` when the machine recorder serves ``BUS_NAME``
+    on the system bus (at once if it already does); returns a function
+    that stops watching. Without a system bus, nothing happens."""
+    def on_appeared(connection, _name, _owner) -> None:
+        appeared(owner_pid(connection))
+    watch = Gio.bus_watch_name(Gio.BusType.SYSTEM, BUS_NAME, Gio.BusNameWatcherFlags.NONE,
+                               on_appeared, None)
+    return lambda: Gio.bus_unwatch_name(watch)
+
+
+def caller_uid(connection: Gio.DBusConnection, sender: str) -> Optional[int]:
+    """The user ID of ``sender`` on ``connection``, as the bus daemon
+    knows it (it can't be faked by the caller); None if it won't say."""
+    try:
+        reply = connection.call_sync(
+            "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus",
+            "GetConnectionUnixUser", GLib.Variant("(s)", (sender,)),
+            GLib.VariantType("(u)"), Gio.DBusCallFlags.NONE, 1000, None)
+    except GLib.Error:
+        return None
+    return reply.unpack()[0]
+
+
 def owner_pid(connection: Gio.DBusConnection, name: str = BUS_NAME) -> Optional[int]:
     """The process ID of ``name``'s owner on ``connection``, or None (no
     owner, or the bus won't say). Asked of the bus daemon itself, so it
@@ -104,6 +159,10 @@ class MetricsService:
         self.wall_clock = wall_clock
         self.connection: Optional[Gio.DBusConnection] = None
         self.subscribers: dict[str, int] = {}        # bus name -> name watch id
+        # On the system bus, signals go to subscribers only: a broadcast
+        # would reach people outside the proccoli group too.
+        self.unicast = False
+        self.retries = CallLimiter()
         self.sent = 0
         self._registration = 0
         self._owner = 0
@@ -112,8 +171,11 @@ class MetricsService:
 
     # -- the bus ---------------------------------------------------------------------
 
-    def start(self, connection: Optional[Gio.DBusConnection] = None) -> None:
-        """Own the name on ``connection`` (tests) or the session bus."""
+    def start(self, connection: Optional[Gio.DBusConnection] = None,
+              bus_type: Gio.BusType = Gio.BusType.SESSION) -> None:
+        """Own the name on ``connection`` (tests) or on the ``bus_type``
+        bus (the session bus; the system bus for the machine recorder)."""
+        self.unicast = bus_type == Gio.BusType.SYSTEM
         c = self.connections
         c.connect(self.ticker, "tick", lambda *_: self.send_readings())
         c.connect(self.devices, "device-added", lambda _d, m: self._device_added(m))
@@ -127,7 +189,7 @@ class MetricsService:
                 lambda conn, _n: self._name_lost(conn))
             return
         self._owner = Gio.bus_own_name(
-            Gio.BusType.SESSION, BUS_NAME, Gio.BusNameOwnerFlags.NONE,
+            bus_type, BUS_NAME, Gio.BusNameOwnerFlags.NONE,
             lambda conn, _n: self._acquired(conn),
             lambda *_: log.info("serving readings as %s", BUS_NAME),
             lambda conn, _n: self._name_lost(conn))
@@ -136,7 +198,7 @@ class MetricsService:
         """The name is someone else's, or there's no bus. With a bus,
         another recorder serves the readings: say which and hand over."""
         if connection is None or connection.is_closed():
-            log.warning("can't serve %s: no session bus", BUS_NAME)
+            log.warning("can't serve %s: no bus, or not allowed on it", BUS_NAME)
             return
         pid = owner_pid(connection)
         log.info("another recorder (PID %s) already serves %s",
@@ -167,6 +229,13 @@ class MetricsService:
         if method == "Devices":
             invocation.return_value(GLib.Variant("(s)", (json.dumps(
                 [device_info(m) for m in self.devices.monitors()]),)))
+        elif method == "Subscribe" and self.unicast and sender not in self.subscribers \
+                and len(self.subscribers) >= MAX_SUBSCRIBERS:
+            log.warning("too many subscribers: refusing %s", sender)
+            invocation.return_dbus_error("org.freedesktop.DBus.Error.LimitsExceeded",
+                                         "Too many readers")
+        elif method == "Retry" and self.unicast and not self.retries.allow(sender):
+            invocation.return_value(GLib.Variant("(b)", (False,)))
         elif method == "Subscribe":
             # write out what's buffered (up to COMMIT_EVERY_S) before
             # the window fills its graphs from the history, or it shows those
@@ -201,10 +270,18 @@ class MetricsService:
     def _attach_detail(self, invocation, device_id: str, index: int) -> bool:
         """A GPU's detail source that needs administrator rights: the
         window asked for the password, started it, and sends its output
-        here to be read and recorded like any other."""
+        here to be read and recorded like any other. On the system bus
+        only root may: any group member could otherwise feed the machine's
+        history readings everyone sees (the bus policy says so too)."""
         fds = invocation.get_message().get_unix_fd_list()
         if fds is None or not 0 <= index < fds.get_length():
             return False
+        if self.unicast:
+            uid = caller_uid(invocation.get_connection(), invocation.get_sender())
+            if uid != 0:
+                log.warning("%s: detailed statistics refused from uid %s: only root may "
+                            "hand the machine's recorder a stream", device_id, uid)
+                return False
         fd = fds.get(index)                     # our own copy
         monitor = self.devices.monitor(device_id)
         if monitor is None:
@@ -234,8 +311,10 @@ class MetricsService:
     # -- signals ------------------------------------------------------------------------
 
     def _emit(self, signal: str, params: GLib.Variant) -> None:
-        if self.connection is not None and self._registration:
-            self.connection.emit_signal(None, OBJECT_PATH, INTERFACE, signal, params)
+        if self.connection is None or not self._registration:
+            return
+        for destination in (list(self.subscribers) if self.unicast else [None]):
+            self.connection.emit_signal(destination, OBJECT_PATH, INTERFACE, signal, params)
 
     def _device_added(self, monitor) -> None:
         self._emit("DeviceAdded", GLib.Variant("(s)", (json.dumps(device_info(monitor)),)))

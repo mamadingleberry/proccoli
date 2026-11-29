@@ -177,6 +177,15 @@ class FakeSystem:
         self.trusted: Optional[set] = None
         # File locks: share one dict between fakes to stand for one machine.
         self.locks: dict = {}
+        self.session_names: set = set()      # bus names owned on the session bus
+        self.system_names: set = set()       # ... and on the system bus
+        self.unreadable: set = set()         # paths this process may not read
+
+    def bus_name_owned(self, name, system_bus=False):
+        return name in (self.system_names if system_bus else self.session_names)
+
+    def readable(self, path):
+        return str(path) not in self.unreadable and os.path.exists(path)
 
     def which(self, name):
         return self.programs.get(name)
@@ -299,6 +308,15 @@ class FakeSystem:
     def install_user_extension(self, uuid, source):
         self.user_extension = True
         self.installed_from = source
+        return True
+
+    def user_extension_version(self, uuid):
+        return getattr(self, "user_extension_v", None)
+
+    def remove_user_extension(self, uuid):
+        self.user_extension = False
+        self.user_extension_v = None
+        self.removed_extension = uuid
         return True
 
     def enable_extension_at_login(self, uuid):

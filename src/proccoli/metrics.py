@@ -8,6 +8,9 @@ follows the saved preferences live (dconf tells it of changes), never
 asks for a password, and never imports Gtk.
 
     proccoli run (what the unit runs)
+    proccoli run --system   the machine recorder (proccoli-system.service):
+                     settings from /etc/proccoli/recorder.conf, the history
+                     in /var/lib/proccoli, readings on the system bus
     proccoli --once read every device once, print it, write nothing
     proccoli --status who's recording, since when, and the database
     proccoli --watch the readings, processes and logs in the terminal
@@ -23,6 +26,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
 import signal
 import sys
 import time
@@ -58,6 +62,10 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
                            "(turns on lingering for your account)")
     what.add_argument("--no-start-at-boot", action="store_true",
                       help="record only while you're logged in")
+    parser.add_argument("--system", action="store_true",
+                        help="record for the whole machine (the system unit runs this): "
+                             "settings from /etc/proccoli/recorder.conf, the history in "
+                             "/var/lib/proccoli, readings on the system bus")
     parser.add_argument("--plain", action="store_true",
                         help="with --watch: print a line per update instead "
                              "(also when the output isn't a terminal)")
@@ -94,6 +102,17 @@ def metrics_settings(settings=None):
     from .core.profile import Profile, profile_settings
     from .core.settings import Settings
     return profile_settings(settings or Settings.load(), Profile.metrics())
+
+
+def machine_settings(sysroot, settings=None):
+    """The machine recorder's settings: ``/etc/proccoli/recorder.conf``
+    pinned over in-memory defaults (it isn't anyone's session, so no
+    dconf), under ``Profile.metrics()``."""
+    from .core.machine_config import machine_profile, read_machine_config
+    from .core.profile import Profile, profile_settings
+    from .core.settings import Settings
+    profile = machine_profile(Profile.metrics(), read_machine_config(sysroot))
+    return profile_settings(settings or Settings.in_memory(), profile)
 
 
 # -- --once ---------------------------------------------------------------------------
@@ -175,12 +194,17 @@ class Collector:
 
     def __init__(self, context, history_path: Path, *, wall_clock=time.time,
                  idle=None, bus=None, import_dir=None,
-                 on_superseded: Optional[Callable[[Optional[int]], None]] = None) -> None:
+                 on_superseded: Optional[Callable[[Optional[int]], None]] = None,
+                 machine: bool = False, watch_machine=None) -> None:
         """``bus``: a ``Gio.DBusConnection`` to serve readings on (tests);
-        None: the session bus; False: don't serve. ``import_dir``: the old
-        per-day statistics files, imported once by the writer.
-        ``on_superseded(pid)``: another recorder already serves the
-        readings."""
+        None: the session bus (the system bus when ``machine``); False:
+        don't serve. ``import_dir``: the old per-day statistics files,
+        imported once by the writer. ``on_superseded(pid)``: another
+        recorder already serves the readings. ``machine``: this is the
+        machine recorder. ``watch_machine(appeared)``: watches for the
+        machine recorder and returns a function that stops watching
+        (``metrics_service.watch_machine_recorder``; a person's recorder
+        stands down when it appears)."""
         from .core.history_lock import HistoryLock, lock_path
         from .core.history_store import HistoryStore
         self.context = context
@@ -188,9 +212,12 @@ class Collector:
         self.store = HistoryStore(context.devices, context.settings, history_path,
                                   __version__, wall_clock=wall_clock, idle=idle,
                                   lock=self.lock, program=PROGRAM, graphs=False,
-                                  import_dir=import_dir)
+                                  import_dir=import_dir, shared=machine)
         self.bus = bus
         self.on_superseded = on_superseded
+        self.machine = machine
+        self.watch_machine = watch_machine
+        self._unwatch: Optional[Callable[[], None]] = None
         self.service = None
 
     def start(self) -> None:
@@ -203,13 +230,28 @@ class Collector:
                  else "another process writes it; waiting to take over")
         if self.bus is not False:
             # Every reading, for the window.
+            from gi.repository import Gio
             from .metrics_service import MetricsService
             self.service = MetricsService(self.context.devices, self.context.ticker,
                                           self.store, self.context.settings,
                                           on_superseded=self.on_superseded)
-            self.service.start(self.bus)
+            self.service.start(self.bus, Gio.BusType.SYSTEM if self.machine
+                               else Gio.BusType.SESSION)
+        if not self.machine and self.watch_machine is not None:
+            self._unwatch = self.watch_machine(self._machine_appeared)
+
+    def _machine_appeared(self, pid: Optional[int]) -> None:
+        """The machine recorder serves the readings: this person's isn't
+        needed (their history stays, for the times before)."""
+        log.info("the machine recorder (PID %s) serves the readings",
+                 pid if pid is not None else "unknown")
+        if self.on_superseded is not None:
+            self.on_superseded(pid)
 
     def stop(self) -> None:
+        if self._unwatch is not None:
+            self._unwatch()
+            self._unwatch = None
         if self.service is not None:
             self.service.stop()
         self.store.shutdown()                 # commits, ends the session, frees the lock
@@ -219,24 +261,31 @@ class Collector:
 
 def run(context=None, history_path: Optional[Path] = None, loop=None,
         signals: Optional[Callable] = None, runtime=None, bus=None,
-        interactive: bool = False) -> int:
+        interactive: bool = False, machine: bool = False, watch_machine=None) -> int:
     """Record until SIGTERM or SIGINT (status 0), or until it turns out
     another recorder already serves the readings (one per user is all
-    there's ever a use for; ``EXIT_SUPERSEDED``). ``interactive``: started from a terminal, where a
-    word about the window helps. Everything is injectable."""
+    there's ever a use for, and none beside the machine recorder;
+    ``EXIT_SUPERSEDED``). ``interactive``: started from a terminal, where a
+    word about the window helps. ``machine``: the machine recorder.
+    ``watch_machine``: as for ``Collector`` (default: the system bus).
+    Everything is injectable."""
     from gi.repository import GLib
     from .context import build_metrics_context
     from .core.history_store import history_path as default_history_path, old_stats_dir
     if context is None:
         context = build_metrics_context(metrics_settings())
+    if watch_machine is None and not machine and bus is None:
+        from .metrics_service import watch_machine_recorder
+        watch_machine = watch_machine_recorder
     collector = Collector(context, history_path or default_history_path(),
                           idle=GLib.idle_add, bus=bus,
-                          import_dir=None if history_path else old_stats_dir())
+                          import_dir=None if history_path or machine else old_stats_dir(),
+                          machine=machine, watch_machine=watch_machine)
     loop = loop or GLib.MainLoop()
     left = []
 
     def superseded(_pid) -> None:
-        log.info("leaving: one recorder per user is enough")
+        log.info("leaving: another recorder serves the readings")
         left.append(True)
         if interactive:
             log.info("this program records in the background; the window is %s",
@@ -290,7 +339,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         print(text)
         return 0 if ok else 1
     from .context import build_metrics_context
-    context = build_metrics_context(metrics_settings())
+    if args.system:
+        from .core.machine_config import machine_history_path, machine_state_dir
+        from .core.sysroot import SysRoot
+        context = build_metrics_context(machine_settings(SysRoot("/")))
+    else:
+        context = build_metrics_context(metrics_settings())
     if args.once:
         for device_id, info in read_once(context).items():
             print(f"{device_id} ({info['name']})")
@@ -300,6 +354,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return 0
     from .core.applog import log_path
     from .core.runtime import Runtime
+    if args.system:
+        runtime = Runtime(context.settings,
+                          machine_state_dir(os.environ) / LOG_NAME).start()
+        return run(context, machine_history_path(os.environ), runtime=runtime,
+                   interactive=sys.stderr.isatty(), machine=True)
     runtime = Runtime(context.settings, log_path().with_name(LOG_NAME)).start()
     return run(context, runtime=runtime, interactive=sys.stderr.isatty())
 

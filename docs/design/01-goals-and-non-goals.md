@@ -11,7 +11,8 @@
    ([§4](04-architecture-overview.md),
    [DESIGN_UML.md](DESIGN_UML.md), [DESIGN_DB.md](DESIGN_DB.md)).
 2. **A history that keeps going:** readings from before the window
-   opened, from boot when asked, summarised as they age and capped in
+   opened, from boot when asked (per person, or for the whole machine:
+   [Feature 25](features/feature-25-a-recorder-for-the-whole-machine.md)), summarised as they age and capped in
    size; graphs show any range from seconds to weeks, and exports take
    any of it.
 3. **Mirror the Resources experience, then go further:** a sidebar of

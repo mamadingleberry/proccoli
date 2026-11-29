@@ -99,14 +99,14 @@ class SystemRows:
         title = controller.info.description or controller.gpu.name
         if controller.detail_class is None:
             row = Adw.ActionRow(title=title, subtitle=f"{controller.gpu.pci_slot} · "
-                                "No detailed data source available")
+                                "No detailed data source available", use_markup=False)
             self._add(group, row)
             return row
         name = controller.detail_class.display_name
         if controller.needs_elevation:
             name += ", needs administrator rights"
         row = Adw.SwitchRow(title=title, subtitle=f"{controller.gpu.pci_slot} · {name}",
-                            active=controller.details_enabled)
+                            active=controller.details_enabled, use_markup=False)
         self.connections.connect(row, "notify::active",
                     lambda r, _p: r.get_active() != controller.details_enabled
                     and controller.set_details_enabled(r.get_active()))

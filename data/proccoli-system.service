@@ -1,0 +1,63 @@
+# Proccoli's recorder for the whole machine: records the history from
+# boot, whoever is logged in, as the proccoli system user. Off until an
+# administrator turns it on:
+#
+#   sudo systemctl enable --now proccoli-system.service
+#   sudo adduser YOU proccoli       # to see its history in the window
+#
+# Its settings are in /etc/proccoli/recorder.conf; its history in
+# /var/lib/proccoli, readable by the proccoli group. While it runs, each
+# person's own recorder stands down.
+[Unit]
+Description=Proccoli: record the history of every reading, for the whole machine
+After=dbus.service
+
+[Service]
+Type=exec
+User=proccoli
+Group=proccoli
+ExecStart=@BINDIR@/proccoli --system
+# The history and its log: /var/lib/proccoli, group-readable, nobody else.
+StateDirectory=proccoli
+StateDirectoryMode=0750
+UMask=0027
+# Status 3: another recorder already serves the readings on the system
+# bus; nothing to restart for.
+Restart=on-failure
+RestartSec=10
+SuccessExitStatus=3
+RestartPreventExitStatus=3
+Nice=10
+IOSchedulingClass=idle
+# It only reads /proc and /sys, runs GPU tools that need no rights, and
+# writes its state directory: no capabilities, no new namespaces, the
+# usual system calls, local sockets only (D-Bus; netlink for device
+# tools), and bounded memory. Devices stay visible: the GPU tools open
+# /dev/dri and NVIDIA's devices.
+CapabilityBoundingSet=
+AmbientCapabilities=
+NoNewPrivileges=yes
+RestrictNamespaces=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+RemoveIPC=yes
+ProtectProc=invisible
+MemoryMax=512M
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=no
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+
+[Install]
+WantedBy=multi-user.target

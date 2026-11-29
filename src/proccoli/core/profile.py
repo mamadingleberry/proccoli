@@ -109,6 +109,9 @@ class Profile:
     # OpenGL's driver memory costs the same whatever the window shows.
     renderer: str = ""
     pins: Mapping[str, Callable[[Any], Any]] = field(default_factory=dict)
+    # Pinned keys the machine sets (``core.machine_config``), not the profile:
+    # Preferences says so instead of naming Lightweight Mode.
+    machine_keys: frozenset = frozenset()
 
     @classmethod
     def full(cls) -> "Profile":
@@ -201,6 +204,11 @@ def is_pinned(settings, key: str) -> bool:
     """True when ``key`` is fixed by the running profile."""
     check = getattr(settings, "is_pinned", None)
     return bool(check and check(key))
+
+
+def fixed_by_machine(settings, key: str) -> bool:
+    """True when the machine recorder's settings fix ``key``."""
+    return is_pinned(settings, key) and key in profile_of(settings).machine_keys
 
 
 def profile_of(settings) -> Profile:

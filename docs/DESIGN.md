@@ -77,7 +77,7 @@ Each feature's design note, which links its plan side (steps, status). ✅ built
 - ✅ [Feature 21: Refactoring candidates](design/features/feature-21-refactoring-candidates.md)
 - ✅ [Feature 22: Recording from boot (lingering)](design/features/feature-22-recording-from-boot.md)
 - ✅ [Feature 23: Icons Only on narrow windows](design/features/feature-23-icons-only-on-narrow-windows.md)
-- 🚧 [Feature 25: A recorder for the whole machine](design/features/feature-25-a-recorder-for-the-whole-machine.md)
+- ✅ [Feature 25: A recorder for the whole machine](design/features/feature-25-a-recorder-for-the-whole-machine.md)
 - ✅ [Feature 26: Releases and Features instead of Milestones and Ideas](design/features/feature-26-releases-and-features.md)
 - ✅ [Feature 27: Always-current UML and database design docs](design/features/feature-27-uml-and-database-design-docs.md)
 - ✅ [Feature 28: VOICE.md and AUDIENCE.md](design/features/feature-28-voice-and-audience.md)
@@ -99,6 +99,8 @@ Each feature's design note, which links its plan side (steps, status). ✅ built
 - ✅ [Feature 55: Engineering skills in their own repository](design/features/feature-55-engineering-skills-in-their-own-repository.md)
 - ✅ [Feature 56: Graphs in sections on every page](design/features/feature-56-graphs-in-sections-on-every-page.md)
 - ✅ [Feature 57: No Data overlays wherever a graph has nothing to show](design/features/feature-57-no-data-overlays.md)
+- ✅ [Feature 58: Hardening and verifiable releases](design/features/feature-58-hardening-and-verifiable-releases.md)
+- ✅ [Feature 59: A sleeker logo](design/features/feature-59-a-sleeker-logo.md)
 - 💡 [Feature 43: A versioned readings protocol](design/features/feature-43-a-versioned-readings-protocol.md)
 - 💡 [Feature 44: One recorder client for every reader](design/features/feature-44-one-recorder-client-for-every-reader.md)
 - 💡 [Feature 45: A package per program](design/features/feature-45-a-package-per-program.md)
@@ -152,8 +154,25 @@ Each bug's cause and fix design, which links its plan side. ✅ fixed, 💡 not 
 - ✅ [Bug 27: Gtk-CRITICAL when a GPU Details view takes the focus](design/bugs/bug-27-gtk-critical-when-a-details-view-takes-focus.md)
 - ✅ [Bug 28: Preferences still keeps 1–3 MiB of native memory per open](design/bugs/bug-28-preferences-still-keeps-native-memory.md)
 - ✅ [Bug 29: Graphs go off screen when an info line wraps](design/bugs/bug-29-graphs-go-off-screen-when-an-info-line-wraps.md)
+- ✅ [Bug 30: A Proccoli password prompt can run intel_gpu_top as root with any arguments](design/bugs/bug-30-a-proccoli-prompt-can-run-intel-gpu-top-as-root.md)
+- ✅ [Bug 31: One password lets Proccoli act on any process for minutes, by bare PID too](design/bugs/bug-31-one-password-acts-on-any-process-for-minutes.md)
+- ✅ [Bug 32: A group member can exhaust or forge the machine recorder's GPU details](design/bugs/bug-32-a-group-member-can-exhaust-or-forge-gpu-details.md)
+- ✅ [Bug 33: The Switch To extension shows every program the session's window titles](design/bugs/bug-33-the-switch-to-extension-shares-window-titles.md)
+- ✅ [Bug 34: Other people's process names and devices' text are read as markup](design/bugs/bug-34-process-names-and-device-text-read-as-markup.md)
 
 ### Bugs that Require Human Input
 
 NOTE: Keep this subsection but move Bugs to a proper index after human input has been given to clarify the bug.
 
+## Investigations' notes
+
+**Data:** [work-log.csv](work-log.csv), as for features.
+
+Each investigation's notes (sources, findings, options, answer), which link its plan side. ✅ answered, 🚧 in progress, 💡 not yet, ✖ dropped.
+
+- ✅ [Investigation 1: Security: root, sudo and privilege escalation](design/investigations/investigation-01-security-root-sudo-and-privilege-escalation.md)
+- ✅ [Investigation 2: Security: a second review, beyond root](design/investigations/investigation-02-security-a-second-review-beyond-root.md)
+
+### Investigations that Require Human Input
+
+NOTE: Keep this subsection but move Investigations to a proper index after human input has been given to clarify them.

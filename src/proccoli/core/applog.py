@@ -37,7 +37,9 @@ DEFAULT_LEVEL = logging.DEBUG    # the schema's default too: record everything
 
 class UtcFormatter(logging.Formatter):
     """``FORMAT`` with UTC times in ISO 8601, to the millisecond:
-    ``2026-11-23T21:41:25.154Z``."""
+    ``2026-11-23T21:41:25.154Z``. Control characters in a message (a
+    device's or a tool's text) are written as ``\\xNN``, so the log can be
+    read in a terminal safely."""
 
     converter = time.gmtime
 
@@ -47,6 +49,10 @@ class UtcFormatter(logging.Formatter):
     def formatTime(self, record, datefmt=None) -> str:   # noqa: N802 (logging's name)
         from .units import iso_utc
         return iso_utc(record.created)
+
+    def format(self, record) -> str:
+        from .textsafe import printable
+        return printable(super().format(record))
 
 
 def log_path(env: Mapping[str, str] = os.environ, home: Optional[Path] = None) -> Path:

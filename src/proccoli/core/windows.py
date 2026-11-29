@@ -70,6 +70,11 @@ def parse_wmctrl(text: str) -> list[Window]:
     return out
 
 
+# The extension's version (its metadata.json "version"): a copy older than
+# this in the person's own extensions folder is replaced.
+EXTENSION_VERSION = 2
+
+
 def extension_source():
     """The extension's folder in a source checkout (to install for the
     user), or None (an installed Proccoli ships it in the system's
@@ -159,3 +164,16 @@ class WindowSwitcher:
 
     def enable(self) -> bool:
         return self.system.enable_shell_extension(EXTENSION_UUID)
+
+    def refresh_user_copy(self, source) -> bool:
+        """Replace an older copy of the extension in the person's own
+        extensions folder (where it overrides the system's): from
+        ``source`` (a checkout), or by removing it so the system's copy
+        (an installed Proccoli's) is used. The Shell loads it at the next
+        log-in. True if a copy was replaced."""
+        version = self.system.user_extension_version(EXTENSION_UUID)
+        if version is None or version >= EXTENSION_VERSION:
+            return False
+        if source is not None:
+            return self.system.install_user_extension(EXTENSION_UUID, source)
+        return self.system.remove_user_extension(EXTENSION_UUID)

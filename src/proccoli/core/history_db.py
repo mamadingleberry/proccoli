@@ -110,13 +110,20 @@ def q(identifier: str) -> str:
     return '"' + identifier.replace('"', '""') + '"'
 
 
-def private_file(path: Path) -> None:
-    """Create ``path`` (and its folder) private before SQLite opens it."""
-    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-    os.chmod(path.parent, 0o700)
-    fd = os.open(path, os.O_RDWR | os.O_CREAT, 0o600)
+def private_file(path: Path, shared: bool = False) -> None:
+    """Create ``path`` (and its folder) private before SQLite opens it
+    (SQLite gives its ``-wal`` and ``-shm`` files the same mode).
+    ``shared``: the machine's history, which its group may read: the file
+    ``0640``, and its folder left as systemd made it (``0750``)."""
+    if shared:
+        path.parent.mkdir(mode=0o750, parents=True, exist_ok=True)
+    else:
+        path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        os.chmod(path.parent, 0o700)
+    mode = 0o640 if shared else 0o600
+    fd = os.open(path, os.O_RDWR | os.O_CREAT, mode)
     try:
-        os.fchmod(fd, 0o600)
+        os.fchmod(fd, mode)
     finally:
         os.close(fd)
 
@@ -128,7 +135,8 @@ class NewerSchema(Exception):
 class HistoryDb:
     """One connection to the history database at ``path``."""
 
-    def __init__(self, path, readonly: bool = False) -> None:
+    def __init__(self, path, readonly: bool = False, shared: bool = False) -> None:
+        """``shared``: written for a group to read (``private_file``)."""
         self.path = Path(path)
         # True when read as a snapshot (see _open_readonly): it then never
         # sees new readings, so whoever reads it opens it again once a
@@ -137,12 +145,15 @@ class HistoryDb:
         if readonly:
             self.conn = self._open_readonly()
         else:
-            private_file(self.path)
+            private_file(self.path, shared)
             self.conn = sqlite3.connect(str(self.path), isolation_level=None)
             # Before any table exists, so the file can shrink later.
             self.conn.execute("PRAGMA auto_vacuum = INCREMENTAL")
             self.conn.execute("PRAGMA journal_mode = WAL")
             self.conn.execute("PRAGMA synchronous = NORMAL")
+        # The machine's history is written by another user: never run
+        # functions its schema (a view, a trigger) asks for.
+        self.conn.execute("PRAGMA trusted_schema = OFF")
         self.conn.execute(f"PRAGMA cache_size = -{CACHE_KIB}")
         self.conn.execute("PRAGMA busy_timeout = 2000")
         self._columns: dict[str, set[str]] = {}       # table -> its reading columns

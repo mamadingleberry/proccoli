@@ -246,6 +246,22 @@ class ServiceTest(unittest.TestCase):
         os.close(read)                                  # the sender's copy
         self.assertEqual(got, [b'{"engines": {}}'])
 
+    def test_on_the_system_bus_only_root_attaches_a_stream(self):
+        """The machine recorder takes detail streams from root only: any
+        group member could otherwise feed it readings everyone sees."""
+        if os.geteuid() == 0:
+            self.skipTest("runs as root")
+        self.service.unicast = True                  # as when it serves the system bus
+        gpu = self.ctx.devices.monitor("gpu-0000:03:00.0")
+        got = []
+        gpu.attach_detail = lambda fd: got.append(fd) or True
+        read, write = os.pipe()
+        os.close(write)
+        with self.assertLogs("proccoli.metrics_service", "WARNING"):
+            self.assertFalse(self.attach("gpu-0000:03:00.0", read))
+        os.close(read)
+        self.assertEqual(got, [])
+
     def test_a_stream_for_a_device_that_takes_none(self):
         read, write = os.pipe()
         self.addCleanup(os.close, write)
@@ -343,9 +359,87 @@ class ServiceTest(unittest.TestCase):
         self.assertEqual(code, metrics.EXIT_SUPERSEDED)
         self.assertEqual(timed_out, [])
         text = "\n".join(logs.output)
-        self.assertIn("one recorder per user is enough", text)
+        self.assertIn("another recorder serves the readings", text)
         self.assertIn("the window is proccoli-gui", text)
         self.assertIsNotNone(self.owner())          # the first still serves
+
+    def test_on_the_system_bus_readings_go_to_subscribers_only(self):
+        self.service.unicast = True                  # as when it serves the system bus
+        outsider = self.connect()
+        theirs, mine = self.readings(outsider), self.readings()
+        self.call("Subscribe")
+        self.ctx.ticker.tick_now()
+        self.assertTrue(pump(lambda: mine))
+        pump(lambda: False, 0.2)
+        self.assertEqual(theirs, [])                 # never subscribed: nothing reaches it
+        self.call("Subscribe", outsider)
+        self.ctx.ticker.tick_now()
+        self.assertTrue(pump(lambda: theirs))
+
+    def test_on_the_system_bus_readers_and_retries_are_limited(self):
+        from unittest import mock
+        import proccoli.metrics_service as service_module
+        self.service.unicast = True
+        outsider = self.connect()
+        with mock.patch.object(service_module, "MAX_SUBSCRIBERS", 1):
+            self.call("Subscribe")
+            box = []
+            outsider.call(BUS_NAME, OBJECT_PATH, INTERFACE, "Subscribe", None, None,
+                          Gio.DBusCallFlags.NONE, 2000, None,
+                          lambda c, res: box.append(self._error(c, res)))
+            self.assertTrue(pump(lambda: box))
+            self.assertIn("LimitsExceeded", box[0])
+        retried = []
+        self.ctx.devices.retry = lambda device_id: retried.append(device_id) or True
+        for _ in range(3):
+            self.call_with("Retry", GLib.Variant("(s)", ("cpu",)))
+        self.assertEqual(retried, ["cpu"])                 # once per interval
+
+    @staticmethod
+    def _error(conn, res):
+        try:
+            conn.call_finish(res)
+            return ""
+        except GLib.Error as exc:
+            return exc.message + " " + str(exc.domain)
+
+    def call_with(self, method, params):
+        box = []
+        self.client.call(BUS_NAME, OBJECT_PATH, INTERFACE, method, params, None,
+                         Gio.DBusCallFlags.NONE, 2000, None,
+                         lambda c, res: box.append(c.call_finish(res)))
+        self.assertTrue(pump(lambda: box), method)
+        return box[0]
+
+    def test_a_persons_recorder_leaves_for_the_machines(self):
+        """The machine recorder appears (on the system bus): a person's
+        recorder writes out and leaves; the machine's never watches."""
+        import tempfile
+        from pathlib import Path
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        watching, stopped, left = [], [], []
+
+        def watch(appeared):
+            watching.append(appeared)
+            return lambda: stopped.append(True)
+        ctx = collector_context(self, RENOIR)
+        collector = metrics.Collector(ctx, Path(tmp.name) / "h.sqlite3", bus=False,
+                                      on_superseded=left.append, watch_machine=watch)
+        collector.start()
+        self.assertEqual(len(watching), 1)
+        with self.assertLogs("proccoli.metrics", "INFO") as logs:
+            watching[0](4321)
+        self.assertEqual(left, [4321])
+        self.assertIn("the machine recorder (PID 4321) serves the readings", logs.output[0])
+        collector.stop()
+        self.assertEqual(stopped, [True])
+        machine = metrics.Collector(collector_context(self, RENOIR),
+                                    Path(tmp.name) / "m.sqlite3", bus=False,
+                                    machine=True, watch_machine=watch)
+        machine.start()
+        self.addCleanup(machine.stop)
+        self.assertEqual(len(watching), 1)           # the machine's doesn't watch itself
 
     def test_without_a_bus_it_stays(self):
         lost = []

@@ -46,3 +46,86 @@ class MachineConfigTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MachineSettingsTest(unittest.TestCase):
+    """The machine recorder's settings: the file's, fixed (``--system``)."""
+
+    def settings(self, text=None):
+        from proccoli import metrics
+        from proccoli.core.settings import Settings
+        files = {CONFIG_PATH: text} if text is not None else {}
+        return metrics.machine_settings(FakeRoot(self, files).sysroot, Settings.for_tests())
+
+    def test_the_files_values_are_pinned(self):
+        from proccoli.core.profile import fixed_by_machine, is_pinned
+        s = self.settings("[Recorder]\nupdate-interval = 5-seconds\nhistory-max-size = 64\n")
+        self.assertEqual(s.get("update-interval"), "5-seconds")
+        self.assertEqual(s.get("history-max-size"), 64)
+        self.assertEqual(s.get("history-detail-hours"), DEFAULTS["history-detail-hours"])
+        s.set("update-interval", "1-second")                  # nobody can change them here
+        self.assertEqual(s.get("update-interval"), "5-seconds")
+        for key in ("update-interval", "history-max-size", "history-detail-hours", "history"):
+            self.assertTrue(is_pinned(s, key), key)
+            self.assertTrue(fixed_by_machine(s, key), key)
+        self.assertFalse(is_pinned(s, "base"))
+
+    def test_history_is_always_on(self):
+        s = self.settings()
+        s.set("history", False)
+        self.assertTrue(s.get("history"))
+
+    def test_a_recorder_profile(self):
+        s = self.settings()
+        self.assertFalse(s.profile.gpu_elevate)              # never asks for a password
+        self.assertEqual(s.profile.name, "metrics")
+
+    def test_the_system_flag(self):
+        from proccoli import metrics
+        self.assertTrue(metrics.parse_args(["--system"]).system)
+        self.assertFalse(metrics.parse_args([]).system)
+
+    def test_the_machine_context_reads_no_processes(self):
+        # Other people's command lines are never read: the recorder keeps
+        # no process list at all, only each device's readings.
+        from dataclasses import fields
+        from proccoli.context import MetricsContext
+        self.assertNotIn("processes", {f.name for f in fields(MetricsContext)})
+
+
+class MachinePathsTest(unittest.TestCase):
+    def test_systemds_state_directory_first(self):
+        from pathlib import Path
+        from proccoli.core.machine_config import machine_history_path
+        self.assertEqual(machine_history_path({}), Path("/var/lib/proccoli/history.sqlite3"))
+        self.assertEqual(machine_history_path({"STATE_DIRECTORY": "/srv/p:/other"}),
+                         Path("/srv/p/history.sqlite3"))
+
+
+class ChooseRecorderTest(unittest.TestCase):
+    """Which recorder a window follows."""
+
+    def test_the_machines_when_it_serves_and_its_history_is_readable(self):
+        from pathlib import Path
+        from proccoli.core.machine_config import RecorderChoice, choose_recorder
+        own, machine = Path("/home/a/h.sqlite3"), Path("/var/lib/proccoli/history.sqlite3")
+        self.assertEqual(choose_recorder(True, True, own, machine),
+                         RecorderChoice(True, machine, own))
+        for serves, readable in ((True, False), (False, True), (False, False)):
+            with self.subTest(serves=serves, readable=readable):
+                # Not in the proccoli group, or no machine recorder: their own.
+                self.assertEqual(choose_recorder(serves, readable, own, machine),
+                                 RecorderChoice(False, own))
+
+    def test_a_window_with_its_own_context_never_asks_the_system_bus(self):
+        import argparse
+        try:
+            from proccoli.app import Application
+        except (ImportError, ValueError):
+            self.skipTest("no GTK")
+        app = Application(argparse.Namespace(demo=False), context_factory=lambda *a: None)
+        from pathlib import Path
+        self.assertFalse(app._recorder(Path("/x")).machine)
+        app = Application(argparse.Namespace(demo=False),
+                          choose_recorder=lambda own: "chosen")
+        self.assertEqual(app._recorder(Path("/x")), "chosen")

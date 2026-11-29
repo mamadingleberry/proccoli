@@ -29,6 +29,23 @@ class ParserEdgeCasesTest(unittest.TestCase):
         self.assertEqual(JsonStreamParser().feed('{"name": "}{,["}'),
                          [{"name": "}{,["}])
 
+    def test_an_object_that_never_ends_is_dropped(self):
+        # A stream that opens "{" and never closes it mustn't grow memory
+        # (and re-parsing time) without limit.
+        p = JsonStreamParser(max_bytes=1000)
+        self.assertEqual(p.feed('{"a": "'), [])
+        for _ in range(50):
+            self.assertEqual(p.feed("x" * 100), [])
+            self.assertLessEqual(len(p._buf), 1000 + 100)
+        self.assertGreater(p.dropped, 0)
+        self.assertEqual(p.feed('}, {"b": 1}'), [{"b": 1}])    # the stream recovers
+
+    def test_the_cap_leaves_real_objects_alone(self):
+        p = JsonStreamParser(max_bytes=1000)
+        self.assertEqual(p.feed('{"a": "' + "x" * 600), [])
+        self.assertEqual(p.feed('"}'), [{"a": "x" * 600}])
+        self.assertEqual(p.dropped, 0)
+
     def test_unicode(self):
         self.assertEqual(JsonStreamParser().feed('{"name": "Résumé ✓"}'),
                          [{"name": "Résumé ✓"}])

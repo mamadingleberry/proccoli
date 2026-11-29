@@ -27,14 +27,22 @@ class MetaTest(unittest.TestCase):
         after 0.4.0 was tagged)."""
         readme = os.path.join(os.path.dirname(__file__), "..", "README.md")
         with open(readme, encoding="utf-8") as fh:
-            versions = set(re.findall(r"proccoli_(\d+\.\d+\.\d+)_all\.deb", fh.read()))
+            text = fh.read()
+        versions = set(re.findall(r"proccoli_(\d+\.\d+\.\d+)_all\.deb", text))
         self.assertEqual(versions, {proccoli.__version__})
+        # ... and the checksums file published with them.
+        sums = set(re.findall(r"proccoli_(\d+\.\d+\.\d+)_SHA256SUMS", text))
+        self.assertEqual(sums, {proccoli.__version__})
 
     def test_the_user_guide_installs_this_version(self):
         guide = os.path.join(ROOT, "docs", "USER-GUIDE.md")
         with open(guide, encoding="utf-8") as fh:
-            versions = set(re.findall(r"proccoli_(\d+\.\d+\.\d+)_all\.deb", fh.read()))
+            text = fh.read()
+        versions = set(re.findall(r"proccoli_(\d+\.\d+\.\d+)_all\.deb", text))
         self.assertEqual(versions, {proccoli.__version__})
+        # ... and the checksums file published with them.
+        sums = set(re.findall(r"proccoli_(\d+\.\d+\.\d+)_SHA256SUMS", text))
+        self.assertEqual(sums, {proccoli.__version__})
 
     def test_app_name(self):
         self.assertTrue(proccoli.APP_NAME.strip())

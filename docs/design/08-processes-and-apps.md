@@ -131,7 +131,8 @@ classDiagram
   `SingleMainWindow=true` are relaunched, which shows their window. Others
   (e.g. Firefox, VS Code) would open a second window if relaunched. Since
   Feature 5 ([Feature 5's design](features/feature-05-switch-to-any-running-app.md)) `core.windows.WindowSwitcher` decides: Proccoli's GNOME
-  Shell extension first (any app with a window), then asking the app
+  Shell extension first (any app with a window; it answers only the
+  Proccoli window and never shares titles: [Bug 33](bugs/bug-33-the-switch-to-extension-shares-window-titles.md)), then asking the app
   (now with an activation token, and also for running GApplications that
   own their app ID on the bus), then `wmctrl` in an X11 session. The item
   is offered for every single real app; one nothing can reach gets a

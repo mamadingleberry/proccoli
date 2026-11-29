@@ -25,7 +25,15 @@ sequenceDiagram
     R->>HS: open history.sqlite3, take the HistoryLock (one writer)
     R->>MS: own APP_ID.Metrics on the session bus
     Note over MS: another recorder already owns it: leave (one per user)
+    R->>R: watch the system bus for the machine recorder: when it serves, leave (status 3)
 ```
+
+The machine recorder ([Feature 25](features/feature-25-a-recorder-for-the-whole-machine.md))
+starts the same way from `proccoli-system.service` at boot, with
+`--system`: its settings from `/etc/proccoli/recorder.conf`, its history
+in `/var/lib/proccoli` (group-readable), its name on the system bus, and
+its signals to subscribers only. A window at start follows it when it
+serves and its history is readable.
 
 ## 10.2 The window starts
 

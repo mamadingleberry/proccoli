@@ -14,7 +14,8 @@ sys.path.insert(0, os.path.dirname(__file__))
 from helpers import FakeSystem  # noqa: E402
 from proccoli.core.system import System, activation_token  # noqa: E402
 from proccoli.core.windows import (EXTENSION_INTERFACE, EXTENSION_PATH,  # noqa: E402
-                                   EXTENSION_UUID, LIST_SIGNATURE, ExtensionState, Way,
+                                   EXTENSION_UUID, EXTENSION_VERSION, LIST_SIGNATURE,
+                                   ExtensionState, Way,
                                    Window, WindowSwitcher, extension_source, parse_wmctrl,
                                    windows_for)
 from proccoli.processes.apps import App  # noqa: E402
@@ -92,6 +93,35 @@ class SwitcherTest(unittest.TestCase):
         self.assertEqual(self.switcher.extension_state(), ExtensionState.ENABLED)
 
 
+class ExtensionUpdateTest(unittest.TestCase):
+    """An older copy in the person's own folder overrides the system's:
+    it's replaced, so no old copy keeps sharing window titles."""
+
+    def setUp(self):
+        self.system = FakeSystem()
+        self.switcher = WindowSwitcher(self.system)
+
+    def test_an_older_copy_is_replaced_from_the_checkout(self):
+        self.system.user_extension_v = 1
+        self.assertTrue(self.switcher.refresh_user_copy("/src/ext"))
+        self.assertEqual(self.system.installed_from, "/src/ext")
+
+    def test_an_older_copy_goes_when_proccoli_is_installed(self):
+        self.system.user_extension_v = 1
+        self.assertTrue(self.switcher.refresh_user_copy(None))
+        self.assertEqual(self.system.removed_extension, EXTENSION_UUID)
+
+    def test_a_current_copy_or_none_is_left_alone(self):
+        for version in (None, EXTENSION_VERSION):
+            self.system.user_extension_v = version
+            self.assertFalse(self.switcher.refresh_user_copy("/src/ext"))
+        self.assertFalse(hasattr(self.system, "installed_from"))
+
+    def test_the_constant_matches_the_metadata(self):
+        with open(os.path.join(EXTENSION, "metadata.json"), encoding="utf-8") as f:
+            self.assertEqual(json.load(f)["version"], EXTENSION_VERSION)
+
+
 class TokenTest(unittest.TestCase):
     def test_activation_token(self):
         class Context:
@@ -140,6 +170,23 @@ class ExtensionFilesTest(unittest.TestCase):
         text = out.stdout + out.stderr
         self.assertNotIn("SyntaxError", text)
         self.assertIn("org/gnome/shell", text)        # stopped at a Shell import
+
+    def test_only_proccoli_and_no_titles(self):
+        """The extension answers only the Proccoli window (the owner of its
+        app's bus name), and never hands out window titles: GNOME keeps
+        those from applications, and other programs share this session bus."""
+        from proccoli import APP_ID
+        with open(os.path.join(EXTENSION, "extension.js"), encoding="utf-8") as f:
+            js = f.read()
+        self.assertNotIn("get_title(", js)
+        self.assertIn(f"'{APP_ID}'", js)
+        self.assertIn("'GetNameOwner'", js)
+        for method in ("List", "Activate"):
+            body = re.search(rf"\n    {method}Async\(params, invocation\) {{(.*?)\n    }}\n",
+                             js, re.S)
+            self.assertIsNotNone(body, method)
+            self.assertIn("fromProccoli(invocation", body.group(1), method)
+        self.assertNotRegex(js, r"\n    (List|Activate)\(")     # no unchecked versions
 
     def test_interface_agrees_with_proccoli(self):
         from gi.repository import Gio

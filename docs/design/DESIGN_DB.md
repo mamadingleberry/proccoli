@@ -109,3 +109,12 @@ cap, checkpoint the WAL.
   (nothing to migrate); a newer one stops a writer (`NewerSchema`), so a
   downgrade never damages it.
 - The file is `0600` and its folder `0700`: only its user can read it.
+- The machine's history ([Feature 25](features/feature-25-a-recorder-for-the-whole-machine.md)),
+  `/var/lib/proccoli/history.sqlite3`, written by `proccoli --system` as
+  the `proccoli` user: the file `0640` and its folder `0750`, so members
+  of the `proccoli` group read it (read-only, through the recorder's
+  `-wal` and `-shm`, or as a snapshot once it has stopped). Same schema.
+  Its limits come from `/etc/proccoli/recorder.conf`.
+- Every connection sets `PRAGMA trusted_schema = OFF`
+  ([Feature 58](features/feature-58-hardening-and-verifiable-releases.md)):
+  a history written by someone else can't make its schema call functions.

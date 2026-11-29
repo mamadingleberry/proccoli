@@ -16,6 +16,7 @@ from typing import Optional
 from gi.repository import Adw, Gdk, GObject, Gtk
 
 from ...devices.base import FailedMonitor
+from ..markup import plain
 from ..page import PageKind, ResourcePage
 
 ERROR_ICON = "dialog-error-symbolic"
@@ -67,8 +68,8 @@ class ErrorPage(ResourcePage):
             inner.append(copy)
             self.expander = Gtk.Expander(label="Technical Details", child=inner)
             box.append(self.expander)
-        self.status = Adw.StatusPage(icon_name=ERROR_ICON, title=f"{info.name} Isn't Available",
-                                     description=message, child=box)
+        self.status = Adw.StatusPage(icon_name=ERROR_ICON, title=plain(f"{info.name} Isn't Available"),
+                                     description=plain(message), child=box)
         self.set_child(self.status)
 
     def copy_details(self) -> None:

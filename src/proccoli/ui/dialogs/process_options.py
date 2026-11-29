@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from gi.repository import Adw, Gtk
 
+from ..markup import plain
+
 # Priority names and the niceness each one sets (with *Show Niceness Values*
 # off, like Resources).
 PRIORITIES = [("Very High", -15), ("High", -5), ("Normal", 0), ("Low", 5), ("Very Low", 15)]
@@ -30,8 +32,8 @@ class ProcessOptionsDialog(Adw.Dialog):
             self.original_cpus = set(range(cpu_count))
 
         page = Adw.PreferencesPage()
-        group = Adw.PreferencesGroup(title=process.name,
-                                     description=f"Process ID {process.pid}")
+        group = Adw.PreferencesGroup(title=plain(process.name),
+                                     description=plain(f"Process ID {process.pid}"))
         if self.detailed:
             self.nice_row = Adw.SpinRow.new_with_range(-20, 19, 1)
             self.nice_row.set_title("Niceness")
@@ -54,7 +56,7 @@ class ProcessOptionsDialog(Adw.Dialog):
             check = Gtk.CheckButton(active=cpu in self.original_cpus,
                                     valign=Gtk.Align.CENTER)
             check.connect("toggled", lambda *_: self._validate())
-            row = Adw.ActionRow(title=f"CPU {cpu}", activatable_widget=check)
+            row = Adw.ActionRow(title=f"CPU {cpu}", activatable_widget=check, use_markup=False)
             row.add_prefix(check)
             self.affinity.add_row(row)
             self.cpu_checks.append(check)

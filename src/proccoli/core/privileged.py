@@ -69,6 +69,8 @@ def helper_argv(installed: Sequence[str] = INSTALLED_HELPERS,
 
 PROTOCOL_IDENTITY = 2      # the helper understands PID@STARTTIME
 PROTOCOL_GPU_TOP = 3       # ... and gpu-top
+PROTOCOL_IDENTITY_ONLY = 4  # ... and refuses bare PIDs
+GONE = "The process has exited"
 
 
 def _read_text(path: str) -> str:
@@ -133,19 +135,36 @@ class PrivilegedHelper:
 
     # -- operations ---------------------------------------------------------------
 
+    def _identified(self, start: Optional[int], callback) -> bool:
+        """With a helper that knows process identities, a process without a
+        start time (it has exited) isn't sent: no password prompt for
+        nothing. False (and ``callback`` told) when it isn't."""
+        if start is None and self.protocol >= PROTOCOL_IDENTITY:
+            callback(HelperResult(False, error=GONE))
+            return False
+        return True
+
     def signal(self, signal_name: str, targets: Sequence,
                callback: Callable[[HelperResult], None]) -> None:
-        """``targets``: PIDs or ``(pid, start time)`` pairs."""
-        tokens = [self._token(*t) if isinstance(t, tuple) else str(t) for t in targets]
-        self._run(["signal", signal_name, *tokens], callback)
+        """``targets``: ``(pid, start time)`` pairs (a bare PID only for a
+        helper older than process identities)."""
+        pairs = [t if isinstance(t, tuple) else (t, None) for t in targets]
+        if self.protocol >= PROTOCOL_IDENTITY:
+            pairs = [p for p in pairs if p[1] is not None]
+            if not pairs:
+                callback(HelperResult(False, error=GONE))
+                return
+        self._run(["signal", signal_name, *(self._token(*p) for p in pairs)], callback)
 
     def renice(self, pid: int, nice: int, callback, start: Optional[int] = None) -> None:
-        self._run(["renice", self._token(pid, start), str(nice)], callback)
+        if self._identified(start, callback):
+            self._run(["renice", self._token(pid, start), str(nice)], callback)
 
     def set_affinity(self, pid: int, cpus: set[int], callback,
                      start: Optional[int] = None) -> None:
-        self._run(["affinity", self._token(pid, start), ",".join(map(str, sorted(cpus)))],
-                  callback)
+        if self._identified(start, callback):
+            self._run(["affinity", self._token(pid, start),
+                       ",".join(map(str, sorted(cpus)))], callback)
 
     def gpu_top_argv(self, interval_ms: int, card: str) -> Optional[list[str]]:
         """argv (for ``StreamReader.start(..., elevate=True)``) running

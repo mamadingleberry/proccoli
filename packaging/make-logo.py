@@ -2,44 +2,51 @@
 """Draw Proccoli's app icon as SVG.
 
 A gauge whose needle is a broccoli: the stalk is the needle's shaft and
-pivot, the crown its head, so the vegetable's awkward shape (thin stem,
-big lumpy top) becomes the most natural part of the gauge. The dial is
-flat (dark face, colored scale, a sparkline of recent usage under the
-pivot); the broccoli sits on top, drawn with some depth.
+pivot, the crown its head, so the vegetable's shape (thin stem, round
+top) is the most natural part of the gauge.
 
-The florets' buds are placed by a seeded random generator, so the output
-is the same on every run. Run ``make icons`` after changing this file; it
-writes the scalable SVG and renders the PNGs.
+The look is flat and geometric: a deep slate dial, one smooth scale (a
+gradient from cool to warm: periwinkle, lavender, cream, gold; chosen
+so it stays apart from the broccoli's greens with each kind of color
+blindness) lit up to the reading and dim beyond it, a few dots for ticks, a smooth sparkline of
+recent usage under the pivot, and a broccoli made of a handful of
+overlapping circles in two greens with a soft highlight, on a pale
+tapered stalk. Nothing random: the output is the same on every run.
+Run ``make icons`` after changing this file; it writes the scalable SVG
+and renders the PNGs.
 
-    python3 packaging/make-logo.py [OUT.svg()]
+    python3 packaging/make-logo.py [OUT.svg]
 """
 
 from __future__ import annotations
 
 import math
 import os
-import random
 import sys
-from typing import Iterable
 
 SIZE = 128
 CENTER = (64.0, 64.0)          # dial centre
-DIAL_R = 58.0                  # outer bezel
-FACE_R = 51.0
-SCALE_R = 43.0                 # colored scale (arc)
-SCALE_W = 6.0
+DIAL_R = 58.0                  # the dial's edge
+SCALE_R = 44.5                 # the scale's arc
+SCALE_W = 7.0
 SWEEP = 240.0                  # degrees, centred on 12 o'clock
-PIVOT = (64.0, 75.0)           # the broccoli turns about its stalk's base
-READING = 0.58                 # where the broccoli points, 0..1 along the scale
-BROCCOLI_SCALE = 0.9
-SEED = 26
+PIVOT = (64.0, 74.0)           # the broccoli turns about its stalk's base
+READING = 0.6                  # where the broccoli points, 0..1 along the scale
+BROCCOLI_SCALE = 0.84
 
-# Scale colors (GNOME palette): green most of the way, then yellow, red.
-ZONES = ((0.0, 0.66, "#57e389"), (0.66, 0.84, "#f6d32d"), (0.84, 1.0, "#ed333b"))
-
-GREENS_DARK = ("#1f4d1c", "#24581f", "#2a6324")
-GREENS_MID = ("#2f6f27", "#37802d", "#3f8c33")
-GREENS_LIGHT = ("#5aa845", "#6cb851", "#7fc65e")
+# The scale, start to end, cool to warm: periwinkle at rest, lavender,
+# cream, then gold when the machine is busy. Chosen for color blindness:
+# blue to yellow is the one hue axis protanopia, deuteranopia and
+# tritanopia all keep, and every color along it stays apart from the
+# broccoli's greens for each of them (simulated: delta E 21 or more), with
+# no red against green and no green in the scale.
+SCALE_STOPS = ((0.0, "#7d9bff"), (0.4, "#b8b4ff"), (0.75, "#ffe1a0"), (1.0, "#ffc23d"))
+SPARK = "#9db0ff"              # the sparkline: the scale's calm end
+# The broccoli: the crown's light, mid and dark greens, its underside, the stalk.
+CROWN = ("#4fe08a", "#26a85f", "#16854a")
+UNDERSIDE = "#0f6b3c"
+STALK = ("#b8dc84", "#8cbf5a")
+INK = "#f0f3f7"                # ticks and the pivot's cap
 
 
 def f(x: float) -> str:
@@ -68,130 +75,103 @@ def scale_angle(t: float) -> float:
 def dial() -> list[str]:
     cx, cy = CENTER
     out = [
-        # Base with a flat bottom edge, as GNOME app icons have.
-        f'<circle cx="{f(cx)}" cy="{f(cy + 3)}" r="{f(DIAL_R)}" fill="#1b1f27"/>',
-        f'<circle cx="{f(cx)}" cy="{f(cy)}" r="{f(DIAL_R)}" fill="url(#bezel)"/>',
-        f'<circle cx="{f(cx)}" cy="{f(cy)}" r="{f(FACE_R)}" fill="url(#face)"/>',
+        # A soft shadow under a flat bottom edge, as GNOME app icons have.
+        f'<circle cx="{f(cx)}" cy="{f(cy + 1.5)}" r="{f(DIAL_R)}" fill="#05070b" '
+        f'fill-opacity="0.35"/>',
+        f'<circle cx="{f(cx)}" cy="{f(cy)}" r="{f(DIAL_R)}" fill="url(#face)"/>',
+        # A hairline of light around the edge.
+        f'<circle cx="{f(cx)}" cy="{f(cy)}" r="{f(DIAL_R - 0.75)}" fill="none" '
+        f'stroke="#ffffff" stroke-opacity="0.09" stroke-width="1.5"/>',
+        # The scale's track, then the scale lit up to the reading.
+        f'<path d="{arc_path(cx, cy, SCALE_R, scale_angle(0), scale_angle(1))}" fill="none" '
+        f'stroke="#ffffff" stroke-opacity="0.08" stroke-width="{f(SCALE_W)}" '
+        f'stroke-linecap="round"/>',
+        f'<path d="{arc_path(cx, cy, SCALE_R, scale_angle(0), scale_angle(READING))}" '
+        f'fill="none" stroke="url(#scale)" stroke-width="{f(SCALE_W)}" '
+        f'stroke-linecap="round"/>',
     ]
-    # Colored scale, then ticks across it.
-    for t0, t1, color in ZONES:
-        out.append(f'<path d="{arc_path(cx, cy, SCALE_R, scale_angle(t0), scale_angle(t1))}" '
-                   f'fill="none" stroke="{color}" stroke-width="{f(SCALE_W)}"/>')
-    for i in range(11):
-        a = scale_angle(i / 10)
-        major = i % 5 == 0
-        x0, y0 = polar(cx, cy, SCALE_R - SCALE_W / 2 - (5 if major else 3), a)
-        x1, y1 = polar(cx, cy, SCALE_R - SCALE_W / 2 - 1, a)
-        out.append(f'<line x1="{f(x0)}" y1="{f(y0)}" x2="{f(x1)}" y2="{f(y1)}" '
-                   f'stroke="#e8edf3" stroke-opacity="{0.9 if major else 0.55}" '
-                   f'stroke-width="{2 if major else 1.4}" stroke-linecap="round"/>')
-    # A sparkline of recent usage under the pivot.
-    pts = [(40, 100), (46, 96), (51, 98), (56, 92), (61, 94), (66, 89), (71, 91),
-           (76, 86), (81, 88), (88, 83)]
-    line = " ".join(f"{x} {y}" for x, y in pts)
-    left, right = pts[0][0], pts[-1][0]
-    out.append(f'<path d="M{line} L{right} 104 L{left} 104 Z" fill="url(#spark)"/>')
-    out.append(f'<path d="M{line}" fill="none" stroke="#57e389" stroke-width="2.2" '
-               f'stroke-linecap="round" stroke-linejoin="round"/>')
+    # A dot at each quarter, inside the scale.
+    for i in range(5):
+        x, y = polar(cx, cy, SCALE_R - SCALE_W / 2 - 5, scale_angle(i / 4))
+        out.append(f'<circle cx="{f(x)}" cy="{f(y)}" r="1.4" fill="{INK}" '
+                   f'fill-opacity="0.45"/>')
+    # A smooth sparkline of recent usage under the pivot.
+    out.append(f'<path d="M44 101 C49 100 51 95 56 96 S63 100 68 95 S76 89 84 88" fill="none" '
+               f'stroke="{SPARK}" stroke-opacity="0.85" stroke-width="2.4" '
+               'stroke-linecap="round" stroke-linejoin="round"/>')
+    out.append(f'<circle cx="84" cy="88" r="2.2" fill="{SPARK}"/>')
     return out
 
 
 # -- the broccoli (drawn pointing straight up from the origin) ------------------------------
 
 CLUSTERS = [  # (x, y, r): the crown's florets, back to front
-    (-17, -47, 10.5), (17, -47, 10.5), (-8, -55, 11), (8, -55, 11),
-    (0, -60, 10), (-21, -37, 8.5), (21, -37, 8.5), (-11, -42, 11.5),
-    (11, -42, 11.5), (0, -46, 12),
+    (-17, -43, 10.5), (17, -43, 10.5), (-9, -55, 11.5), (9, -55, 11.5), (0, -45, 13),
 ]
 
 
+
 def stalk() -> list[str]:
-    # Main stalk: wide where it branches, narrower at the cut end, with a
-    # pale cut face at the bottom.
-    body = ("M-6 0 C-6.5 -8 -7 -16 -9 -24 C-12 -28 -17 -31 -21 -33 "
-            "L-15 -36 C-10 -33 -6 -31 -3 -30 L-2 -36 L2 -36 L3 -30 "
-            "C6 -31 10 -33 15 -36 L21 -33 C17 -31 12 -28 9 -24 "
-            "C7 -16 6.5 -8 6 0 Z")
-    return [
-        f'<path d="{body}" fill="url(#stalk)"/>',
-        # Fibres.
-        '<path d="M-2 -2 C-2.5 -12 -3 -20 -5 -27 M2.5 -2 C3 -12 3.5 -20 5.5 -27" '
-        'fill="none" stroke="#8fae5f" stroke-width="1" stroke-linecap="round" '
-        'stroke-opacity="0.7"/>',
-        '<ellipse cx="0" cy="0" rx="6" ry="2" fill="#dfe8b8"/>',
-        '<ellipse cx="0" cy="0" rx="4.2" ry="1.2" fill="#c8d99a"/>',
-    ]
+    # Tapered: narrow at the cut end, flaring into two short branches.
+    body = ("M-4.5 0 C-5 -10 -6 -20 -9 -27 L-13 -33 L-7 -35 L-3 -30 L0 -36 "
+            "L3 -30 L7 -35 L13 -33 L9 -27 C6 -20 5 -10 4.5 0 Z")
+    return [f'<path d="{body}" fill="url(#stalk)"/>',
+            # A thin highlight down its left side.
+            '<path d="M-2.5 -2 C-3 -11 -3.8 -19 -6 -26" fill="none" stroke="#ffffff" '
+            'stroke-opacity="0.35" stroke-width="1.2" stroke-linecap="round"/>']
 
 
-def buds(rng: random.Random, x: float, y: float, r: float) -> Iterable[str]:
-    """Bud texture inside one floret: lighter on the upper left."""
-    for _ in range(int(r * r * 0.55)):
-        a = rng.uniform(0, 2 * math.pi)
-        d = r * math.sqrt(rng.uniform(0, 0.92))
-        bx, by = x + d * math.cos(a), y + d * math.sin(a)
-        light = (bx - x) * -0.6 + (by - y) * -0.8      # towards the upper left
-        if light > r * 0.35:
-            palette = GREENS_LIGHT
-        elif light < -r * 0.35:
-            palette = GREENS_DARK
-        else:
-            palette = GREENS_MID
-        yield (f'<circle cx="{f(bx)}" cy="{f(by)}" r="{f(rng.uniform(1.1, 1.9))}" '
-               f'fill="{rng.choice(palette)}"/>')
-
-
-def crown(rng: random.Random) -> list[str]:
-    out = []
-    # Shadow under the crown where it meets the stems.
-    out.append('<ellipse cx="0" cy="-33" rx="22" ry="5" fill="#16361a" fill-opacity="0.55"/>')
-    for x, y, r in CLUSTERS:
-        out.append(f'<circle cx="{f(x)}" cy="{f(y + 1)}" r="{f(r)}" fill="#163a17"/>')
-        out.append(f'<circle cx="{f(x)}" cy="{f(y)}" r="{f(r)}" fill="url(#floret)"/>')
-        out.extend(buds(rng, x, y, r))
+def crown() -> list[str]:
+    # The underside, a little lower and darker, so the crown reads round.
+    out = ["".join(f'<circle cx="{x}" cy="{f(y + 2.2)}" r="{r}" fill="{UNDERSIDE}"/>'
+                   for x, y, r in CLUSTERS)]
+    # The florets in one gradient across the whole crown: one silhouette,
+    # each floret outlined faintly where it lies over the ones behind.
+    for i, (x, y, r) in enumerate(CLUSTERS):
+        edge = (f' stroke="{UNDERSIDE}" stroke-opacity="0.4" stroke-width="1"'
+                if i >= 2 else "")
+        out.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="url(#floret)"{edge}/>')
+    # One soft sheen across the top of the crown.
+    out.append('<ellipse cx="-6" cy="-60" rx="12" ry="5" transform="rotate(-18 -6 -60)" '
+               'fill="#ffffff" fill-opacity="0.14"/>')
     return out
 
 
 def broccoli() -> list[str]:
-    rng = random.Random(SEED)
     angle = scale_angle(READING)
     px, py = PIVOT
-    parts = stalk() + crown(rng)
-    inner = "\n    ".join(parts)
     k = f(BROCCOLI_SCALE)
-    shadow = (f'<g transform="translate({f(px + 2.5)} {f(py + 3)}) rotate({f(angle)}) scale({k})" '
-              f'fill="#000" fill-opacity="0.28">'
+    shadow = (f'<g transform="translate({f(px + 1.5)} {f(py + 2.5)}) rotate({f(angle)}) '
+              f'scale({k})" fill="#000" fill-opacity="0.3">'
               + "".join(f'<circle cx="{x}" cy="{y}" r="{r}"/>' for x, y, r in CLUSTERS)
-              + '<path d="M-6 0 L-9 -24 L9 -24 L6 0 Z"/></g>')
+              + '<path d="M-4.5 0 L-9 -27 L9 -27 L4.5 0 Z"/></g>')
+    inner = "\n    ".join(stalk() + crown())
     return [shadow,
             f'<g transform="translate({f(px)} {f(py)}) rotate({f(angle)}) scale({k})">'
             f'\n    {inner}\n  </g>',
-            # The pivot cap over the cut end.
-            f'<circle cx="{f(px)}" cy="{f(py)}" r="4.5" fill="#2b313c"/>',
-            f'<circle cx="{f(px)}" cy="{f(py)}" r="2.4" fill="#9aa5b4"/>']
+            # The pivot's cap over the cut end.
+            f'<circle cx="{f(px)}" cy="{f(py)}" r="5" fill="#0f131b"/>',
+            f'<circle cx="{f(px)}" cy="{f(py)}" r="2.6" fill="{INK}"/>']
 
 
-DEFS = """<defs>
-    <linearGradient id="bezel" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#4a5261"/>
-      <stop offset="1" stop-color="#2b313c"/>
+def defs() -> str:
+    stops = "".join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in SCALE_STOPS)
+    cx, cy = CENTER
+    return f"""<defs>
+    <linearGradient id="face" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#232a3a"/>
+      <stop offset="1" stop-color="#11151e"/>
     </linearGradient>
-    <radialGradient id="face" cx="0.5" cy="0.4" r="0.6">
-      <stop offset="0" stop-color="#26303d"/>
-      <stop offset="1" stop-color="#151b24"/>
-    </radialGradient>
-    <linearGradient id="spark" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#57e389" stop-opacity="0.35"/>
-      <stop offset="1" stop-color="#57e389" stop-opacity="0"/>
-    </linearGradient>
+    <linearGradient id="scale" gradientUnits="userSpaceOnUse" x1="{f(cx - SCALE_R)}" y1="0"
+        x2="{f(cx + SCALE_R)}" y2="0">{stops}</linearGradient>
     <linearGradient id="stalk" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#9dbb6a"/>
-      <stop offset="0.45" stop-color="#c9dc95"/>
-      <stop offset="1" stop-color="#86a656"/>
+      <stop offset="0" stop-color="{STALK[0]}"/>
+      <stop offset="1" stop-color="{STALK[1]}"/>
     </linearGradient>
-    <radialGradient id="floret" cx="0.35" cy="0.3" r="0.75">
-      <stop offset="0" stop-color="#4f9a3c"/>
-      <stop offset="0.7" stop-color="#2f6f27"/>
-      <stop offset="1" stop-color="#1f4d1c"/>
+    <radialGradient id="floret" gradientUnits="userSpaceOnUse" cx="-12" cy="-64" r="44">
+      <stop offset="0" stop-color="{CROWN[0]}"/>
+      <stop offset="0.55" stop-color="{CROWN[1]}"/>
+      <stop offset="1" stop-color="{CROWN[2]}"/>
     </radialGradient>
   </defs>"""
 
@@ -199,7 +179,8 @@ DEFS = """<defs>
 def svg() -> str:
     body = "\n  ".join(dial() + broccoli())
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{SIZE}" height="{SIZE}" '
-            f'viewBox="0 0 {SIZE} {SIZE}">\n  <title>Proccoli</title>\n  {DEFS}\n  {body}\n</svg>\n')
+            f'viewBox="0 0 {SIZE} {SIZE}">\n  <title>Proccoli</title>\n  {defs()}\n  {body}\n'
+            f'</svg>\n')
 
 
 def main() -> int:

@@ -27,6 +27,9 @@ LIBEXECDIR="$PREFIX/libexec/$NAME"
 USERUNITDIR="$PREFIX/lib/systemd/user"
 USERPRESETDIR="$PREFIX/lib/systemd/user-preset"
 DBUSSERVICE="$SHARE/dbus-1/services/$APP_ID.Metrics.service"
+SYSTEMUNITDIR="$PREFIX/lib/systemd/system"
+DBUSPOLICY="$SHARE/dbus-1/system.d/$APP_ID.Metrics.conf"
+MACHINECONF="/etc/proccoli/recorder.conf"
 D="$DESTDIR"
 
 UNINSTALL=no
@@ -105,9 +108,15 @@ if [ "$UNINSTALL" = yes ]; then
             systemctl --global disable proccoli.service 2>/dev/null || true
         fi
         uninstall_python metrics
+        # The machine recorder's settings, unless an administrator changed them.
+        if cmp -s data/recorder.conf "$D$MACHINECONF"; then
+            rm -f "$D$MACHINECONF"
+            rmdir "$D$(dirname "$MACHINECONF")" 2>/dev/null || true
+        fi
         rm -f "$D$PREFIX/bin/$NAME" \
               "$D$USERUNITDIR/proccoli.service" \
               "$D$USERPRESETDIR/90-proccoli.preset" "$D$DBUSSERVICE" \
+              "$D$SYSTEMUNITDIR/proccoli-system.service" "$D$DBUSPOLICY" \
               "$D$SHARE/glib-2.0/schemas/$APP_ID.gschema.xml"
     fi
     [ -d "$D$APPDIR" ] && find "$D$APPDIR" -depth -type d -empty -delete 2>/dev/null || true
@@ -146,6 +155,19 @@ if has metrics; then
     chmod 644 "$D$DBUSSERVICE"
     if [ -z "$DESTDIR" ]; then
         systemctl --global enable proccoli.service 2>/dev/null || true
+    fi
+    # The recorder for the whole machine: its system unit (off until an
+    # administrator enables it), its D-Bus policy and its settings file
+    # (never over one an administrator edited).
+    install -d "$D$SYSTEMUNITDIR"
+    sed -e "s|@BINDIR@|$PREFIX/bin|g" data/proccoli-system.service \
+        > "$D$SYSTEMUNITDIR/proccoli-system.service"
+    chmod 644 "$D$SYSTEMUNITDIR/proccoli-system.service"
+    install -d "$(dirname "$D$DBUSPOLICY")"
+    sed -e "s|@APP_ID@|$APP_ID|g" data/dbus-system.conf.in > "$D$DBUSPOLICY"
+    chmod 644 "$D$DBUSPOLICY"
+    if [ ! -f "$D$MACHINECONF" ]; then
+        install -Dm 644 data/recorder.conf "$D$MACHINECONF"
     fi
 fi
 

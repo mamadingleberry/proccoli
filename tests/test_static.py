@@ -419,3 +419,44 @@ class NoPlanningReferencesTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MarkupTest(unittest.TestCase):
+    """Widgets that read their text as Pango markup get dynamic text only
+    through ``ui.markup.plain()`` (or, for rows, with markup off): text
+    someone else chose (a process name, a device's model) must never turn
+    into formatting or a link."""
+
+    WIDGETS = {"ActionRow", "SwitchRow", "ExpanderRow", "ComboRow", "SpinRow", "EntryRow",
+               "PreferencesGroup", "StatusPage"}
+    ROWS = {"ActionRow", "SwitchRow", "ExpanderRow", "ComboRow", "SpinRow", "EntryRow"}
+    TEXT = {"title", "subtitle", "description"}
+
+    @staticmethod
+    def literal(node) -> bool:
+        if isinstance(node, ast.Constant):
+            return True
+        if isinstance(node, ast.Call) and getattr(node.func, "id", "") == "plain":
+            return True
+        if isinstance(node, ast.BinOp):
+            return MarkupTest.literal(node.left) and MarkupTest.literal(node.right)
+        return False
+
+    def test_dynamic_text_is_plain(self):
+        from pathlib import Path
+        problems = []
+        src = Path(SRC)
+        for path in sorted((src / "ui").rglob("*.py")):
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+            for node in ast.walk(tree):
+                if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                        and node.func.attr in self.WIDGETS):
+                    continue
+                kw = {k.arg: k.value for k in node.keywords if k.arg}
+                no_markup = (node.func.attr in self.ROWS and "use_markup" in kw
+                             and isinstance(kw["use_markup"], ast.Constant)
+                             and kw["use_markup"].value is False)
+                for name in self.TEXT & set(kw):
+                    if not (no_markup or self.literal(kw[name])):
+                        problems.append(f"{path.relative_to(src)}:{node.lineno} {name}=")
+        self.assertEqual(problems, [])

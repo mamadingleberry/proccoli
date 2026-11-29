@@ -11,11 +11,21 @@ key file, and each window shows them read-only::
 
 A missing file, key or section gives the defaults; a value that isn't
 allowed is logged and replaced by its default.
+
+The machine recorder (``proccoli run --system``) runs as the ``proccoli``
+system user and writes ``/var/lib/proccoli/history.sqlite3``, which the
+``proccoli`` group may read. ``machine_profile`` pins these settings for
+the recorder and for a window that follows it, so Preferences shows them
+fixed; ``choose_recorder`` decides which recorder a window follows.
 """
 from __future__ import annotations
 
 import configparser
+import dataclasses
 import logging
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Mapping, Optional
 
 from .sysroot import SysRoot
 
@@ -31,6 +41,58 @@ INTERVALS = ("1-second", "2-seconds", "3-seconds", "5-seconds", "10-seconds")
 RANGES = {"history-max-size": (16, 4096), "history-detail-hours": (1, 168)}
 DEFAULTS = {"update-interval": "1-second", "history-max-size": 512,
             "history-detail-hours": 24}
+STATE_DIR = "/var/lib/proccoli"
+HISTORY_NAME = "history.sqlite3"
+GROUP = "proccoli"
+
+
+def machine_state_dir(env: Mapping[str, str]) -> Path:
+    """Where the machine recorder keeps its history: systemd's
+    ``$STATE_DIRECTORY`` (its first entry) when the unit sets it, else
+    ``/var/lib/proccoli``."""
+    given = (env.get("STATE_DIRECTORY") or "").split(":")[0]
+    return Path(given or STATE_DIR)
+
+
+def machine_history_path(env: Optional[Mapping[str, str]] = None) -> Path:
+    return machine_state_dir(env or {}) / HISTORY_NAME
+
+
+def machine_pins(config: Mapping[str, object]) -> dict:
+    """Profile pins that answer the recorder's keys from ``config``, and
+    keep its history on (only an administrator turns it off, by stopping
+    the unit)."""
+    pins = {key: (lambda _v, value=value: value) for key, value in config.items()}
+    pins["history"] = lambda _v: True
+    return pins
+
+
+def machine_profile(profile, config: Mapping[str, object]):
+    """``profile`` with the machine's settings pinned and marked as the
+    machine's (``Profile.machine_keys``)."""
+    pins = machine_pins(config)
+    return dataclasses.replace(profile, pins={**profile.pins, **pins},
+                               machine_keys=frozenset(pins))
+
+
+@dataclass(frozen=True)
+class RecorderChoice:
+    """Which recorder a window follows: the machine's (``machine``) or the
+    person's own; ``history`` is what it reads, and ``earlier`` the
+    person's own history for the times before the machine recorder's."""
+    machine: bool
+    history: Path
+    earlier: Optional[Path] = None
+
+
+def choose_recorder(machine_serves: bool, machine_readable: bool,
+                    own_history: Path, machine_history: Path) -> RecorderChoice:
+    """The machine recorder when it serves the readings and this person
+    may read its history (a member of the ``proccoli`` group); their own
+    otherwise."""
+    if machine_serves and machine_readable:
+        return RecorderChoice(True, machine_history, own_history)
+    return RecorderChoice(False, own_history)
 
 
 def read_machine_config(root: SysRoot, path: str = CONFIG_PATH) -> dict:

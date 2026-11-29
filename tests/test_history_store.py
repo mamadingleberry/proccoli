@@ -824,6 +824,94 @@ class RangeChangeWhileRecordingTest(StoreCase):
         self.assertEqual(set(values[-5:]), {25.0})              # the flushed seconds, from the file
 
 
+class SharedHistoryModeTest(TempFolder):
+    """A person's history is theirs alone; the machine's, its group's too."""
+
+    def mode(self, path):
+        return os.stat(path).st_mode & 0o777
+
+    def test_a_persons_history_is_private(self):
+        path = self.path.parent / "own" / "history.sqlite3"
+        HistoryDb(path).close()
+        self.assertEqual(self.mode(path), 0o600)
+        self.assertEqual(self.mode(path.parent), 0o700)
+
+    def test_the_machines_history_is_group_readable(self):
+        folder = self.path.parent / "machine"
+        folder.mkdir(mode=0o750, parents=True)
+        os.chmod(folder, 0o750)                    # as systemd's StateDirectoryMode
+        path = folder / "history.sqlite3"
+        db = HistoryDb(path, shared=True)
+        with db.transaction():
+            db.start_session(1, "9.9")
+        self.assertEqual(self.mode(path), 0o640)
+        self.assertEqual(self.mode(path.with_name("history.sqlite3-wal")) & 0o040, 0o040)
+        self.assertEqual(self.mode(folder), 0o750)          # left as it was
+        db.close()
+
+
+class EarlierHistoryTest(StoreCase):
+    """A window that follows the machine recorder: the machine's history,
+    and the person's own for the times before it began."""
+
+    def record(self, path, value, seconds):
+        """A recorder writing ``value`` every second for ``seconds``."""
+        settings = Settings.for_tests()
+        devices = DeviceManager(SysRoot("/nonexistent"), settings)
+        devices.register(Device(values=lambda now, n: value))
+        store = HistoryStore(devices, settings, path, "9.9", lambda: self.clock[0],
+                             graphs=False)
+        devices.start()
+        for _ in range(seconds):
+            devices.refresh(MONO + self.clock[0] - T0)
+            self.clock[0] += 1.0
+        store.shutdown()
+        devices.stop()
+
+    def window(self, machine, earlier):
+        settings = Settings.for_tests()
+        devices = DeviceManager(SysRoot("/nonexistent"), settings)
+        devices.register(Device(values=lambda now, n: 99.0))
+        store = HistoryStore(devices, settings, machine, "9.9", lambda: self.clock[0],
+                             read_only=True, earlier=earlier)
+        self.addCleanup(store.shutdown)
+        devices.start()
+        devices.refresh(MONO + self.clock[0] - T0)           # the first reading fills
+        cpu = next(m for m in devices.monitors() if m.info.id == "cpu")
+        return list(cpu.history.series("usage").values), list(cpu.history.offline)
+
+    def test_their_own_history_fills_the_time_before(self):
+        self.clock = [T0]
+        own, machine = self.path, self.path.with_name("machine.sqlite3")
+        self.record(own, 10.0, 20)                 # 0–19 s: the person's recorder
+        self.clock[0] = T0 + 10                    # the machine's begins at 10 s,
+        self.record(machine, 50.0, 30)             # while theirs was still running
+        values, offline = self.window(machine, own)
+        self.assertEqual(values[-1], 99.0)                        # live
+        recorded = [v for v in values if v is not None and v != 99.0]
+        self.assertEqual(recorded[:10], [10.0] * 10)              # theirs, before 10 s
+        self.assertEqual(set(recorded[10:]), {50.0})              # the machine's after
+        self.assertEqual(len(recorded), 40)
+        self.assertNotIn(True, offline[-41:])                     # recorded throughout
+
+    def test_without_it_only_the_machines(self):
+        self.clock = [T0]
+        own, machine = self.path, self.path.with_name("machine.sqlite3")
+        self.record(own, 10.0, 20)
+        self.clock[0] = T0 + 10
+        self.record(machine, 50.0, 30)
+        values, _offline = self.window(machine, None)
+        self.assertNotIn(10.0, values)
+
+    def test_an_unreadable_earlier_history_is_skipped(self):
+        self.clock = [T0]
+        machine = self.path.with_name("machine.sqlite3")
+        self.record(machine, 50.0, 10)
+        missing = self.path.with_name("never-recorded.sqlite3")
+        values, _offline = self.window(machine, missing)
+        self.assertIn(50.0, values)
+
+
 class OfflineSlotsTest(unittest.TestCase):
     def test_slots_outside_every_session(self):
         sessions = [(100, 200), (500, 600)]

@@ -16,12 +16,7 @@ from __future__ import annotations
 
 import os
 import stat as stat_module
-from typing import Callable, Iterable, Optional
-
-# Where system packages and ``sudo make install`` put programs. PATH is
-# never used for programs run as root.
-SYSTEM_BIN_DIRS = ("/usr/bin", "/usr/sbin", "/bin", "/sbin",
-                   "/usr/local/bin", "/usr/local/sbin")
+from typing import Callable
 
 StatFn = Callable[[str], os.stat_result]
 
@@ -52,13 +47,3 @@ def is_trusted_path(path: str, stat: StatFn = os.stat,
             directory = parent
     except OSError:
         return False
-
-
-def find_trusted(name: str, trusted: Callable[[str], bool],
-                 dirs: Iterable[str] = SYSTEM_BIN_DIRS) -> Optional[str]:
-    """The first ``dirs/name`` that ``trusted`` accepts, or None."""
-    for d in dirs:
-        path = os.path.join(d, name)
-        if trusted(path):
-            return path
-    return None

@@ -27,6 +27,7 @@ from proccoli.processes.monitor import ProcessMonitor  # noqa: E402
 HAVE_DISPLAY = os.environ.get("PROCCOLI_UI_TESTS") == "1" and Gtk.init_check()
 if HAVE_DISPLAY:
     Adw.init()
+    from helpers import descendants
     from proccoli.ui.dialogs.about import SHORTCUTS, about_dialog, shortcuts_dialog
     from proccoli.ui.dialogs.info import AppInfoDialog, ProcessInfoDialog
     from proccoli.ui.dialogs.preferences import (APP_COLUMNS, PROCESS_COLUMNS,
@@ -92,6 +93,15 @@ class ProcessOptionsTest(unittest.TestCase):
     def dialog(self):
         return ProcessOptionsDialog(self.proc, self.system, ProcessActions(self.system),
                                     self.settings, 4, report=self.messages.append)
+
+    def test_a_process_name_is_shown_as_it_is(self):
+        # Anyone names their processes: markup in a name must show as text,
+        # never as formatting or a link.
+        self.proc.name = '<a href="https://example.invalid">Click</a>'
+        dialog = self.dialog()
+        texts = [w.get_text() for w in descendants(dialog.get_child())
+                 if isinstance(w, Gtk.Label)]
+        self.assertIn(self.proc.name, texts)
 
     def test_priority_names_map_to_niceness(self):
         self.assertEqual([priority_index(n) for n in (-20, -15, -6, 0, 3, 19)],
@@ -385,6 +395,8 @@ class SidebarPreferencesTest(unittest.TestCase):
     def test_one_row_per_movable_entry_in_sidebar_order(self):
         self.assertEqual(list(self.dialog.entry_rows), ["cpu", "sda", "sdb"])
         self.assertEqual(self.dialog.entry_rows["sda"].get_subtitle(), "sda")  # its device ID
+        for row in self.dialog.entry_rows.values():
+            self.assertFalse(row.get_use_markup())       # a device names itself: plain text
         self.assertIn("sidebar-details", self.dialog.rows)                   # global switches
         self.assertIn("sidebar-meter-type", self.dialog.rows)
         self.assertEqual(PreferencesDialog(self.settings).entry_rows, {})    # no sidebar given

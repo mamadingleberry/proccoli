@@ -133,8 +133,13 @@ Follow `software-project`'s release steps. The version is written in:
   `tests/test_meta.py` checks them).
 
 Before tagging: `make check`, then `make screenshots` (it also refreshes
-the README's images). Build with `packaging/build-deb.sh`; it writes `dist/proccoli_X.Y.Z_all.deb`
-and `dist/proccoli-gui_X.Y.Z_all.deb`, which the GitHub release attaches.
+the README's images). Build with `packaging/build-deb.sh` from the clean,
+tagged tree; it writes `dist/proccoli_X.Y.Z_all.deb`,
+`dist/proccoli-gui_X.Y.Z_all.deb` and `dist/proccoli_X.Y.Z_SHA256SUMS`,
+which the GitHub release attaches, all three (people install these as
+root: the checksums let them check). Sign the tag (`git tag -s`) when
+the maintainer has a signing key set up (`git config user.signingkey`);
+otherwise `git tag -a`, and say so.
 
 ## Finishing checklist
 

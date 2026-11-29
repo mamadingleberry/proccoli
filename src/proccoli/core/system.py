@@ -237,11 +237,14 @@ class SessionBus:
     """Calls on the session bus, for the parts that talk to the desktop."""
 
     def _session_call(self, dest: str, path: str, iface: str, method: str, args=None,
-                      reply: Optional[str] = None, timeout_ms: int = 1000):
-        """A session-bus call; its unpacked reply, or None on any error."""
+                      reply: Optional[str] = None, timeout_ms: int = 1000,
+                      system_bus: bool = False):
+        """A session-bus (or ``system_bus``) call; its unpacked reply, or
+        None on any error."""
         from gi.repository import Gio, GLib
+        bus = Gio.BusType.SYSTEM if system_bus else Gio.BusType.SESSION
         try:
-            result = Gio.bus_get_sync(Gio.BusType.SESSION, None).call_sync(
+            result = Gio.bus_get_sync(bus, None).call_sync(
                 dest, path, iface, method, args,
                 GLib.VariantType(reply) if reply else None,
                 Gio.DBusCallFlags.NO_AUTO_START, timeout_ms, None)
@@ -249,12 +252,20 @@ class SessionBus:
             return None
         return result.unpack() if result is not None else ()
 
-    def bus_name_owned(self, name: str) -> bool:
+    def bus_name_owned(self, name: str, system_bus: bool = False) -> bool:
+        """Whether ``name`` has an owner on the session bus (or the system
+        bus): False when the bus can't be reached."""
         from gi.repository import GLib
         reply = self._session_call("org.freedesktop.DBus", "/org/freedesktop/DBus",
                                    "org.freedesktop.DBus", "NameHasOwner",
-                                   GLib.Variant("(s)", (name,)), "(b)")
+                                   GLib.Variant("(s)", (name,)), "(b)",
+                                   system_bus=system_bus)
         return bool(reply and reply[0])
+
+    @staticmethod
+    def readable(path) -> bool:
+        """Whether this process may read the file at ``path``."""
+        return os.access(path, os.R_OK)
 
 
 class AppLauncher(SessionBus):
@@ -370,6 +381,25 @@ class ShellIntegration(SessionBus):
 
     def user_extension_installed(self, uuid: str) -> bool:
         return (self._user_extensions_dir() / uuid / "metadata.json").is_file()
+
+    def user_extension_version(self, uuid: str):
+        """The ``version`` of the person's own copy of extension ``uuid``,
+        or None without one (or an unreadable one)."""
+        import json
+        try:
+            with open(self._user_extensions_dir() / uuid / "metadata.json",
+                      encoding="utf-8") as f:
+                return int(json.load(f).get("version", 0))
+        except (OSError, ValueError, TypeError, AttributeError):
+            return None
+
+    def remove_user_extension(self, uuid: str) -> bool:
+        """Remove the person's own copy of extension ``uuid``."""
+        try:
+            shutil.rmtree(self._user_extensions_dir() / uuid)
+        except OSError:
+            return False
+        return True
 
     def install_user_extension(self, uuid: str, source) -> bool:
         """Copy an extension folder into the user's extensions."""

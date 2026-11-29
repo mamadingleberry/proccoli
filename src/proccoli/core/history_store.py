@@ -117,6 +117,20 @@ def open_run(sessions: list[tuple[int, int]], now_ms: int,
     return sessions
 
 
+def bucket_values(db: HistoryDb, tbl: str, cols: Mapping[str, str], origin: int,
+                  count: int, width: int) -> dict[int, dict[str, float]]:
+    """``{slot: {key: value}}`` of ``db``'s averages for the history keys
+    ``cols`` (key -> column) in ``count`` slots of ``width`` ms from
+    ``origin``: only the columns ``db`` has, each in its own scale."""
+    known = {r["col"]: r["scale"] for r in db.readings(tbl)}
+    wanted = [k for k in cols if cols[k] in known]
+    if not wanted:
+        return {}
+    rows = db.buckets(tbl, [cols[k] for k in wanted], origin, count, width)
+    return {i: {k: from_fixed(row[j], known[cols[k]]) for j, k in enumerate(wanted)}
+            for i, row in rows.items()}
+
+
 class HistoryStore:
     """Records every device's readings while ``history`` is on."""
 
@@ -124,14 +138,19 @@ class HistoryStore:
                  wall_clock: Callable[[], float] = time.time,
                  idle: Optional[Callable] = None, import_dir: Optional[Path] = None,
                  lock=None, program: str = WINDOW, graphs: bool = True,
-                 read_only: bool = False) -> None:
+                 read_only: bool = False, earlier: Optional[Path] = None,
+                 shared: bool = False) -> None:
         """``idle(callback)`` runs ``callback`` later until it returns False
         (``GLib.idle_add``; None: at once). ``import_dir`` holds older versions'
         statistics files to import once. ``lock`` (a ``HistoryLock``)
         decides whether this store writes; ``program`` is who it says it
         is in ``meta`` ``writer``; ``graphs=False`` (the collector) skips
         filling graphs. ``read_only`` (the window): never
-        write, never take over; fill graphs and serve exports only."""
+        write, never take over; fill graphs and serve exports only.
+        ``earlier``: another history (the person's own, when ``path`` is
+        the machine recorder's), read for the times before ``path``'s first
+        session. ``shared``: the machine's history, written for the
+        ``proccoli`` group to read."""
         self.devices = devices
         self.settings = settings
         self.path = Path(path)
@@ -144,6 +163,10 @@ class HistoryStore:
         self.graphs = graphs
         self._never_write = read_only            # the window, or a newer schema
         self.db: Optional[HistoryDb] = None
+        self.earlier = Path(earlier) if earlier is not None else None
+        self.shared = shared
+        self._earlier_db: Optional[HistoryDb] = None
+        self._earlier_failed = False
         self.session: Optional[int] = None        # this run's start (UTC ms)
         self._buffer: list[tuple] = []           # (monitor, time_ms, values, units)
         self._last_commit = wall_clock()
@@ -204,7 +227,7 @@ class HistoryStore:
             if self._never_write or (self.lock is not None and not self.lock.acquire()):
                 return self._open_reader()
             try:
-                self.db = HistoryDb(self.path)
+                self.db = HistoryDb(self.path, shared=self.shared)
                 start = ms(self.wall_clock())
                 with self.db.transaction():
                     self.session = self.db.start_session(start, self.version)
@@ -300,6 +323,9 @@ class HistoryStore:
             self.db.close()
             self.db = None
             self.session = None
+        if self._earlier_db is not None:
+            self._earlier_db.close()
+            self._earlier_db = None
         if self.lock is not None:
             self.lock.release()
 
@@ -500,29 +526,55 @@ class HistoryStore:
         oldest = history.times[0] if history.times else now + (step if through_now else 0)
         slots = [oldest - step * k for k in range(room, 0, -1)]
         cols = {key: column_name(prefix + key, unit) for key, unit in history.keys()}
+        origin = ms(slots[0] + offset - step / 2)
+        width = max(1, ms(step))
         try:
-            known = {r["col"]: r["scale"] for r in self.db.readings(tbl)}
-            wanted = [k for k in cols if cols[k] in known]
-            if not wanted:
-                return 0
-            origin = ms(slots[0] + offset - step / 2)
-            width = max(1, ms(step))
-            points = self.db.buckets(tbl, [cols[k] for k in wanted], origin, room, width)
-            sessions = open_run(self.db.sessions(), ms(self.wall_clock()), width)
+            points = bucket_values(self.db, tbl, cols, origin, room, width)
+            sessions = self.db.sessions()
         except ERRORS as exc:
             log.warning("can't read the history of %s: %s", tbl, exc)
             return 0
+        earlier = self.earlier_db()
+        if earlier is not None:
+            # The person's own history, before the machine recorder began.
+            began = sessions[0][0] if sessions else None
+            try:
+                before = bucket_values(earlier, tbl, cols, origin, room, width)
+                theirs = earlier.sessions()
+            except ERRORS as exc:
+                log.warning("can't read the earlier history of %s: %s", tbl, exc)
+                before, theirs = {}, []
+            for i, row in before.items():
+                if i not in points and (began is None or origin + i * width < began):
+                    points[i] = row
+            sessions = sorted([s for s in theirs if began is None or s[0] < began]
+                              + sessions)
+        sessions = open_run(sessions, ms(self.wall_clock()), width)
         if not points:
             return 0
         first = min(points)                  # the graph starts where data does
-        values = {}
-        for j, key in enumerate(wanted):
-            scale = known[cols[key]]
-            values[key] = [None if i not in points else from_fixed(points[i][j], scale)
-                           for i in range(first, room)]
+        keys = [k for k in cols if any(k in row for row in points.values())]
+        values = {key: [points[i].get(key) if i in points else None
+                        for i in range(first, room)] for key in keys}
         offline = offline_slots([origin + i * width for i in range(first, room)], width,
                                 sessions)
         return history.backfill(slots[first:], values, offline)
+
+    def earlier_db(self) -> Optional[HistoryDb]:
+        """The ``earlier`` history, opened read-only on first use; None
+        without one, or when it can't be read (logged once)."""
+        if self.earlier is None or self._earlier_failed:
+            return None
+        if self._earlier_db is None:
+            if not self.earlier.exists():
+                return None
+            try:
+                self._earlier_db = HistoryDb(self.earlier, readonly=True)
+            except ERRORS as exc:
+                log.warning("can't read the earlier history at %s: %s", self.earlier, exc)
+                self._earlier_failed = True
+                return None
+        return self._earlier_db
 
     # -- older versions' statistics files -------------------------------------------------------
 

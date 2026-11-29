@@ -194,6 +194,28 @@ class LightweightPreferencesTest(unittest.TestCase):
                                  and not dialog.rows[k].get_sensitive()
                                  for k in dialog.rows))
 
+    def test_the_machines_settings_say_whose_they_are(self):
+        # A window following the machine recorder: its settings are fixed,
+        # with their own padlock tip and notice (not Lightweight Mode's).
+        from gi.repository import Adw, Gtk
+        from proccoli.core.machine_config import DEFAULTS, machine_profile
+        from proccoli.core.profile import Profile, profile_settings
+        from proccoli.ui.dialogs.preferences import FIXED_ICON, PreferencesDialog
+        from proccoli.ui.dialogs.preferences_rows import MACHINE_TIP
+        settings = profile_settings(Settings.for_tests(),
+                                    machine_profile(Profile.full(), DEFAULTS))
+        dialog = PreferencesDialog(settings, restart=lambda: None)
+        self.assertEqual(dialog._notices, {})                      # not Lightweight Mode
+        for key in ("update-interval", "history-max-size", "history-detail-hours"):
+            row = dialog.rows[key]
+            self.assertFalse(row.get_sensitive(), key)
+            icons = [w for w in descendants(row) if isinstance(w, Gtk.Image)
+                     and w.get_icon_name() == FIXED_ICON]
+            self.assertEqual([i.get_tooltip_text() for i in icons], [MACHINE_TIP], key)
+            page = row.get_ancestor(Adw.PreferencesPage)
+            self.assertTrue(dialog._machine_notices[page].get_visible(), key)
+        self.assertTrue(dialog.rows["palette"].get_sensitive())    # the person's own
+
     def test_no_notice_or_padlocks_in_the_full_window(self):
         from proccoli.ui.dialogs.preferences import PreferencesDialog
         dialog = PreferencesDialog(Settings.for_tests(), restart=lambda: None)

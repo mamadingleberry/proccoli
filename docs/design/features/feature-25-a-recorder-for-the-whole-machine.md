@@ -2,7 +2,7 @@
 
 Plan: [plan/features/feature-25-a-recorder-for-the-whole-machine.md](../../plan/features/feature-25-a-recorder-for-the-whole-machine.md)
 
-*🚧 In progress* (F25.1–F25.2 built). Option C of [Feature 22's design](feature-22-recording-from-boot.md).
+*✅ Built; in v0.10.0.* Option C of [Feature 22's design](feature-22-recording-from-boot.md).
 
 ```mermaid
 flowchart LR
@@ -68,3 +68,54 @@ and keep their names, without command lines.
 | **Totals and names** | No extra rights | Less detail about other people's processes |
 | `CAP_SYS_PTRACE` | Full detail | The recorder becomes a way to read everyone's command lines |
 | No processes | Smallest | Loses the busiest-processes history |
+
+### Signals to subscribers only
+
+**Status:** accepted (2026-11-29).
+
+**Context:** on the session bus every listener is the same person. On
+the system bus a broadcast signal reaches anyone who subscribes to it,
+and a GPU's readings include other people's processes.
+
+**Decision:** on the system bus (`MetricsService.unicast`), `Readings`,
+`DeviceAdded` and `DeviceRemoved` go to each subscriber by name; the
+policy lets only the `proccoli` group (and root) call `Subscribe`.
+
+**Consequences:** one message per subscriber per update instead of one;
+there are few.
+
+### The window chooses once, and merges the two histories
+
+**Status:** accepted (2026-11-29).
+
+**Context:** a person in the group has two histories: their own from
+before the machine recorder, and the machine's.
+
+**Decision:** at start (`machine_config.choose_recorder`), the window
+follows the machine recorder when it serves and its history is
+readable; graphs fill from the machine's history, and from the person's
+own for the slots before the machine's first session
+(`HistoryStore(earlier=...)`). Otherwise it follows the person's own, as
+before.
+
+**Consequences:** a window opened before the machine recorder started
+keeps following the person's recorder (which has left) until it's opened
+again.
+
+```mermaid
+sequenceDiagram
+    participant W as Window (Application)
+    participant SB as system bus
+    participant MR as machine recorder
+    participant UR as person's recorder
+    W->>SB: NameHasOwner(APP_ID.Metrics)?
+    W->>W: /var/lib/proccoli/history.sqlite3 readable?
+    alt both
+        W->>MR: Devices(), Subscribe() (system bus)
+        MR-->>W: Readings (to this subscriber only)
+        W->>W: graphs: machine history, own history before it
+    else
+        W->>UR: as before (session bus)
+    end
+    MR-->>UR: appears on the system bus: UR leaves (status 3)
+```

@@ -19,6 +19,7 @@ from ..core.connections import Connections
 from ..core.history import Series
 from ..core.units import format_percent
 from .layout import CONTENT_TIGHTENING, MAX_CONTENT_WIDTH
+from .markup import plain
 
 
 class PageKind(str, Enum):
@@ -257,7 +258,8 @@ class PlaceholderPage(ResourcePage):
                  reason: str = "Not available on this system.") -> None:
         super().__init__(page_id, kind, title, icon_name)
         self.reason = reason
-        self.set_child(Adw.StatusPage(title=title, icon_name=icon_name, description=reason))
+        self.set_child(Adw.StatusPage(title=plain(title), icon_name=icon_name,
+                                      description=plain(reason)))
 
 
 LOGO_SIZE = 24

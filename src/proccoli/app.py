@@ -23,13 +23,18 @@ log = logging.getLogger(__name__)
 
 class Application(Adw.Application):
     def __init__(self, args: argparse.Namespace, context_factory=None,
-                 log_file=None, history_path=None, import_dir=None) -> None:
+                 log_file=None, history_path=None, import_dir=None,
+                 choose_recorder=None) -> None:
         """``context_factory(settings, demo)`` builds the AppContext; tests
         can pass their own (default: ``proccoli.context.build_context()``).
         ``log_file`` is the diagnostics log (default: ``applog.log_path()``),
         ``history_path`` the history database (``history_store.history_path()``)
         and ``import_dir`` the old statistics files to import once
-        (``history_store.old_stats_dir()``)."""
+        (``history_store.old_stats_dir()``). ``choose_recorder(own history
+        path)`` says which recorder to follow (a
+        ``machine_config.RecorderChoice``; default: the machine's when it
+        serves and its history is readable, never with a
+        ``context_factory``)."""
         super().__init__(application_id=APP_ID,
                          flags=Gio.ApplicationFlags.DEFAULT_FLAGS)
         self.args = args
@@ -37,6 +42,8 @@ class Application(Adw.Application):
         self.log_file = log_file
         self.history_path = history_path
         self.import_dir = import_dir
+        self.choose_recorder = choose_recorder
+        self.recorder = None        # machine_config.RecorderChoice, in do_startup
         self.history = None         # core.history_store.HistoryStore (not in --demo)
         self.exporter = None        # ui.export.StatisticsExport
         self.record_from_boot = None   # the one-time Record from Boot? dialog
@@ -82,6 +89,13 @@ class Application(Adw.Application):
         # Lightweight mode: chosen once; everything reads the
         # settings as the profile sees them.
         self.profile = choose_profile(base, getattr(self.args, "lightweight", False))
+        from .core.history_store import history_path
+        self.recorder = self._recorder(self.history_path or history_path())
+        if self.recorder.machine:
+            # The machine recorder's settings, from /etc: fixed here.
+            from .core.machine_config import machine_profile, read_machine_config
+            from .core.sysroot import SysRoot
+            self.profile = machine_profile(self.profile, read_machine_config(SysRoot("/")))
         from .core.profile import apply_renderer
         renderer = apply_renderer(self.profile, os.environ)   # before any window
         settings = profile_settings(base, self.profile)
@@ -100,7 +114,8 @@ class Application(Adw.Application):
         if self.context_factory is None:
             from .context import build_context
             # The window reads no devices: proccoli does.
-            self.ctx = build_context(settings, demo=self.args.demo, remote=True)
+            self.ctx = build_context(settings, demo=self.args.demo, remote=True,
+                                     machine=self.recorder.machine)
         else:
             self.ctx = self.context_factory(settings, self.args.demo)
         if self.ctx.theme is None:      # the UI half of the composition root
@@ -109,12 +124,18 @@ class Application(Adw.Application):
         from .ui.style import ThemeCss
         self.theme_css = ThemeCss(self.ctx.theme) if self.ctx.profile.theme_css else None
         self.ctx.start()
+        if self.context_factory is None and not self.args.demo and self.ctx.windows:
+            # An older Switch To extension in the person's own folder would
+            # keep its old behaviour: replace it (the Shell loads it at log-in).
+            from .core.windows import extension_source
+            if self.ctx.windows.refresh_user_copy(extension_source()):
+                log.info("replaced an older copy of the Switch To extension")
         # Every reading, in the history database; never the demo's
         # made-up ones.
         if not self.args.demo and self.ctx.devices is not None:
             from .core.history_lock import HistoryLock, lock_path
-            from .core.history_store import HistoryStore, history_path, old_stats_dir
-            path = self.history_path or history_path()
+            from .core.history_store import HistoryStore, old_stats_dir
+            path = self.recorder.history
             remote = self.ctx.devices.remote
             # proccoli is the only writer; the window reads
             # the history (graphs, exports). A window reading devices itself
@@ -125,11 +146,27 @@ class Application(Adw.Application):
                                         self.import_dir or old_stats_dir(),
                                         lock=None if remote else
                                         HistoryLock(self.ctx.system, lock_path(path)),
-                                        read_only=remote)
+                                        read_only=remote, earlier=self.recorder.earlier)
         export = self.lookup_action("export-statistics")
         export.set_enabled(self.history is not None and self.ctx.settings.get("history"))
         self.ctx.settings.connect_changed("history", lambda _k, on: export.set_enabled(
             self.history is not None and bool(on)))
+
+    def _recorder(self, own_history):
+        """Which recorder this window follows (see ``__init__``)."""
+        from .core.machine_config import RecorderChoice, choose_recorder, machine_history_path
+        if self.choose_recorder is not None:
+            return self.choose_recorder(own_history)
+        if self.context_factory is not None or self.args.demo:
+            return RecorderChoice(False, own_history)
+        from .core.system import System
+        from .metrics_bus import BUS_NAME
+        system, machine = System(), machine_history_path()
+        choice = choose_recorder(system.bus_name_owned(BUS_NAME, system_bus=True),
+                                 system.readable(machine), own_history, machine)
+        if choice.machine:
+            log.info("following the machine's recorder (%s)", machine)
+        return choice
 
     def do_shutdown(self) -> None:
         if self.history is not None:

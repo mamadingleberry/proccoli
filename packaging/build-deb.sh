@@ -63,7 +63,7 @@ build() {                       # build DIR PACKAGE
 M="$BUILD/metrics"
 stage "$M" metrics
 control "$M" proccoli utils \
-    "python3 (>= 3.10), python3-gi, gir1.2-glib-2.0" \
+    "python3 (>= 3.10), python3-gi, gir1.2-glib-2.0, adduser" \
     "network-manager" \
     "$COLLECTOR_TAKES_OVER" \
     "system resource history for Proccoli, without a display
@@ -79,6 +79,8 @@ cat > "$M/DEBIAN/prerm" <<'PRERM'
 set -e
 if [ "$1" = remove ]; then
     systemctl --global disable proccoli.service >/dev/null 2>&1 || true
+    # The machine's recorder, if an administrator turned it on.
+    systemctl disable --now proccoli-system.service >/dev/null 2>&1 || true
 fi
 if [ "$1" = remove ] && command -v loginctl >/dev/null 2>&1; then
     loginctl list-users --no-legend 2>/dev/null | while read -r _uid user _rest; do
@@ -95,6 +97,17 @@ cat > "$M/DEBIAN/postinst" <<'POSTINST'
 #!/bin/sh
 set -e
 if [ "$1" = configure ]; then
+    # The machine recorder's user and group (the unit stays off until an
+    # administrator enables it; members of the group see its history).
+    if ! getent passwd proccoli >/dev/null 2>&1; then
+        adduser --system --group --home /var/lib/proccoli --no-create-home \
+            --gecos "Proccoli recorder" proccoli >/dev/null 2>&1 || true
+    fi
+    systemctl daemon-reload >/dev/null 2>&1 || true
+    systemctl reload dbus.service >/dev/null 2>&1 || true
+    if systemctl is-active --quiet proccoli-system.service 2>/dev/null; then
+        systemctl restart proccoli-system.service >/dev/null 2>&1 || true
+    fi
     # The unit's name before 0.5.0; its package is gone with it.
     systemctl --global disable proccoli-metrics.service >/dev/null 2>&1 || true
     systemctl --global enable proccoli.service >/dev/null 2>&1 || true
@@ -109,6 +122,7 @@ fi
 exit 0
 POSTINST
 chmod 755 "$M/DEBIAN/postinst"
+echo /etc/proccoli/recorder.conf > "$M/DEBIAN/conffiles"
 build "$M" proccoli
 
 # -- proccoli-gui: the window's files only ---------------------------------------
@@ -129,5 +143,10 @@ control "$G" proccoli-gui utils \
  and processes, and per-engine statistics on Intel, NVIDIA and AMD GPUs."
 build "$G" proccoli-gui
 
+# Checksums, published with the release, so people can check what they
+# install as root: sha256sum -c proccoli_X.Y.Z_SHA256SUMS
+( cd dist && sha256sum "proccoli_${VERSION}_all.deb" "proccoli-gui_${VERSION}_all.deb" \
+    > "proccoli_${VERSION}_SHA256SUMS" )
+echo "Checksums in dist/proccoli_${VERSION}_SHA256SUMS"
 echo "Install with:  sudo apt install ./dist/proccoli_${VERSION}_all.deb" \
      "./dist/proccoli-gui_${VERSION}_all.deb"

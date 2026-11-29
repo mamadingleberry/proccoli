@@ -36,6 +36,15 @@ flowchart LR
         Svc -- "Readings, DeviceAdded/Removed" --> WC
         WC -- "Devices(), Subscribe()" --> Svc
     end
+    subgraph Machine["The machine (optional, Feature 25)"]
+        MRec["proccoli --system<br/>proccoli-system.service, User=proccoli"]
+        MConf[("/etc/proccoli/recorder.conf")] --> MRec
+        MRec --> MDB[("history.sqlite3<br/>/var/lib/proccoli, 0640, group proccoli")]
+    end
+    MRec -- "system bus: Readings to subscribers in the proccoli group" --> RDM
+    MRec -. "appears: the person's recorder leaves" .-> Collector
+    MDB --> RStore
+    DB -. "earlier: before the machine's history" .-> RStore
     Sys[("/proc, /sys,<br/>GPU tools")] --> Collector
     Sys --> PM
     Sys --> WPM

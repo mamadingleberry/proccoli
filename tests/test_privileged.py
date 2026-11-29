@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from helpers import FakeSystem  # noqa: E402
 
 from proccoli.core.privileged import (  # noqa: E402
-    DEV_HELPER_ENV, PROTOCOL_GPU_TOP, SOURCE_HELPER, PrivilegedHelper, helper_argv,
+    DEV_HELPER_ENV, PROTOCOL_GPU_TOP, PROTOCOL_IDENTITY_ONLY, SOURCE_HELPER, PrivilegedHelper, helper_argv,
     helper_protocol,
     optional_helper, target_token)
 
@@ -24,25 +24,27 @@ class HelperClientTest(unittest.TestCase):
         return self.results[-1]
 
     def test_commands(self):
-        self.call("signal", "TERM", [5, 6], out='{"ok": [5, 6], "failed": []}')
-        self.call("renice", 5, -3, out='{"ok": [5], "failed": []}')
-        self.call("set_affinity", 5, {3, 1}, out='{"ok": [5], "failed": []}')
+        self.call("signal", "TERM", [(5, 50), (6, 60)], out='{"ok": [5, 6], "failed": []}')
+        self.system.run_results.append((0, '{"ok": [5], "failed": []}', ""))
+        self.helper.renice(5, -3, self.results.append, start=50)
+        self.system.run_results.append((0, '{"ok": [5], "failed": []}', ""))
+        self.helper.set_affinity(5, {3, 1}, self.results.append, start=50)
         self.call("dmidecode", out='{"output": "x", "error": ""}')
         helper = "/usr/libexec/proccoli/proccoli-helper"
         self.assertEqual(self.system.runs, [
-            ["pkexec", helper, "signal", "TERM", "5", "6"],
-            ["pkexec", helper, "renice", "5", "-3"],
-            ["pkexec", helper, "affinity", "5", "1,3"],
+            ["pkexec", helper, "signal", "TERM", "5@50", "6@60"],
+            ["pkexec", helper, "renice", "5@50", "-3"],
+            ["pkexec", helper, "affinity", "5@50", "1,3"],
             ["pkexec", helper, "dmidecode"]])
 
     def test_success(self):
-        r = self.call("signal", "TERM", [5], out='{"ok": [5], "failed": []}')
+        r = self.call("signal", "TERM", [(5, 50)], out='{"ok": [5], "failed": []}')
         self.assertTrue(r.ok)
         self.assertEqual(r.data["ok"], [5])
         self.assertEqual(r.error, "")
 
     def test_partial_failure_reports_the_reason(self):
-        r = self.call("signal", "KILL", [5], rc=1,
+        r = self.call("signal", "KILL", [(5, 50)], rc=1,
                       out=json.dumps({"ok": [], "failed": [[5, "No such process"]]}))
         self.assertFalse(r.ok)
         self.assertEqual(r.error, "No such process")
@@ -101,15 +103,29 @@ class LocatingTest(unittest.TestCase):
         system = FakeSystem()
         helper = PrivilegedHelper(system, ["/usr/libexec/proccoli/proccoli-helper"])
         system.run_results += [(0, "{}", "")] * 3
-        helper.signal("KILL", [(5, 900), 6], lambda r: None)
+        helper.signal("KILL", [(5, 900), (6, 901)], lambda r: None)
         helper.renice(5, 3, lambda r: None, start=900)
         helper.set_affinity(5, {0}, lambda r: None, start=900)
         self.assertEqual([r[2:] for r in system.runs],
-                         [["signal", "KILL", "5@900", "6"], ["renice", "5@900", "3"],
+                         [["signal", "KILL", "5@900", "6@901"], ["renice", "5@900", "3"],
                           ["affinity", "5@900", "0"]])
 
+    def test_no_password_prompt_for_a_process_without_a_start_time(self):
+        # It has exited (its start time couldn't be read): the helper would
+        # refuse a bare PID, so don't ask for the password at all.
+        system = FakeSystem()
+        helper = PrivilegedHelper(system, ["/usr/libexec/proccoli/proccoli-helper"],
+                                  PROTOCOL_GPU_TOP)
+        results = []
+        helper.renice(5, 3, results.append)
+        helper.set_affinity(5, {0}, results.append)
+        helper.signal("KILL", [5], results.append)
+        self.assertEqual(system.runs, [])
+        self.assertEqual([(r.ok, r.error) for r in results],
+                         [(False, "The process has exited")] * 3)
+
     def test_protocol_is_read_from_the_helper_file(self):
-        self.assertEqual(helper_protocol([SOURCE_HELPER]), PROTOCOL_GPU_TOP)   # this version
+        self.assertEqual(helper_protocol([SOURCE_HELPER]), PROTOCOL_IDENTITY_ONLY)   # this version
         old = "#!/usr/bin/python3\nSIGNALS = {}\n"                    # an older helper
         self.assertEqual(helper_protocol(["/usr/libexec/x"], read=lambda p: old), 1)
         self.assertEqual(helper_protocol(None), 1)

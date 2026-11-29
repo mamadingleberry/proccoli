@@ -70,7 +70,8 @@ def build_context(settings, *, demo: bool = False, system: Optional[System] = No
                   ticker: Optional[Ticker] = None,
                   helper_command: object = _DEFAULT,
                   connection_name: object = _DEFAULT,
-                  gpu_registry=None, remote: object = False) -> AppContext:
+                  gpu_registry=None, remote: object = False,
+                  machine: bool = False) -> AppContext:
     """Wire up the app. Every argument defaults to the real system; pass
     fakes to test. The profile (full or lightweight) comes with
     ``settings`` (``core.profile.ProfileSettings``). ``helper_command=None`` disables privileged actions;
@@ -79,7 +80,8 @@ def build_context(settings, *, demo: bool = False, system: Optional[System] = No
     ``remote``: the window reads no devices; ``proccoli``
     does and sends every reading (``devices.remote.RemoteDeviceManager``):
     True for the session bus, or a ``Gio.DBusConnection`` (tests). Off
-    for ``--demo`` (made-up devices) and by default (tests)."""
+    for ``--demo`` (made-up devices) and by default (tests). ``machine``:
+    follow the machine recorder, on the system bus."""
     system = system or System()
     sysroot = sysroot or SysRoot("/")
     profile = profile_of(settings)
@@ -97,7 +99,7 @@ def build_context(settings, *, demo: bool = False, system: Optional[System] = No
     if remote and not demo:
         from .devices.remote import RemoteDeviceManager
         devices = RemoteDeviceManager(settings, None if remote is True else remote,
-                                      system=system, helper=helper)
+                                      system=system, helper=helper, machine=machine)
     else:
         devices = DeviceManager(sysroot, settings)
     if remote and not demo:

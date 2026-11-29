@@ -13,7 +13,6 @@ from gi.repository import GLib
 
 from ...core.connections import Connections
 from ...core.ticker import RANGE_KEYS, history_plan, interval_for, time_range_s
-from ...core.trust import find_trusted
 from ..backend import (Capability, DetailBackend, GpuBackend, GpuDeps, GpuProcessUsage,
                        GpuSummary, Probe, SupportLevel, TabSpec)
 from ..info import GpuInfo, GpuVendor
@@ -22,8 +21,8 @@ from .history import History, to_float
 log = logging.getLogger(__name__)
 
 INTEL_GPU_TOP = "intel_gpu_top"
-UNTRUSTED_REASON = ("intel_gpu_top isn't installed where only administrators can change it "
-                    "(such as /usr/bin), so it isn't run as administrator")
+NEEDS_HELPER_REASON = ("Proccoli's helper can't run intel_gpu_top as administrator: "
+                       "reinstall Proccoli")
 VIDEO_CLASSES = ("Video", "VideoEnhance")
 
 def has_perf_access(deps: GpuDeps, exe: str) -> bool:
@@ -126,33 +125,28 @@ class IntelGpuTopBackend(DetailBackend):
     def command(self, exe: str) -> list[str]:
         return [exe, "-J", "-s", str(self.interval_ms), "-d", f"drm:/dev/dri/{self.gpu.card}"]
 
-    def executable(self, elevate: bool) -> Optional[str]:
-        """The intel_gpu_top to run. As root (pkexec), only a copy in the
-        system folders that only root can change, never one found on PATH
-        (Security); None if there's no such copy."""
-        system = self.deps.system
-        if elevate:
-            return find_trusted(INTEL_GPU_TOP, system.trusted_executable)
-        return system.which(INTEL_GPU_TOP) or INTEL_GPU_TOP
+    def executable(self) -> str:
+        """The intel_gpu_top to run as the person (``PATH`` is fine: it
+        runs with their own rights)."""
+        return self.deps.system.which(INTEL_GPU_TOP) or INTEL_GPU_TOP
 
     def start(self, elevate: bool = False) -> None:
         super().start(elevate)
         self.started = True
-        if elevate and self.deps.helper is not None:
-            # Through the helper, which stops intel_gpu_top when we stop
-            # reading: it ignores SIGPIPE and we can't signal it.
-            argv = self.deps.helper.gpu_top_argv(self.interval_ms, self.gpu.card)
-            if argv is not None:
-                self.reader.start(argv, elevate=True)
-                return
-            log.warning("the installed helper can't run intel_gpu_top; running it "
-                        "directly, so it may outlive Proccoli (reinstall Proccoli)")
-        exe = self.executable(elevate)
-        if exe is None:
-            # After this call returns, as a failed stream would.
-            GLib.idle_add(self._refuse_untrusted)
+        if not elevate:
+            self.reader.start(self.command(self.executable()), elevate=False)
             return
-        self.reader.start(self.command(exe), elevate=elevate)
+        # As administrator only through the helper, which runs it with
+        # fixed arguments and stops it when we stop reading. Never directly:
+        # intel_gpu_top's own options can write files (-o), so a prompt
+        # for it would hand root to whoever chose the arguments.
+        helper = self.deps.helper
+        argv = helper.gpu_top_argv(self.interval_ms, self.gpu.card) if helper else None
+        if argv is None:
+            # After this call returns, as a failed stream would.
+            GLib.idle_add(self._refuse_without_helper)
+            return
+        self.reader.start(argv, elevate=True)
 
     def start_stream(self, fd: int) -> bool:
         """intel_gpu_top's output as the window started it, through the
@@ -163,9 +157,9 @@ class IntelGpuTopBackend(DetailBackend):
         self.reader.start_fd(fd)
         return True
 
-    def _refuse_untrusted(self) -> bool:
+    def _refuse_without_helper(self) -> bool:
         if self.started:
-            self.emit("failed", UNTRUSTED_REASON, False)
+            self.emit("failed", NEEDS_HELPER_REASON, False)
         return False
 
     def stop(self) -> None:

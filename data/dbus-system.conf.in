@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<!DOCTYPE busconfig PUBLIC "-//freedesktop//DTD D-BUS Bus Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">
+<!-- Proccoli's machine recorder on the system bus: only the proccoli
+     user may own its name, and only the proccoli group (and root) may
+     talk to it; only root may hand it a detail stream (AttachDetail),
+     which it would record for everyone. Its readings go to subscribers
+     only. Installed as
+     @APP_ID@.Metrics.conf in dbus-1/system.d. -->
+<busconfig>
+  <policy user="proccoli">
+    <allow own="@APP_ID@.Metrics"/>
+  </policy>
+  <policy group="proccoli">
+    <allow send_destination="@APP_ID@.Metrics" send_interface="@APP_ID@.Metrics"/>
+    <allow send_destination="@APP_ID@.Metrics"
+           send_interface="org.freedesktop.DBus.Introspectable"/>
+    <allow send_destination="@APP_ID@.Metrics"
+           send_interface="org.freedesktop.DBus.Peer"/>
+    <deny send_destination="@APP_ID@.Metrics" send_interface="@APP_ID@.Metrics"
+          send_member="AttachDetail"/>
+  </policy>
+  <policy user="root">
+    <allow send_destination="@APP_ID@.Metrics"/>
+  </policy>
+</busconfig>

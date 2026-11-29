@@ -39,7 +39,8 @@ class HistoryRows:
         stopped), so there's no switch for that."""
         self.linger_row = Adw.SwitchRow(
             title="Start at Boot",
-            subtitle="Also records before you log in and after you log out")
+            subtitle="Also records before you log in and after you log out",
+            use_markup=False)                  # its subtitle may be a tool's message
         self._add(group, self.linger_row)
         self._background_busy = True                 # until the first answer
         self.connections.connect(self.linger_row, "notify::active", lambda r, _p: self._set_linger(
@@ -47,7 +48,9 @@ class HistoryRows:
         self._watch("history", lambda *_: self._show_background(self.background.state))
 
     def _recording_row(self, group) -> None:
-        self.recording_row = Adw.ActionRow(title="Recording")
+        # Says who writes the history: read from the file, which the
+        # machine's recorder (another user) may have written.
+        self.recording_row = Adw.ActionRow(title="Recording", use_markup=False)
         self._add(group, self.recording_row)
 
     def _show_background(self, state) -> None:
@@ -98,7 +101,8 @@ class HistoryRows:
             self.show_size()
 
     def _log_file_row(self, group) -> None:
-        row = Adw.ActionRow(title="Log File", subtitle=str(self.log_file))
+        row = Adw.ActionRow(title="Log File", subtitle=str(self.log_file),
+                            use_markup=False)
         button = Gtk.Button(label="Open Folder", valign=Gtk.Align.CENTER)
         self.connections.connect(button, "clicked", lambda *_: self.open_log_folder())
         row.add_suffix(button)

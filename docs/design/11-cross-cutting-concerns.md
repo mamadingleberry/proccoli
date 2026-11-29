@@ -7,6 +7,13 @@
   details, description and meter type, network bits, every `apps-show-*` and
   `processes-show-*` column, logical CPUs, graph grids, sort column and
   order, normalize CPU usage, detailed priority. Proccoli adds:
+  - The machine recorder's own settings
+    ([Feature 25](features/feature-25-a-recorder-for-the-whole-machine.md)):
+    `/etc/proccoli/recorder.conf` (`[Recorder]`: `update-interval`,
+    `history-max-size`, `history-detail-hours`), read by
+    `core/machine_config.py` and pinned over in-memory settings; a window
+    following the machine recorder pins the same values (`Profile.machine_keys`)
+    and shows them fixed in Preferences.
   - `no-data-style` ([Feature 57](features/feature-57-no-data-overlays.md)):
     how graphs mark the parts with nothing to draw: `striped` (default,
     gray diagonal stripes), `labelled` (a dotted bar with "No Data (from …
@@ -89,7 +96,10 @@
   (KiB, default 1024, 64–65536); one older file is kept, so it never takes
   more than twice the size on disk (tested). Times are **UTC**, ISO 8601
   to the millisecond (`UtcFormatter`: `2026-11-23T21:41:25.154Z`), so logs
-  from machines in different time zones line up.
+  from machines in different time zones line up. Control characters in a
+  message (a device's or a tool's text) are written as `\xNN`
+  (`core/textsafe.py`, [Feature 58](features/feature-58-hardening-and-verifiable-releases.md)),
+  so a log is safe to read in a terminal.
   The terminal keeps its own level (`--debug`). `PerformanceLog` (in the
   context, connected to the ticker first, so it times whole refreshes)
   writes every `log-performance-interval` minutes (default 10, 0 off):

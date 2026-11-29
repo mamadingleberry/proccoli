@@ -254,7 +254,7 @@ def run_watch(log_lines: int, env=None) -> int:
     import locale
     import os
 
-    from gi.repository import Gio, GLib
+    from gi.repository import GLib
 
     from ..core.system import System
     from ..core.sysroot import SysRoot
@@ -268,7 +268,8 @@ def run_watch(log_lines: int, env=None) -> int:
     env = os.environ if env is None else env
     locale.setlocale(locale.LC_ALL, "")
     settings = metrics_settings()
-    connection = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+    from ..metrics_bus import recorder_connection
+    connection = recorder_connection()
     loop = GLib.MainLoop()
 
     def session(screen) -> None:

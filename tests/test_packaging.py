@@ -70,13 +70,21 @@ class PolicyTest(unittest.TestCase):
             ann = self.annotations(action)
             self.assertEqual(ann["argv1"], sub)
             self.assertEqual(ann["path"], "@LIBEXECDIR@/proccoli-helper")
-            self.assertEqual(action.findtext("defaults/allow_active"), "auth_admin_keep")
+            # Acting on processes asks every time: a kept password would let
+            # other programs in the session act on any process too.
+            # So does reading every process's I/O (a kept one could be reused).
+            asks = "auth_admin" if sub in ("signal", "renice", "affinity", "processes") \
+                else "auth_admin_keep"
+            self.assertEqual(action.findtext("defaults/allow_active"), asks, sub)
 
-    def test_intel_gpu_top_always_asks(self):
-        action = self.actions[f"{APP_ID}.intel-gpu-top"]
-        self.assertEqual(self.annotations(action)["path"], "/usr/bin/intel_gpu_top")
-        for who in ("allow_any", "allow_inactive", "allow_active"):
-            self.assertEqual(action.findtext(f"defaults/{who}"), "auth_admin")
+    def test_only_the_helper_runs_as_root(self):
+        # A Proccoli action for any other program would put Proccoli's name
+        # on a prompt that runs it with whatever arguments the caller
+        # chooses (intel_gpu_top -o writes files as root).
+        for action_id, action in self.actions.items():
+            ann = self.annotations(action)
+            self.assertEqual(ann["path"], "@LIBEXECDIR@/proccoli-helper", action_id)
+            self.assertIn(ann.get("argv1"), COMMANDS, action_id)
 
     def test_every_action_has_a_message(self):
         for action in self.actions.values():
@@ -281,6 +289,95 @@ print(len(ctx.devices.monitors()), metrics.__file__)
         self.assertGreater(int(count), 3)
         self.assertTrue(path.startswith(self.dest))           # the installed copy
 
+    def test_the_machine_recorder_and_its_unit(self):
+        from proccoli.core.machine_config import DEFAULTS, read_machine_config
+        from proccoli.core.sysroot import SysRoot
+        self.install()
+        unit = read_file(os.path.join(self.dest, "usr/lib/systemd/system/proccoli-system.service"))
+        self.assertIn("ExecStart=/usr/bin/proccoli --system", unit)
+        for line in ("User=proccoli", "Group=proccoli", "StateDirectory=proccoli",
+                     "StateDirectoryMode=0750", "UMask=0027", "ProtectSystem=strict",
+                     "ProtectHome=yes", "NoNewPrivileges=yes", "WantedBy=multi-user.target",
+                     f"RestartPreventExitStatus={EXIT_SUPERSEDED}"):
+            self.assertIn(line, unit)
+        self.assertNotIn("DynamicUser", unit)        # the group couldn't read its state
+        # Its sandbox: no capabilities, no new namespaces, a system-call
+        # allow-list, local sockets only, bounded memory.
+        for line in ("CapabilityBoundingSet=\n", "AmbientCapabilities=\n",
+                     "RestrictNamespaces=yes", "SystemCallArchitectures=native",
+                     "SystemCallFilter=@system-service", "RestrictAddressFamilies=AF_UNIX AF_NETLINK",
+                     "RemoveIPC=yes", "ProtectProc=invisible", "MemoryMax="):
+            self.assertIn(line, unit)
+        policy = read_file(os.path.join(self.dest,
+                                        f"usr/share/dbus-1/system.d/{APP_ID}.Metrics.conf"))
+        self.assertNotIn("@APP_ID@", policy)
+        # Its settings file, with the defaults written out.
+        self.assertEqual(read_machine_config(SysRoot(self.dest)), DEFAULTS)
+
+    def test_the_machine_bus_policy(self):
+        import xml.etree.ElementTree as ET
+        self.install()
+        path = os.path.join(self.dest, f"usr/share/dbus-1/system.d/{APP_ID}.Metrics.conf")
+        root = ET.parse(path).getroot()
+        rules = {(p.get("user") or p.get("group") or p.get("context"),
+                  tuple(sorted((k, v) for k, v in a.attrib.items())))
+                 for p in root.iter("policy") for a in p}
+        name = f"{APP_ID}.Metrics"
+        self.assertIn(("proccoli", (("own", name),)), rules)           # only its user owns it
+        owners = [r for r in rules if dict(r[1]).get("own")]
+        self.assertEqual(len(owners), 1)
+        self.assertIn(("proccoli", (("send_destination", name), ("send_interface", name))),
+                      rules)                                         # the group may call it
+        self.assertFalse([r for r in rules if r[0] == "default"])    # nobody else
+        # ... except handing it a detail stream, which only root may do: the
+        # deny comes after the allow, so it wins.
+        group = [(a.tag, a.attrib) for p in root.iter("policy") if p.get("group") == "proccoli"
+                 for a in p]
+        self.assertEqual(group[-1], ("deny", {"send_destination": name,
+                                              "send_interface": name,
+                                              "send_member": "AttachDetail"}))
+
+    @unittest.skipUnless(shutil.which("dbus-daemon"), "no dbus-daemon")
+    def test_dbus_daemon_reads_the_policy(self):
+        self.install()
+        policy = os.path.join(self.dest, f"usr/share/dbus-1/system.d/{APP_ID}.Metrics.conf")
+        config = os.path.join(self.dest, "bus.conf")
+        with open(config, "w", encoding="utf-8") as f:
+            f.write(f"""<!DOCTYPE busconfig PUBLIC "-//freedesktop//DTD D-BUS Bus Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">
+<busconfig><type>session</type><listen>unix:tmpdir={self.dest}</listen>
+<auth>EXTERNAL</auth><policy context="default"><allow send_destination="*"/>
+<allow own="*"/></policy><include>{policy}</include></busconfig>""")
+        daemon = subprocess.Popen(["dbus-daemon", f"--config-file={config}", "--nofork",
+                                   "--print-address"], stdout=subprocess.PIPE,
+                                  stderr=subprocess.PIPE, text=True)
+        try:
+            address = daemon.stdout.readline().strip()
+        finally:
+            daemon.terminate()
+            _out, err = daemon.communicate(timeout=5)
+        self.assertTrue(address.startswith("unix:"), err)
+
+    @unittest.skipUnless(shutil.which("systemd-analyze"), "no systemd-analyze")
+    def test_the_machine_unit_verifies(self):
+        self.install()
+        unit = os.path.join(self.dest, "usr/lib/systemd/system/proccoli-system.service")
+        r = subprocess.run(["systemd-analyze", "verify", unit], capture_output=True, text=True)
+        # The ExecStart path and the proccoli user are the installed
+        # system's; other units on this machine aren't this one's.
+        problems = [l for l in (r.stdout + r.stderr).splitlines()
+                    if l.strip() and "/proccoli-system.service" in l
+                    and "Command /usr/bin/proccoli" not in l and "proccoli" != l.split()[-1]]
+        self.assertEqual(problems, [], r.stdout + r.stderr)
+
+    def test_uninstall_keeps_an_edited_machine_config(self):
+        self.install()
+        conf = os.path.join(self.dest, "etc/proccoli/recorder.conf")
+        with open(conf, "a", encoding="utf-8") as f:
+            f.write("history-max-size = 1024\n")
+        self.install(uninstall=True)
+        self.assertEqual(self.files(), {"etc/proccoli/recorder.conf"})
+
     def test_uninstall_removes_everything(self):
         self.install()
         self.install(uninstall=True)
@@ -381,6 +478,44 @@ class DebTest(unittest.TestCase):
         self.assertIn(f"./usr/share/dbus-1/services/{APP_ID}.Metrics.service", files)
         self.assertIn("./usr/lib/systemd/user-preset/90-proccoli.preset", files)
 
+    def test_checksums_for_every_package(self):
+        import hashlib
+        sums = os.path.join(ROOT, "dist", f"proccoli_{__version__}_SHA256SUMS")
+        with open(sums, encoding="utf-8") as f:
+            lines = dict(reversed(line.split()) for line in f if line.strip())
+        for name, deb in self.debs.items():
+            with open(deb, "rb") as f:
+                self.assertEqual(lines[os.path.basename(deb)], hashlib.sha256(f.read()).hexdigest())
+
+    @unittest.skipUnless(shutil.which("systemd-analyze"), "no systemd-analyze")
+    def test_the_machine_unit_scores_well(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        subprocess.run([os.path.join(ROOT, "packaging", "install.sh"), "--metrics"],
+                       env=dict(os.environ, DESTDIR=tmp.name, PREFIX="/usr"),
+                       capture_output=True, check=True)
+        unit = os.path.join(tmp.name, "usr/lib/systemd/system/proccoli-system.service")
+        out = subprocess.run(["systemd-analyze", "security", "--offline=yes", unit],
+                             capture_output=True, text=True).stdout
+        score = float(re.search(r"Overall exposure level for \S+: ([0-9.]+)", out).group(1))
+        self.assertLess(score, 4.0, out[-400:])
+
+    def test_the_machine_recorder_is_packaged_off(self):
+        files = self.contents("proccoli")
+        self.assertIn("./usr/lib/systemd/system/proccoli-system.service", files)
+        self.assertIn(f"./usr/share/dbus-1/system.d/{APP_ID}.Metrics.conf", files)
+        self.assertIn("./etc/proccoli/recorder.conf", files)
+        self.assertEqual(self.control_script("proccoli", "conffiles").split(),
+                         ["/etc/proccoli/recorder.conf"])
+        postinst = self.control_script("proccoli", "postinst")
+        self.assertIn("adduser --system --group", postinst)
+        self.assertNotIn("enable proccoli-system", postinst)      # off until enabled
+        self.assertIn("disable --now proccoli-system.service",
+                      self.control_script("proccoli", "prerm"))
+        self.assertIn("adduser", self.field("proccoli", "Depends"))
+        self.assertNotIn("./usr/lib/systemd/system/proccoli-system.service",
+                         self.contents("proccoli-gui"))
+
     def test_metrics_stops_collectors_before_removal(self):
         prerm = self.control_script("proccoli", "prerm")
         self.assertIn("systemctl --user -M", prerm)
@@ -425,6 +560,61 @@ class IconsTest(unittest.TestCase):
             gy = py + x * math.sin(angle) + y * math.cos(angle)
             rr = r * logo.BROCCOLI_SCALE
             self.assertTrue(4 <= gx - rr and gx + rr <= 124 and 4 <= gy - rr, (gx, gy))
+
+    def test_colors_stay_apart_with_color_blindness(self):
+        """The scale and the sparkline stay distinguishable from the
+        broccoli's greens (where the two meet: its mid and dark greens and
+        its underside) for protanopia, deuteranopia and tritanopia,
+        simulated with Machado et al. (2009) at full severity: CIE76 delta E
+        of 20 or more everywhere along the scale."""
+        logo = self.logo()
+
+        def rgb(h):
+            return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+
+        def lin(c):
+            c /= 255
+            return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+        def enc(v):
+            v = min(max(v, 0.0), 1.0)
+            return round(255 * (12.92 * v if v <= 0.0031308 else 1.055 * v ** (1 / 2.4) - 0.055))
+
+        def simulate(c, m):
+            lc = [lin(x) for x in c]
+            return tuple(enc(sum(m[i][j] * lc[j] for j in range(3))) for i in range(3))
+
+        def lab(c):
+            r, g, b = (lin(x) for x in c)
+            x = (0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047
+            y = 0.2126 * r + 0.7152 * g + 0.0722 * b
+            z = (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883
+
+            def f(t):
+                return t ** (1 / 3) if t > 0.008856 else 7.787 * t + 16 / 116
+            return 116 * f(y) - 16, 500 * (f(x) - f(y)), 200 * (f(y) - f(z))
+
+        def delta_e(a, b):
+            return sum((p - q) ** 2 for p, q in zip(lab(a), lab(b))) ** 0.5
+
+        machado = {
+            "protanopia": ((0.152286, 1.052583, -0.204868), (0.114503, 0.786281, 0.099216),
+                           (-0.003882, -0.048116, 1.051998)),
+            "deuteranopia": ((0.367322, 0.860646, -0.227968), (0.280085, 0.672501, 0.047413),
+                             (-0.011820, 0.042940, 0.968881)),
+            "tritanopia": ((1.255528, -0.076749, -0.178779), (-0.078411, 0.930809, 0.147602),
+                           (0.004733, 0.691367, 0.303900)),
+        }
+        stops = [rgb(c) for _, c in logo.SCALE_STOPS]
+        along = [tuple(round(a + (b - a) * t / 8) for a, b in zip(stops[i], stops[i + 1]))
+                 for i in range(len(stops) - 1) for t in range(8)] + [stops[-1]]
+        ours = along + [rgb(logo.SPARK)]
+        greens = [rgb(c) for c in logo.CROWN[1:]] + [rgb(logo.UNDERSIDE)]
+        for kind, m in machado.items():
+            for a in ours:
+                for g in greens:
+                    self.assertGreaterEqual(delta_e(simulate(a, m), simulate(g, m)), 20,
+                                            (kind, a, g))
 
     def test_pngs_match_the_svg(self):
         import gi

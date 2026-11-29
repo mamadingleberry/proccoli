@@ -620,15 +620,9 @@ class IntelGpuTopTest(unittest.TestCase):
         self.assertEqual(b.summary().usage, 30)
         self.assertEqual(b.summary().decode, 5)
 
-    def test_elevated_runs_only_a_root_owned_copy(self):
-        # PATH might find ~/.local/bin/intel_gpu_top first.
+    def test_unelevated_runs_the_one_on_path(self):
         b = self.backend(programs={"intel_gpu_top": "/home/u/.local/bin/intel_gpu_top"})
-        self.assertEqual(b.executable(False), "/home/u/.local/bin/intel_gpu_top")
-        self.assertEqual(b.executable(True), "/usr/bin/intel_gpu_top")
-        b.deps.system.trusted = {"/usr/local/bin/intel_gpu_top"}
-        self.assertEqual(b.executable(True), "/usr/local/bin/intel_gpu_top")
-        b.deps.system.trusted = set()
-        self.assertIsNone(b.executable(True))
+        self.assertEqual(b.executable(), "/home/u/.local/bin/intel_gpu_top")
 
     def with_helper(self, protocol):
         import dataclasses
@@ -648,17 +642,10 @@ class IntelGpuTopTest(unittest.TestCase):
         self.assertEqual(b.reader.started, (b.command("/usr/bin/intel_gpu_top"), False))
         b.stop()
 
-    def test_older_helper_falls_back_to_running_it_directly(self):
-        b = self.with_helper(2)
-        with self.assertLogs("proccoli.gpu.intel_gpu_top.backend", "WARNING"):
-            b.start(elevate=True)
-        self.assertEqual(b.reader.started, (b.command("/usr/bin/intel_gpu_top"), True))
-        b.stop()
-
-    def test_no_trusted_copy_fails_without_running_anything(self):
+    def assertNeverRunAsRoot(self, b):
+        """Elevated without a helper that can run it: nothing runs as
+        root (intel_gpu_top itself can write files as root), and it says why."""
         from gi.repository import GLib
-        b = self.backend(programs={"intel_gpu_top": "/opt/igt/intel_gpu_top"})
-        b.deps.system.trusted = set()
         failures = []
         b.connect("failed", lambda _b, reason, can: failures.append((reason, can)))
         b.start(elevate=True)
@@ -666,9 +653,15 @@ class IntelGpuTopTest(unittest.TestCase):
         ctx = GLib.MainContext.default()
         while ctx.pending():
             ctx.iteration(False)
-        self.assertEqual(failures, [(igt.UNTRUSTED_REASON, False)])
+        self.assertEqual(failures, [(igt.NEEDS_HELPER_REASON, False)])
         self.assertIsNone(getattr(b.reader, "started", None))
         b.stop()
+
+    def test_an_older_helper_never_runs_it_as_root(self):
+        self.assertNeverRunAsRoot(self.with_helper(2))
+
+    def test_no_helper_never_runs_it_as_root(self):
+        self.assertNeverRunAsRoot(self.backend())
 
     def test_failures(self):
         b = self.backend()

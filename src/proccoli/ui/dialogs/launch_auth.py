@@ -30,7 +30,8 @@ class LaunchAuthDialog(Adw.AlertDialog):
         group = Adw.PreferencesGroup()
         self.switches: dict[str, Adw.SwitchRow] = {}
         for offer in self.offers:
-            row = Adw.SwitchRow(title=offer.title, subtitle=offer.subtitle, active=True)
+            row = Adw.SwitchRow(title=offer.title, subtitle=offer.subtitle, active=True,
+                                use_markup=False)          # a device names itself
             row.connect("notify::active", lambda *_: self._update_response())
             self.switches[offer.id] = row
             group.add(row)

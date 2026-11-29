@@ -21,6 +21,7 @@ from ...core.connections import Connections
 from ...core.units import (format_bytes, format_frequency, format_percent, format_power,
                            format_temperature)
 from ...gpu.backend import DetailServices, DetailView, GpuSummary, frequency_text
+from ..markup import plain
 from ...gpu.controller import DetailState, GpuController, GpuSnapshot
 from .. import compat
 from ..chart_settings import ChartSettings
@@ -93,7 +94,7 @@ class DetailHost(Gtk.Stack):
             return
         title, button, icon = STATE_TEXT[state]
         self.status.set_title(title)
-        self.status.set_description(message or None)
+        self.status.set_description(plain(message) or None)      # a tool's own words
         self.status.set_icon_name(icon)
         self.spinner.set_visible(icon is None)
         self.button.set_visible(button is not None)

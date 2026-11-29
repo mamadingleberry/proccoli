@@ -7,7 +7,7 @@ from typing import Sequence
 from gi.repository import Adw, Gtk
 
 from ...core.connections import Connections
-from ...core.profile import is_pinned
+from ...core.profile import fixed_by_machine, is_pinned
 from .. import sidebar_groups as groups
 from ..sidebar_fields import FIELD_LABELS, Field
 from ...core.ticker import CUSTOM, CUSTOM_KEY, clamp_range_s, update_interval_ms
@@ -59,6 +59,7 @@ class PreferencesDialog(Adw.PreferencesDialog, RowBuilders, AppearanceRows, Hist
         self.export = export
         self.background = background
         self._notices: dict = {}        # page -> its Lightweight Mode notice
+        self._machine_notices: dict = {}  # page -> its machine settings notice
         self.delete_alert = None
         self.restart = restart
         self.windows = windows
@@ -91,14 +92,17 @@ class PreferencesDialog(Adw.PreferencesDialog, RowBuilders, AppearanceRows, Hist
         if background is not None:
             self.background.refresh(self._show_background)
 
-        # Lightweight Mode fixes some preferences while it's on: each one
-        # greyed out with a padlock before its title (the padlock's tooltip
-        # says why), and a notice at the top of every page that has one.
+        # Lightweight Mode fixes some preferences while it's on, and the
+        # machine recorder's settings fix its own: each one greyed out with
+        # a padlock before its title (the padlock's tooltip says why), and a
+        # notice at the top of every page that has one.
         for key, row in self.rows.items():
             if is_pinned(settings, key) and not getattr(row, "handles_pin", False):
                 row.set_sensitive(False)
-                row.add_prefix(fixed_icon())
-                notice = self._notices.get(row.get_ancestor(Adw.PreferencesPage))
+                machine = fixed_by_machine(settings, key)
+                row.add_prefix(fixed_icon(machine))
+                notices = self._machine_notices if machine else self._notices
+                notice = notices.get(row.get_ancestor(Adw.PreferencesPage))
                 if notice is not None:
                     notice.set_visible(True)
         self._closed_handler = self.connect("closed", self._on_closed)
@@ -109,7 +113,7 @@ class PreferencesDialog(Adw.PreferencesDialog, RowBuilders, AppearanceRows, Hist
 
         def columns(title, prefix, columns):
             def build(group):
-                expander = Adw.ExpanderRow(title=title,
+                expander = Adw.ExpanderRow(title=title, use_markup=False,
                                            subtitle="Which columns the table shows")
                 self._add(group, expander)
                 for key, label in columns:
@@ -299,7 +303,7 @@ class PreferencesDialog(Adw.PreferencesDialog, RowBuilders, AppearanceRows, Hist
         self.group_rows: dict[str, Adw.SwitchRow] = {}
         for spec in GROUPS.values():
             kind = spec.kind.value
-            row = Adw.SwitchRow(title=spec.title,
+            row = Adw.SwitchRow(title=spec.title, use_markup=False,
                                 active=kind in self.settings.get(GROUPED_SETTING))
             self.connections.connect(row, "notify::active",
                                      lambda r, _p, k=kind: self._set_grouped(k, r.get_active()))
@@ -334,8 +338,9 @@ class PreferencesDialog(Adw.PreferencesDialog, RowBuilders, AppearanceRows, Hist
             item = self.sidebar.items[page_id]
             if not item.movable:
                 continue
+            # A device's description is its own (a USB drive's model): plain text.
             row = Adw.ActionRow(title=item.page.title, subtitle=item.page.description,
-                                activatable=True)
+                                activatable=True, use_markup=False)
             row.add_prefix(Gtk.Image(icon_name=item.page.icon_name))
             row.add_suffix(Gtk.Image(icon_name="go-next-symbolic"))
             self.connections.connect(row, "activated", lambda _r, pid=page_id: self.open_entry(pid))
@@ -395,8 +400,9 @@ class EntryPage(Adw.NavigationPage):
                    Field.USAGE: "Usage and the values beside it",
                    Field.CHART: "Area chart or progress bar"}
         for field in Field:
+            # The details are the device's own (a USB drive's model): plain text.
             row = Adw.SwitchRow(title=FIELD_LABELS[field], subtitle=details[field],
-                                active=sidebar.field_shown(page_id, field))
+                                active=sidebar.field_shown(page_id, field), use_markup=False)
             self.connections.connect(row, "notify::active", lambda r, _p, f=field: self._on_switch(f, r))
             self.switches[field] = row
             shown.add(row)

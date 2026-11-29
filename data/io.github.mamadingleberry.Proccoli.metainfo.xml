@@ -54,6 +54,16 @@
     <control>keyboard</control>
   </supports>
   <releases>
+    <release version="0.10.0" date="2026-11-29">
+      <description>
+        <p>A recorder for the whole machine, security fixes, and a new logo.</p>
+        <ul>
+          <li>An administrator can run one recorder for the whole machine, from boot, whose history the proccoli group sees</li>
+          <li>Security fixes: acting on other users' processes asks for the password every time, and the Switch To extension no longer shares window titles</li>
+          <li>Each release comes with checksums; a sleeker logo in colors chosen for color blindness</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.9.0" date="2026-11-29">
       <description>
         <p>Graphs in sections on every page, and No Data where a graph has nothing to show.</p>

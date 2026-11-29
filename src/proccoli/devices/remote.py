@@ -330,8 +330,11 @@ class RemoteDeviceManager(DeviceSource):
 
     def __init__(self, settings, connection: Optional[Gio.DBusConnection] = None,
                  clock: Callable[[], float] = time.monotonic,
-                 auto_start: bool = True, system=None, helper=None) -> None:
-        """``connection``: a bus to use (tests); None: the session bus.
+                 auto_start: bool = True, system=None, helper=None,
+                 machine: bool = False) -> None:
+        """``connection``: a bus to use (tests); None: the session bus, or
+        the system bus with ``machine`` (the machine recorder's, which the
+        bus never starts: ``auto_start`` is off for it).
         ``auto_start``: ask the bus to start the collector when it's away.
         ``system`` and ``helper`` (``core.privileged``): to start a GPU
         detail source that needs administrator rights for the collector."""
@@ -340,7 +343,8 @@ class RemoteDeviceManager(DeviceSource):
         self.helper = helper
         self.connection = connection
         self.clock = clock
-        self.auto_start = auto_start
+        self.machine = machine
+        self.auto_start = auto_start and not machine
         self.connected = False
         self.status = "Connecting to proccoli…"
         self._watch = 0
@@ -425,13 +429,15 @@ class RemoteDeviceManager(DeviceSource):
         if self.connection is not None:
             self._watch_name()
         else:
-            Gio.bus_get(Gio.BusType.SESSION, None, self._got_bus)
+            Gio.bus_get(Gio.BusType.SYSTEM if self.machine else Gio.BusType.SESSION,
+                        None, self._got_bus)
 
     def _got_bus(self, _source, result) -> None:
         try:
             self.connection = Gio.bus_get_finish(result)
         except GLib.Error as exc:
-            self._set_status(False, f"No session bus: {exc.message}")
+            self._set_status(False, f"No {'system' if self.machine else 'session'} bus: "
+                                    f"{exc.message}")
             return
         self._watch_name()
 
@@ -504,7 +510,9 @@ class RemoteDeviceManager(DeviceSource):
         self._set_status(True, "Receiving readings from proccoli")
 
     def _vanished(self) -> None:
-        self._set_status(False, "Not receiving readings: proccoli isn't running")
+        self._set_status(False, "Not receiving readings: the machine's recorder isn't "
+                                "running" if self.machine else
+                                "Not receiving readings: proccoli isn't running")
 
     def reconnect(self) -> None:
         """*Try Again*: watch afresh (and ask the bus to start it)."""

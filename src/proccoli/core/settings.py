@@ -215,14 +215,23 @@ class Settings:
         return cls(spec, _DictStore(spec))
 
     @classmethod
-    def for_tests(cls, overrides: Optional[dict[str, Any]] = None,
+    def in_memory(cls, overrides: Optional[dict[str, Any]] = None,
                   schema_path: Optional[Path] = None) -> "Settings":
-        """In-memory settings with schema defaults, never touching dconf."""
-        spec = SchemaSpec.parse(schema_path or source_schema_path())
+        """Settings with the schema's defaults (and ``overrides``) that live
+        only in this process, never touching dconf: tests, and the machine
+        recorder, which isn't anyone's session."""
+        path = schema_path or source_schema_path()
+        spec = SchemaSpec.parse(path) if path else SchemaSpec.from_gio(_installed_schema())
         s = cls(spec, _DictStore(spec))
         for k, v in (overrides or {}).items():
             s.set(k, v)
         return s
+
+    @classmethod
+    def for_tests(cls, overrides: Optional[dict[str, Any]] = None,
+                  schema_path: Optional[Path] = None) -> "Settings":
+        """In-memory settings with schema defaults, never touching dconf."""
+        return cls.in_memory(overrides, schema_path)
 
     @classmethod
     def in_memory_gio(cls, schema_dir: Path) -> "Settings":
@@ -292,6 +301,15 @@ class Settings:
 
         self.connect_changed(key, to_obj)
         obj.connect(f"notify::{prop}", to_settings)
+
+
+def _installed_schema():
+    """The installed schema (an installed recorder has no source checkout)."""
+    source = Gio.SettingsSchemaSource.get_default()
+    schema = source.lookup(APP_ID, True) if source else None
+    if schema is None:
+        raise RuntimeError(f"settings schema {APP_ID} is not installed")
+    return schema
 
 
 def schema_covers(schema, spec: Optional["SchemaSpec"]) -> bool:

@@ -73,11 +73,16 @@ From the project folder:
 
 ```sh
 packaging/build-deb.sh
-sudo apt install ./dist/proccoli_0.9.0_all.deb ./dist/proccoli-gui_0.9.0_all.deb
+sudo apt install ./dist/proccoli_0.10.0_all.deb ./dist/proccoli-gui_0.10.0_all.deb
 ```
 
 Proccoli then appears in your app grid; from a terminal, the window is
-`proccoli-gui`. Installing over an older Proccoli keeps your history and
+`proccoli-gui`. The build also writes `dist/proccoli_0.10.0_SHA256SUMS`.
+Packages downloaded from the
+[release page](https://github.com/mamadingleberry/proccoli/releases) come
+with it too: check them with `sha256sum -c proccoli_0.10.0_SHA256SUMS`
+before installing them, since installing runs their scripts as
+administrator. Installing over an older Proccoli keeps your history and
 settings. Before 0.5.0 the recorder was called `proccoli-metrics` and
 the window `proccoli`; installing 0.5.0 removes the old
 `proccoli-metrics` package and switches its recorder over to the new
@@ -90,7 +95,7 @@ On a machine without a screen, install only `proccoli` (build the
 packages there, or build them elsewhere and copy the file over):
 
 ```sh
-sudo apt install ./dist/proccoli_0.9.0_all.deb
+sudo apt install ./dist/proccoli_0.10.0_all.deb
 proccoli --start-at-boot                 # optional: record from boot
 proccoli --status                        # is it recording?
 ```
@@ -102,14 +107,14 @@ later shows everything recorded so far.
 
 Build again and install both packages it names at the end. A build
 that isn't a tagged release gets a version of its own, such as
-`0.9.0+dev.20261129T0900.1a2b3c4`, so apt replaces both packages
+`0.10.0+dev.20261129T0900.1a2b3c4`, so apt replaces both packages
 without `--reinstall`:
 
 ```sh
 packaging/build-deb.sh
 # then the line it prints, for example:
-sudo apt install ./dist/proccoli_0.9.0+dev.20261129T0900.1a2b3c4_all.deb \
-     ./dist/proccoli-gui_0.9.0+dev.20261129T0900.1a2b3c4_all.deb
+sudo apt install ./dist/proccoli_0.10.0+dev.20261129T0900.1a2b3c4_all.deb \
+     ./dist/proccoli-gui_0.10.0+dev.20261129T0900.1a2b3c4_all.deb
 ```
 
 Always install both from the same build: the window won't start with an
@@ -181,7 +186,9 @@ and activity.
     needs its small GNOME Shell extension: Preferences → System →
     *Window Switching* → *Install* (or *Turn On* if Proccoli was installed
     as a package). After installing, log out and back in once. The
-    extension can only list windows and bring one to the front. On an X11
+    extension can only list windows and bring one to the front, answers
+    only Proccoli, and never shares window titles. Proccoli replaces an
+    older copy of it by itself; log out and back in once to use the new one. On an X11
     session, installing `wmctrl` works too.
   - Click a column header to sort by it, and type Ctrl+F to search.
 - **Charts:** hover over a chart on a page or the Overview to see each
@@ -378,7 +385,10 @@ Details…*. To stop the offer at start-up, turn off Preferences → System
 
 When you agree, your system asks for your password, and Proccoli runs a
 small helper as administrator. The helper does only these specific jobs
-and checks everything it's asked to do. These features need Proccoli to
+and checks everything it's asked to do. Reading memory module and Intel
+graphics details keeps your password for a few minutes; ending, halting
+or changing another user's process, and showing other users' drive
+activity, ask for it every time. These features need Proccoli to
 be **installed**: a copy run straight from the project folder leaves them
 off, because its files can be changed without administrator rights.
 
@@ -505,6 +515,42 @@ and *Restart Now* to change.
   with times in UTC (for example `2026-11-23T21:41:25.154Z`). It's capped
   at 1 MiB by default, plus one older file. Set the level or size, or turn
   it off, in Preferences → System → *Diagnostics*.
+
+## Recording for the whole machine
+
+By default each person's own recorder keeps their own history while
+they're logged in (or from boot, with *Start at Boot*). An administrator
+can instead run one recorder for the whole machine, from boot, whoever
+is logged in:
+
+```sh
+sudo systemctl enable --now proccoli-system.service
+sudo adduser YOUR-NAME proccoli      # for each person who should see it; log in again
+```
+
+- **Who sees it:** members of the `proccoli` group. Their window shows
+  the machine's recorder and its history, and fills the time before it
+  started from their own history. Everyone else keeps their own recorder
+  and history, as before.
+- **Their own recorders stand down** while the machine's runs; their
+  history stays on disk. If the machine's recorder is stopped, start
+  your own again with `systemctl --user start proccoli` (or log in
+  again).
+- **Settings:** `/etc/proccoli/recorder.conf` sets how often it reads
+  (`update-interval`: `1-second` to `10-seconds`), the history's largest
+  size (`history-max-size`, MiB) and how long every reading is kept
+  (`history-detail-hours`). Restart it after a change:
+  `sudo systemctl restart proccoli-system.service`. In the window,
+  Preferences shows these greyed out with a padlock.
+- **Files:** the history is `/var/lib/proccoli/history.sqlite3`,
+  readable by the `proccoli` group only, and its log
+  `/var/lib/proccoli/proccoli.log` (`journalctl -u proccoli-system` shows
+  its messages too). It runs as the `proccoli` user with no extra rights:
+  it sees other people's processes only as any user does.
+- **Detailed Intel statistics** from the machine's recorder need it to
+  be started by root: a member's own password doesn't hand it them.
+- **Turning it off:** `sudo systemctl disable --now proccoli-system.service`.
+  Each person's recorder starts again at their next log-in.
 
 ## Troubleshooting
 

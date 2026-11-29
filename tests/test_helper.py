@@ -50,6 +50,9 @@ class ValidationTest(unittest.TestCase):
         ("signal", "TERM", "1"),              # init
         ("signal", "TERM", "0"),
         ("signal", "TERM", "1234;reboot"),
+        ("signal", "TERM", "1234"),             # a bare PID: it may have been reused
+        ("renice", "1234", "5"),
+        ("affinity", "1234", "0"),
         ("signal", "TERM", "\u00b2"),            # not an ASCII digit
         ("signal", "TERM", "\u0661\u0662\u0663"),   # Arabic-Indic digits
         ("signal", "TERM", "1234@"),            # empty start time
@@ -105,38 +108,40 @@ class OperationsTest(unittest.TestCase):
         self.p = child()
         self.addCleanup(self.p.wait)
         self.addCleanup(lambda: self.p.poll() is None and self.p.kill())
+        self.target = f"{self.p.pid}@{h.start_time(self.p.pid)}"
 
     def test_signal_stop_continue_term(self):
         for sig in ("STOP", "CONT"):
-            rc, data, _ = run("signal", sig, str(self.p.pid))
+            rc, data, _ = run("signal", sig, self.target)
             self.assertEqual((rc, data), (0, {"ok": [self.p.pid], "failed": []}))
-        rc, data, _ = run("signal", "TERM", str(self.p.pid))
+        rc, data, _ = run("signal", "TERM", self.target)
         self.assertEqual(rc, 0)
         self.assertEqual(self.p.wait(5), -signal.SIGTERM)
 
     def test_gone_process_counts_as_done(self):
         self.p.kill()
         self.p.wait()
-        rc, data, _ = run("signal", "TERM", str(self.p.pid))
+        rc, data, _ = run("signal", "TERM", self.target)
         self.assertEqual((rc, data["ok"]), (0, [self.p.pid]))
 
     def test_permission_failure_is_reported(self):
-        with mock.patch.object(h.os, "kill", side_effect=PermissionError(1, "Operation not permitted")):
-            rc, data, _ = run("signal", "TERM", str(self.p.pid))
+        with mock.patch.object(h.signal, "pidfd_send_signal",
+                               side_effect=PermissionError(1, "Operation not permitted")):
+            rc, data, _ = run("signal", "TERM", self.target)
         self.assertEqual(rc, 1)
         self.assertEqual(data["failed"], [[self.p.pid, "Operation not permitted"]])
 
     def test_renice_and_affinity(self):
-        rc, data, _ = run("renice", str(self.p.pid), "9")
+        rc, data, _ = run("renice", self.target, "9")
         self.assertEqual(rc, 0)
         self.assertEqual(os.getpriority(os.PRIO_PROCESS, self.p.pid), 9)
         cpu = min(os.sched_getaffinity(self.p.pid))
-        rc, _, _ = run("affinity", str(self.p.pid), f"{cpu},")
+        rc, _, _ = run("affinity", self.target, f"{cpu},")
         self.assertEqual(rc, 0)
         self.assertEqual(os.sched_getaffinity(self.p.pid), {cpu})
 
     def test_renice_failure(self):
-        rc, data, _ = run("renice", str(self.p.pid), "-20")   # raising needs root
+        rc, data, _ = run("renice", self.target, "-20")   # raising needs root
         if os.geteuid() != 0:
             self.assertEqual(rc, 1)
             self.assertTrue(data["failed"])

@@ -7,7 +7,7 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
-from proccoli.core.trust import SYSTEM_BIN_DIRS, find_trusted, is_trusted_path, root_only  # noqa: E402
+from proccoli.core.trust import is_trusted_path, root_only  # noqa: E402
 
 
 def st(uid=0, mode=0o755, kind=stat.S_IFREG):
@@ -79,12 +79,6 @@ class TrustTest(unittest.TestCase):
         self.assertTrue(root_only(st(mode=0o755)))
         self.assertFalse(root_only(st(mode=0o775)))
         self.assertFalse(root_only(st(uid=1)))
-
-    def test_find_trusted_searches_system_folders_only(self):
-        fs = FakeFs(SYSTEM)
-        self.assertEqual(find_trusted("intel_gpu_top", fs.trusted), "/usr/bin/intel_gpu_top")
-        self.assertIsNone(find_trusted("nothing", fs.trusted))
-        self.assertFalse(any(d.startswith(("/home", "~")) for d in SYSTEM_BIN_DIRS))
 
     def test_this_machines_python_and_a_home_file(self):
         # The real check on the real filesystem.

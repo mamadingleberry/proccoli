@@ -9,11 +9,11 @@ deliberately small: no Proccoli imports, no shell, every argument validated.
     proccoli-helper processes [--interval MS] [--once] (I/O counters of every process)
     proccoli-helper gpu-top MS cardN (intel_gpu_top -J, relayed)
 
-A TARGET is PID or PID@STARTTIME. With STARTTIME (field 22 of
-/proc/PID/stat), the helper acts only if PID is still that process, so a
-PID the kernel reused for another process while the password prompt was up
-is left alone (Security). Signals go through a pidfd, so the
-check and the signal refer to the same process.
+A TARGET is PID@STARTTIME (field 22 of /proc/PID/stat): the helper acts
+only if PID is still that process, so a PID the kernel reused for another
+process while the password prompt was up is left alone. A bare PID is
+refused. Signals go through a pidfd, so the check and the signal refer to
+the same process.
 
 Results are JSON on stdout. Exit status: 0 success, 1 the operation failed
 (details in the JSON), 2 invalid arguments.
@@ -30,8 +30,8 @@ import time
 
 # What the app may send (it reads this line from the installed file, so an
 # older installed helper isn't sent arguments it would refuse):
-# 1 bare PIDs, 2 PID@STARTTIME targets, 3 gpu-top.
-PROTOCOL = 3
+# 1 bare PIDs, 2 PID@STARTTIME targets, 3 gpu-top, 4 PID@STARTTIME only.
+PROTOCOL = 4
 
 SIGNALS = {"TERM": signal.SIGTERM, "KILL": signal.SIGKILL,
            "STOP": signal.SIGSTOP, "CONT": signal.SIGCONT}
@@ -60,12 +60,14 @@ def parse_pid(text: str) -> int:
     return pid
 
 
-def parse_target(text: str) -> tuple[int, int | None]:
-    """``PID`` or ``PID@STARTTIME`` -> (pid, start time or None)."""
+def parse_target(text: str) -> tuple[int, int]:
+    """``PID@STARTTIME`` -> (pid, start time)."""
     pid_text, sep, start_text = text.partition("@")
-    if sep and not _digits(start_text):
+    if not sep:
+        raise UsageError(f"not PID@STARTTIME: {text!r}")
+    if not _digits(start_text):
         raise UsageError(f"not a start time: {start_text!r}")
-    return parse_pid(pid_text), (int(start_text) if sep else None)
+    return parse_pid(pid_text), int(start_text)
 
 
 def start_time(pid: int) -> int | None:

@@ -151,6 +151,13 @@ def reading_label(snap) -> str:
     return snap.detail_text or "–"
 
 
+def emit_line(print_line: Callable[[str], None], text: str) -> None:
+    """One line of plain output: device and tool text may carry control
+    characters, which a terminal would obey."""
+    from ..core.textsafe import single_line
+    print_line(single_line(text))
+
+
 def print_updates(print_line: Callable[[str], None] = print, loop=None,
                   connection: Optional[Gio.DBusConnection] = None, count: int = 0) -> int:
     """Print a line per update the running recorder sends (``count``:
@@ -158,7 +165,9 @@ def print_updates(print_line: Callable[[str], None] = print, loop=None,
     isn't running yet. Returns how many updates were printed. Calls are
     asynchronous, so it also works in the recorder's own process (tests)."""
     from ..core.units import iso_utc
-    connection = connection or Gio.bus_get_sync(Gio.BusType.SESSION, None)
+    if connection is None:
+        from ..metrics_bus import recorder_connection
+        connection = recorder_connection()
     loop = loop or GLib.MainLoop()
     names: dict[str, str] = {}
     seen = [0]
@@ -166,26 +175,27 @@ def print_updates(print_line: Callable[[str], None] = print, loop=None,
     def devices(found: list) -> None:
         names.clear()
         names.update({d["id"]: d.get("name", d["id"]) for d in found})
-        print_line(f"{len(names)} devices: " + ", ".join(names))
+        emit_line(print_line, f"{len(names)} devices: " + ", ".join(names))
 
     def readings(time_ms: int, snaps: dict) -> None:
         parts = [f"{names.get(i, i)} {reading_label(s)}" for i, s in snaps.items()]
-        print_line(f"{iso_utc(time_ms / 1000)}  " + " · ".join(parts))
+        emit_line(print_line, f"{iso_utc(time_ms / 1000)}  " + " · ".join(parts))
         seen[0] += 1
         if count and seen[0] >= count:
             loop.quit()
 
     def added(device: dict) -> None:
         names[device["id"]] = device.get("name", device["id"])
-        print_line(f"added: {device['id']}")
+        emit_line(print_line, f"added: {device['id']}")
 
     def removed(device_id: str) -> None:
         names.pop(device_id, None)
-        print_line(f"removed: {device_id}")
+        emit_line(print_line, f"removed: {device_id}")
 
     client = WatchClient(connection, on_devices=devices, on_readings=readings,
                          on_added=added, on_removed=removed,
-                         on_gone=lambda: print_line(
+                         on_gone=lambda: emit_line(
+                             print_line,
                              f"proccoli isn't running; waiting for it ({START_HINT})"))
     client.start()
     try:
