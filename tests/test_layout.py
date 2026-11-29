@@ -9,39 +9,47 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 from proccoli.ui.layout import (GRID_MAX_COLUMNS, GRID_MIN_CHART, LIMITS,  # noqa: E402
                                MIN_GRAPH_HEIGHT, GraphLimits, GridPlan, aspect_height, card_width,
                                max_chart_height,
-                               count_rows, fit_heights, group_rows, height_range,
+                               count_rows, group_height, group_rows, height_range,
                                is_portrait, needs_update, plan_grid, stack_pair)
 
 WIDE = 2000      # wide enough that the width never caps
 
 
-class FitHeightsTest(unittest.TestCase):
+class GroupHeightTest(unittest.TestCase):
+    """Every graph on a page gets one height: they resize as a group."""
+
     def test_rows_share_the_spare_height(self):
-        self.assertEqual(fit_heights(700, 100, [WIDE, WIDE]), [300, 300])
-        self.assertEqual(fit_heights(700, 100, [WIDE] * 3), [200, 200, 200])
+        self.assertEqual(group_height(700, 100, [WIDE, WIDE]), 300)
+        self.assertEqual(group_height(700, 100, [WIDE] * 3), 200)
 
     def test_never_below_the_minimum_so_small_windows_scroll(self):
-        self.assertEqual(fit_heights(300, 250, [WIDE, WIDE]), [MIN_GRAPH_HEIGHT] * 2)
+        self.assertEqual(group_height(300, 250, [WIDE, WIDE]), MIN_GRAPH_HEIGHT)
         small = GraphLimits(min_height=50)
-        self.assertEqual(fit_heights(100, 500, [WIDE], small), [50])
+        self.assertEqual(group_height(100, 500, [WIDE], limits=small), 50)
 
     def test_no_rows(self):
-        self.assertEqual(fit_heights(700, 100, []), [])
+        self.assertEqual(group_height(700, 100, []), 0)
 
     def test_grows_and_shrinks_with_the_viewport(self):
-        heights = [fit_heights(v, 200, [WIDE, WIDE])[0] for v in (400, 600, 800, 1000)]
+        heights = [group_height(v, 200, [WIDE, WIDE]) for v in (400, 600, 800, 1000)]
         self.assertEqual(heights, sorted(heights))
         self.assertEqual(heights[-1], 400)
 
     def test_portrait_screen_caps_graphs_by_their_width(self):
         # A 1080x1920 portrait monitor: ~800 px wide column, 1800 px tall.
-        heights = fit_heights(1800, 300, [800, 800])
-        self.assertEqual(heights, [400, 400])             # 0.5 x width, not 750
-        self.assertEqual(fit_heights(5000, 0, [WIDE]), [LIMITS.max_height])
+        self.assertEqual(group_height(1800, 300, [800, 800]), 400)   # 0.5 x width, not 750
+        self.assertEqual(group_height(5000, 0, [WIDE]), LIMITS.max_height)
 
-    def test_capped_rows_leave_their_share_to_the_others(self):
-        # One full-width row, one row of a narrow pair: the pair caps at 150.
-        self.assertEqual(fit_heights(700, 100, [WIDE, 300]), [450, 150])
+    def test_the_narrowest_row_caps_the_whole_group(self):
+        # One full-width row, one row of a narrow pair: the pair caps at
+        # 150, and the full-width graph stays the same size as it.
+        self.assertEqual(group_height(700, 100, [WIDE, 300]), 150)
+
+    def test_legends_come_out_of_the_spare_height_not_one_graph(self):
+        # The per-CPU legend (100 px) is added under its graph; the graphs
+        # themselves stay equal.
+        self.assertEqual(group_height(700, 100, [WIDE, WIDE], [100, 0]), 250)
+        self.assertEqual(group_height(700, 100, [WIDE, WIDE], [0, 0]), 300)
 
     def test_cap_never_goes_below_the_minimum(self):
         self.assertEqual(height_range(100), (MIN_GRAPH_HEIGHT, MIN_GRAPH_HEIGHT))
@@ -175,21 +183,6 @@ class PlanGridTest(unittest.TestCase):
     def test_columns_capped(self):
         self.assertLessEqual(self.plan(12, 4000, 300).columns, GRID_MAX_COLUMNS)
         self.assertEqual(self.plan(12, 4000, 300, max_columns=6).columns, 6)
-
-
-class GraphInAreaTest(unittest.TestCase):
-    """A graph sharing its area with a legend."""
-
-    def test_area_less_reserve(self):
-        from proccoli.ui.layout import graph_in_area
-        self.assertEqual(graph_in_area(400, 90), 310)
-        self.assertEqual(graph_in_area(400, 0), 400)
-        self.assertEqual(graph_in_area(400, -5), 400)
-
-    def test_floor(self):
-        from proccoli.ui.layout import MIN_GRAPH_IN_AREA, graph_in_area
-        self.assertEqual(graph_in_area(120, 100), MIN_GRAPH_IN_AREA)
-        self.assertEqual(graph_in_area(120, 100, floor=10), 20)
 
 
 class CompactLegendTest(unittest.TestCase):

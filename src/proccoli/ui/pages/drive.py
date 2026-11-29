@@ -1,4 +1,5 @@
-"""Drive page: busy time, read and write speeds, totals, properties."""
+"""Drive page: in sections, how busy the drive is, then its read and
+write speeds with their totals, then its properties."""
 
 from __future__ import annotations
 
@@ -12,16 +13,17 @@ from .device import DevicePage
 class DrivePage(DevicePage):
     def __init__(self, monitor: DriveMonitor, settings) -> None:
         super().__init__(monitor, settings, PageKind.DRIVE)
-        usage = self.add_group("Usage")
-        self.busy = self.graph_box(usage, "Drive Usage", [("usage", "%")])
-        self.read = self.graph_box(usage, "Read Speed", [("read", "B/s")],
+        activity = self.add_section("Activity")
+        self.busy = self.graph_box(activity, "Drive Usage", [("usage", "%")])
+        transfer = self.add_section("Transfer")
+        self.read = self.graph_box(transfer, "Read Speed", [("read", "B/s")],
                                    max_value=None, min_max=1e6)
-        self.write = self.graph_box(usage, "Write Speed", [("write", "B/s")],
+        self.write = self.graph_box(transfer, "Write Speed", [("write", "B/s")],
                                     max_value=None, min_max=1e6, color_offset=1)
         self.total_read = InfoRow("Total Read")
         self.total_written = InfoRow("Total Written")
-        usage.add(self.total_read)
-        usage.add(self.total_written)
+        transfer.add(self.total_read)
+        transfer.add(self.total_written)
         self.add_properties(monitor.info.properties)
 
     def update_labels(self, snap: DriveSnapshot) -> None:

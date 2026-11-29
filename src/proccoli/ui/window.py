@@ -18,14 +18,14 @@ from .navigation import GOTO_LABEL
 from ..core.profile import Profile, is_pinned
 from .lazy import LazyPages, StubPage
 from .sidebar import StackSidebar
-from .sidebar_style import (MODE_ACTION, MODE_LABELS, SECTION_LABEL, STYLE_SETTING, Mode,
+from .sidebar_style import (FOLD_CONDITION, MODE_ACTION, MODE_LABELS, NARROW_CONDITION,
+                            SECTION_LABEL, STYLE_SETTING, Mode,
                             SidebarStyle, menu_modes, rail_width)
 from .shortcuts import accels_for
-from .sidebar_groups import GROUPS, group_for
-from .sidebar_visibility import ACTION as SIDEBAR_ACTION, SidebarVisibility
+from .sidebar_groups import GROUPED_SETTING, GROUPS, SINGLE_SETTING, forms_group, group_for
+from .sidebar_visibility import ACTION as SIDEBAR_ACTION, FOLDED_ACTION, SidebarVisibility
 from .window_state import restore_window_state, save_window_state
 
-COLLAPSE_CONDITION = "max-width: 780sp"   # same breakpoint as Resources
 TOOLBAR_ACTION = "show-toolbar"           # main menu → Show Toolbar
 COLLECTOR_GRACE_S = 5                     # before saying readings aren't arriving
 
@@ -66,6 +66,11 @@ def primary_menu(goto: Optional[Gio.Menu] = None,
         item.set_action_and_target_value(f"win.{MODE_ACTION}",
                                          GLib.Variant.new_string(mode.value))
         section.append_item(item)
+    # Only while the window has folded the sidebar away (the action exists
+    # only then): the marked mode isn't on screen, and this opens it.
+    item = Gio.MenuItem.new("Show the Sidebar", f"win.{FOLDED_ACTION}")
+    item.set_attribute_value("hidden-when", GLib.Variant.new_string("action-missing"))
+    section.append_item(item)
     menu.append_section(SECTION_LABEL, section)
     if toolbar:
         section = Gio.Menu()
@@ -171,13 +176,21 @@ class MainWindow(Adw.ApplicationWindow):
         self.set_content(self.toast_overlay)
 
         ensure_font_dpi(self.get_settings())          # else 780sp never matches on 1.5
-        breakpoint_ = Adw.Breakpoint.new(Adw.BreakpointCondition.parse(COLLAPSE_CONDITION))
-        breakpoint_.add_setter(self.split_view, "collapsed", True)
-        self.add_breakpoint(breakpoint_)
+        # Narrow: the full sidebar steps down to icons, beside the content.
+        # Folded: an overlay. Only the last matching breakpoint applies, so
+        # the folded one comes second.
+        narrow = Adw.Breakpoint.new(Adw.BreakpointCondition.parse(NARROW_CONDITION))
+        self.add_breakpoint(narrow)
+        folded = Adw.Breakpoint.new(Adw.BreakpointCondition.parse(FOLD_CONDITION))
+        folded.add_setter(self.split_view, "collapsed", True)
+        self.add_breakpoint(folded)
         self._full_widths = (self.split_view.get_min_sidebar_width(),
                              self.split_view.get_max_sidebar_width())
         self.sidebar_visibility = SidebarVisibility(self.split_view, settings,
-                                                    on_style=self._apply_sidebar_style)
+                                                    on_style=self._apply_sidebar_style,
+                                                    action_group=self)
+        narrow.connect("apply", lambda *_: self.sidebar_visibility.set_narrow(True))
+        narrow.connect("unapply", lambda *_: self.sidebar_visibility.set_narrow(False))
         self.add_action(self.sidebar_visibility.action)       # F9
         self.add_action(self.sidebar_visibility.mode_action)  # Full / Icons Only / Hidden
         if app is not None:
@@ -202,6 +215,8 @@ class MainWindow(Adw.ApplicationWindow):
         self.connections.watch(settings, SHOW_SETTING, lambda _k, v: self.toolbar_action
                                .set_state(GLib.Variant("b", bool(v))))
         self.add_action(self.toolbar_action)
+        self.connections.watch(settings, (GROUPED_SETTING, SINGLE_SETTING),
+                               lambda *_: self._sync_groups())
 
     def _build_pages(self) -> None:
         """The Overview (cards for the sidebar's charted entries), Apps and
@@ -361,15 +376,21 @@ class MainWindow(Adw.ApplicationWindow):
     # -- sidebar groups -------------------------------------------------------
 
     def _sync_groups(self) -> None:
-        """A group page for every kind that groups and has a device (GPUs,
-        Drives, Network, Batteries); none for a kind with none left."""
+        """A group page for every kind that groups (GPUs, Drives, Network,
+        Batteries, each unless turned off) and has two devices, or one
+        when single devices are grouped too; none otherwise. The sidebar
+        nests a device only under a group that's there, so this is all it
+        takes for a device to stand on its own."""
         from .pages.group import GroupPage
+        grouped = list(self.settings.get(GROUPED_SETTING)) if self.settings else None
+        single = bool(self.settings.get(SINGLE_SETTING)) if self.settings else False
         for spec in GROUPS.values():
-            has_members = any(not c.page.is_group and group_for(c.page.kind) is spec
-                              for c in self.containers.values())
-            if has_members and spec.page_id not in self.containers:
+            members = sum(not c.page.is_group and group_for(c.page.kind, grouped) is spec
+                          for c in self.containers.values())
+            wanted = forms_group(members, single)
+            if wanted and spec.page_id not in self.containers:
                 self.add_page(GroupPage(spec, self.settings, self.select_page, self.profile))
-            elif not has_members and spec.page_id in self.containers:
+            elif not wanted and spec.page_id in self.containers:
                 self.remove_page(spec.page_id)
 
     def _fill_groups(self) -> None:

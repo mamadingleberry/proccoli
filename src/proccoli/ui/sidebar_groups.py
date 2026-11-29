@@ -1,9 +1,13 @@
 """Groups in the sidebar: GPUs, Drives, Network and Batteries each get a
 group entry with its own page, and their devices sit beneath it.
 
-A kind groups whenever it has a device, so the sidebar looks the same
-whether there's one GPU or three, and nothing moves when a second drive
-is plugged in. The Processor and Memory stay top-level (there's only ever
+A kind groups once it has two devices (``forms_group``): a single GPU
+or drive is an entry of its own, and a second one brings its group.
+``SINGLE_SETTING`` groups a single device too, so the sidebar looks the
+same whether there's one GPU or three and nothing moves when a second
+drive is plugged in. Each kind can be turned off (``GROUPED_SETTING``):
+its devices are then top-level, where the group was, and its group has
+no page. The Processor and Memory stay top-level (there's only ever
 one of each), as do Apps, Processes and the Overview.
 
 Everything here works on page IDs, without a display: which group a page
@@ -21,6 +25,8 @@ from . import reorder
 from .page import PageKind
 
 COLLAPSED_SETTING = "sidebar-collapsed-groups"
+GROUPED_SETTING = "sidebar-grouped-kinds"
+SINGLE_SETTING = "sidebar-group-single-devices"
 
 
 @dataclass(frozen=True)
@@ -45,12 +51,24 @@ GROUPS = {spec.kind: spec for spec in (
 GROUP_IDS = {spec.page_id for spec in GROUPS.values()}
 
 
-def group_for(kind) -> Optional[GroupSpec]:
-    """The group a page of ``kind`` belongs to, or None (top-level)."""
+def group_for(kind, grouped: Optional[Sequence[str]] = None) -> Optional[GroupSpec]:
+    """The group a page of ``kind`` belongs to, or None (top-level).
+    ``grouped``: the kinds that group (``GROUPED_SETTING``); a kind left
+    out has no group, and its devices are top-level. None: every kind
+    that can."""
     try:
-        return GROUPS.get(PageKind(kind))
+        spec = GROUPS.get(PageKind(kind))
     except ValueError:
         return None
+    if spec is not None and grouped is not None and spec.kind.value not in grouped:
+        return None
+    return spec
+
+
+def forms_group(members: int, single: bool) -> bool:
+    """Whether a kind with ``members`` devices gets its group: from two,
+    or from one when ``single`` (``SINGLE_SETTING``)."""
+    return members >= (1 if single else 2)
 
 
 def count_text(spec: GroupSpec, n: int) -> str:

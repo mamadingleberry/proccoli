@@ -29,6 +29,7 @@ TEMPERATURE_UNITS = [("celsius", "Celsius"), ("fahrenheit", "Fahrenheit"), ("kel
 LOG_LEVELS = [("off", "Off"), ("error", "Errors"), ("warning", "Warnings"),
               ("info", "Information and Performance"), ("debug", "Everything (Debug)")]
 GRAPH_TYPES = [("progress-bar", "Progress Bar"), ("graph", "Graph")]
+NO_DATA_STYLES = [("striped", "Striped"), ("labelled", "Labelled"), ("hidden", "Hidden")]
 # An entry's own: the default first ("Default (Graph)", named when shown).
 ENTRY_GRAPH_TYPES = [("default", "Default"), ("graph", "Graph"), ("progress-bar", "Progress Bar")]
 # The sidebar's modes are the main menu's (sidebar_style.menu_modes).
@@ -126,6 +127,8 @@ class PreferencesDialog(Adw.PreferencesDialog, RowBuilders, AppearanceRows, Hist
                                             "Percentage and time labels with ticks on "
                                             "percentage graphs"),
             "show-graph-grids": lambda g: sw(g, "show-graph-grids", "Show Graph Grids"),
+            "no-data-style": lambda g: combo(g, "no-data-style", "No Data", NO_DATA_STYLES,
+                                             "How graphs mark parts with nothing to show"),
             "graph-time-range": lambda g: combo(
                 g, "graph-time-range", "Graph Time Range",
                 [*GRAPH_TIME_RANGES, (CUSTOM, CUSTOM_LABEL)],
@@ -145,12 +148,16 @@ class PreferencesDialog(Adw.PreferencesDialog, RowBuilders, AppearanceRows, Hist
                 g, "sidebar-collapsed-meters", "Show Devices on Collapsed Groups",
                 "A bar per device on a group whose devices are hidden; each group "
                 "can turn its own off"),
+            "sidebar-group-single-devices": lambda g: sw(
+                g, "sidebar-group-single-devices", "Group a Single Device",
+                "Off: a kind's only device is an entry of its own"),
             "sidebar-description": lambda g: sw(g, "sidebar-description",
                                                 "Show Device Descriptions",
                                                 "If enabled, a device identifier like its "
                                                 "name or device type will be displayed"),
             "sidebar-meter-type": lambda g: combo(g, "sidebar-meter-type", "Graph Type",
                                                   GRAPH_TYPES, "Each entry can have its own"),
+            "sidebar-groups": self._group_rows,
             "sidebar-entries": self._entry_rows,
             # Tables
             "normalize-cpu-usage": lambda g: sw(
@@ -284,6 +291,37 @@ class PreferencesDialog(Adw.PreferencesDialog, RowBuilders, AppearanceRows, Hist
     # -- building blocks ----------------------------------------------------------
 
     # -- the Sidebar page ------------------------------------------------
+
+    def _group_rows(self, group) -> None:
+        """A switch per kind that groups: its devices under one entry, or
+        top-level."""
+        from ..sidebar_groups import GROUPED_SETTING, GROUPS
+        self.group_rows: dict[str, Adw.SwitchRow] = {}
+        for spec in GROUPS.values():
+            kind = spec.kind.value
+            row = Adw.SwitchRow(title=spec.title,
+                                active=kind in self.settings.get(GROUPED_SETTING))
+            self.connections.connect(row, "notify::active",
+                                     lambda r, _p, k=kind: self._set_grouped(k, r.get_active()))
+            self.group_rows[kind] = row
+            self._add(group, row)
+        self.rows[GROUPED_SETTING] = group
+
+        def follow(*_a):
+            on = self.settings.get(GROUPED_SETTING)
+            for kind, row in self.group_rows.items():
+                if row.get_active() != (kind in on):
+                    row.set_active(kind in on)
+        self._watch(GROUPED_SETTING, follow)
+
+    def _set_grouped(self, kind: str, on: bool) -> None:
+        from ..sidebar_groups import GROUPED_SETTING, GROUPS
+        now = set(self.settings.get(GROUPED_SETTING))
+        if (kind in now) == on:
+            return
+        now = now | {kind} if on else now - {kind}
+        # In the sidebar's own order, so the setting reads the same each time.
+        self._set(GROUPED_SETTING, [s.kind.value for s in GROUPS.values() if s.kind.value in now])
 
     def _entry_rows(self, group) -> None:
         """A row per movable sidebar entry, each opening its own subpage."""

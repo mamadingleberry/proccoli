@@ -1,4 +1,5 @@
-"""Battery page: charge and power draw, battery health and details."""
+"""Battery page: in sections, the charge, then the power draw, then the
+battery's state, health and details."""
 
 from __future__ import annotations
 
@@ -12,16 +13,18 @@ from .device import DevicePage
 class BatteryPage(DevicePage):
     def __init__(self, monitor: BatteryMonitor, settings) -> None:
         super().__init__(monitor, settings, PageKind.BATTERY)
-        usage = self.add_group("Usage")
-        self.charge = self.graph_box(usage, "Charge", [("usage", "%")])
-        self.power = self.graph_box(usage, "Power Usage", [("power", "W")], max_value=None,
+        charge = self.add_section("Charge")
+        self.charge = self.graph_box(charge, "Charge", [("usage", "%")])
+        self.power_section = power = self.add_section("Power")
+        self.power = self.graph_box(power, "Power Usage", [("power", "W")], max_value=None,
                                     min_max=10.0, color_offset=1)
+        # The state with the details, below the graphs, so they share the page.
         self.state = InfoRow("State")
-        usage.add(self.state)
-        self.add_properties(monitor.info.properties)
+        self.add_properties(monitor.info.properties).add(self.state)
 
     def update_labels(self, snap: BatterySnapshot) -> None:
         self.charge.set_info(format_percent(snap.charge))
+        self.power_section.set_visible(snap.power_w is not None)
         self.power.set_visible(snap.power_w is not None)
         if snap.power_w is not None:
             self.power.set_info(format_power(snap.power_w))

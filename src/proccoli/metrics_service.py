@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import time
 from typing import Callable, Optional
 
@@ -49,6 +50,9 @@ INTROSPECTION = f"""
     <method name="Status"><arg type="s" direction="out" name="status"/></method>
     <method name="Retry"><arg type="s" direction="in" name="id"/>
       <arg type="b" direction="out" name="retried"/></method>
+    <method name="AttachDetail"><arg type="s" direction="in" name="id"/>
+      <arg type="h" direction="in" name="stream"/>
+      <arg type="b" direction="out" name="attached"/></method>
     <signal name="Readings">
       <arg type="x" name="time_ms"/><arg type="d" name="monotonic"/>
       <arg type="s" name="readings"/>
@@ -188,8 +192,26 @@ class MetricsService:
             device_id = params.unpack()[0]
             retried = bool(self.devices.retry(device_id))
             invocation.return_value(GLib.Variant("(b)", (retried,)))
+        elif method == "AttachDetail":
+            invocation.return_value(GLib.Variant("(b)", (self._attach_detail(
+                invocation, *params.unpack()),)))
         else:
             invocation.return_dbus_error("org.freedesktop.DBus.Error.UnknownMethod", method)
+
+    def _attach_detail(self, invocation, device_id: str, index: int) -> bool:
+        """A GPU's detail source that needs administrator rights: the
+        window asked for the password, started it, and sends its output
+        here to be read and recorded like any other."""
+        fds = invocation.get_message().get_unix_fd_list()
+        if fds is None or not 0 <= index < fds.get_length():
+            return False
+        fd = fds.get(index)                     # our own copy
+        monitor = self.devices.monitor(device_id)
+        if monitor is None:
+            os.close(fd)
+            return False
+        log.info("%s: detailed statistics from the window's stream", device_id)
+        return bool(monitor.attach_detail(fd))
 
     def _unsubscribe(self, name: str) -> None:
         watch = self.subscribers.pop(name, None)

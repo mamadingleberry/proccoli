@@ -32,7 +32,7 @@ flowchart LR
             JF["JournalFollower"] --> WS
         end
         Svc -- "Readings, DeviceAdded/Removed (signals)" --> RDM
-        RDM -- "Devices(), Subscribe(), Flush()" --> Svc
+        RDM -- "Devices(), Subscribe(), Flush(),<br/>AttachDetail(id, fd): a source started after the password" --> Svc
         Svc -- "Readings, DeviceAdded/Removed" --> WC
         WC -- "Devices(), Subscribe()" --> Svc
     end
@@ -104,6 +104,8 @@ classDiagram
     class OverviewPage
     class GroupPage { a sidebar group: cards per device, totals }
     class ChartCard
+    class Section { a titled block: List, Card or Chart body }
+    class SectionGrid { the Overview's blocks, small ones side by side }
     DeviceSource <|-- DeviceManager
     DeviceSource <|-- RemoteDeviceManager
     DeviceSource o-- Monitor
@@ -124,6 +126,9 @@ classDiagram
     OverviewPage <|-- GroupPage
     MainWindow ..> GroupPage : one per grouped kind with a device
     DevicePage o-- ChartCard
+    DevicePage o-- Section : ListSection per group of graphs
+    OverviewPage o-- SectionGrid
+    SectionGrid o-- Section : CardSection
     DevicePage ..> Monitor : shows
 ```
 

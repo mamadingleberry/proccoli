@@ -7,6 +7,7 @@ Taken from the UI definitions in `/usr/share/resources/resources.gresource`:
 ```
 MainWindow (AdwApplicationWindow, min 360×240)
 ├── AdwBreakpoint  max-width: 780sp  →  split_view.collapsed = True
+│                 Proccoli: icons only beside the content there; folds away below 400sp (Feature 23)
 └── AdwOverlaySplitView #split_view
     ├── sidebar: AdwToolbarView
     │   ├── AdwHeaderBar (primary menu: Preferences, Keyboard Shortcuts, About)
@@ -28,6 +29,12 @@ AdwPreferencesGroup`s containing:
 - `ResGraphBox`: an `AdwPreferencesRow` with a graph, a title and an info line
 - `ResDoubleGraphBox`: two graphs side by side (for example encode and decode)
 - `AdwActionRow`s for single values and properties
+
+Proccoli keeps these rows but puts each group of them in a titled block
+on a tinted background (a `ListSection`), and groups the Overview's
+cards and the GPU Details charts the same way
+([Feature 56](features/feature-56-graphs-in-sections-on-every-page.md)).
+The groups below are Resources'; Proccoli's own are in Feature 56's plan.
 
 The pages contain:
 

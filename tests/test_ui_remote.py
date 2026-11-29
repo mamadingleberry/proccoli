@@ -45,13 +45,16 @@ class RemoteWindowTest(unittest.TestCase):
     def tearDownClass(cls):
         cls.bus.stop()
 
+    root = RENOIR
+    programs: dict = {}
+
     def setUp(self):
         self.settings = Settings.for_tests()
         ticker = Ticker(timeout_add=lambda ms, cb: 1, source_remove=lambda _s: None,
                         clock=iter(range(100, 100_000)).__next__)
         self.collector = build_metrics_context(
-            metrics.metrics_settings(self.settings), system=FakeSystem(),
-            sysroot=SysRoot(RENOIR), pci=pciids.load(os.path.join(FIXTURES, "pci", "pci.ids")),
+            metrics.metrics_settings(self.settings), system=FakeSystem(programs=self.programs),
+            sysroot=SysRoot(self.root), pci=pciids.load(os.path.join(FIXTURES, "pci", "pci.ids")),
             connection_name=None, ticker=ticker)
         self.collector.start()
         self.addCleanup(self.collector.stop)
@@ -159,3 +162,41 @@ class RemoteWindowTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@unittest.skipUnless(HAVE_DISPLAY and shutil.which("dbus-daemon"), "no display or dbus-daemon")
+class RemoteIntelDetailsTest(RemoteWindowTest):
+    """Intel's Details, recorded by the collector from the stream the
+    window started after the password, shown in the window."""
+    root = LAPTOP
+    programs = {"intel_gpu_top": "/usr/bin/intel_gpu_top"}
+
+    def test_the_window_builds_pages_from_the_collector(self):
+        pass                      # the AMD case: the base class's
+
+    def test_lightweight_overview_before_any_reading(self):
+        pass
+
+    def test_lightweight_pages_that_replace_placeholders_are_built(self):
+        pass
+
+    def test_intel_details_from_the_collectors_stream(self):
+        win = self.window()
+        gpu_id = "gpu-0000:00:02.0"
+        self.assertTrue(pump_until(lambda: gpu_id in win.containers))
+        page = win.page(gpu_id)
+        self.tick()
+        self.assertEqual(page.controller.detail_state.name, "NEEDS_AUTH")
+        self.assertIsNotNone(page.elevation_offer())             # Authenticate is offered
+        intel = self.collector.devices.monitor(gpu_id)
+        read, write = os.pipe()                    # what the window sends after the password
+        self.addCleanup(os.close, write)
+        self.addCleanup(os.close, read)
+        self.assertTrue(intel.attach_detail(read))
+        intel.detail_backend.reader.feed({"period": {"duration": 1000.0},
+                                          "engines": {"Render/3D": {"busy": 42.0}}})
+        self.tick(2)
+        self.assertTrue(pump_until(lambda: page._views_from is not None))
+        self.assertEqual(page.controller.detail_state.name, "RUNNING")
+        names = {type(h.view.widget).__name__ for h in page.hosts.values() if h.view}
+        self.assertIn("IntelGraphsView", names)

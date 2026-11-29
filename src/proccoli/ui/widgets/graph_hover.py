@@ -1,6 +1,7 @@
 """A graph's hover readout: a crosshair at the pointer, a dot on each
 shown line, and a box with the time and each line's name and value there
-(or, over a stretch Proccoli wasn't running, how long that was).
+(or, over a stretch with no data, when that was: "No Data (from 30 - 15
+seconds ago)").
 
 ``Graph`` owns one and draws it last; the arithmetic (which point, where
 the box goes, the texts) is in the display-free ``ui/hover.py``.
@@ -14,7 +15,7 @@ from typing import Callable, Optional, Sequence
 from gi.repository import Adw, Gtk, PangoCairo
 
 from ...core.units import format_reading
-from ..hover import ago_text, box_origin, hover_point, offline_text
+from ..hover import ago_text, box_origin, hover_point, no_data_text, run_at
 
 ValueFormat = Callable[[int, Optional[float]], str]
 
@@ -77,14 +78,15 @@ class GraphHover:
             return None
         capacity = max(s.capacity for _, s in shown)
         n = max(len(s.values) for _, s in shown)
+        # Over a stretch with no data (before the history too), say so.
+        anywhere = hover_point(self.x - plot_x, plot_w, capacity, capacity)
+        if anywhere is not None:
+            run = run_at(graph.no_data_runs(), capacity - 1 - anywhere.back)
+            if run is not None:
+                return anywhere, [], no_data_text(run, capacity, graph.time_span_s)
         point = hover_point(self.x - plot_x, plot_w, capacity, n)
         if point is None:
             return None
-        flags = graph.offline_flags()
-        if flags is not None and len(flags) == n:
-            off = offline_text(flags, point.index, capacity, graph.time_span_s)
-            if off is not None:
-                return point, [], off
         rows = []
         for i, s in shown:
             k = point.index - (n - len(s.values))

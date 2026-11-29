@@ -296,6 +296,22 @@ class AmdgpuDetailsViewTest(unittest.TestCase):
         _b, view = self.view()
         self.assertTrue(all(card.get_visible() for card in view.groups.values()))
 
+    def test_cards_are_in_sections(self):
+        b, view = self.view()
+        b.start()
+        b.refresh(1.0)
+        view.refresh()
+        blocks = view.grid.sections
+        self.assertEqual([s.title for s in blocks],
+                         ["Activity", "Memory", "Clocks and Power", "Cooling"])
+        # Only shown cards count: no fan on a laptop APU.
+        cooling = blocks[-1]
+        self.assertEqual([c.title for c in cooling.shown()], ["Temperature"])
+        self.assertEqual(cooling.graph_count, 1)
+        clocks = blocks[2]
+        self.assertEqual([c.title for c in clocks.cards], ["Clocks", "Power", "Voltage"])
+        self.assertIs(clocks.cards[0].get_parent(), clocks.column)
+
     def test_apu_cards_and_lines(self):
         b, view = self.view()
         b.start()

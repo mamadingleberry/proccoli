@@ -36,6 +36,14 @@ GRAPHS = [
     ("Fan", [("fan", "Speed")], 100.0, 0.0, 110),
 ]
 
+# The cards' sections.
+SECTIONS = {
+    "GPU Utilization": "Activity", "Video Engines": "Activity",
+    "Video Memory": "Memory",
+    "Clocks": "Clocks and Power", "Power": "Clocks and Power",
+    "Temperature": "Cooling", "Fan": "Cooling",
+}
+
 
 def caption_text(backend) -> str:
     """GPU name, driver, and the tool in use with the reason for it."""
@@ -50,6 +58,7 @@ def caption_text(backend) -> str:
 
 class NvidiaDetailsView(DetailChartsView):
     GRAPHS = GRAPHS
+    SECTIONS = SECTIONS
 
     def values(self):
         s = self.backend.sample

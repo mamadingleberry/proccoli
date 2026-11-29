@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
 from proccoli.core.history import History  # noqa: E402
 from proccoli.ui.widgets.graph import (  # noqa: E402
-    auto_max, dither_pattern, graph_runs, nice_ceiling, offline_spans, snap_to_device)
+    auto_max, dither_pattern, graph_runs, nice_ceiling, snap_to_device)
 
 
 class HelpersTest(unittest.TestCase):
@@ -52,28 +52,6 @@ class GraphRunsTest(unittest.TestCase):
         self.assertEqual(auto_max([h.define("empty")], floor=1e6), 1e6)
         self.assertEqual(auto_max([]), 1.0)
 
-
-
-class OfflineSpansTest(unittest.TestCase):
-    """Where the "wasn't running" bars go: under the same points
-    ``graph_runs`` places, half a point wider each side."""
-
-    def test_a_run_in_the_middle(self):
-        # 5 points over 4 steps of 25 px: points at 0, 25, 50, 75, 100.
-        self.assertEqual(offline_spans([False, True, True, False, False], 5, 100.0),
-                         [(12.5, 62.5)])
-
-    def test_clamped_to_the_plot(self):
-        self.assertEqual(offline_spans([True, False, True], 3, 100.0),
-                         [(0.0, 25.0), (75.0, 100.0)])
-
-    def test_partial_history_sits_at_the_right(self):
-        self.assertEqual(offline_spans([True, False], 5, 100.0), [(62.5, 87.5)])
-
-    def test_nothing_to_shade(self):
-        self.assertEqual(offline_spans([], 5, 100.0), [])
-        self.assertEqual(offline_spans([False, False], 5, 100.0), [])
-        self.assertEqual(offline_spans([True], 1, 100.0), [])
 
 
 class DitherPatternTest(unittest.TestCase):

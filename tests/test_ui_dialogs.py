@@ -403,6 +403,26 @@ class SidebarPreferencesTest(unittest.TestCase):
         page.graph_type.set_selected(0)                                     # back to Default
         self.assertEqual(dict(self.settings.get("sidebar-graph-types")), {})
 
+    def test_a_switch_per_kind_that_groups(self):
+        rows = self.dialog.group_rows
+        self.assertEqual([r.get_title() for r in rows.values()],
+                         ["GPUs", "Drives", "Network", "Batteries"])
+        self.assertTrue(all(r.get_active() for r in rows.values()))
+        rows["drive"].set_active(False)
+        self.assertEqual(list(self.settings.get("sidebar-grouped-kinds")),
+                         ["gpu", "network", "battery"])
+        self.settings.set("sidebar-grouped-kinds", ["drive"])     # set elsewhere: followed
+        self.assertEqual([k for k, r in rows.items() if r.get_active()], ["drive"])
+
+    def test_single_devices_switch(self):
+        row = self.dialog.rows["sidebar-group-single-devices"]
+        self.assertEqual(row.get_title(), "Group a Single Device")
+        self.assertFalse(row.get_active())
+        self.assertIs(row.get_ancestor(Adw.PreferencesGroup),
+                      self.dialog.groups["groups"])                # with the kinds' switches
+        row.set_active(True)
+        self.assertTrue(self.settings.get("sidebar-group-single-devices"))
+
     def test_the_default_is_named_graph_type(self):
         self.assertEqual(self.dialog.rows["sidebar-meter-type"].get_title(), "Graph Type")
 
@@ -951,7 +971,9 @@ class ExportFlowTest(unittest.TestCase):
         self.assertIn("cpu", current)
         self.assertIn("Logical Cores", current["cpu"]["properties"])
 
-    def test_record_in_the_background(self):
+    def test_start_at_boot_and_no_switch_for_always_on(self):
+        """The recorder always runs while you're logged in, so
+        *Record in the Background* is gone; *Start at Boot* stays."""
         from helpers import FakeSystem
         from proccoli.core.background import BackgroundService
         from proccoli.ui.dialogs.preferences import PreferencesDialog
@@ -960,16 +982,10 @@ class ExportFlowTest(unittest.TestCase):
         system.run_results = [(1, "disabled\n", ""), (3, "inactive\n", ""), (0, "no\n", "")]
         dialog = PreferencesDialog(Settings.for_tests(), history=FakeHistory(),
                                    background=BackgroundService(system))
-        self.assertFalse(dialog.background_row.get_active())
-        self.assertTrue(dialog.background_row.get_sensitive())
-        self.assertFalse(dialog.linger_row.get_sensitive())        # needs the first on
-        self.assertEqual(dialog.recording_row.get_subtitle(), "Recording while Proccoli is open")
-        system.run_results = [(0, "", ""), (0, "enabled\n", ""), (0, "active\n", ""),
-                              (0, "no\n", "")]
-        dialog.background_row.set_active(True)
-        self.assertIn(["systemctl", "--user", "enable", "--now", "proccoli.service"],
-                      system.runs)
+        self.assertFalse(hasattr(dialog, "background_row"))
         self.assertTrue(dialog.linger_row.get_sensitive())
+        self.assertFalse(dialog.linger_row.get_active())
+        self.assertEqual(dialog.recording_row.get_subtitle(), "Recording while Proccoli is open")
         system.run_results = [(0, "", ""), (0, "enabled\n", ""), (0, "active\n", ""),
                               (0, "yes\n", "")]
         dialog.linger_row.set_active(True)
@@ -984,8 +1000,8 @@ class ExportFlowTest(unittest.TestCase):
         system.run_results = [(1, "", "No such file or directory")]
         dialog = PreferencesDialog(Settings.for_tests(), history=FakeHistory(),
                                    background=BackgroundService(system))
-        self.assertFalse(dialog.background_row.get_sensitive())
-        self.assertEqual(dialog.background_row.get_subtitle(), "proccoli isn't installed")
+        self.assertFalse(dialog.linger_row.get_sensitive())
+        self.assertEqual(dialog.linger_row.get_subtitle(), "proccoli isn't installed")
 
     def test_custom_time_range_in_preferences(self):
         from proccoli.ui.dialogs.preferences import PreferencesDialog

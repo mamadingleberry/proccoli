@@ -1,8 +1,9 @@
 """A sidebar group's page (GPUs, Drives, Network, Batteries): the
 Overview's cards for the group's devices, side by side to compare them,
-and, where adding up means something, the group's total: the machine's
-download and upload, all drives' reads and writes. Percentages (GPU
-usage) are never added up.
+in one section named like the group, and, where adding up means
+something, the group's total in its header: the machine's download and
+upload, all drives' reads and writes. Percentages (GPU usage) are never
+added up.
 
 The group's sidebar entry shows the count of devices, the total where
 there is one, and the first device's chart.
@@ -12,27 +13,11 @@ from __future__ import annotations
 
 from typing import Callable, Optional, Sequence
 
-from ...core.units import Base, format_reading
-from ..page import PageKind, ResourcePage, SidebarSummary
+from ...core.units import Base
+from ..page import ResourcePage, SidebarSummary
+from ..sections import TOTALS, SectionSpec, total_text
 from ..sidebar_groups import GroupSpec, count_text
 from .overview import OverviewPage
-
-# What a group adds up: (snapshot field, label) pairs, per kind.
-TOTALS = {
-    PageKind.NETWORK: (("rx_bps", "↓"), ("tx_bps", "↑")),
-    PageKind.DRIVE: (("read_bps", "Read"), ("write_bps", "Write")),
-}
-
-
-def total_text(snapshots: Sequence, fields, base: Base = Base.DECIMAL) -> str:
-    """ "↓ 1.2 MB/s · ↑ 30 kB/s": each field summed over the snapshots
-    that have it; "" when none do."""
-    parts = []
-    for name, label in fields:
-        values = [getattr(s, name) for s in snapshots if getattr(s, name, None) is not None]
-        if values:
-            parts.append(f"{label} {format_reading(sum(values), 'B/s', base)}")
-    return " · ".join(parts)
 
 
 def meter_fraction(summary) -> Optional[float]:
@@ -59,6 +44,11 @@ class GroupPage(OverviewPage):
     @property
     def is_group(self) -> bool:
         return True
+
+    def sections_for(self, entries):
+        """One section, named like the group: its devices are all alike."""
+        return [(SectionSpec(self.spec.page_id, self.spec.title), list(entries))] \
+            if entries else []
 
     def sync(self, entries: Sequence[tuple[ResourcePage, Optional[int]]]) -> None:
         """The group's devices ``(page, color index)``, in sidebar order."""

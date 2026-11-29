@@ -61,13 +61,14 @@ class ContextTest(unittest.TestCase):
         self.assertTrue({"cpu", "memory", "gpu"} <= kinds)
 
     def test_gpu_details_never_elevate(self):
-        # The Intel GPU's intel_gpu_top needs administrator rights here.
+        # The Intel GPU's intel_gpu_top needs administrator rights here:
+        # the recorder waits for the window to ask and hand it the stream.
         ctx = context(self, system=FakeSystem(programs={"intel_gpu_top": "/usr/bin/x"}),
                       **{"gpu-elevate": True})
         ctx.devices.start()
         intel = ctx.devices.monitor("gpu-0000:00:02.0")
         self.assertTrue(intel.needs_elevation)
-        self.assertEqual(intel.detail_state.name, "OFF")
+        self.assertEqual(intel.detail_state.name, "NEEDS_AUTH")
         self.assertEqual(intel.detail_message, "Detailed statistics need administrator rights")
         self.assertEqual(ctx.system.runs, [])                  # no pkexec, ever
 

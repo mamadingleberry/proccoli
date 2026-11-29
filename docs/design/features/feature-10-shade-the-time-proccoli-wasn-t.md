@@ -2,6 +2,11 @@
 
 Plan: [plan/features/feature-10-shade-the-time-proccoli-wasn-t.md](../../plan/features/feature-10-shade-the-time-proccoli-wasn-t.md)
 
+*Widened by [Feature 57](feature-57-no-data-overlays.md): the bar now
+covers every stretch with no data, is labelled "No Data (from … ago)",
+and can be turned off; `offline_spans` and `offline_text` became
+`hover.no_data_runs`, `run_span` and `no_data_text`.*
+
 
 *[PLAN.md, Feature 10](../../plan/features/feature-10-shade-the-time-proccoli-wasn-t.md). Done as v0.4.0; as built:* the parts of a graph
 outside every recorded run get a dithered bar; a missing reading inside

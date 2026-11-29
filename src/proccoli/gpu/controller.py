@@ -7,6 +7,8 @@ rest of the app it's an ordinary device monitor.
 
 from __future__ import annotations
 
+import os
+
 import dataclasses
 import logging
 from dataclasses import dataclass
@@ -167,8 +169,11 @@ class GpuController(Monitor):
         elif not self.details_enabled:
             self._set_state(DetailState.OFF, "Detailed statistics are turned off")
         elif self.needs_elevation and not profile_of(self.settings).gpu_elevate:
-            # The background collector: nobody to ask for a password.
-            self._set_state(DetailState.OFF, "Detailed statistics need administrator rights")
+            # The recorder can't ask for a password: the window asks, then
+            # hands it the source's output (attach_detail).
+            self._set_state(DetailState.NEEDS_AUTH,
+                            "Detailed statistics need administrator rights",
+                            can_elevate=True)
         elif self.needs_elevation and not self.settings.get("gpu-elevate"):
             self._set_state(DetailState.NEEDS_AUTH,
                             "Detailed statistics need administrator rights",
@@ -187,6 +192,25 @@ class GpuController(Monitor):
         self._detail_connections.connect(backend, "updated", self._on_detail_updated)
         self._set_state(DetailState.STARTING, "Starting " + self.detail_class.display_name)
         backend.start(elevate)
+
+    def attach_detail(self, fd: int) -> bool:
+        """Read the detail source from ``fd``: its output, started by the
+        window after asking for the password. False (and ``fd`` closed)
+        when this GPU's source can't take one."""
+        if self.detail_class is None:
+            os.close(fd)
+            return False
+        self._drop_detail_backend()
+        backend = self.detail_class(self.gpu, self.deps)
+        if not backend.start_stream(fd):
+            os.close(fd)
+            backend.stop()
+            return False
+        self.detail_backend = backend
+        self._detail_connections.connect(backend, "failed", self._on_detail_failed)
+        self._detail_connections.connect(backend, "updated", self._on_detail_updated)
+        self._set_state(DetailState.STARTING, "Starting " + self.detail_class.display_name)
+        return True
 
     def stop_details(self) -> None:
         self._drop_detail_backend()

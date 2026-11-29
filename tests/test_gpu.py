@@ -372,6 +372,11 @@ class FakeDetail(DetailBackend):
         self.data = True
         self.emit("updated")
 
+    def start_stream(self, fd):
+        super().start_stream(fd)
+        FakeSummary.started.append((self.id, f"fd {fd}"))
+        return True
+
     def has_data(self):
         return self.data
 
@@ -446,6 +451,35 @@ class RegistryAndControllerTest(unittest.TestCase):
         c.start_details(elevate=True)
         self.assertEqual(FakeSummary.started[-1], ("detailed", True))
         self.assertEqual(c.detail_state, DetailState.STARTING)
+
+    def test_the_recorder_waits_for_the_window_to_authenticate(self):
+        """The recorder can't ask for a password, so a source that needs
+        one waits for the window, which asks and hands it the stream."""
+        from proccoli.core.profile import Profile, profile_settings
+        FakeDetail.elevation = True
+        self.deps = deps(settings=profile_settings(self.settings, Profile.metrics()))
+        c = self.controller()
+        c.start()
+        self.assertEqual(c.detail_state, DetailState.NEEDS_AUTH)
+        self.assertTrue(c.detail_can_elevate)
+        self.assertEqual(FakeSummary.started, [("summary", False)])
+        read, write = os.pipe()
+        self.addCleanup(os.close, write)
+        self.addCleanup(os.close, read)                   # the fake source doesn't
+        self.assertTrue(c.attach_detail(read))
+        self.assertEqual(FakeSummary.started[-1], ("detailed", f"fd {read}"))
+        self.assertEqual(c.detail_state, DetailState.STARTING)
+        c.detail_backend.deliver()
+        self.assertEqual(c.detail_state, DetailState.RUNNING)
+
+    def test_a_handed_stream_needs_a_source_that_reads_one(self):
+        c = self.controller(GpuBackendRegistry((FakeSummary,)))
+        c.start()
+        read, write = os.pipe()
+        self.addCleanup(os.close, write)
+        self.assertFalse(c.attach_detail(read))              # no detail source at all
+        with self.assertRaises(OSError):
+            os.fstat(read)                                   # closed: nothing leaks
 
     def test_auto_elevate_setting(self):
         FakeDetail.elevation = True
@@ -656,6 +690,35 @@ class IntelGpuTopTest(unittest.TestCase):
         self.assertEqual(len(b.history.times), 1)
 
 
+class HandedStreamTest(unittest.TestCase):
+    """intel_gpu_top's output, started by the window after the password."""
+
+    def test_intel_gpu_top_reads_a_handed_stream(self):
+        b = igt.IntelGpuTopBackend(INTEL, deps())
+        failures = []
+        b.connect("failed", lambda _b, reason, again: failures.append((reason, again)))
+        self.assertTrue(b.start_stream(9))
+        self.assertTrue(b.elevated)
+        self.assertEqual(b.reader.started, ("fd", 9))
+        b.reader.exit(0, "", 0)                           # ended before a single record
+        self.assertEqual(failures, [("Authentication was cancelled or refused", True)])
+
+    def test_a_handed_stream_can_t_restart_itself(self):
+        """A new interval means a new intel_gpu_top, and only the window
+        can ask for the password again."""
+        b = igt.IntelGpuTopBackend(INTEL, deps())
+        failures = []
+        b.connect("failed", lambda _b, reason, again: failures.append((reason, again)))
+        b.start_stream(9)
+        b.settings.set("intel-gpu-top-interval", "2-seconds")
+        self.assertTrue(b.reader.stopped)
+        self.assertEqual(failures, [("The update interval changed: authenticate again", True)])
+
+    def test_other_sources_take_no_handed_stream(self):
+        b = FakeSummary(INTEL, deps())
+        self.assertFalse(GpuBackend.start_stream(b, 9))
+
+
 class StreamTest(unittest.TestCase):
     def test_parser_chunks(self):
         p = JsonStreamParser()
@@ -690,6 +753,37 @@ class StreamTest(unittest.TestCase):
         r.start([sys.executable, "-c", "import time; time.sleep(5)"])
         r.stop()
         pump(lambda: False, timeout=0.3)
+        self.assertEqual(exits, [])
+
+    def test_reader_follows_a_stream_it_is_handed(self):
+        """A stream another process started (the window, after the
+        password prompt): read like a process's, and the end of it is
+        the end, with how many records came."""
+        r = StreamReader()
+        records, exits = [], []
+        r.connect("record", lambda _r, rec: records.append(rec))
+        r.connect("exited", lambda _r, rc, err, n: exits.append((rc, n)))
+        read, write = os.pipe()
+        r.start_fd(read)
+        os.write(write, b'[{"a":1},\n{"a":2},\n')
+        os.close(write)
+        self.assertTrue(pump(lambda: exits))
+        self.assertEqual(records, [{"a": 1}, {"a": 2}])
+        self.assertEqual(exits, [(0, 2)])
+
+    def test_stopping_a_handed_stream_closes_it(self):
+        r = StreamReader()
+        exits = []
+        r.connect("exited", lambda *_: exits.append(1))
+        read, write = os.pipe()
+        r.start_fd(read)
+        r.stop()
+        os.write(write, b'[{"a":1},\n')                 # wakes the reader, which lets go
+        self.assertTrue(pump(lambda: not r.running, timeout=2))
+        with self.assertRaises(BrokenPipeError):        # the writer sees it's gone
+            for _ in range(100):
+                os.write(write, b"x" * 65536)
+        os.close(write)
         self.assertEqual(exits, [])
 
     def test_generator(self):

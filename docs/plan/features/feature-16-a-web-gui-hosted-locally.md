@@ -7,7 +7,131 @@ and the history, served by the machine itself, without GTK. Useful on a
 machine without a desktop (with `proccoli-metrics` from Feature 15), from a
 phone on the couch, or in a second monitor's browser tab.
 
-**Status: a brainstorm, not a design yet.** The choices below need the
+*Open; settled with the user (2026-11-28), ready to build.*
+
+**Status: a brainstorm, refined in three rounds (2026-11-28), then
+settled with the user's answers below.** The proposal below is ready to turn into steps once the
+user answers the questions at the end. The first draft is kept at the
+bottom.
+
+## Refinement rounds
+
+### Round 1: start from what exists now
+
+The first draft predates the recorder. Since then, `proccoli` (the
+recorder) runs as a systemd user service and already serves every
+reading as JSON over D-Bus (`Devices()`, the `Readings` signal), and
+`proccoli --watch` (Feature 40) is a third client of it: it reads that
+JSON without loading a device class, and the processes from `/proc`
+only while they're shown. A web view is the same thing with a browser
+at the end instead of a terminal.
+
+- **Changed: its own process, not inside the recorder.** `proccoli
+  --web`, a fourth client of the recorder, like `--watch`. A web bug
+  can't stop recording, and the recorder stays as small as it is. The
+  first draft leaned the other way because then the recorder was the
+  only thing with live readings; now every client has them over D-Bus.
+- **Changed: history from the database read-only,** as the window
+  does (`HistoryStore` read-only), not from the recorder.
+- **Kept:** read-only, localhost, plain JavaScript and `<canvas>`, no
+  CDN, no build step.
+
+### Round 2: cost and safety, measured
+
+- **The server: libsoup 3, not `http.server`.** Measured here:
+  Python with Gio is 19.4 MB, plus libsoup's server is 21.4 MB, plus
+  `http.server` on its thread is 27.1 MB. libsoup runs on the GLib main
+  loop that the D-Bus client already uses (no threads, no hand-off
+  between them), and does TLS and WebSockets if they're needed later.
+  It's a system package (`gir1.2-soup-3.0`) that every GNOME desktop
+  already has, since GNOME Shell depends on it; a headless machine adds
+  it. Gio's own `SocketService` would need a hand-written HTTP parser,
+  which is the wrong place to save 2 MB.
+- **Nothing runs until it's used: systemd socket activation.** A
+  `proccoli-web.socket` user unit listens on `127.0.0.1`; the first
+  request starts `proccoli --web`, which exits after a few minutes with
+  no page open. An idle machine pays nothing, which is what *Memory and
+  CPU* asks ("do no work nobody sees"). Without systemd, `proccoli
+  --web` runs in the foreground until Ctrl+C.
+- **The token, done so it doesn't leak:** a random per-user token in
+  `$XDG_STATE_HOME/proccoli/web-token` (`0600`). `proccoli --web --url`
+  prints `http://127.0.0.1:PORT/#token`; the page reads it from the
+  `#fragment` (which browsers never send to servers or in `Referer`),
+  trades it once for an `HttpOnly`, `SameSite=Strict` cookie, then
+  wipes the fragment from the address bar. Every request also checks
+  the `Host` header (against DNS rebinding) and refuses any `Origin`
+  but its own; only `GET`, no CORS.
+- **Live readings: Server-Sent Events,** one stream per page, fed
+  straight from the D-Bus `Readings` signal: the recorder's JSON is
+  passed on as it is, so the server never parses a snapshot. The
+  browser reconnects by itself.
+- **Processes on localhost: shown.** The first draft hid process names
+  by default, but on localhost with a token only the same user can see
+  them, and the window shows them anyway. The network (Feature 17) is
+  where they're hidden by default.
+
+### Round 3: the smallest useful first slice
+
+Cut to what's worth having on day one, in the order it's built:
+
+1. `proccoli --web` serves one page: the **Overview** as cards with
+   each device's name, reading and a thin live bar (what `--watch`'s
+   Overview shows), fed by SSE. No charts yet.
+2. **Charts:** each card gets its chart of the chosen time range, from
+   the history (`/api/history`), then extended live. One small canvas
+   module draws the same look as the window (filled area, axes, the
+   "not running" shading).
+3. **Socket activation and the token** (`--url`, the cookie).
+4. **The window's *Open in Browser*** (the main menu), which opens
+   `--url`'s address.
+5. **Later:** device pages with every chart and property, the busiest
+   processes, a Prometheus `/metrics` endpoint (plain text, a few
+   lines; only if wanted, question 4).
+
+**The proposal, after three rounds:**
+
+The diagram is in the [design note](../../design/features/feature-16-a-web-gui-hosted-locally.md).
+
+**Draft steps** (to settle once the questions are answered):
+
+| Step | Create / change | Test |
+|---|---|---|
+| F16.1 | `web/server.py`: libsoup server on `127.0.0.1`, `/` and static files from `data/web/`, `Host` and `Origin` checks, only `GET` | A request with a wrong `Host` or `Origin`, or a `POST`, is refused; a free port is picked |
+| F16.2 | `/api/devices`, `/api/live` (SSE straight from the recorder's `Readings`, through `watch/client.py`'s `WatchClient`) | A private bus with a recorder: a reading arrives as an SSE event |
+| F16.3 | `data/web/`: `index.html`, `overview.js`, no framework: a dashboard in the manner of a home-server admin page (answer 2): a row of summary tiles (each a big number with its label: processor, memory, each GPU, network down and up), then a large chart of the chosen range, then the busiest processes | A smoke test fetches the page and its modules; a static check that no URL leaves the machine |
+| F16.4 | `/api/history` from `HistoryStore` read-only; `chart.js` on `<canvas>` | Buckets match the window's for the same range |
+| F16.5 | The token: `web-token` (`0600`), `--url`, fragment-to-cookie exchange | Without the cookie: 401; the token never appears in a server log |
+| F16.6 | `proccoli-web.socket` and `.service` user units; exit after idle; *Open in Browser* | The unit files pass `systemd-analyze verify`; idle exit with an injected clock |
+
+**Open questions for the user** (fewer than the first draft's; rounds
+1–3 settled the rest as proposals):
+1. Who is it for first: you in a browser on the same machine, or a
+   phone or tablet on the home network? The second needs Feature 17's
+   network listening, TLS included, before it's useful.
+2. Should it look like the window (the same cards, colors and charts),
+   or be a simpler dashboard like `--watch`'s Overview?
+3. Read-only for good? (Ending a process from a browser needs the root
+   helper and a password prompt a web page can't show safely.)
+4. Is a Prometheus `/metrics` endpoint wanted, for Grafana and the like?
+
+**Cost (refinement rounds, 16 and 17 together):** 2.7 min; 11 model calls; 14,578 output tokens, 21,594 new input tokens, 2,287,044 cached input tokens re-read; ~$0.92 at API prices.
+
+**Settled with the user (2026-11-28):**
+1. *Who first?* "a": you, in a browser on this machine. So
+   `127.0.0.1` only; a phone comes with Feature 17.
+2. *Look?* "mirror something like pihole": its own simpler dashboard,
+   not the window's cards. A row of summary tiles with big numbers, a
+   large chart under them, then the busiest processes, the way a
+   home-server admin page reads at a glance. The layout is the model; no
+   other product's name, logo or colors.
+3. *Read-only for good?* "only local for now": read-only and on this
+   machine only, for now; actions and other devices can be asked for
+   later.
+4. *A `/metrics` endpoint?* Not answered, so not in this feature.
+
+## The first draft (kept for history)
+
+**Status (then): a brainstorm, not a design yet.** The choices below need the
 user's answers before steps can be written.
 
 **What already makes it possible:**

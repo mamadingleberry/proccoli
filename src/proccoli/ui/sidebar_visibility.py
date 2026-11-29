@@ -18,10 +18,13 @@ In Lightweight Mode the style is pinned to icons only: the menu
 has no *Full*, and a request for it shows icons only.
 
 ``SidebarVisibility`` keeps ``Adw.OverlaySplitView.show-sidebar`` in line
-with the user's choice (``sidebar-shown``) on wide windows. On narrow
-(collapsed) windows the sidebar is an overlay: it starts hidden, closes
-when a page is picked, and the user's wide-window choice is left alone
-and restored when the window widens again.
+with the user's choice (``sidebar-shown``) on wide windows. On a narrow
+window (``set_narrow``) the full sidebar steps down to icons, still beside
+the content. On a very narrow (collapsed, folded) window the sidebar is an
+overlay: it starts hidden, closes when a page is picked, and the user's
+choice is left alone and restored when the window widens again. The menu
+always marks the user's mode; folded away, it also offers *Show the
+Sidebar* (``FOLDED_ACTION``), which opens the overlay.
 """
 
 from __future__ import annotations
@@ -32,10 +35,12 @@ from gi.repository import Gio, GLib
 
 from ..core.connections import Connections
 from ..core.profile import is_pinned
-from .sidebar_style import MODE_ACTION, STYLE_SETTING, SidebarStyle, choose, mode_of, parse_style
+from .sidebar_style import (MODE_ACTION, STYLE_SETTING, SidebarStyle, Width, choose, mode_of,
+                            parse_style, shown_style)
 
 SETTING = "sidebar-shown"
 ACTION = "toggle-sidebar"            # in the window's "win" group; F9
+FOLDED_ACTION = "show-folded-sidebar"   # the menu's note while the sidebar is folded away
 
 
 def header_controls_visible(show_sidebar: bool, collapsed: bool) -> bool:
@@ -46,10 +51,18 @@ def header_controls_visible(show_sidebar: bool, collapsed: bool) -> bool:
 
 class SidebarVisibility:
     def __init__(self, split_view, settings,
-                 on_style: Optional[Callable[[SidebarStyle], None]] = None) -> None:
+                 on_style: Optional[Callable[[SidebarStyle], None]] = None,
+                 action_group=None) -> None:
+        """``action_group`` (the window): where *Show the Sidebar* is added
+        while the sidebar is folded away, and removed after, so the menu
+        shows it only then."""
         self.split = split_view
         self.settings = settings
         self.on_style = on_style
+        self.action_group = action_group
+        self.narrow = False
+        self.folded_action = Gio.SimpleAction.new(FOLDED_ACTION, None)
+        self.folded_action.connect("activate", lambda *_: self.split.set_show_sidebar(True))
         # F9: a boolean action with no parameter, toggled on activation (GIO's
         # default for such an action goes through change-state, handled here).
         self.action = Gio.SimpleAction.new_stateful(
@@ -63,8 +76,8 @@ class SidebarVisibility:
         self.connections.connect(split_view, "notify::collapsed", lambda *_: self._on_collapsed())
         self.connections.connect(split_view, "notify::show-sidebar", lambda *_: self._on_shown())
         self.connections.watch(settings, STYLE_SETTING, lambda *_: self._on_style())
+        self._folded_shown = False
         self._on_collapsed()
-        self._on_style()
 
     @property
     def preferred(self) -> bool:
@@ -76,8 +89,26 @@ class SidebarVisibility:
         return parse_style(self.settings.get(STYLE_SETTING))
 
     def mode(self):
-        """What the menu marks now (``sidebar_style.Mode``)."""
+        """What the menu marks (``sidebar_style.Mode``): the user's mode,
+        also while the window has folded the sidebar away."""
+        if self.split.get_collapsed():
+            return mode_of(self.preferred, self.style)
         return mode_of(self.split.get_show_sidebar(), self.style)
+
+    @property
+    def width(self) -> Width:
+        if self.split.get_collapsed():
+            return Width.FOLDED
+        return Width.NARROW if self.narrow else Width.WIDE
+
+    def set_narrow(self, narrow: bool) -> None:
+        """The window crossed the narrow breakpoint (``NARROW_CONDITION``)."""
+        if narrow != self.narrow:
+            self.narrow = narrow
+            self._on_style()
+
+    def folded_action_present(self) -> bool:
+        return self._folded_shown
 
     @property
     def full_allowed(self) -> bool:
@@ -87,19 +118,33 @@ class SidebarVisibility:
         shown, style = choose(value.get_string(), self.style, self.full_allowed)
         if style != self.style:
             self.settings.set(STYLE_SETTING, style.value)
+        if self.split.get_collapsed() and shown != self.preferred:
+            self.settings.set(SETTING, shown)          # folded: still the user's choice
         self.split.set_show_sidebar(shown)
         self._sync_action()
 
     def _on_style(self) -> None:
         if self.on_style is not None:
-            self.on_style(self.style)
+            self.on_style(shown_style(self.style, self.width))
         self._sync_action()
 
     def _on_collapsed(self) -> None:
-        if self.split.get_collapsed():
+        folded = self.split.get_collapsed()
+        if folded:
             self.split.set_show_sidebar(False)        # overlay: closed until asked
         else:
             self.split.set_show_sidebar(self.preferred)
+        self._show_folded_action(folded)
+        self._on_style()
+
+    def _show_folded_action(self, shown: bool) -> None:
+        self._folded_shown = shown
+        if self.action_group is None:
+            return
+        if shown:
+            self.action_group.add_action(self.folded_action)
+        elif self.action_group.lookup_action(FOLDED_ACTION) is not None:
+            self.action_group.remove_action(FOLDED_ACTION)
 
     def _on_change_state(self, _action, value: GLib.Variant) -> None:
         self.split.set_show_sidebar(value.get_boolean())

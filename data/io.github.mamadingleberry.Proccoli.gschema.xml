@@ -102,6 +102,12 @@
     <value nick="full" value="0"/>
     <value nick="icons" value="1"/>
   </enum>
+  <enum id="io.github.mamadingleberry.Proccoli.NoDataStyle">
+    <value nick="striped" value="0"/>
+    <value nick="labelled" value="1"/>
+    <value nick="hidden" value="2"/>
+  </enum>
+
   <enum id="io.github.mamadingleberry.Proccoli.MeterType">
     <value nick="progress-bar" value="0"/>
     <value nick="graph" value="1"/>
@@ -156,6 +162,11 @@
       <default>false</default>
       <summary>Show graph grids</summary>
     </key>
+    <key name="no-data-style" enum="io.github.mamadingleberry.Proccoli.NoDataStyle">
+      <default>'striped'</default>
+      <summary>How graphs show parts with no data</summary>
+      <description>The parts of a graph with nothing to draw (before the history starts, while Proccoli wasn't running, or where readings are missing): striped gray, labelled "No Data (from … ago)", or not marked.</description>
+    </key>
     <key name="graph-time-range" enum="io.github.mamadingleberry.Proccoli.GraphTimeRange">
       <default>'1-minute'</default>
       <summary>How much time graphs show</summary>
@@ -209,6 +220,15 @@
     <key name="sidebar-group-bars-hidden" type="as">
       <default>[]</default>
       <summary>Sidebar groups whose collapsed row shows no device bars</summary>
+    </key>
+    <key name="sidebar-grouped-kinds" type="as">
+      <default>['gpu', 'drive', 'network', 'battery']</default>
+      <summary>Kinds of device grouped under one sidebar entry with its own page</summary>
+    </key>
+    <key name="sidebar-group-single-devices" type="b">
+      <default>false</default>
+      <summary>Group a kind's device even when it's the only one</summary>
+      <description>Off: a kind's only device is a sidebar entry of its own, and its group forms with a second one.</description>
     </key>
     <key name="sidebar-collapsed-groups" type="as">
       <default>[]</default>

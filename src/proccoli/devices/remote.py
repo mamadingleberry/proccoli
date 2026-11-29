@@ -22,6 +22,7 @@ from __future__ import annotations
 import dataclasses
 import json
 import logging
+import os
 import time
 from typing import Callable, Optional
 
@@ -46,11 +47,12 @@ NO_START = Gio.DBusCallFlags.NO_AUTO_START
 
 
 def detail_classes() -> dict:
-    """The detail sources whose views the window can show from readings
-    alone. ``intel_gpu_top``'s views need its own process."""
+    """The detail sources whose views the window shows from the
+    collector's readings."""
     from ..gpu.amdgpu.backend import AmdgpuBackend
+    from ..gpu.intel_gpu_top.backend import IntelGpuTopBackend
     from ..gpu.nvidia.backend import NvidiaBackend
-    return {AmdgpuBackend.id: AmdgpuBackend, NvidiaBackend.id: NvidiaBackend}
+    return {c.id: c for c in (AmdgpuBackend, NvidiaBackend, IntelGpuTopBackend)}
 
 
 def device_info_of(data: dict) -> DeviceInfo:
@@ -154,6 +156,54 @@ class RemoteDetailBackend(GObject.Object):
         # The vendor's own views, given this stand-in as their backend.
         return self.cls.create_views(self, controller, services)
 
+    def set_plan(self, points: int, every: int = 1, step_s: Optional[float] = None) -> None:
+        self.history.set_plan(points, every, step_s)
+
+
+class RemoteIntelDetail(RemoteDetailBackend):
+    """intel_gpu_top's stand-in: its views read a history of its raw
+    samples (engines, clients), at its own update interval, so it keeps
+    one, from the samples in the collector's readings."""
+
+    def __init__(self, cls, gpu, settings) -> None:
+        from ..gpu.intel_gpu_top.backend import intel_plan
+        from ..gpu.intel_gpu_top.history import History as IntelHistory
+        super().__init__(cls, gpu, settings)
+        self._plan = lambda: intel_plan(settings)
+        self.history = IntelHistory(self._plan()[0])
+        self.history.set_plan(*self._plan())
+        self.latest: Optional[dict] = None
+        self.paused = False
+        self.elevated = True          # it runs only with administrator rights here
+
+    @property
+    def interval_ms(self) -> int:
+        return self.cls.interval_for_settings(self.settings)
+
+    def feed(self, sample, values: dict, units: dict, note: str, now: float) -> None:
+        # A reading per update interval; intel_gpu_top keeps its own: a
+        # sample already seen isn't added again.
+        if not isinstance(sample, dict) or sample == self.latest:
+            return
+        self.sample = self.latest = sample
+        self.source_note = note or self.source_note
+        if not self.paused:
+            self.history.add(sample)
+        self.emit("updated")
+
+    def set_plan(self, *_plan) -> None:
+        self.history.set_plan(*self._plan())       # its own interval, not the window's
+
+    def clear(self) -> None:
+        self.history.clear()
+        self.emit("updated")
+
+
+def detail_stand_in(cls, gpu, settings) -> RemoteDetailBackend:
+    from ..gpu.intel_gpu_top.backend import IntelGpuTopBackend
+    return (RemoteIntelDetail if cls is IntelGpuTopBackend else RemoteDetailBackend)(
+        cls, gpu, settings)
+
 
 class RemoteGpuController(RemoteMonitor):
     """A GPU the collector reads, with what the GPU page uses of a
@@ -163,8 +213,13 @@ class RemoteGpuController(RemoteMonitor):
         "detail-changed": (GObject.SignalFlags.RUN_FIRST, None, (str,)),
     }
 
-    def __init__(self, data: dict, settings) -> None:
+    def __init__(self, data: dict, settings,
+                 start_elevated: Optional[Callable[["RemoteGpuController"], bool]] = None) -> None:
+        """``start_elevated(controller)``: ask for the password, start the
+        detail source and hand its output to the collector; False if it
+        can't (no helper, no pkexec)."""
         super().__init__(data, settings)
+        self.start_elevated = start_elevated
         gpu = data.get("gpu") or {}
         self.gpu = snapshot_codec.decode(gpu.get("info"))
         self.plan = Plan(gpu.get("plan_text", ""), gpu.get("plan_explain", ""))
@@ -193,9 +248,23 @@ class RemoteGpuController(RemoteMonitor):
         self.settings.set("gpu-details-disabled", disabled)
 
     def start_details(self, elevate: bool = False) -> None:
-        """The collector runs detail sources; it never asks for a password
-        (sources that need one aren't started)."""
-        log.info("%s: details are the collector's to start", self.info.id)
+        """The collector runs detail sources, but can't ask for a
+        password: for one that needs it (``elevate``), this window asks,
+        starts it, and hands its output to the collector, whose readings
+        then say how it went."""
+        if not elevate:
+            log.info("%s: details are the collector's to start", self.info.id)
+            return
+        if self.start_elevated is not None and self.start_elevated(self):
+            self._show_state(DetailState.STARTING, "Waiting for administrator rights")
+        else:
+            self._show_state(DetailState.FAILED, "Asking for administrator rights needs "
+                             "Proccoli's helper and pkexec (reinstall Proccoli)")
+
+    def _show_state(self, state: DetailState, message: str) -> None:
+        if (state, message) != (self.detail_state, self.detail_message):
+            self.detail_state, self.detail_message = state, message
+            self.emit("detail-changed", state.value)
 
     @property
     def detail_running(self) -> bool:
@@ -217,7 +286,7 @@ class RemoteGpuController(RemoteMonitor):
                          step_s: Optional[float] = None) -> None:
         super().set_history_plan(points, every, step_s)
         if self.detail_backend is not None:
-            self.detail_backend.history.set_plan(points, every, step_s)
+            self.detail_backend.set_plan(points, every, step_s)
 
     def feed(self, data: dict, now: float) -> None:
         super().feed(data, now)
@@ -231,9 +300,9 @@ class RemoteGpuController(RemoteMonitor):
         message = gpu.get("detail_message", "")
         if state == DetailState.RUNNING:
             if self.detail_backend is None:
-                self.detail_backend = RemoteDetailBackend(self.detail_class, self.gpu,
-                                                          self.settings)
-                self.detail_backend.history.set_plan(*graph_plan(self.settings))
+                self.detail_backend = detail_stand_in(self.detail_class, self.gpu,
+                                                      self.settings)
+                self.detail_backend.set_plan(*graph_plan(self.settings))
             snap = self.latest
             self.detail_backend.feed(snapshot_codec.decode(gpu.get("detail_sample")),
                                      snap.detail if snap is not None else {},
@@ -241,18 +310,16 @@ class RemoteGpuController(RemoteMonitor):
                                      gpu.get("detail_note", ""), now)
         else:
             self.detail_backend = None
-        if (state, message) != (self.detail_state, self.detail_message):
-            self.detail_state, self.detail_message = state, message
-            self.emit("detail-changed", state.value)
+        self._show_state(state, message)
 
 
-def monitor_for(data: dict, settings) -> Monitor:
+def monitor_for(data: dict, settings, start_elevated=None) -> Monitor:
     failed = data.get("failed")
     if failed is not None:
         return FailedMonitor(device_info_of(data), failed.get("message", ""),
                              failed.get("details", ""))
     if data.get("gpu") is not None:
-        return RemoteGpuController(data, settings)
+        return RemoteGpuController(data, settings, start_elevated)
     return RemoteMonitor(data, settings)
 
 
@@ -263,10 +330,14 @@ class RemoteDeviceManager(DeviceSource):
 
     def __init__(self, settings, connection: Optional[Gio.DBusConnection] = None,
                  clock: Callable[[], float] = time.monotonic,
-                 auto_start: bool = True) -> None:
+                 auto_start: bool = True, system=None, helper=None) -> None:
         """``connection``: a bus to use (tests); None: the session bus.
-        ``auto_start``: ask the bus to start the collector when it's away."""
+        ``auto_start``: ask the bus to start the collector when it's away.
+        ``system`` and ``helper`` (``core.privileged``): to start a GPU
+        detail source that needs administrator rights for the collector."""
         super().__init__(settings)
+        self.system = system
+        self.helper = helper
         self.connection = connection
         self.clock = clock
         self.auto_start = auto_start
@@ -312,6 +383,38 @@ class RemoteDeviceManager(DeviceSource):
 
         self.connection.call(BUS_NAME, OBJECT_PATH, INTERFACE, "Flush", None, None,
                              NO_START, TIMEOUT_MS, None, done)
+
+    def start_elevated_detail(self, gpu: "RemoteGpuController") -> bool:
+        """Start ``gpu``'s detail source through pkexec (the password is
+        asked for here, where there's a window) and send its output to the
+        collector, which reads and records it. False if it can't start."""
+        cls = gpu.detail_class
+        argv = cls.elevated_argv(gpu.gpu, self.settings, self.helper) if cls else None
+        if argv is None or self.system is None or not self.connected:
+            return False
+        fd = self.system.spawn_reading(argv)
+        if fd is None:
+            return False
+        fds = Gio.UnixFDList.new()
+        fds.append(fd)                       # a copy: ours is closed at once
+        os.close(fd)
+
+        def done(conn, result) -> None:
+            try:
+                attached = conn.call_with_unix_fd_list_finish(result)[0].unpack()[0]
+            except GLib.Error as exc:
+                log.info("%s: the collector didn't take the details: %s",
+                         gpu.info.id, exc.message)
+                attached = False
+            if not attached:
+                gpu._show_state(DetailState.FAILED,
+                                "The recorder couldn't take the detailed statistics")
+
+        self.connection.call_with_unix_fd_list(
+            BUS_NAME, OBJECT_PATH, INTERFACE, "AttachDetail",
+            GLib.Variant("(sh)", (gpu.info.id, 0)), GLib.VariantType.new("(b)"),
+            NO_START, TIMEOUT_MS, fds, None, done)
+        return True
 
     # -- lifecycle ---------------------------------------------------------------------
 
@@ -416,7 +519,7 @@ class RemoteDeviceManager(DeviceSource):
     # -- devices and readings ----------------------------------------------------------------
 
     def _add(self, data: dict) -> None:
-        monitor = monitor_for(data, self.settings)
+        monitor = monitor_for(data, self.settings, self.start_elevated_detail)
         monitor.set_history_plan(*graph_plan(self.settings))
         self._monitors[monitor.info.id] = monitor
         self.emit("device-added", monitor)

@@ -356,6 +356,35 @@ class GraphsFillThePageTest(unittest.TestCase):
         self.resize(win, 1024, 768)
         self.assertEqual(page.graphs[0].get_content_height(), tall[0])
 
+    def graphs_bottom(self, page):
+        """Where the last graph row (with its title and info) ends, in the
+        page's column, and the viewport's height."""
+        bottom = 0.0
+        for g in page.fitting_graphs():
+            row = g.get_ancestor(Adw.PreferencesRow) or g
+            ok, b = row.compute_bounds(page.box)
+            if ok:
+                bottom = max(bottom, b.get_y() + b.get_height())
+        return bottom + page.box.get_margin_bottom(), page.viewport_size()[1]
+
+    def test_graphs_still_fit_when_an_info_line_wraps(self):
+        win, page = self.window("memory")
+        bottom, viewport = self.graphs_bottom(page)
+        self.assertLessEqual(bottom, viewport + 2)
+        page.memory.set_info("\n".join(["a reading of several lines"] * 4))
+        pump(timeout=1.5)
+        bottom, viewport = self.graphs_bottom(page)
+        self.assertLessEqual(bottom, viewport + 2)
+
+    def test_graphs_still_fit_when_a_graph_appears(self):
+        win, page = self.window("memory")
+        page.swap.set_visible(False)
+        pump(timeout=1.5)
+        page.swap.set_visible(True)
+        pump(timeout=1.5)
+        bottom, viewport = self.graphs_bottom(page)
+        self.assertLessEqual(bottom, viewport + 2)
+
     def test_axes_follow_settings(self):
         win, page = self.window("memory")
         g = page.memory.graph
@@ -394,44 +423,55 @@ class GraphsFillThePageTest(unittest.TestCase):
         pump(timeout=1.0)
         graph = page.threads.graph
         self.assertTrue(graph.get_mapped())
-        # Sized like any page graph, sharing its area with the legend.
-        from proccoli.ui.layout import MIN_GRAPH_IN_AREA
-        self.assertGreaterEqual(graph.get_height(), MIN_GRAPH_IN_AREA)
+        # Sized like any page graph; the legend is added below it.
+        self.assertGreaterEqual(graph.get_height(), 120)
         self.assertGreater(page.legend.get_height(), 0)
         # The legend sits below the chart and spreads over several columns.
         items = page.legend.items
         self.assertGreater(items[1].compute_bounds(page.box)[1].get_x(),
                            items[0].compute_bounds(page.box)[1].get_x())
 
-    def test_per_cpu_chart_and_legend_take_the_total_charts_area(self):
-        # switching between the total and the per-CPU chart keeps the
-        # area; the legend is part of it, inside the chart's card.
+    def settled(self, page):
+        return pump(lambda: not page._fit_source
+                    and page.fit_key() == page._fitted_for, timeout=3)
+
+    def assert_one_size(self, page):
+        heights = [g.get_content_height() for g in page.fitting_graphs()]
+        self.assertGreater(len(heights), 1)
+        self.assertLessEqual(max(heights) - min(heights), 2, heights)
+        return heights[0]
+
+    def test_a_pages_graphs_are_one_size(self):
+        """A pair side by side is narrower, so its cap (half its width)
+        held only for it: the graph above was taller. Now the narrowest
+        graph's cap holds for the whole page."""
+        win, page = self.window("demo", demo=True)
+        self.assertFalse(page.io.stacked)
+        self.settled(page)
+        before = self.assert_one_size(page)
+        self.assertLessEqual(before, page.io.graphs[0].get_width() * 0.5 + 1)
+        self.resize(win, 1024, 520)                         # resize together
+        self.settled(page)
+        self.assertLess(self.assert_one_size(page), before)
+
+    def test_the_per_cpu_chart_is_the_size_of_the_others(self):
+        """Its legend is added under it rather than taken from its
+        height, so it matches Frequency and Temperature."""
         from proccoli.ui.widgets.graph_box import GraphBox
-        win, page = self.window("cpu")
+        win, page = self.window("cpu", **{"show-logical-cpus": True})
         page.update_labels(page.monitor.latest)
         self.assertIs(page.legend.get_ancestor(GraphBox), page.threads)
-
-        def settled():
-            return pump(lambda: not page._fit_source
-                        and page.fit_key() == page._fitted_for, timeout=3)
-        settled()
-        total_area = page.total.get_height()
-        total_graph = page.total.graph.get_content_height()
-        self.settings.set("show-logical-cpus", True)
-        pump(lambda: page.threads.get_height() > 0, timeout=3)    # headless frames are slow
-        settled()
-        pump(lambda: abs(page.threads.get_height() - total_area) <= 3, timeout=3)
-        self.assertAlmostEqual(page.threads.get_height(), total_area, delta=3)
-        legend = page.legend.get_height()
-        self.assertGreater(legend, 0)
-        self.assertAlmostEqual(page.threads.graph.get_content_height(),
-                               total_graph - legend - page.threads.pane.get_spacing(),
-                               delta=3)
-        self.settings.set("show-logical-cpus", False)
-        pump(lambda: page.total.get_height() > 0, timeout=3)
-        settled()
-        pump(lambda: abs(page.total.get_height() - total_area) <= 3, timeout=3)
-        self.assertAlmostEqual(page.total.get_height(), total_area, delta=3)
+        pump(lambda: page.threads.graph.get_mapped(), timeout=3)
+        self.settled(page)
+        pump(lambda: len({g.get_content_height() for g in page.fitting_graphs()}) == 1,
+             timeout=3)
+        self.assertIn(page.threads.graph, page.fitting_graphs())
+        height = self.assert_one_size(page)
+        self.settings.set("show-logical-cpus", False)       # the total chart: the same size
+        pump(lambda: page.total.graph.get_mapped(), timeout=3)
+        self.settled(page)
+        pump(lambda: page.total.graph.get_content_height() >= height, timeout=3)
+        self.assert_one_size(page)
 
     def test_legend_drops_values_when_the_chart_would_be_cramped(self):
         # values move to the hover text so the chart keeps its room.

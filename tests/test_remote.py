@@ -35,12 +35,12 @@ class RemoteDevicesTest(unittest.TestCase):
     def tearDownClass(cls):
         cls.bus.stop()
 
-    def collector(self, root=RENOIR, settings=None):
+    def collector(self, root=RENOIR, settings=None, system=None):
         ticker = Ticker(timeout_add=lambda ms, cb: 1, source_remove=lambda _s: None,
                         clock=iter(range(100, 100_000)).__next__)
         self.settings = settings or Settings.for_tests()
         ctx = build_metrics_context(metrics.metrics_settings(self.settings),
-                                    system=FakeSystem(), sysroot=SysRoot(root),
+                                    system=system or FakeSystem(), sysroot=SysRoot(root),
                                     pci=pciids.load(os.path.join(FIXTURES, "pci", "pci.ids")),
                                     connection_name=None, ticker=ticker)
         ctx.start()
@@ -132,6 +132,61 @@ class RemoteDevicesTest(unittest.TestCase):
         self.assertIs(gpu.detail_history(), backend.history)
         self.assertIsInstance(gpu.latest, GpuSnapshot)
         self.assertEqual(gpu.summary().usage, ctx.devices.monitor(gpu.info.id).summary().usage)
+
+    def test_details_that_need_a_password_are_started_by_the_window(self):
+        """The recorder can't ask for a password; the window asks (pkexec),
+        starts intel_gpu_top through the helper, and hands its output to
+        the recorder, which reads and records it."""
+        recorder_system = FakeSystem(programs={"intel_gpu_top": "/usr/bin/intel_gpu_top"})
+        ctx = self.collector(LAPTOP, system=recorder_system)
+        ctx.ticker.tick_now()                            # the recorder starts its sources
+        intel = ctx.devices.monitor("gpu-0000:00:02.0")
+        self.assertEqual(intel.detail_state, DetailState.NEEDS_AUTH)
+
+        class Helper:
+            def gpu_top_argv(self, interval_ms, card):
+                return ["/usr/libexec/proccoli-helper", "gpu-top", str(interval_ms), card]
+        window_system = FakeSystem()
+        devices = RemoteDeviceManager(self.settings, self.bus.connect(self), auto_start=False,
+                                      system=window_system, helper=Helper())
+        self.addCleanup(devices.stop)
+        devices.start()
+        self.assertTrue(pump_until(lambda: devices.connected), devices.status)
+        gpu = devices.monitor("gpu-0000:00:02.0")
+        self.tick(ctx, devices)
+        self.assertEqual(gpu.detail_state, DetailState.NEEDS_AUTH)
+        gpu.start_details(elevate=True)                  # Authenticate
+        [(argv, write)] = window_system.spawned
+        self.addCleanup(os.close, write)
+        self.assertEqual(argv, ["pkexec", "/usr/libexec/proccoli-helper", "gpu-top",
+                                "1000", "card1"])
+        self.assertEqual(gpu.detail_state, DetailState.STARTING)
+        self.assertTrue(pump_until(lambda: intel.detail_state == DetailState.STARTING))
+        reader = intel.detail_backend.reader             # the recorder reads the stream
+        self.assertEqual(reader.started[0], "fd")
+        self.addCleanup(os.close, reader.started[1])
+        self.assertEqual(recorder_system.runs, [])       # and never ran pkexec itself
+        # A sample from the stream: recorded, and shown in the window's
+        # Intel Details (its own history of raw samples).
+        from proccoli.devices.remote import RemoteIntelDetail
+        sample = {"period": {"duration": 1000.0}, "engines": {"Render/3D": {"busy": 42.0}}}
+        reader.feed(sample)
+        self.assertEqual(intel.detail_state, DetailState.RUNNING)
+        self.tick(ctx, devices, 2)
+        self.assertEqual(gpu.detail_state, DetailState.RUNNING)
+        self.assertIsInstance(gpu.detail_backend, RemoteIntelDetail)
+        self.assertEqual(gpu.detail_backend.latest, sample)
+        self.assertEqual(len(gpu.detail_backend.history.times), 1)   # once, not per tick
+
+    def test_without_the_helper_the_window_says_so(self):
+        ctx = self.collector(LAPTOP, system=FakeSystem(
+            programs={"intel_gpu_top": "/usr/bin/intel_gpu_top"}))
+        devices, _ = self.window()                       # no helper given
+        gpu = devices.monitor("gpu-0000:00:02.0")
+        self.tick(ctx, devices)
+        gpu.start_details(elevate=True)
+        self.assertEqual(gpu.detail_state, DetailState.FAILED)
+        self.assertIn("helper and pkexec", gpu.detail_message)
 
     def test_turning_details_off_goes_through_the_collector(self):
         ctx = self.collector(RENOIR)

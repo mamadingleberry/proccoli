@@ -216,6 +216,43 @@ class ServiceTest(unittest.TestCase):
         self.ctx.settings.set("gpu-details-disabled", [])
         self.assertIn(gpu.detail_state.name, ("STARTING", "RUNNING"))
 
+    def attach(self, device_id, fd):
+        fds = Gio.UnixFDList.new()
+        fds.append(fd)
+        box = []
+        self.client.call_with_unix_fd_list(
+            BUS_NAME, OBJECT_PATH, INTERFACE, "AttachDetail",
+            GLib.Variant("(sh)", (device_id, 0)), GLib.VariantType.new("(b)"),
+            Gio.DBusCallFlags.NONE, 2000, fds, None,
+            lambda c, res: box.append(c.call_with_unix_fd_list_finish(res)[0]))
+        self.assertTrue(pump(lambda: box))
+        return box[0].unpack()[0]
+
+    def test_a_stream_the_window_started_reaches_the_gpu(self):
+        """The window asks for the password and starts the detail source;
+        its output comes here as a file descriptor, to be recorded."""
+        gpu = self.ctx.devices.monitor("gpu-0000:03:00.0")
+        got = []
+
+        def attach_detail(fd):
+            got.append(os.read(fd, 100))
+            os.close(fd)
+            return True
+        gpu.attach_detail = attach_detail
+        read, write = os.pipe()
+        os.write(write, b'{"engines": {}}')
+        os.close(write)
+        self.assertTrue(self.attach("gpu-0000:03:00.0", read))
+        os.close(read)                                  # the sender's copy
+        self.assertEqual(got, [b'{"engines": {}}'])
+
+    def test_a_stream_for_a_device_that_takes_none(self):
+        read, write = os.pipe()
+        self.addCleanup(os.close, write)
+        self.assertFalse(self.attach("cpu", read))       # not a GPU
+        self.assertFalse(self.attach("gpu-0000:03:00.0", read))   # amdgpu needs no rights
+        os.close(read)
+
     def test_subscribing_writes_out_the_buffered_readings(self):
         # a window fills its graphs from the history as it connects;
         # the collector's last seconds must be in it by then.

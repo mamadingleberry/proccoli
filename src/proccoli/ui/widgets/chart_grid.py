@@ -12,7 +12,10 @@ compact arrangement doesn't fit does the page scroll. The arithmetic is in
 
 ``ChartGridView`` is the whole tab: a caption, the grid, an optional
 placeholder while there's no data, in a scrolled window that goes compact
-on short or narrow windows.
+on short or narrow windows. Cards that name a section (``ChartCard``'s
+``section``: "Activity", "Memory"...) are grouped into ``ChartSection``
+blocks, in the order of their first card, and the grid lays out the
+blocks; the arithmetic counts each block's graphs together.
 """
 
 from __future__ import annotations
@@ -24,14 +27,64 @@ from gi.repository import Adw, Gdk, Gtk
 from ..layout import (CHART_COLUMN_SPACING, CHART_MIN_COLUMN_WIDTH, CHART_ROW_SPACING,
                       GridItem, choose_columns, column_min, extra_heights, graph_cap,
                       layout_quality, split_columns)
+from .section import Section
 
 COMPACT_CONDITIONS = ("max-height: 720sp", "max-width: 600sp")
 
 
+class ChartSection(Section):
+    """A titled block of ``ChartCard``s, one above the other: its cards'
+    graphs share the height the grid gives it."""
+
+    def __init__(self, title: str) -> None:
+        self.column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL,
+                              spacing=CHART_ROW_SPACING, vexpand=True)
+        super().__init__(title, body=self.column)
+        self.add_css_class("chart-section")
+        self.set_spacing(4)
+        self.cards: list = []
+
+    def set_cards(self, cards: Sequence) -> None:
+        """Its cards, in order (hidden ones take no room)."""
+        cards = list(cards)
+        if cards == self.cards:
+            return
+        for card in self.cards:
+            if card not in cards and card.get_parent() is self.column:
+                self.column.remove(card)
+        for card in cards:
+            parent = card.get_parent()
+            if parent is self.column:
+                self.column.remove(card)
+            elif parent is not None:
+                parent.remove(card)
+            self.column.append(card)
+        self.cards = cards
+
+    def shown(self) -> list:
+        return [c for c in self.cards if c.get_visible()]
+
+    @property
+    def min_height(self) -> float:
+        """Its share of spare height: its cards' together."""
+        return float(sum(c.min_height for c in self.shown()))
+
+    @property
+    def graph_count(self) -> int:
+        return len(self.shown())
+
+    def floor(self, width: int) -> int:
+        """Its graphs' minimum heights together, at the column ``width``."""
+        inner = max(1, width - (self.measure(Gtk.Orientation.HORIZONTAL, -1)[0]
+                                - self.column.measure(Gtk.Orientation.HORIZONTAL, -1)[0]))
+        return sum(c.floor(inner) for c in self.shown())
+
+
 class ChartGrid(Gtk.Widget):
-    """Lays out ``ChartCard``s (anything with ``graph`` and ``min_height``)
-    in as many columns as suit the space given, sharing spare height by
-    weight; it scrolls only when even the most compact plan doesn't fit."""
+    """Lays out ``ChartCard``s or ``ChartSection``s (anything with
+    ``floor(width)``, ``graph_count`` and ``min_height``) in as many
+    columns as suit the space given, sharing spare height by weight; it
+    scrolls only when even the most compact plan doesn't fit."""
 
     __gtype_name__ = "ProccoliChartGrid"
 
@@ -76,8 +129,8 @@ class ChartGrid(Gtk.Widget):
         items = []
         for s in self.sections:
             min_h = s.measure(Gtk.Orientation.VERTICAL, col_w)[0]
-            floor = s.graph.measure(Gtk.Orientation.VERTICAL, col_w)[0]
-            items.append(GridItem(min_h, floor, float(s.min_height)))
+            items.append(GridItem(min_h, s.floor(col_w), float(s.min_height),
+                                  max(1, s.graph_count)))
         cols = split_columns([i.min_h for i in items], n)
         return col_w, [[items[i] for i in c] for c in cols], cols
 
@@ -131,6 +184,7 @@ class ChartGridView(Adw.BreakpointBin):
         super().__init__(width_request=320, height_request=200)
         self.compact = False
         self.cards: list = []
+        self.chart_sections: dict[str, ChartSection] = {}
         self.box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6,
                            margin_top=6, margin_bottom=18, margin_start=12, margin_end=18)
         self.caption = Gtk.Label(xalign=0, margin_top=6, wrap=True)
@@ -156,11 +210,26 @@ class ChartGridView(Adw.BreakpointBin):
             self.caption.set_label(text)
 
     def set_cards(self, cards: Sequence) -> None:
-        """The cards to show, in order (hidden ones are left out)."""
+        """The cards to show, in order (hidden ones are left out); in
+        sections when they name them."""
         self.cards = list(cards)
         for card in self.cards:
             card.set_compact(self.compact)
-        self.grid.set_sections([c for c in self.cards if c.get_visible()])
+        if not any(getattr(c, "section", "") for c in self.cards):
+            self.grid.set_sections([c for c in self.cards if c.get_visible()])
+            return
+        grouped: dict[str, list] = {}
+        for card in self.cards:
+            grouped.setdefault(card.section or "Other", []).append(card)
+        blocks = []
+        for title, members in grouped.items():
+            block = self.chart_sections.get(title)
+            if block is None:
+                block = self.chart_sections[title] = ChartSection(title)
+            block.set_cards(members)
+            if block.shown():
+                blocks.append(block)
+        self.grid.set_sections(blocks)
 
     def set_has_data(self, has_data: bool) -> None:
         self.grid.set_visible(has_data)

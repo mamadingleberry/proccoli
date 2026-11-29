@@ -205,6 +205,20 @@ class GpuBackend(GObject.Object):
     def start(self, elevate: bool = False) -> None:
         self.elevated = elevate
 
+    @classmethod
+    def elevated_argv(cls, gpu: GpuInfo, settings, helper) -> Optional[list[str]]:
+        """The command the window runs through pkexec for this source,
+        whose output it sends to the recorder (``start_stream``); None
+        for a source that needs no rights or can't run that way."""
+        return None
+
+    def start_stream(self, fd: int) -> bool:
+        """Read an elevated source's output from ``fd``, started by the
+        window after asking for the password (the recorder can't ask).
+        False for a source that doesn't take one."""
+        self.elevated = True
+        return False
+
     def stop(self) -> None:
         pass
 

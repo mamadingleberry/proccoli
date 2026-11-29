@@ -182,9 +182,10 @@ class GraphDrawTest(unittest.TestCase):
         g.set_time_span(19)
         return g
 
-    def test_time_not_running_is_dithered(self):
+    def test_labelled_no_data_is_dithered(self):
         # a checker over the offline stretch, none over recorded time.
         g = self.offline_graph()
+        g.set_no_data_style("labelled")
         px = render(g, 190, 60)            # 10 px per point; offline x ≈ 45…145
         inside = [px(x, 10)[3] for x in range(80, 90)]
         outside = [px(x, 10)[3] for x in range(160, 170)]
@@ -193,12 +194,57 @@ class GraphDrawTest(unittest.TestCase):
         self.assertNotEqual(px(80, 10), px(81, 10))
         self.assertEqual(px(80, 10), px(81, 11))          # a checker, diagonal repeats
 
+    def test_striped_by_default(self):
+        # Diagonal stripes of two grays: along a diagonal the color holds,
+        # across it the bands alternate every 4 pixels.
+        g = self.offline_graph()
+        self.assertEqual(g.no_data_style, "striped")
+        px = render(g, 190, 60)
+        self.assertEqual(px(80, 10), px(81, 9))                         # along a stripe
+        self.assertNotEqual(px(80, 10), px(84, 10))                     # the next band
+        self.assertEqual(px(80, 10), px(88, 10))                        # and back
+        self.assertEqual(len({px(x, 10)[3] for x in range(160, 170)}), 1)   # data: flat
+
+    def test_hidden_marks_nothing(self):
+        g = self.offline_graph()
+        g.set_no_data_style("hidden")
+        self.assertEqual(g.no_data_runs(), [])
+        px = render(g, 190, 60)
+        self.assertEqual(len({px(x, 10) for x in range(80, 90)}), 1)    # flat tint
+        g.readout._on_motion(None, 95, 0)
+        self.assertNotEqual(g.hover_lines(190)[2], "No Data (from 14 - 5 seconds ago)")
+
+    def test_before_the_history_starts_is_no_data(self):
+        h = History(20)
+        h.define("u", "%")
+        for t in range(5):
+            h.add(float(t), {"u": 50.0})
+        g = Graph(max_value=100)
+        g.set_series([h.series("u")])
+        g.set_time_span(19)
+        self.assertEqual(g.no_data_runs(), [(0, 14)])
+        px = render(g, 190, 60)
+        self.assertGreater(len({px(x, 10) for x in range(20, 30)}), 1)      # striped
+        g.readout._on_motion(None, 20, 0)
+        point, rows, heading = g.hover_lines(190)
+        self.assertEqual((rows, heading), ([], "No Data (from 19 - 5 seconds ago)"))
+
+    def test_missing_readings_are_no_data(self):
+        # Recording, but the device reported nothing for a while.
+        h = History(10)
+        h.define("u", "%")
+        for t, v in enumerate([5.0] * 3 + [None] * 4 + [5.0] * 3):
+            h.add(float(t), {"u": v})
+        g = Graph(max_value=100)
+        g.set_series([h.series("u")])
+        self.assertEqual(g.no_data_runs(), [(3, 6)])
+
     def test_hover_over_it_says_so(self):
         g = self.offline_graph()
         g.readout._on_motion(None, 95, 0)
         point, rows, heading = g.hover_lines(190)
         self.assertEqual(rows, [])
-        self.assertEqual(heading, "Proccoli wasn't running (10 s)")
+        self.assertEqual(heading, "No Data (from 14 - 5 seconds ago)")
         render(g, 190, 60)                                # draws without values
         g.readout._on_motion(None, 185, 0)
         self.assertEqual(g.hover_lines(190)[1], [(0, "u   50 %")])
@@ -456,3 +502,43 @@ class LegendChartTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@unittest.skipUnless(HAVE_DISPLAY, "no display")
+class GraphRowsOutsideAListTest(unittest.TestCase):
+    """The page graphs are list rows, but a GPU Details chart grid puts
+    them in plain cards. Asked for focus there (a new Details view taking
+    the focus), a row assumed a list around it: Gtk-CRITICAL
+    'gtk_list_box_row_grab_focus: assertion box != NULL'."""
+
+    def criticals(self):
+        from gi.repository import GLib
+        logged = []
+        handler = GLib.log_set_handler(
+            "Gtk", GLib.LogLevelFlags.LEVEL_CRITICAL | GLib.LogLevelFlags.LEVEL_WARNING,
+            lambda domain, level, message, *_: logged.append(message), None)
+        self.addCleanup(GLib.log_remove_handler, "Gtk", handler)
+        return logged
+
+    def test_no_critical_when_focused_outside_a_list(self):
+        from proccoli.ui.widgets.double_graph_box import DoubleGraphBox
+        from proccoli.ui.widgets.graph_box import GraphBox
+        logged = self.criticals()
+        for row in (GraphBox("Usage"), DoubleGraphBox("Read", "Write")):
+            box = Gtk.Box()
+            box.append(row)
+            win = Gtk.Window(child=box)
+            self.addCleanup(win.destroy)
+            row.grab_focus()
+        self.assertEqual(logged, [])
+
+    def test_still_a_row_inside_a_list(self):
+        from proccoli.ui.widgets.graph_box import GraphBox
+        logged = self.criticals()
+        group = Adw.PreferencesGroup()
+        row = GraphBox("Usage")
+        group.add(row)
+        win = Gtk.Window(child=group)
+        self.addCleanup(win.destroy)
+        row.grab_focus()
+        self.assertEqual(logged, [])

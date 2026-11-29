@@ -7,13 +7,13 @@ the short version.
 ## What it shows
 
 Each part of your computer has its own entry in the sidebar, with a small
-live chart. GPUs, drives, network connections and batteries sit beneath
-a group entry for their kind (*GPUs*, *Drives*, *Network*, *Batteries*),
-whose page compares them:
+live chart. When you have two or more GPUs, drives, network connections
+or batteries, they sit beneath a group entry for their kind (*GPUs*,
+*Drives*, *Network*, *Batteries*), whose page compares them:
 
 | Entry | What you'll find |
 |---|---|
-| **Overview** | A live chart for every device at a glance, with the processor's temperature and each graphics card's temperature and memory (used / total), and the ten busiest apps and processes. Click a chart or row to open its page. Proccoli always opens here. |
+| **Overview** | A live chart for every device at a glance, in sections: *System* (processor, memory and battery), *Graphics*, *Storage* and *Network*, with the total read and write speeds, or download and upload, of two or more drives or connections in the section's header. Each card adds the processor's temperature or a graphics card's temperature and memory (used / total). Below, the ten busiest apps and processes. Click a chart or row to open its page. Proccoli always opens here. |
 | **Apps** | The apps you're running, with the processor, memory, drive and graphics use of all their processes combined |
 | **Processes** | Every process on the system, with columns you can choose |
 | **Processor** | Total usage, or one chart with a line per core and a legend in the same space (in the legend, click a core to hide or show its line, or right-click it to show only that core, and right-click again for all; deselecting the last core shown brings them all back; in a small window, hover over a core for its usage); speed, temperature and processor details |
@@ -22,6 +22,10 @@ whose page compares them:
 | **Drives** (one per drive) | How busy the drive is, read and write speeds, and totals |
 | **Network** (one per connection) | Download and upload speeds, and totals. Charts are scaled to the connection's speed (Wi-Fi: its current rate), so the same traffic always looks the same |
 | **Battery** (if you have one) | Charge, power draw and battery health |
+
+Every page groups its charts into sections, such as *Activity*,
+*Transfer* and *Properties* on a drive's page, or *Activity*, *Memory*,
+*Clocks and Power* and *Cooling* on a graphics card's *Details* tab.
 
 Drives and network connections come and go as you plug them in or
 remove them. If Proccoli can't read a device, its entry stays in the
@@ -69,7 +73,7 @@ From the project folder:
 
 ```sh
 packaging/build-deb.sh
-sudo apt install ./dist/proccoli_0.8.0_all.deb ./dist/proccoli-gui_0.8.0_all.deb
+sudo apt install ./dist/proccoli_0.9.0_all.deb ./dist/proccoli-gui_0.9.0_all.deb
 ```
 
 Proccoli then appears in your app grid; from a terminal, the window is
@@ -86,7 +90,7 @@ On a machine without a screen, install only `proccoli` (build the
 packages there, or build them elsewhere and copy the file over):
 
 ```sh
-sudo apt install ./dist/proccoli_0.8.0_all.deb
+sudo apt install ./dist/proccoli_0.9.0_all.deb
 proccoli --start-at-boot                 # optional: record from boot
 proccoli --status                        # is it recording?
 ```
@@ -98,14 +102,14 @@ later shows everything recorded so far.
 
 Build again and install both packages it names at the end. A build
 that isn't a tagged release gets a version of its own, such as
-`0.8.0+dev.20261129T0900.1a2b3c4`, so apt replaces both packages
+`0.9.0+dev.20261129T0900.1a2b3c4`, so apt replaces both packages
 without `--reinstall`:
 
 ```sh
 packaging/build-deb.sh
 # then the line it prints, for example:
-sudo apt install ./dist/proccoli_0.8.0+dev.20261129T0900.1a2b3c4_all.deb \
-     ./dist/proccoli-gui_0.8.0+dev.20261129T0900.1a2b3c4_all.deb
+sudo apt install ./dist/proccoli_0.9.0+dev.20261129T0900.1a2b3c4_all.deb \
+     ./dist/proccoli-gui_0.9.0+dev.20261129T0900.1a2b3c4_all.deb
 ```
 
 Always install both from the same build: the window won't start with an
@@ -149,7 +153,11 @@ and activity.
     chart. You can also drag entries, or use Alt+Up and Alt+Down.
   - Overview, Apps and Processes always stay at the top.
   - **Groups:** GPUs, Drives, Network and Batteries each have a group
-    entry with their devices indented beneath it. The group's page shows
+    entry with their devices indented beneath it, once there are two of
+    that kind. A single GPU or drive is an entry of its own; plug in a
+    second one and both move under a new group. To group a single device
+    too, so nothing moves, turn on *Group a Single Device* in
+    Preferences → Sidebar → *Groups*. The group's page shows
     a card per device side by side; Network and Drives also show their
     total (download and upload, reads and writes) on the group's entry.
     Click the arrow on a group to hide or show its devices; Proccoli
@@ -159,6 +167,10 @@ and activity.
     it in Preferences → Sidebar) to turn its bars or the names off;
     *Show Devices on Collapsed Groups* turns the bars off for every group.
     A device moves only within its group; a group moves with its devices.
+    To list a kind's devices on their own instead, turn its switch off in
+    Preferences → Sidebar → *Groups*: the group's entry and page go, and
+    its devices stay where the group was. Turn it on again to gather them
+    back, hidden or shown as you left them.
 - **Apps and Processes:**
   - Right-click a row for *Information*, *End*, *Kill*, *Halt* and
     *Continue*. Processes also has *Options*, for priority and which
@@ -179,10 +191,13 @@ and activity.
   network bits and *Temperature Unit*. Charts start
   full: when Proccoli starts, or you change the *Graph Time Range* or
   *Update Interval*, they show the readings it kept before, redrawn for
-  the new range, and so do the GPU *Details* charts. The time Proccoli
-  wasn't running is shaded with a dark dotted bar; hover over it to see
-  how long that was. A plain break in a line means a reading was missing
-  while Proccoli was running. Ranges of 30 minutes or more show each
+  the new range, and so do the GPU *Details* charts. Any part of a chart
+  with nothing to show (before the readings start, while Proccoli wasn't
+  running, or where a reading is missing) is marked with gray diagonal
+  stripes; hover over it to see when that was ("No Data (from 30 - 15
+  seconds ago)"). Preferences → Appearance → *No Data* chooses how:
+  *Striped* (the default), *Labelled* (a dotted bar with that text on it
+  where there's room) or *Hidden* (not marked). Ranges of 30 minutes or more show each
   point as the average of several readings, so a day takes no more
   memory than ten minutes, and 30 days no more than a day; a short spike
   looks smaller there than at a shorter range. Beyond a day, charts are
@@ -213,9 +228,12 @@ and activity.
   first time Proccoli opens with it off, it asks once whether to turn it
   on (for your account only). If the
   window stops getting readings, a banner above the pages says so, with
-  *Try Again*. It has no window and never asks for a password, so Intel
-  GPU *Details*, which need one, aren't available for now (the other
-  readings of an Intel GPU are). It uses about 35 MiB of memory and
+  *Try Again*. It has no window, so it never asks for a password itself:
+  for Intel GPU *Details*, which need one, Proccoli's window asks when
+  you click *Authenticate* on the GPU page (or at start-up), starts
+  `intel_gpu_top` and hands it to the recorder, which records its
+  readings from then on, even after the window closes, until you log
+  out or change its update interval. It uses about 35 MiB of memory and
   around 1 % of one processor core. On the *Apps* page it counts as part
   of Proccoli; on *Processes* it's `proccoli`. *Recording* in
   Preferences says since when. From a terminal: `proccoli
@@ -275,11 +293,17 @@ and activity.
   Memory* columns of Apps and Processes count both too. The power
   reading there is the whole processor's (*Processor Package Power*),
   because that's what the chip reports.
-- **Narrow and portrait windows:** the sidebar folds away and opens over
-  the page with the logo → *Sidebar* → *Full* or *Icons Only* (or F9). Charts
-  rearrange to fit tall screens.
+- **Narrow and portrait windows:** on a narrow window the sidebar shows
+  only its icons, still beside the page (hover over one for its name and
+  usage); widen the window and the full sidebar is back. On a very narrow
+  window (under about 400 pixels) it folds away: open it from the logo →
+  *Sidebar* → *Show the Sidebar* (or F9). The menu always marks the mode
+  you chose, whatever the window's width. Charts rearrange to fit tall
+  screens. The charts on a page are all the same
+  height and grow or shrink together with the window.
   On the Overview, the charts form a grid that fills as much of the
   window as it can without any chart becoming taller than it is wide.
+  Sections with only a card or two sit side by side when there's room.
   When they'd get too small, the busiest apps and processes move
   below them, a scroll away.
 
@@ -397,9 +421,9 @@ Six pages, chosen at the bottom; the search button finds any setting.
   - *History:* keep a history of every reading (on by default), how many
     hours every reading is kept, the most it may take on disk (512 MiB by
     default).
-  - *In the Background:* *Record in the Background* (off turns the
-    recorder off, and with it the window's readings, until Proccoli is
-    opened again) and *Start at Boot*.
+  - *In the Background:* *Start at Boot*, to record before you log in
+    and after you log out too. While you're logged in, the recorder
+    always runs; opening Proccoli starts it if it was stopped.
   - *Exports:* whether exports include network cards' hardware addresses
     (off by default).
   - *Status and Actions:* since when it's been recording, how much the

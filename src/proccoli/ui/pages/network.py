@@ -1,4 +1,5 @@
-"""Network page: receive and send speeds, totals, interface properties."""
+"""Network page: in sections, the receive and send speeds with their
+totals, then the interface's properties."""
 
 from __future__ import annotations
 
@@ -16,7 +17,7 @@ class NetworkPage(DevicePage):
 
     def __init__(self, monitor: NetworkMonitor, settings) -> None:
         super().__init__(monitor, settings, PageKind.NETWORK)
-        usage = self.add_group("Usage")
+        usage = self.add_section("Traffic")
         self.receiving = self.graph_box(usage, "Receiving", [("rx", "B/s")],
                                         max_value=None, min_max=1e5)
         self.sending = self.graph_box(usage, "Sending", [("tx", "B/s")],

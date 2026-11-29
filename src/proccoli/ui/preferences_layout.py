@@ -47,9 +47,10 @@ SPECIAL: dict[str, tuple[str, ...]] = {
     "sidebar-entries": ("sidebar-order", "sidebar-minimized", "sidebar-hidden-fields",
                         "sidebar-graph-types", "sidebar-group-bars-hidden",
                         "sidebar-group-bar-names-hidden"),
+    "sidebar-groups": ("sidebar-grouped-kinds",),          # a switch per kind
     "apps-columns": tuple(f"apps-show-{k}" for k, _ in APP_COLUMNS),
     "processes-columns": tuple(f"processes-show-{k}" for k, _ in PROCESS_COLUMNS),
-    "background": (),            # Record in the Background, Start at Boot (systemd)
+    "background": (),            # Start at Boot (systemd lingering)
     "recording": (),             # who records, since when
     "history-size": (),          # Size on Disk, Delete History…
     "export": (),                # Export…
@@ -82,7 +83,8 @@ ELSEWHERE: dict[str, str] = {
 PAGES: tuple[Page, ...] = (
     Page("appearance", "Appearance", "applications-graphics-symbolic", (
         Group("style", "Style", ("color-scheme", "palette")),
-        Group("graphs", "Graphs", ("show-graph-axes", "show-graph-grids", "graph-time-range",
+        Group("graphs", "Graphs", ("show-graph-axes", "show-graph-grids",
+                                   "no-data-style", "graph-time-range",
                                    "custom-range")),
         Group("units", "Units", ("base", "network-bits", "temperature-unit")),
     )),
@@ -90,6 +92,8 @@ PAGES: tuple[Page, ...] = (
         Group("all-entries", "All Entries", ("sidebar-style", "sidebar-details",
                                              "sidebar-description", "sidebar-meter-type",
                                              "sidebar-collapsed-meters")),
+        Group("groups", "Groups", ("sidebar-groups", "sidebar-group-single-devices"),
+              "Devices of one kind under one entry, with a page for them all"),
         Group("entries", "Entries", ("sidebar-entries",),
               "Apps and Processes always stay at the top"),
     )),

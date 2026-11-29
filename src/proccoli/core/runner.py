@@ -54,6 +54,14 @@ class StreamReader(GObject.Object):
                                         daemon=True)
         self._thread.start()
 
+    def start_fd(self, fd: int) -> None:
+        """Read records from ``fd``, the read end of a stream another
+        process started (taken over: closed when done). Its end is
+        reported as ``exited`` with status 0."""
+        gen = self._restart()
+        self._thread = threading.Thread(target=self._run_fd, args=(gen, fd), daemon=True)
+        self._thread.start()
+
     def start_generator(self, make: Callable[[], Iterator[dict]], interval_s: float) -> None:
         """Emit records from a generator every ``interval_s`` (demo mode)."""
         gen = self._restart()
@@ -64,6 +72,8 @@ class StreamReader(GObject.Object):
     def stop(self) -> None:
         self._stopping = True
         self._generation += 1
+        # A handed stream: its thread closes it after its next read, and
+        # the writer then fails on its next write (as a child does below).
         proc, self._proc = self._proc, None
         if proc is None:
             return
@@ -94,8 +104,6 @@ class StreamReader(GObject.Object):
         return False
 
     def _run_process(self, gen: int, proc: subprocess.Popen) -> None:
-        parser = JsonStreamParser()
-        count = 0
         err_chunks: list[bytes] = []
 
         def read_stderr() -> None:
@@ -109,17 +117,7 @@ class StreamReader(GObject.Object):
 
         err_thread = threading.Thread(target=read_stderr, daemon=True)
         err_thread.start()
-        fd = proc.stdout.fileno()
-        try:
-            while True:
-                data = os.read(fd, 65536)
-                if not data or gen != self._generation:
-                    break
-                for record in parser.feed(data.decode("utf-8", "replace")):
-                    count += 1
-                    GLib.idle_add(self._deliver, gen, record)
-        except (ValueError, OSError):
-            pass
+        count = self._read_records(gen, proc.stdout.fileno())
         proc.stdout.close()
         if gen != self._generation:
             # Stopped: don't wait on a process we may not be able to kill.
@@ -132,6 +130,28 @@ class StreamReader(GObject.Object):
         err_thread.join(timeout=1)
         GLib.idle_add(self._finish, gen, rc,
                       b"".join(err_chunks).decode("utf-8", "replace"), count)
+
+    def _read_records(self, gen: int, fd: int) -> int:
+        """Records from ``fd`` until it ends or this reader moves on;
+        how many there were."""
+        parser = JsonStreamParser()
+        count = 0
+        try:
+            while True:
+                data = os.read(fd, 65536)
+                if not data or gen != self._generation:
+                    break
+                for record in parser.feed(data.decode("utf-8", "replace")):
+                    count += 1
+                    GLib.idle_add(self._deliver, gen, record)
+        except (ValueError, OSError):
+            pass
+        return count
+
+    def _run_fd(self, gen: int, fd: int) -> None:
+        count = self._read_records(gen, fd)
+        os.close(fd)
+        GLib.idle_add(self._finish, gen, 0, "", count)
 
     def _run_generator(self, gen: int, make, interval_s: float) -> None:
         for record in make():

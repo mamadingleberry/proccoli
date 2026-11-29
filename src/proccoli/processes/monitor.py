@@ -36,6 +36,7 @@ class ProcessMonitor(GObject.Object):
         self.users = 0
         self._prev: dict[int, RawProc] = {}
         self._prev_time: Optional[float] = None
+        self._stat_once: Optional[tuple[float, int]] = None     # (boot time, processor count)
         self._ticker_handler = 0
         # Drive I/O of other users' processes, from the privileged helper.
         self.elevated_io: dict[int, tuple[int, int]] = {}
@@ -94,16 +95,26 @@ class ProcessMonitor(GObject.Object):
 
     # -- sampling ---------------------------------------------------------------
 
+    def _stat(self) -> tuple[float, int]:
+        """``(boot time, processor count)`` from /proc/stat, read once:
+        neither changes while Proccoli runs (a processor taken offline only
+        skews normalized shares), and the window reads no device files
+        every second (the recorder does)."""
+        if self._stat_once is None:
+            boot, cpus = 0.0, 0
+            for line in (self.sysroot.read_text("/proc/stat") or "").splitlines():
+                if line.startswith("btime "):
+                    boot = float(line.split()[1])
+                elif line.startswith("cpu") and line[3:4].isdigit():
+                    cpus += 1
+            self._stat_once = (boot, max(1, cpus))
+        return self._stat_once
+
     def _boot_time(self) -> float:
-        for line in (self.sysroot.read_text("/proc/stat") or "").splitlines():
-            if line.startswith("btime "):
-                return float(line.split()[1])
-        return 0.0
+        return self._stat()[0]
 
     def cpu_count(self) -> int:
-        stat = self.sysroot.read_text("/proc/stat") or ""
-        return max(1, sum(1 for line in stat.splitlines()
-                          if line.startswith("cpu") and line[3:4].isdigit()))
+        return self._stat()[1]
 
     def refresh(self, now: float) -> None:
         raw: dict[int, RawProc] = {}

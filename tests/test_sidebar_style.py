@@ -8,8 +8,29 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
 from proccoli.core.settings import Settings  # noqa: E402
 from proccoli.ui.sidebar_style import (MIN_RAIL_WIDTH, MODE_LABELS, STYLE_SETTING,  # noqa: E402
-                                       Mode, SidebarStyle, choose, compact_tooltip,
-                                       menu_modes, mode_of, parse_style, rail_width)
+                                       Mode, SidebarStyle, Width, choose, compact_tooltip,
+                                       menu_modes, mode_of, parse_style, rail_width,
+                                       shown_style)
+
+
+class WidthTest(unittest.TestCase):
+    """A narrow window steps Full down to icons before folding away."""
+
+    def test_the_style_shown_at_each_width(self):
+        cases = ((Width.WIDE, "full", SidebarStyle.FULL),
+                 (Width.WIDE, "icons", SidebarStyle.ICONS),
+                 (Width.NARROW, "full", SidebarStyle.ICONS),      # steps down, beside
+                 (Width.NARROW, "icons", SidebarStyle.ICONS),
+                 (Width.FOLDED, "full", SidebarStyle.FULL),      # an overlay, as chosen
+                 (Width.FOLDED, "icons", SidebarStyle.ICONS))
+        for width, style, shown in cases:
+            with self.subTest(width=width, style=style):
+                self.assertEqual(shown_style(style, width), shown)
+
+    def test_the_breakpoints(self):
+        from proccoli.ui.sidebar_style import FOLD_CONDITION, NARROW_CONDITION
+        self.assertEqual(NARROW_CONDITION, "max-width: 780sp")     # Resources' breakpoint
+        self.assertEqual(FOLD_CONDITION, "max-width: 400sp")
 
 
 class ModeTest(unittest.TestCase):

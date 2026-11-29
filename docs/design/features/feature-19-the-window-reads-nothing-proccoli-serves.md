@@ -4,7 +4,8 @@ Plan: [plan/features/feature-19-the-window-reads-nothing-proccoli-metrics.md](..
 
 
 *[PLAN.md, Feature 19](../../plan/features/feature-19-the-window-reads-nothing-proccoli-metrics.md). In three parts: **19a built** (v0.5.0: the service and
-the codec), **19b built** (v0.5.0: the window on it), 19c to come.* The collector
+the codec), **19b built** (v0.5.0: the window on it), **19c built**
+(details that need administrator rights, below).* The collector
 is the only process that reads devices or writes the history; the window
 shows what it sends, and reads the history read-only:
 
@@ -104,3 +105,41 @@ sequenceDiagram
   Packaging: the D-Bus service file, a `user-preset` (`enable`), and the
   metrics package's `postinst` enables the unit for every user
   (`systemctl --global enable`) and restarts it for those logged in.
+
+## Details that need administrator rights (19c)
+
+The recorder can't show a password prompt, and the window reads no
+devices. So the window **asks and starts**, and the recorder **reads and
+records**: the window runs the source through `pkexec` and the helper,
+and sends the read end of its output over D-Bus as a Unix file
+descriptor.
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant W as Window (RemoteGpuController)
+    participant P as pkexec → proccoli-helper gpu-top → intel_gpu_top
+    participant R as Recorder (MetricsService → GpuController)
+    R-->>W: Readings: detail_state NEEDS_AUTH
+    U->>W: Authenticate (GPU page, or at start-up)
+    W->>P: System.spawn_reading(["pkexec", helper, "gpu-top", interval, card])
+    P-->>U: the system's password prompt
+    W->>R: AttachDetail(gpu id, fd) — the pipe's read end
+    R->>R: attach_detail(fd) → IntelGpuTopBackend.start_stream(fd) → StreamReader.start_fd
+    P-->>R: JSON samples, while it's read
+    R->>R: record each sample; RUNNING
+    R-->>W: Readings with the latest sample → RemoteIntelDetail (Intel's own history) → Details tabs
+    Note over P,R: the recorder stops reading (exit, details off) → the helper stops intel_gpu_top
+```
+
+**Decision** (question 2, chosen when 19c was built; open to change):
+
+| Option | For | Against |
+|---|---|---|
+| Drop Intel Details | Nothing to build | Intel users lose a whole page |
+| The window runs `intel_gpu_top` itself, not recorded | Simple | The window reads a device; nothing in the history |
+| An installed rule grants the recorder the rights | No prompt | A standing privilege for a background service |
+| **The window asks and starts it, the recorder reads it (fd over D-Bus)** | The window reads nothing; readings recorded, and they outlive the window | A new interval or a recorder restart needs another *Authenticate* |
+
+Memory module details (question 3) stay in the window through the
+helper: a property read once on request, not a reading.

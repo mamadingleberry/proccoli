@@ -144,6 +144,14 @@ class Monitor(GObject.Object):
             return None
         return {"snapshot": encode(self.latest)}
 
+    def attach_detail(self, fd: int) -> bool:
+        """Take a detail source's output, started elsewhere with
+        administrator rights (GPUs); other devices have none, so ``fd`` is
+        closed and refused."""
+        import os
+        os.close(fd)
+        return False
+
     def described_properties(self) -> dict[str, str]:
         """What describes the device (its page's *Properties*), as the
         history and exports keep it."""

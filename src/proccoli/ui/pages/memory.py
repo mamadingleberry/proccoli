@@ -1,4 +1,5 @@
-"""Memory page: RAM and swap graphs; module properties after authenticating."""
+"""Memory page: in sections, memory and swap use; the modules' properties
+after authenticating."""
 
 from __future__ import annotations
 
@@ -25,11 +26,11 @@ class MemoryPage(DevicePage):
         self.banner.set_revealed(True)
         self.banner.connect("button-clicked", self._on_authenticate)
 
-        usage = self.add_group("Usage")
+        usage = self.add_section("Usage")
         self.memory = self.graph_box(usage, "Memory", [("usage", "%")])
         self.swap = self.graph_box(usage, "Swap", [("swap", "%")], color_offset=1)
 
-        self.properties = self.add_group("Properties")
+        self.properties = self.add_section("Properties")
         self.property_rows = {k: InfoRow(k) for k in PROPERTY_KEYS}
         for row in self.property_rows.values():
             self.properties.add(row)

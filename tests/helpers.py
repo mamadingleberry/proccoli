@@ -169,6 +169,7 @@ class FakeSystem:
         self.priorities: dict[int, int] = {}
         self.affinities: dict[int, set] = {}
         self.runs: list[list[str]] = []
+        self.spawned: list[tuple[list[str], int]] = []   # spawn_reading: (argv, write end)
         self.run_results: list[tuple[int, str, str]] = []   # queued (rc, out, err)
         self.readers: list = []
         # Paths only root can change (core.trust): anything under /usr by
@@ -246,6 +247,15 @@ class FakeSystem:
 
     def run_async(self, argv, callback):
         callback(*self.run(argv))
+
+    def spawn_reading(self, argv):
+        """A pipe whose write end tests keep in ``self.spawned``."""
+        self.runs.append(list(argv))
+        if getattr(self, "spawn_fails", False):
+            return None
+        read, write = os.pipe()
+        self.spawned.append((list(argv), write))
+        return read
 
     def run(self, argv, timeout=30):
         self.runs.append(list(argv))
@@ -333,6 +343,9 @@ class FakeStreamReader:
 
     def start_generator(self, make, interval_s):
         self.started = ("generator", interval_s)
+
+    def start_fd(self, fd):
+        self.started = ("fd", fd)
 
     def stop(self):
         self.stopped = True

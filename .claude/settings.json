@@ -1,26 +1,20 @@
 {
+  "enabledPlugins": {
+    "engineering-skills@claude-code-skills": true,
+    "software-engineering@mamadingleberry-claude-skills": true
+  },
   "extraKnownMarketplaces": {
     "claude-code-skills": {
       "source": {
         "source": "github",
         "repo": "alirezarezvani/claude-skills"
       }
-    }
-  },
-  "enabledPlugins": {
-    "engineering-skills@claude-code-skills": true
-  },
-  "hooks": {
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/response_ending.py\"",
-            "timeout": 10
-          }
-        ]
+    },
+    "mamadingleberry-claude-skills": {
+      "source": {
+        "source": "github",
+        "repo": "mamadingleberry/mamadingleberry-claude-skills"
       }
-    ]
+    }
   }
 }

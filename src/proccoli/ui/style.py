@@ -20,6 +20,20 @@ flowbox.graph-legend > flowboxchild { padding: 0; margin: 0; }
 .compact .graph-section { padding: 4px 0 0 0; }
 .compact .legend-item { padding: 0 6px; }
 
+/* Sections: a page's related graphs in one tinted block. A faint
+   border keeps the block visible where the tint is too weak to see
+   (high-contrast styles). */
+.section-block {
+  padding: 12px;
+  border-radius: 14px;
+  background-color: alpha(currentColor, 0.035);
+  border: 1px solid alpha(currentColor, 0.07);
+}
+/* The GPU Details grid's blocks: tighter, the grid is dense. */
+.section-block.chart-section { padding: 6px 6px 6px 6px; border-radius: 12px; }
+.section-block.chart-section > box:first-child { margin: 2px 4px 0 4px; }
+.compact .section-block { padding: 4px; }
+
 /* Sidebar meters: a thinner progress bar than the default. */
 progressbar.slim > trough,
 progressbar.slim > trough > progress {

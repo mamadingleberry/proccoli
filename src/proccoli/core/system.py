@@ -181,6 +181,22 @@ class ChildProcesses:
         from .runner import StreamReader
         return StreamReader()
 
+    def spawn_reading(self, argv: Sequence[str]) -> Optional[int]:
+        """Start ``argv`` and return the read end of its standard output
+        (the caller's to close), or None if it can't start. It isn't
+        waited for here; it's reaped when it exits. For a stream another
+        process reads (the recorder, sent the fd over D-Bus)."""
+        from gi.repository import Gio, GLib
+        try:
+            proc = Gio.Subprocess.new(list(argv), Gio.SubprocessFlags.STDOUT_PIPE)
+        except GLib.Error:
+            return None
+        stream = proc.get_stdout_pipe()
+        fd = os.dup(stream.get_fd())
+        stream.close(None)
+        proc.wait_async(None, lambda p, r: p.wait_finish(r))
+        return fd
+
     def run(self, argv: Sequence[str], timeout: float = 30) -> tuple[int, str, str]:
         """Run ``argv`` and wait: ``(rc, stdout, stderr)``. For the command
         line, which has no main loop; the window uses ``run_async``."""

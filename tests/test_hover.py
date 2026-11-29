@@ -7,7 +7,8 @@ import unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
 from proccoli.ui.axes import AxisGutter, value_divisions, value_ticks  # noqa: E402
-from proccoli.ui.hover import ago_text, box_origin, hover_point, offline_text  # noqa: E402
+from proccoli.ui.hover import (  # noqa: E402
+    ago_range, ago_text, box_origin, hover_point, no_data_runs, no_data_text, run_at, run_span)
 
 
 class HoverPointTest(unittest.TestCase):
@@ -47,18 +48,58 @@ class AgoTextTest(unittest.TestCase):
         self.assertEqual(ago_text(3, 61, None), "3 samples ago")
 
 
-class OfflineTextTest(unittest.TestCase):
-    def test_over_a_recorded_point(self):
-        self.assertIsNone(offline_text([False, True], 0, 61, 60.0))
-        self.assertIsNone(offline_text(None, 0, 61, 60.0))
-        self.assertIsNone(offline_text([True], 5, 61, 60.0))
+class NoDataRunsTest(unittest.TestCase):
+    """Which slots of a plot have nothing to draw."""
 
-    def test_how_long_the_stretch_was(self):
-        flags = [False] + [True] * 30 + [False] * 30
-        self.assertEqual(offline_text(flags, 10, 61, 60.0), "Proccoli wasn't running (30 s)")
+    def test_before_the_history_starts(self):
+        # 3 readings in a 10-slot plot sit at the right: slots 0–6 are empty.
+        self.assertEqual(no_data_runs([[1.0, 2.0, 3.0]], 10), [(0, 6)])
+
+    def test_gaps_where_every_line_is_missing(self):
+        lines = [[1.0, None, None, 4.0, None], [1.0, 2.0, None, 4.0, None]]
+        self.assertEqual(no_data_runs(lines, 5), [(2, 2), (4, 4)])
+
+    def test_one_line_with_data_is_enough(self):
+        self.assertEqual(no_data_runs([[None, None], [1.0, 2.0]], 2), [])
+
+    def test_a_full_plot_has_none(self):
+        self.assertEqual(no_data_runs([[1.0] * 5], 5), [])
+        self.assertEqual(no_data_runs([[1.0] * 5], 1), [])
+
+    def test_no_lines_is_all_empty(self):
+        self.assertEqual(no_data_runs([[]], 4), [(0, 3)])
+
+    def test_run_at(self):
+        runs = [(0, 3), (7, 8)]
+        self.assertEqual(run_at(runs, 2), (0, 3))
+        self.assertEqual(run_at(runs, 8), (7, 8))
+        self.assertIsNone(run_at(runs, 5))
+
+    def test_run_span_meets_the_lines(self):
+        # 5 slots over 4 steps of 25 px: points at 0, 25, 50, 75, 100.
+        self.assertEqual(run_span((1, 2), 5, 100.0), (12.5, 62.5))
+        self.assertEqual(run_span((0, 0), 5, 100.0), (0.0, 12.5))      # clamped
+        self.assertEqual(run_span((4, 4), 5, 100.0), (87.5, 100.0))
+
+
+class NoDataTextTest(unittest.TestCase):
+    def test_seconds(self):
+        # 61 slots over 60 s: one per second; slots 10–40 are 50–20 s ago.
+        self.assertEqual(no_data_text((10, 40), 61, 60.0),
+                         "No Data (from 50 - 20 seconds ago)")
+
+    def test_up_to_now(self):
+        self.assertEqual(no_data_text((30, 60), 61, 60.0), "No Data (from 30 - 0 seconds ago)")
 
     def test_without_a_time_span(self):
-        self.assertEqual(offline_text([True], 0, 61, None), "Proccoli wasn't running")
+        self.assertEqual(no_data_text((0, 2), 5, None), "No Data (from 4 - 2 samples ago)")
+
+    def test_units_follow_the_older_end(self):
+        self.assertEqual(ago_range(90, 30), "from 90 - 30 seconds ago")
+        self.assertEqual(ago_range(300, 120), "from 5 - 2 minutes ago")
+        self.assertEqual(ago_range(3 * 3600, 1800), "from 3 - 0 hours ago")
+        self.assertEqual(ago_range(5 * 86400, 86400), "from 5 - 1 days ago")
+        self.assertEqual(ago_range(1, 0), "from 1 - 0 second ago")
 
 
 class BoxOriginTest(unittest.TestCase):

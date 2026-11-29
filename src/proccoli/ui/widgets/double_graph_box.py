@@ -7,12 +7,12 @@ from typing import Optional
 
 from gi.repository import Adw, Gtk
 
-from .graph_box import GraphPane
+from .graph_box import GraphPane, GraphRow
 
 SPACING = 12
 
 
-class DoubleGraphBox(Adw.PreferencesRow):
+class DoubleGraphBox(GraphRow):
     def __init__(self, start_title: str = "", end_title: str = "",
                  max_value: Optional[float] = 100.0, min_max: float = 0.0) -> None:
         super().__init__(activatable=False, focusable=False)

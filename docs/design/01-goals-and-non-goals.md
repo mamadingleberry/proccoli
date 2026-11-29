@@ -40,16 +40,21 @@
 
 **Directions, not yet planned**
 
-- **A Web UI** served by the recorder on the local machine
+- **A Web UI** on the local machine
   ([Feature 16](features/feature-16-a-web-gui-hosted-locally.md)), then for
-  several machines on the local network
-  ([Feature 17](features/feature-17-the-web-gui-for-machines-on.md)): the
-  recorder already serves every reading, so a browser view is one more
-  client.
+  several machines ([Feature 17](features/feature-17-the-web-gui-for-machines-on.md)):
+  the recorder already serves every reading, so a browser view is one
+  more client (`proccoli --web`, started on demand), and other machines
+  are read over SSH rather than through a new network service.
 - **Monitoring Debian machines on the same network:** recorders on each,
-  one window or Web UI reading them all, and a machine-wide recorder
+  one window or Web UI reading them all over SSH, and a machine-wide recorder
   ([Feature 25](features/feature-25-a-recorder-for-the-whole-machine.md))
   for servers.
+
+- **ARM machines** (Raspberry Pi and other boards, ARM laptops): GPUs
+  that aren't on PCI, hardware named from the devicetree, a frequency
+  per CPU cluster ([Feature 50](features/feature-50-arm-and-other-non-pci-hardware.md),
+  with stable device IDs, [Feature 49](features/feature-49-stable-device-identity.md)).
 
 **Non-goals (for now)**
 

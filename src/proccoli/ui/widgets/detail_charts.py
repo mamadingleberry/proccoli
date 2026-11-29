@@ -28,6 +28,8 @@ GraphSpec = tuple
 
 class DetailChartsView(ChartGridView):
     GRAPHS: list[GraphSpec] = []
+    # Each card's section, by title ("Activity", "Memory"...).
+    SECTIONS: dict[str, str] = {}
 
     def __init__(self, backend, charts: ChartSettings) -> None:
         super().__init__()
@@ -37,7 +39,8 @@ class DetailChartsView(ChartGridView):
         self.boxes: dict[str, ChartCard] = {}
         self.legends: dict = {}
         for title, series, max_value, min_max, weight in self.GRAPHS:
-            card = ChartCard(title, max_value=max_value, min_max=min_max, weight=weight)
+            card = ChartCard(title, max_value=max_value, min_max=min_max, weight=weight,
+                             section=self.SECTIONS.get(title, ""))
             card.set_lines([backend.history.series(name) for name, _ in series],
                            [label for _, label in series])
             charts.bind(card.graph, gutter=self.gutter)

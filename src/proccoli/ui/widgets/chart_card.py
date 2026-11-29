@@ -6,7 +6,9 @@ legend clicks and hover are the same everywhere. One rule for legends: a
 chart with two or more lines shows its legend (each line's value in it);
 a one-line chart shows none, and its value goes in the info line
 (``set_values`` does both). ``ChartGrid`` reads ``graph`` (its floor) and
-``min_height`` (its share of spare height). ``set_compact`` makes it
+``min_height`` (its share of spare height), through ``floor`` and
+``graph_count`` as for a ``ChartSection``; ``section`` names the
+section it belongs in ("Activity", "Memory"), if any. ``set_compact`` makes it
 denser for short windows: a lower floor, no info line, the legend's values
 only on hover.
 
@@ -32,12 +34,16 @@ GRAPH_FLOOR_COMPACT = 56      # room for a plot between the axis labels
 
 
 class ChartCard(Gtk.Box):
+    graph_count = 1
+
     def __init__(self, title: str, max_value: Optional[float] = 100.0,
-                 min_max: float = 0.0, description: str = "", weight: float = 130) -> None:
+                 min_max: float = 0.0, description: str = "", weight: float = 130,
+                 section: str = "") -> None:
         super().__init__(orientation=Gtk.Orientation.VERTICAL)
         self.add_css_class("card")
         self.add_css_class("chart-card")
         self.title = title
+        self.section = section
         self.description = description
         self.min_height = weight
         self.compact = False
@@ -53,6 +59,10 @@ class ChartCard(Gtk.Box):
         self.info = description
         self.chart.set_info(description)
         self.append(self.chart)
+
+    def floor(self, width: int) -> int:
+        """Its graph's minimum height at ``width``."""
+        return self.graph.measure(Gtk.Orientation.VERTICAL, width)[0]
 
     @property
     def lines(self) -> int:

@@ -44,6 +44,15 @@ def _engine_class(name: str) -> str:
     return "/".join(parts[:-1]) if parts[-1].isdigit() else name
 
 
+def intel_plan(settings) -> tuple[int, int, float]:
+    """``(points, every, step_s)`` for the app's *Graph Time Range* (was
+    the tab's own History Length) at intel_gpu_top's update interval;
+    long ranges average samples."""
+    interval = IntelGpuTopBackend.interval_for_settings(settings)
+    points, every = history_plan(time_range_s(settings), interval)
+    return points, every, interval * every / 1000
+
+
 class IntelGpuTopBackend(DetailBackend):
     id = "intel_gpu_top"
     display_name = "intel_gpu_top"
@@ -60,6 +69,7 @@ class IntelGpuTopBackend(DetailBackend):
         self.latest: Optional[dict] = None
         self.paused = False
         self.started = False
+        self.handed = False          # reading a stream the window started
         self.reader = deps.system.stream_reader()
         self.reader.connect("record", self._on_record)
         self.reader.connect("exited", self._on_exited)
@@ -71,11 +81,12 @@ class IntelGpuTopBackend(DetailBackend):
         self._interval = self.interval_ms
 
     def _plan(self) -> tuple[int, int, float]:
-        """``(points, every, step_s)`` for the app's *Graph Time Range*
-        (was the tab's own History Length) at intel_gpu_top's
-        update interval; long ranges average samples."""
-        points, every = history_plan(time_range_s(self.settings), self.interval_ms)
-        return points, every, self.interval_ms * every / 1000
+        return intel_plan(self.settings)
+
+    @property
+    def sample(self) -> Optional[dict]:
+        """The latest sample, as the recorder sends it to the window."""
+        return self.latest
 
     def history_readings(self) -> tuple[dict, dict]:
         return self.history.readings()
@@ -96,8 +107,21 @@ class IntelGpuTopBackend(DetailBackend):
 
     @property
     def interval_ms(self) -> int:
-        own = self.settings.get("intel-gpu-top-interval")
-        return interval_for(own or self.settings.get("update-interval"))
+        return self.interval_for_settings(self.settings)
+
+    @staticmethod
+    def interval_for_settings(settings) -> int:
+        own = settings.get("intel-gpu-top-interval")
+        return interval_for(own or settings.get("update-interval"))
+
+    @classmethod
+    def elevated_argv(cls, gpu, settings, helper) -> Optional[list[str]]:
+        """Through the helper, which stops intel_gpu_top when its reader
+        (the recorder) stops reading."""
+        if helper is None:
+            return None
+        argv = helper.gpu_top_argv(cls.interval_for_settings(settings), gpu.card)
+        return ["pkexec", *argv] if argv is not None else None
 
     def command(self, exe: str) -> list[str]:
         return [exe, "-J", "-s", str(self.interval_ms), "-d", f"drm:/dev/dri/{self.gpu.card}"]
@@ -130,6 +154,15 @@ class IntelGpuTopBackend(DetailBackend):
             return
         self.reader.start(self.command(exe), elevate=elevate)
 
+    def start_stream(self, fd: int) -> bool:
+        """intel_gpu_top's output as the window started it, through the
+        helper and pkexec. It can't be restarted from here."""
+        GpuBackend.start(self, True)
+        self.started = True
+        self.handed = True
+        self.reader.start_fd(fd)
+        return True
+
     def _refuse_untrusted(self) -> bool:
         if self.started:
             self.emit("failed", UNTRUSTED_REASON, False)
@@ -148,7 +181,13 @@ class IntelGpuTopBackend(DetailBackend):
         self._interval = self.interval_ms
         self.history.clear()
         self.history.set_plan(*self._plan())
-        if self.started:
+        if self.started and self.handed:
+            # A new interval is a new intel_gpu_top, and only the window
+            # can ask for the password: it's offered again.
+            self.reader.stop()
+            self.started = False
+            self.emit("failed", "The update interval changed: authenticate again", True)
+        elif self.started:
             self.start(self.elevated)
 
     def clear(self) -> None:
@@ -167,13 +206,13 @@ class IntelGpuTopBackend(DetailBackend):
         self.emit("updated")
 
     def _on_exited(self, _reader, rc: int, stderr: str, count: int) -> None:
-        if self.elevated and rc in (126, 127) and count == 0:
+        if self.elevated and (rc in (126, 127) or self.handed) and count == 0:
             reason = "Authentication was cancelled or refused"
         elif count == 0:
             reason = "intel_gpu_top could not read the GPU's performance counters"
         else:
             reason = f"intel_gpu_top stopped (exit status {rc})"
-        self.emit("failed", reason, not self.elevated)
+        self.emit("failed", reason, not self.elevated or self.handed)   # the window can ask again
 
     # -- summary ------------------------------------------------------------------
 

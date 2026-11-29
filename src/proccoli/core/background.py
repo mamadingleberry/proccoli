@@ -80,11 +80,6 @@ class BackgroundService:
 
         self.system.run_async(["systemctl", "--user", "is-enabled", UNIT], got_enabled)
 
-    def set_enabled(self, on: bool, done: Callable[[BackgroundState], None]) -> None:
-        """Enable and start, or disable and stop, then ``refresh``."""
-        argv = ["systemctl", "--user", "enable" if on else "disable", "--now", UNIT]
-        self.system.run_async(argv, lambda *_r: self.refresh(done))
-
     def set_linger(self, on: bool, done: Callable[[BackgroundState], None]) -> None:
         """``loginctl enable-linger`` (logind may ask for a password)."""
         self.system.run_async(linger_argv(on, self.uid), lambda *_r: self.refresh(done))

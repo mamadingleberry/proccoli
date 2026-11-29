@@ -35,7 +35,7 @@ from ..core.units import (Base, TemperatureUnit, format_axis_label, format_readi
                           nice_max_in_units)
 from .axes import AxisGutter
 
-GRAPH_KEYS = ("show-graph-axes", "show-graph-grids") + PLAN_KEYS
+GRAPH_KEYS = ("show-graph-axes", "show-graph-grids", "no-data-style") + PLAN_KEYS
 UNIT_KEYS = ("base", "network-bits", "temperature-unit")
 
 
@@ -70,6 +70,10 @@ class ChartSettings:
     @property
     def show_grid(self) -> bool:
         return bool(self.settings.get("show-graph-grids"))
+
+    @property
+    def no_data_style(self) -> str:
+        return self.settings.get("no-data-style")
 
     @property
     def span_s(self) -> float:
@@ -122,6 +126,7 @@ class ChartSettings:
         (binding.show_axes or graph.set_show_axes)(self.show_axes)
         graph.set_time_span(self.span_s)
         graph.set_show_grid(self.show_grid)
+        graph.set_no_data_style(self.no_data_style)
         graph.queue_draw()           # units may have changed
 
     def apply_all(self) -> None:

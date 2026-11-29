@@ -64,7 +64,21 @@ class GraphPane(Gtk.Box):
                                    [f"{text}: {info}" if info else text])
 
 
-class GraphBox(Adw.PreferencesRow):
+class GraphRow(Adw.PreferencesRow):
+    """A page graph's row. On a page it sits in a preferences group's
+    list; the GPU Details chart grid puts the same rows in plain cards.
+    There GTK still asks a row for the focus when a new view takes it, and
+    ``GtkListBoxRow``'s own handler assumes a list around it (a
+    Gtk-CRITICAL): outside one, it declines, as an unfocusable widget does.
+    Its children (a legend's buttons) are reached with Tab as before."""
+
+    def do_grab_focus(self) -> bool:
+        if isinstance(self.get_parent(), Gtk.ListBox):
+            return Adw.PreferencesRow.do_grab_focus(self)
+        return False
+
+
+class GraphBox(GraphRow):
     def __init__(self, title: str = "", max_value: Optional[float] = 100.0,
                  min_max: float = 0.0) -> None:
         super().__init__(activatable=False, focusable=False)

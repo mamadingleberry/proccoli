@@ -54,6 +54,16 @@
     <control>keyboard</control>
   </supports>
   <releases>
+    <release version="0.9.0" date="2026-11-29">
+      <description>
+        <p>Graphs in sections on every page, and No Data where a graph has nothing to show.</p>
+        <ul>
+          <li>Every page groups its graphs into titled sections; the Overview's System, Graphics, Storage and Network sit side by side where they fit</li>
+          <li>Parts of a graph with nothing to show are striped gray, or labelled No Data, or left unmarked, as Preferences says</li>
+          <li>A page's graphs are all one size; sidebar groups can be turned off per kind; Intel GPU Details are back</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.8.0" date="2026-11-28">
       <description>
         <p>A terminal view for small computers and remote machines, and the last of the dialog memory leaks.</p>

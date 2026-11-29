@@ -845,6 +845,45 @@ if __name__ == "__main__":
     unittest.main()
 
 
+@unittest.skipIf(os.geteuid() == 0, "root can write anything")
+class ReadOnlyFolderTest(TempFolder):
+    """Someone allowed only to read the history (the machine's history,
+    read by a member of its group) can't write its folder or files, which
+    SQLite's WAL mode normally needs even to read."""
+
+    def setUp(self):
+        super().setUp()
+        self.writer = HistoryDb(self.path)
+        tbl = self.writer.ensure_device("cpu", "Processor", "cpu")
+        self.writer.record_info(tbl, 1000, "", {"Sockets": "1"})
+        self.tbl = tbl
+
+    def lock_folder(self):
+        folder = self.path.parent
+        for f in folder.iterdir():
+            os.chmod(f, 0o444)
+        os.chmod(folder, 0o555)
+        self.addCleanup(os.chmod, folder, 0o755)
+
+    def read(self):
+        reader = HistoryDb(self.path, readonly=True)
+        self.addCleanup(reader.close)
+        return reader, [r["time"] for r in reader.device_info(self.tbl, 0, 10_000)]
+
+    def test_read_while_the_recorder_writes(self):
+        self.lock_folder()
+        reader, times = self.read()
+        self.assertEqual(times, [1000])
+        self.assertFalse(reader.immutable)        # it sees what's written next
+
+    def test_read_once_the_recorder_has_stopped(self):
+        self.writer.close()                        # SQLite removes the -wal and -shm
+        self.lock_folder()
+        reader, times = self.read()
+        self.assertEqual(times, [1000])
+        self.assertTrue(reader.immutable)         # open it again once a recorder starts
+
+
 class DeviceInfoDbTest(TempFolder):
     """The history keeps what each device is, when it changes."""
 

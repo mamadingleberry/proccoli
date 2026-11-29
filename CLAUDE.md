@@ -12,8 +12,8 @@ Code change, docs-only change, a question answered, or a turn cut short
 by a new message: **every** response ends with the three parts in the
 `software-design` skill's *The end of every response* (its template is
 the only copy): **Summary**, **Test report**, **Next**. A Stop hook
-(`.claude/hooks/response_ending.py`) sends a response back once when a
-part is missing.
+(the software-engineering plugin's `response_ending.py`) sends a response
+back once when a part is missing.
 
 - `README.md`: the short page for someone deciding to try Proccoli;
   `docs/USER-GUIDE.md`: the full user guide (both for users only, no
@@ -27,10 +27,29 @@ part is missing.
 
 ## Every change
 
+**Mode: full.** Before any change, load the `proccoli-engineer` skill.
+
 **Before making any change, load the `proccoli-engineer` skill**
 (`.claude/skills/proccoli-engineer/SKILL.md`), which loads
 `software-project` and through it `software-design`, `software-testing`
 and `application-design`. Follow them.
+
+**The `software-engineering` plugin is required** (marketplace
+`mamadingleberry-claude-skills`, checked out at
+`../mamadingleberry-claude-skills`): it holds those four skills,
+`software-prototype`, the work-log scripts (`work_log.py`,
+`work_log_report.py`, `usage.py`: in its `software-project` skill's
+`scripts/` folder; `tests/skill_scripts.py` finds them) and the Stop hook.
+It's named in `.claude/settings.json`
+(`enabledPlugins`, `extraKnownMarketplaces`: the GitHub repository), and
+it depends on `engineering-skills`, which installing it enables. If it
+isn't installed, ask the user to run
+`/plugin marketplace add mamadingleberry/mamadingleberry-claude-skills`
+(on GitHub; or `../mamadingleberry-claude-skills`, the local checkout) and
+`/plugin install software-engineering@mamadingleberry-claude-skills`.
+The skills form a tree: `proccoli-engineer` → `software-project` →
+`software-design`, `software-testing`, `application-design` →
+`engineering-skills`.
 
 **The `engineering-skills` plugin is required** (alirezarezvani/claude-skills,
 marketplace `claude-code-skills`): it supplies the generic engineering
@@ -82,6 +101,7 @@ make ui-test    # all tests on a private headless Broadway display; quiet
 make check      # everything, quietly: run before saying a change is done
 make test-verbose / make ui-test-verbose   # every test by name (people, not the agent)
 make screenshots  # the UI scenes into tests/ui/out (visual changes, releases)
+make worklog     # the work-log report: the plugin's work_log_report.py (make worklog-text)
 ```
 
 Run tests quietly (`make test`, `make check`) and read their output as

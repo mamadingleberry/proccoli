@@ -16,12 +16,12 @@ classDiagram
         +signal summary-changed()
     }
     class ScrollingPage {
-        +add_group(title, description) Adw.PreferencesGroup
+        +add_section(title, description) ListSection
     }
     class DevicePage {
         +monitor: Monitor
         +graph_box(group, title, series, max, min_max, color_offset) GraphBox
-        +add_properties(dict) Adw.PreferencesGroup
+        +add_properties(dict) ListSection
         +add_banner(title, button) Adw.Banner
         +update_labels(snapshot)*
     }

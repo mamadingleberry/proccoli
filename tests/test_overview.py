@@ -22,7 +22,7 @@ if HAVE_DISPLAY:
     Adw.init()
     from proccoli.ui.page import ScrollingPage
     from proccoli.ui.pages.overview import CARD_SPACING, OverviewCard, OverviewPage
-    from proccoli.ui.layout import GRID_MIN_CHART
+    from proccoli.ui.layout import GRID_MIN_CHART, plan_sections
     from test_ui_shell import pump
 
 
@@ -148,7 +148,8 @@ class OverviewPageTest(unittest.TestCase):
     def test_clicking_a_card_opens_its_page(self):
         a = FakePage("a")
         self.page.sync([(a, 0)])
-        self.page.flow.emit("child-activated", self.page.cards["a"].get_parent())
+        card = self.page.cards["a"]
+        card.get_parent().get_parent().emit("child-activated", card.get_parent())
         self.assertEqual(self.went, ["a"])
 
     def test_replaced_page_and_shutdown_disconnect(self):
@@ -242,7 +243,8 @@ class OverviewWindowTest(unittest.TestCase):
     def test_card_opens_the_page(self):
         win = self.make()
         overview = win.page("overview")
-        overview.flow.emit("child-activated", overview.cards["memory"].get_parent())
+        card = overview.cards["memory"]
+        card.get_parent().get_parent().emit("child-activated", card.get_parent())
         self.assertEqual(win.visible_page_id(), "memory")
         self.assertEqual(win.sidebar.selected_id(), "memory")
 
@@ -284,13 +286,15 @@ class GridFillsThePageTest(unittest.TestCase):
         self.settle(page)
         return win, page
 
-    def in_window(self, width, height):
-        """The real window's Overview, with its tables."""
+    def in_window(self, width, height, sidebar=True):
+        """The real window's Overview, with its tables; ``sidebar=False``
+        hides the sidebar, leaving the page the window's whole width."""
         from helpers import make_context
         from proccoli.ui.window import MainWindow
         # The geometry below is measured without the graph toolbar's row
         # (WindowToolbarTest checks the page gets that room back).
-        ctx = make_context(self, settings=Settings.for_tests({"show-toolbar": False}))
+        ctx = make_context(self, settings=Settings.for_tests({"show-toolbar": False,
+                                                              "sidebar-shown": sidebar}))
         ctx.start()
         ctx.devices.refresh(1.0)
         win = MainWindow(self.app, ctx)
@@ -323,14 +327,17 @@ class GridFillsThePageTest(unittest.TestCase):
 
     def grid(self, page, check=True):
         """``(card page IDs per row, by top edge; the grid's bottom)``, in
-        the column's coordinates."""
+        the column's coordinates. The bottom is the lowest section block's."""
         tops, bottom = {}, 0.0
         for page_id, card in page.cards.items():
             ok, b = card.cell().compute_bounds(page.box)
             if check:
                 self.assertTrue(ok)
             tops.setdefault(round(b.get_y()), []).append(page_id)
-            bottom = max(bottom, b.get_y() + b.get_height())
+        for section in page.sections.values():
+            ok, b = section.compute_bounds(page.box)
+            if ok:
+                bottom = max(bottom, b.get_y() + b.get_height())
         return [tops[y] for y in sorted(tops)], bottom
 
     def assertFills(self, page, with_tables):
@@ -356,16 +363,23 @@ class GridFillsThePageTest(unittest.TestCase):
     def test_wide_window_uses_columns(self):
         win, page = self.standalone(4, 1024, 520)
         self.assertEqual((page.plan.columns, page.plan.rows), (2, 2))
-        self.assertEqual(page.flow.get_max_children_per_line(), page.plan.columns)
-        self.assertEqual(page.flow.get_min_children_per_line(), 1)   # can still narrow
+        flow = page.sections["storage"].flow
+        self.assertEqual(page.grid.columns, page.plan.columns)
+        self.assertEqual(flow.get_max_children_per_line(), page.plan.columns)
+        self.assertEqual(flow.get_min_children_per_line(), 1)        # can still narrow
         self.assertFills(page, with_tables=False)
 
     def test_resizing_refits(self):
-        win, page = self.standalone(4, 480, 768)
+        # Three cards: four in one column don't fit 768 px with their section.
+        win, page = self.standalone(3, 480, 768)
         tall = (page.plan.columns, page.plan.chart_height)
         self.resize(win, 1024, 520)
         self.assertNotEqual((page.plan.columns, page.plan.chart_height), tall)
-        self.assertFills(page, with_tables=False)
+        # One wide row: the charts stop at their width, short of the bottom.
+        rows, bottom = self.grid(page)
+        self.assertEqual((len(rows), len(rows[0])), (1, 3))
+        self.assertLessEqual(bottom, page.grid_area(page.scroller.get_height(), False))
+        self.assertShorterThanWide(page)
         self.resize(win, 480, 768)
         self.assertEqual(page.plan.columns, tall[0])
         self.assertAlmostEqual(page.plan.chart_height, tall[1], delta=3)
@@ -407,7 +421,7 @@ class GridFillsThePageTest(unittest.TestCase):
         self.assertEqual(graph.get_height(), graph.get_width() - 1)   # as tall as allowed
         rows, bottom = self.grid(page)
         self.assertLess(bottom, page.grid_area(page.scroller.get_height(), False) - 100)
-        ok, b = page.cards["p0"].cell().compute_bounds(page.box)
+        ok, b = page.sections["storage"].compute_bounds(page.box)
         self.assertEqual(b.get_y(), 0)                                # at the top
         adj = page.scroller.get_vadjustment()
         self.assertLessEqual(adj.get_upper(), adj.get_page_size())    # no scrolling
@@ -419,7 +433,9 @@ class GridFillsThePageTest(unittest.TestCase):
         self.assertShorterThanWide(page)
 
     def test_tables_keep_their_room_below_the_grid(self):
-        win, page = self.in_window(1024, 768)
+        # Without the sidebar the page has room for three columns, so the
+        # four sections take two bands and leave the tables room.
+        win, page = self.in_window(1024, 768, sidebar=False)
         self.assertIsNotNone(page.tops)
         self.assertGreater(page.plan.chart_height, GRID_MIN_CHART)
         self.assertFills(page, with_tables=True)
@@ -430,11 +446,15 @@ class GridFillsThePageTest(unittest.TestCase):
         self.assertAlmostEqual(bottom, page.scroller.get_height(), delta=3 * page.plan.rows)
 
     def test_cramped_window_puts_the_tables_below_the_fold(self):
-        win, page = self.in_window(1024, 620)
+        win, page = self.in_window(1024, 620, sidebar=False)
         # With the tables on screen the charts would be under the minimum ...
-        with_tables = page.grid_area(page.scroller.get_height(), with_tables=True)
-        self.assertLess((with_tables - 2 * CARD_SPACING) / 3 - page._chrome(300),
-                        GRID_MIN_CHART)
+        width = page.box.get_width()
+        with_tables = plan_sections(
+            page.grid.counts(), width,
+            page.grid_area(page.scroller.get_height(), with_tables=True), CARD_SPACING,
+            max(c.chrome_width() or 0 for c in page.cards.values()),
+            page._chrome(300), page.section_chrome(width))
+        self.assertEqual(with_tables.chart_height, GRID_MIN_CHART)
         # ... so the cards take the page.
         self.assertGreater(page.plan.chart_height, GRID_MIN_CHART)
         self.assertFills(page, with_tables=False)

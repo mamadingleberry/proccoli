@@ -31,6 +31,40 @@ class GroupForTest(unittest.TestCase):
         self.assertEqual(sg.count_text(spec, 3), "3 drives")
 
 
+class GroupedKindsTest(unittest.TestCase):
+    """Each kind that groups can be turned off."""
+
+    def test_a_kind_turned_off_has_no_group(self):
+        on = ["gpu", "network"]
+        self.assertIsNotNone(sg.group_for(PageKind.GPU, on))
+        self.assertIsNone(sg.group_for(PageKind.DRIVE, on))
+        self.assertIsNone(sg.group_for(PageKind.BATTERY, []))
+        self.assertIsNone(sg.group_for(PageKind.CPU, ["cpu"]))      # never groups
+        self.assertIsNotNone(sg.group_for(PageKind.DRIVE))          # not given: all on
+
+    def test_turning_a_group_off_keeps_its_devices_in_place(self):
+        # The saved order with the group; without its entry, its devices
+        # stay where they were, top-level.
+        order = ["cpu", "group-drive", "sda", "sdb", "memory"]
+        self.assertEqual(sg.nest(["cpu", "sda", "sdb", "memory"], {}),
+                         ["cpu", "sda", "sdb", "memory"])
+        self.assertEqual(sg.nest(order, {"sda": "group-drive", "sdb": "group-drive"}), order)
+
+
+class SingleDeviceTest(unittest.TestCase):
+    """A group forms with its second device, unless a single one is
+    grouped too."""
+
+    def test_a_group_needs_two_devices(self):
+        self.assertFalse(sg.forms_group(0, single=False))
+        self.assertFalse(sg.forms_group(1, single=False))
+        self.assertTrue(sg.forms_group(2, single=False))
+
+    def test_or_one_when_single_devices_are_grouped(self):
+        self.assertFalse(sg.forms_group(0, single=True))
+        self.assertTrue(sg.forms_group(1, single=True))
+
+
 class NestTest(unittest.TestCase):
     def test_devices_follow_their_group(self):
         scattered = ["group-gpu", "sda", "cpu", "gpu-b", "group-drive", "gpu-a"]

@@ -71,12 +71,17 @@ PROTOCOL_IDENTITY = 2      # the helper understands PID@STARTTIME
 PROTOCOL_GPU_TOP = 3       # ... and gpu-top
 
 
+def _read_text(path: str) -> str:
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
 def helper_protocol(argv: Optional[Sequence[str]],
-                    read: Callable[[str], str] = lambda p: open(p, encoding="utf-8").read()
-                    ) -> int:
+                    read: Optional[Callable[[str], str]] = None) -> int:
     """The ``PROTOCOL`` the helper file declares (1 if it declares none,
     i.e. a helper from an older version). Read from the file
     itself, so it needs no administrator rights."""
+    read = read or _read_text
     if not argv:
         return 1
     try:

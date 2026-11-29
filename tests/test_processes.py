@@ -122,6 +122,17 @@ class MonitorTest(unittest.TestCase):
         self.assertIsNone(root_proc.read_bps)                 # /proc/2/io not readable
         self.assertEqual(root_proc.user, "root")
 
+    def test_proc_stat_is_read_once(self):
+        """The boot time and the processor count don't change; reading
+        /proc/stat each second was the window's only device-file read."""
+        reads = []
+        read_text = self.root.sysroot.read_text
+        self.root.sysroot.read_text = lambda path: reads.append(path) or read_text(path)
+        for now in (1.0, 2.0, 3.0):
+            self.m.refresh(now)
+            self.assertEqual(self.m.cpu_count(), 2)
+        self.assertEqual(reads.count("/proc/stat"), 1)
+
     def test_normalized_cpu_divides_by_cpus(self):
         self.settings.set("normalize-cpu-usage", True)
         self.m.refresh(10.0)

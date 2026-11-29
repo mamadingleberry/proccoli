@@ -1,6 +1,5 @@
 """Preferences' History and Diagnostics rows: keeping the history, its size
-and deletion, exporting, recording in the background and from boot, and
-the log file's folder."""
+and deletion, exporting, recording from boot, and the log file's folder."""
 
 from __future__ import annotations
 
@@ -35,17 +34,14 @@ class HistoryRows:
         self.export_button = button
 
     def _background_rows(self, group) -> None:
-        self.background_row = Adw.SwitchRow(
-            title="Record in the Background",
-            subtitle="Keeps the history while Proccoli is closed, from when you log in")
+        """*Start at Boot*. The recorder always runs while you're logged in
+        (enabled for every user, and started by the window if it's
+        stopped), so there's no switch for that."""
         self.linger_row = Adw.SwitchRow(
             title="Start at Boot",
             subtitle="Also records before you log in and after you log out")
-        for row in (self.background_row, self.linger_row):
-            self._add(group, row)
+        self._add(group, self.linger_row)
         self._background_busy = True                 # until the first answer
-        self.connections.connect(self.background_row, "notify::active", lambda r, _p: self._set_background(
-            r.get_active()))
         self.connections.connect(self.linger_row, "notify::active", lambda r, _p: self._set_linger(
             r.get_active()))
         self._watch("history", lambda *_: self._show_background(self.background.state))
@@ -57,23 +53,16 @@ class HistoryRows:
     def _show_background(self, state) -> None:
         from ...core.background import status_text
         self._background_busy = True
-        self.background_row.set_active(state.enabled)
-        self.background_row.set_sensitive(state.available)
-        if not state.available:
-            self.background_row.set_subtitle(state.reason)
         self.linger_row.set_active(state.linger)
-        self.linger_row.set_sensitive(state.available and state.enabled)
+        self.linger_row.set_sensitive(state.available)
+        if not state.available:
+            self.linger_row.set_subtitle(state.reason)
         self._background_busy = False
         history = self.history
         writer = history.writer_info() if history is not None else None
         here = bool(history is not None and history.writer and history.session is not None)
         self.recording_row.set_subtitle(status_text(writer, here,
                                                     bool(self.settings.get("history")), state))
-
-    def _set_background(self, on: bool) -> None:
-        if not self._background_busy and on != self.background.state.enabled:
-            self._background_busy = True
-            self.background.set_enabled(on, self._show_background)
 
     def _set_linger(self, on: bool) -> None:
         if not self._background_busy and on != self.background.state.linger:

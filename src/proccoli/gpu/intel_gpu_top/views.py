@@ -38,6 +38,17 @@ GROUPS = {
     "interrupts": ("Interrupts", "GPU interrupts per second", 110, None),
 }
 GROUP_ORDER = list(GROUPS)
+# Each group's section; groups intel_gpu_top adds later go in "Other".
+SECTIONS = {
+    "engines": "Activity", "rc6": "Activity", "interrupts": "Activity",
+    "frequency": "Clocks and Power", "power": "Clocks and Power",
+    "imc-bandwidth": "Memory",
+}
+
+
+def group_section(group: str) -> str:
+    """The section of a group, per-GT groups ("engines-gt1") with their base."""
+    return SECTIONS.get(group.split("-gt")[0], "Other")
 
 # The Update Interval menu (update-interval nicks: never faster
 # than once a second; "" follows the app's Update Interval). How much time
@@ -92,7 +103,7 @@ class IntelGraphsView(ChartGridView):
         unit = series[0].unit if series else ""
         title, sub, height, fixed = group_meta(group, unit)
         card = ChartCard(title, max_value=fixed, min_max=0.0 if fixed else AUTO_MIN_MAX,
-                         description=sub, weight=height)
+                         description=sub, weight=height, section=group_section(group))
         self.charts.bind(card.graph, gutter=self.gutter)
         self.sections[group] = card
         self.set_cards([self.sections[g] for g in sorted(self.sections, key=group_rank)])

@@ -96,7 +96,8 @@ def build_context(settings, *, demo: bool = False, system: Optional[System] = No
 
     if remote and not demo:
         from .devices.remote import RemoteDeviceManager
-        devices = RemoteDeviceManager(settings, None if remote is True else remote)
+        devices = RemoteDeviceManager(settings, None if remote is True else remote,
+                                      system=system, helper=helper)
     else:
         devices = DeviceManager(sysroot, settings)
     if remote and not demo:

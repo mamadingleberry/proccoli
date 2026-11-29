@@ -61,13 +61,7 @@ class ServiceTest(unittest.TestCase):
         self.assertEqual(states[0].reason, "systemctl isn't available")
         self.assertEqual(s.runs, [])
 
-    def test_turning_on_and_at_boot(self):
-        s = system()
-        BackgroundService(s).set_enabled(True, lambda st: None)
-        self.assertEqual(s.runs[0], ["systemctl", "--user", "enable", "--now", UNIT])
-        s = system()
-        BackgroundService(s).set_enabled(False, lambda st: None)
-        self.assertEqual(s.runs[0], ["systemctl", "--user", "disable", "--now", UNIT])
+    def test_at_boot(self):
         s = system()
         BackgroundService(s).set_linger(True, lambda st: None)
         self.assertEqual(s.runs[0], ["loginctl", "enable-linger", "1000"])

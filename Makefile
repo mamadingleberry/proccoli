@@ -6,7 +6,7 @@ PYTHON ?= python3
 PREFIX ?= /usr/local
 DESTDIR ?=
 
-.PHONY: all run demo test test-verbose ui-test ui-test-verbose check screenshots install uninstall deb icons clean
+.PHONY: all run demo worklog worklog-text test test-verbose ui-test ui-test-verbose check screenshots install uninstall deb icons clean
 
 all:
 	@true
@@ -16,6 +16,15 @@ run:
 
 demo:
 	PYTHONPATH=src $(PYTHON) -m proccoli --demo
+
+# The software-engineering plugin's work-log report (tests/skill_scripts.py finds it).
+WORK_LOG_REPORT = $(shell $(PYTHON) tests/skill_scripts.py work_log_report.py)
+
+worklog:        # the work-log report (the software-engineering plugin's script)
+	$(PYTHON) $(WORK_LOG_REPORT)
+
+worklog-text:
+	$(PYTHON) $(WORK_LOG_REPORT) --text
 
 # The tests that need no display. Quiet: one line when all pass, else each
 # failure in short (tests/run_quiet.py); test-verbose prints every test.

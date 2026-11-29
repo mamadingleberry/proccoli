@@ -53,8 +53,8 @@ proccoli/
 ├── README.md  CLAUDE.md  VOICE.md  AUDIENCE.md  SECURITY.md  LICENSE  Makefile
 ├── docs/       DESIGN.md  PLAN.md (indexes)  design/ (DESIGN_UML.md, DESIGN_DB.md, sections, features/, bugs/)
 │               plan/ (features/, bugs/, releases/, archive/milestones/)
-├── .claude/skills/proccoli-engineer/      # how to change Proccoli; uses the four below
-├── .claude/skills/software-project/  software-design/  software-testing/  application-design/
+├── .claude/skills/proccoli-engineer/      # how to change Proccoli; uses the software-engineering
+│                                          # plugin's skills (../mamadingleberry-claude-skills)
 ├── src/proccoli/
 │   ├── __init__.py            # APP_ID, APP_NAME, version, icon names (the only place)
 │   ├── __main__.py  app.py    # Application: actions, dialogs; asks context.py for services
@@ -89,11 +89,13 @@ proccoli/
 │                   sidebar_visibility.py  sidebar_style.py  shortcuts.py  compat.py  series_visibility.py
 │                   hover.py  export.py  summaries.py  lazy.py  toolbar_items.py   # Feature 12's design
 │                   time_range.py                                         # Feature 9's design
+│                   sections.py   # which section a device goes in; totals (Feature 56)
 │       ├── widgets/  graph.py  graph_hover.py  graph_box.py  double_graph_box.py  info_row.py  meter.py
 │       │             app_icon.py  top_table.py  legend.py  legend_chart.py
 │       │             chart_card.py  chart_grid.py  detail_charts.py
 │       │             reorderable.py  graph_toolbar.py                     # Feature 12's design
 │       │             range_editor.py                                      # Feature 9's design
+│       │             section.py   # Section, ListSection, CardSection, SectionGrid (Feature 56)
 │       ├── pages/    device.py  table.py  factory.py  cpu.py  memory.py  drive.py  network.py
 │       │             battery.py  gpu.py  apps.py  processes.py  demo.py  overview.py  error.py
 │       ├── preferences_layout.py  (which page, group and order each setting has)

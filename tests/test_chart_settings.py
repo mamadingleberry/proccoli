@@ -19,6 +19,7 @@ class FakeGraph:
         self.series = [Series("x", unit)]
         self.hover = hover
         self.show_axes = self.show_grid = False
+        self.no_data_style = None
         self.time_span_s = None
         self.entry_base = None
         self.value_format = self.axis_format = self.axis_gutter = self.nice_max = None
@@ -38,6 +39,9 @@ class FakeGraph:
 
     def set_show_grid(self, show):
         self.show_grid = show
+
+    def set_no_data_style(self, style):
+        self.no_data_style = style
 
     def set_time_span(self, seconds):
         self.time_span_s = seconds
@@ -61,6 +65,7 @@ class ChartSettingsTest(unittest.TestCase):
         for g in (page, card, meter):
             self.assertTrue(g.show_axes)
             self.assertTrue(g.show_grid)                  # every kind
+            self.assertEqual(g.no_data_style, "striped")  # the default
             self.assertEqual(g.time_span_s, 60.0)
         self.assertIsNotNone(page.axis_format)            # value axes on page graphs
         self.assertIsNone(card.axis_format)
@@ -75,6 +80,9 @@ class ChartSettingsTest(unittest.TestCase):
         self.settings.set("show-graph-axes", False)
         self.settings.set("show-graph-grids", False)
         self.settings.set("graph-time-range", "5-minutes")
+        self.settings.set("no-data-style", "hidden")
+        self.assertEqual(page.no_data_style, "hidden")
+        self.assertEqual(meter.no_data_style, "hidden")
         self.assertFalse(page.show_axes)
         self.assertFalse(page.show_grid)
         self.assertFalse(meter.show_grid)

@@ -80,6 +80,9 @@ each looks as it does today.
 1. **Always group** (asked "is Always simpler to implement?": it is: a
    kind's group never appears or vanishes as a second device comes or
    goes). A group exists while its kind has a device.
+   *(Changed by [Feature 42](feature-42-a-group-s-only-device-on-its-own.md):
+   a group forms with a second device; *Group a Single Device* keeps
+   this behaviour.)*
 2. Processor and Memory stay top-level.
 3. One Network page, with its connections as sub-headings (see F18.4).
 4. The Overview keeps a card per device.

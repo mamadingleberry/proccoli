@@ -39,6 +39,14 @@ GRAPHS = [
     ("Fan", [("fan", "Speed")], 100.0, 0.0, 100),
 ]
 
+# The cards' sections.
+SECTIONS = {
+    "GPU Utilization": "Activity", "Engines": "Activity",
+    "Memory": "Memory",
+    "Clocks": "Clocks and Power", "Power": "Clocks and Power", "Voltage": "Clocks and Power",
+    "Temperature": "Cooling", "Fan": "Cooling",
+}
+
 
 def caption_text(backend) -> str:
     """GPU name, driver and source; engines count only the visible apps."""
@@ -66,6 +74,7 @@ def power_info(s) -> str:
 
 class AmdgpuDetailsView(DetailChartsView):
     GRAPHS = GRAPHS
+    SECTIONS = SECTIONS
 
     def values(self):
         s = self.backend.sample

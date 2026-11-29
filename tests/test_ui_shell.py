@@ -83,11 +83,15 @@ if HAVE_DISPLAY:
 
 @unittest.skipUnless(HAVE_DISPLAY, "no display")
 class PageTest(unittest.TestCase):
-    def test_scrolling_page_groups(self):
+    def test_scrolling_page_sections(self):
+        from proccoli.ui.widgets.section import ListSection
         page = FakeDevicePage()
-        group = page.add_group("Usage", "desc")
-        self.assertIsInstance(group, Adw.PreferencesGroup)
-        self.assertEqual(group.get_title(), "Usage")
+        section = page.add_section("Usage", "desc")
+        self.assertIsInstance(section, ListSection)
+        self.assertEqual(section.title, "Usage")
+        self.assertEqual(section.description_label.get_label(), "desc")
+        self.assertIs(section.get_parent(), page.box)
+        self.assertTrue(section.has_css_class("section-block"))
 
     def test_track_and_shutdown(self):
         settings = Settings.for_tests()
@@ -400,7 +404,9 @@ class WindowTest(unittest.TestCase):
         from proccoli.ui.sidebar import ICON_SIZE, ICON_SPACING
         from proccoli.ui.style import add_source_icons
         add_source_icons()                       # data/icons, as the app does
-        ctx = make_context(self, settings=Settings.for_tests())
+        # One GPU here: grouped too, so the groups' icons are checked.
+        ctx = make_context(self, settings=Settings.for_tests(
+            {"sidebar-group-single-devices": True}))
         ctx.start()
         win = MainWindow(self.app, ctx)
         self.addCleanup(win.destroy)
@@ -551,8 +557,11 @@ class WindowTest(unittest.TestCase):
         self.assertFalse(win.split_view.get_collapsed())
         self.assertFalse(win.containers["apps"].start_controls.get_visible())
 
-    def test_narrow_window_collapses(self):
+    def test_narrow_window_keeps_icons_then_folds_away(self):
         win = self._sized(700, 600)
+        self.assertFalse(win.split_view.get_collapsed())        # icons beside the content
+        self.assertTrue(win.sidebar.compact)
+        win = self._sized(360, 600)
         self.assertTrue(win.split_view.get_collapsed())
         self.assertTrue(win.containers["apps"].start_controls.get_visible())   # the logo (main menu)
         win.activate_action("win.toggle-sidebar", None)        # ≡ → Show Sidebar

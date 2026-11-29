@@ -1,5 +1,5 @@
-"""Processor page: total usage or one chart of every logical CPU (with a
-legend), temperature, properties."""
+"""Processor page, in sections: total usage or one chart of every
+logical CPU (with a legend), then temperature, then properties."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from ...core.profile import is_pinned
 from ...devices.cpu import CpuMonitor, CpuSnapshot, busiest_thread
 from ..page import PageKind
 from ..toolbar_items import SHOW_SETTING, toolbar_shown
+from ..widgets.section import ListSection
 from .device import DevicePage
 
 
@@ -21,7 +22,7 @@ class CpuPage(DevicePage):
 
         # The toolbar's Logical CPUs switch, here only while there's no
         # toolbar (Show Toolbar off, Lightweight Mode), so there's one.
-        self.options = options = self.add_group("Options")
+        self.options = options = self.add_section("Options")
         self.logical_switch = Adw.SwitchRow(title="Show Usages of Logical CPUs")
         options.add(self.logical_switch)
         options.set_visible(not toolbar_shown(settings))
@@ -35,10 +36,10 @@ class CpuPage(DevicePage):
         # Total usage, or one chart with a line per logical CPU and a legend
         # (it replaced a grid of small graphs).
         self.usage_stack = Gtk.Stack(vhomogeneous=False, interpolate_size=True)
-        total_group = Adw.PreferencesGroup(title="Usage")
+        total_group = ListSection("Usage")
         self.total = self.graph_box(total_group, "Total Usage", [("usage", "%")])
         self.usage_stack.add_named(total_group, "total")
-        logical_group = Adw.PreferencesGroup(title="Usage")
+        logical_group = ListSection("Usage")
         # A reusable LegendChart: one line per CPU, the legend in its
         # card, chart and legend fitted into the total chart's area.
         self.threads = self.add_legend_chart(logical_group, "Usage per Logical CPU")
@@ -49,7 +50,7 @@ class CpuPage(DevicePage):
             "show-logical-cpus", lambda _k, v: self._show_logical(v)))
         self._show_logical(settings.get("show-logical-cpus"))
 
-        self.sensors = self.add_group("Sensors")
+        self.sensors = self.add_section("Sensors")
         self.temperature = self.graph_box(self.sensors, "Temperature",
                                           [("temperature", "°C")], max_value=None,
                                           min_max=100.0)

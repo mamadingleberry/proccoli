@@ -182,13 +182,36 @@ class ControllerTest(unittest.TestCase):
         self.split.set_show_sidebar(False)                    # e.g. a swipe
         self.assertEqual(self.mode(), "hidden")
 
-    def test_narrow_overlay_marks_hidden_until_opened(self):
+    def test_folded_away_the_menu_still_marks_the_users_mode(self):
+        """It used to mark *Hidden* whenever the window folded the sidebar
+        away, though the user chose *Icons Only*."""
         self.make(**{STYLE_SETTING: "icons"})
         self.split.set_collapsed(True)
-        self.assertEqual(self.mode(), "hidden")
-        self.pick(Mode.ICONS)                                  # opens the overlay
+        self.assertFalse(self.split.show_sidebar)              # folded away
+        self.assertEqual(self.mode(), "icons")                 # still the user's mode
+        self.assertTrue(self.vis.folded_action_present())      # "Show the Sidebar"
+        self.pick(Mode.ICONS)                                  # picking it opens the overlay
         self.assertTrue(self.split.show_sidebar)
         self.assertEqual(self.mode(), "icons")
+        self.split.set_collapsed(False)
+        self.assertFalse(self.vis.folded_action_present())
+
+    def test_a_narrow_window_steps_full_down_to_icons_without_saving_it(self):
+        self.make()
+        self.assertEqual(self.styles[-1], SidebarStyle.FULL)
+        self.vis.set_narrow(True)
+        self.assertEqual(self.styles[-1], SidebarStyle.ICONS)   # beside the content
+        self.assertTrue(self.split.show_sidebar)
+        self.assertEqual(self.settings.get(STYLE_SETTING), "full")   # the choice kept
+        self.assertEqual(self.mode(), "full")                  # and marked
+        self.vis.set_narrow(False)
+        self.assertEqual(self.styles[-1], SidebarStyle.FULL)
+
+    def test_hidden_stays_hidden_on_a_narrow_window(self):
+        self.make(**{SETTING: False})
+        self.vis.set_narrow(True)
+        self.assertFalse(self.split.show_sidebar)
+        self.assertEqual(self.mode(), "hidden")
 
 
 @unittest.skipUnless(HAVE_DISPLAY, "no display")
@@ -273,9 +296,11 @@ class WindowTest(unittest.TestCase):
             if title is None or title.get_string() != SECTION_LABEL:
                 continue
             section = win.menu_model.get_item_link(i, Gio.MENU_LINK_SECTION)
-            items = [tuple(section.get_item_attribute_value(j, attr, s).get_string()
-                           for attr in ("label", "action", "target"))
-                     for j in range(section.get_n_items())]
+            items = []
+            for j in range(section.get_n_items()):
+                values = [section.get_item_attribute_value(j, attr, s)
+                          for attr in ("label", "action", "target")]
+                items.append(tuple(v.get_string() if v is not None else None for v in values))
             return i, title.get_string(), items
         return None
 
@@ -296,7 +321,8 @@ class WindowTest(unittest.TestCase):
         index, _title, items = self.sidebar_section(win)
         self.assertEqual(index, 2)                    # About, Go To, then Sidebar
         self.assertEqual(items, [(MODE_LABELS[m], f"win.{MODE_ACTION}", m.value)
-                                 for m in Mode])
+                                 for m in Mode]
+                         + [("Show the Sidebar", "win.show-folded-sidebar", None)])
         self.assertEqual(win.get_action_state(MODE_ACTION).get_string(), "full")
         win.split_view.set_show_sidebar(False)
         self.assertEqual(win.get_action_state(MODE_ACTION).get_string(), "hidden")
@@ -372,3 +398,34 @@ class WindowTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_three_widths(self):
+        """A narrow window keeps a sidebar of icons beside the content;
+        only a very narrow one folds it away, and the menu keeps the
+        user's mode."""
+        from helpers import resize_or_skip
+        from test_ui_shell import pump
+        win = self.make()
+        self.at(win.menu_button, win)
+        self.assertFalse(win.sidebar.compact)                       # 1024: full
+        resize_or_skip(self, win, 700, 600)
+        pump(lambda: win.sidebar.compact, timeout=3)
+        self.assertTrue(win.sidebar.compact)                        # icons, beside
+        self.assertFalse(win.split_view.get_collapsed())
+        self.assertTrue(win.split_view.get_show_sidebar())
+        self.assertEqual(self.settings.get(STYLE_SETTING), "full")  # not saved
+        state = win.lookup_action(MODE_ACTION).get_state().get_string()
+        self.assertEqual(state, "full")                             # the user's mode
+        resize_or_skip(self, win, 360, 600)
+        pump(lambda: win.split_view.get_collapsed(), timeout=3)
+        self.assertTrue(win.split_view.get_collapsed())             # folded: an overlay
+        self.assertFalse(win.split_view.get_show_sidebar())
+        self.assertEqual(win.lookup_action(MODE_ACTION).get_state().get_string(), "full")
+        self.assertIsNotNone(win.lookup_action("show-folded-sidebar"))
+        win.activate_action("win.show-folded-sidebar", None)
+        self.assertTrue(win.split_view.get_show_sidebar())          # the overlay opens
+        resize_or_skip(self, win, 1024, 700)
+        pump(lambda: not win.split_view.get_collapsed() and not win.sidebar.compact, timeout=3)
+        self.assertFalse(win.sidebar.compact)                       # full again
+        self.assertIsNone(win.lookup_action("show-folded-sidebar"))
+        self.assertTrue(self.settings.get("sidebar-shown"))

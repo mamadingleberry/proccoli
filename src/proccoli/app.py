@@ -188,8 +188,8 @@ class Application(Adw.Application):
             extension_source=extension_source(), background=self._background_service()))
 
     def _background_service(self):
-        """*Record in the Background*: not in --demo, whose
-        readings are made up."""
+        """*Start at Boot* and the *Recording* status: not in --demo,
+        whose readings are made up."""
         if self.args.demo or self.history is None:
             return None
         from .core.background import BackgroundService

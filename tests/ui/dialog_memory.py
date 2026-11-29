@@ -6,6 +6,10 @@ sidebar entry's page is opened and left twice per open.
 
     python3 tests/ui/dialog_memory.py [preferences|shortcuts|about] [TIMES]
 
+Memory grows over the first few dozen opens while GTK and libadwaita
+fill their caches, then levels off: use 100 opens or more, and read the
+last stretch's rate, not the average.
+
 It needs a display that draws (your desktop): the headless one never
 finishes closing a libadwaita dialog, which it reports instead of a
 false leak. A window appears for as long as the run takes.
@@ -114,6 +118,8 @@ def main(argv=None) -> int:
         return pump(CLOSE_WAIT_S, lambda: args.dialog not in app._open_dialogs)
 
     cls = Adw.Dialog
+    step = max(args.times // 5, 1)
+    marks = []                       # (opens, RSS) along the way
     for n in range(args.times + 1):
         if not cycle():
             print("this display never finished closing a dialog: run it on a desktop, "
@@ -121,6 +127,8 @@ def main(argv=None) -> int:
             return 2
         if n == 0:                       # the first build fills caches: measure after it
             before = (len(store.handlers), live(cls), rss_mib(), own_widgets())
+        if n % step == 0:
+            marks.append((n, rss_mib()))
     pump(1.0)
     after = (len(store.handlers), live(cls), rss_mib(), own_widgets())
     print(f"{args.times} × open and close {args.dialog}:")
@@ -129,6 +137,12 @@ def main(argv=None) -> int:
     print(f"  Proccoli widgets  {before[3]} → {after[3]}")
     print(f"  memory (RSS)      {before[2]:.0f} → {after[2]:.0f} MiB "
           f"({(after[2] - before[2]) / args.times:+.2f} MiB per open)")
+    # GTK and libadwaita fill caches over the first few dozen opens; a
+    # leak keeps growing at the same rate, a cache slows down and stops.
+    print("  along the way     " + ", ".join(f"{n}: {mib:.0f}" for n, mib in marks))
+    if len(marks) >= 2:
+        (n0, m0), (n1, m1) = marks[-2], marks[-1]
+        print(f"  last {n1 - n0} opens     {(m1 - m0) / (n1 - n0):+.2f} MiB per open")
     # A few widgets come and go with the window's own pages; one per open doesn't.
     leaked = (after[0] > before[0] or after[1] > before[1]
               or after[3] - before[3] >= args.times // 2)

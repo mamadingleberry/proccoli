@@ -36,6 +36,25 @@ class Mode(str, Enum):
 
 MODE_LABELS = {Mode.FULL: "Full", Mode.ICONS: "Icons Only", Mode.HIDDEN: "Hidden"}
 
+# Below the first, the full sidebar steps down to icons, still beside the
+# content; below the second, the sidebar folds away into an overlay.
+NARROW_CONDITION = "max-width: 780sp"     # Resources' breakpoint
+FOLD_CONDITION = "max-width: 400sp"
+
+
+class Width(str, Enum):
+    WIDE = "wide"
+    NARROW = "narrow"       # under 780 sp: icons beside the content
+    FOLDED = "folded"       # under 400 sp: an overlay, closed until asked
+
+
+def shown_style(style, width: Width) -> SidebarStyle:
+    """The style the sidebar shows at ``width``: the user's, except that a
+    narrow window shows icons only (never saved: widen it and the full
+    sidebar is back). Folded away, the overlay shows the user's style."""
+    style = parse_style(style)
+    return SidebarStyle.ICONS if width == Width.NARROW else style
+
 
 def parse_style(value) -> SidebarStyle:
     try:

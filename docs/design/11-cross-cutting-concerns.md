@@ -7,6 +7,10 @@
   details, description and meter type, network bits, every `apps-show-*` and
   `processes-show-*` column, logical CPUs, graph grids, sort column and
   order, normalize CPU usage, detailed priority. Proccoli adds:
+  - `no-data-style` ([Feature 57](features/feature-57-no-data-overlays.md)):
+    how graphs mark the parts with nothing to draw: `striped` (default,
+    gray diagonal stripes), `labelled` (a dotted bar with "No Data (from …
+    ago)") or `hidden`.
   - `graph-time-range` (v0.2.0, replacing Resources' *graph data points*):
     how much time graphs show (30 s; 1, 2, 5, 10 or 30 minutes; 1 or 6
     hours; 1 day; default 1 minute). `core.ticker.graph_plan(settings)`
@@ -53,6 +57,12 @@
     ([Feature 39's design](features/feature-39-group-bars-per-group-with-names.md))
   - `sidebar-collapsed-groups`: the sidebar groups with their devices
     hidden ([Feature 18's design](features/feature-18-overview-pages-for-groups-of-devices.md))
+  - `sidebar-grouped-kinds` (`gpu`, `drive`, `network`, `battery`): the
+    kinds grouped under one entry; one left out lists its devices on
+    their own ([Feature 35's design](features/feature-35-optional-sidebar-groups.md))
+  - `sidebar-group-single-devices` (default false): group a kind's only
+    device too; off, a group forms with a second device
+    ([Feature 42's design](features/feature-42-a-group-s-only-device-on-its-own.md))
   - `graph-time-range-custom` (seconds, 10–2592000, default 7200): the
     range when `graph-time-range` is `custom` (Feature 9, [Feature 9's design](features/feature-09-custom-graph-time-range.md))
   - `show-toolbar` (on) and `toolbar-items` (default `['time-range',

@@ -130,9 +130,12 @@ class HistoryDb:
 
     def __init__(self, path, readonly: bool = False) -> None:
         self.path = Path(path)
+        # True when read as a snapshot (see _open_readonly): it then never
+        # sees new readings, so whoever reads it opens it again once a
+        # recorder is writing.
+        self.immutable = False
         if readonly:
-            self.conn = sqlite3.connect(f"file:{self.path}?mode=ro", uri=True,
-                                        isolation_level=None, check_same_thread=False)
+            self.conn = self._open_readonly()
         else:
             private_file(self.path)
             self.conn = sqlite3.connect(str(self.path), isolation_level=None)
@@ -149,6 +152,26 @@ class HistoryDb:
         if not readonly:
             self._check_schema()
             self._create()
+
+    def _open_readonly(self) -> sqlite3.Connection:
+        """Read-only, also without write access to the file or its folder
+        (someone in the group that may read the machine's history). While
+        a recorder has it open, SQLite reads it through the recorder's
+        ``-wal`` and ``-shm`` files. Once the recorder has closed it,
+        those are gone and SQLite would have to create them, so it's read
+        as an unchanging snapshot instead."""
+        uri = f"file:{self.path}?mode=ro"
+        conn = sqlite3.connect(uri, uri=True, isolation_level=None, check_same_thread=False)
+        try:
+            conn.execute("SELECT 1 FROM sqlite_master LIMIT 1").fetchall()
+            return conn
+        except sqlite3.OperationalError:
+            conn.close()
+            if os.access(self.path.parent, os.W_OK) or not os.access(self.path, os.R_OK):
+                raise                     # not a matter of write access
+        self.immutable = True
+        return sqlite3.connect(uri + "&immutable=1", uri=True, isolation_level=None,
+                               check_same_thread=False)
 
     def _check_schema(self) -> None:
         """Refuse to write a schema newer than this code knows (a newer

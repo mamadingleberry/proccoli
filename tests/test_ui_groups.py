@@ -121,6 +121,26 @@ class WindowGroupsTest(unittest.TestCase):
         self.assertGreater(sidebar.items["gpu-demo"].get_child().get_margin_start(), 0)
         self.assertFalse(sidebar.items["cpu"].nested)
 
+    def test_a_kind_can_be_left_ungrouped_and_grouped_again(self):
+        win = self.make()
+        sidebar = win.sidebar
+        sidebar.toggle_group("group-gpu")                        # collapsed: remembered
+        win.select_page("group-gpu")
+        self.settings.set("sidebar-grouped-kinds", ["drive", "network", "battery"])
+        self.assertNotIn("group-gpu", win.containers)            # no group page
+        self.assertNotIn("group-gpu", sidebar.items)
+        self.assertEqual(sidebar.group_of(), {})
+        self.assertFalse(sidebar.items["gpu-demo"].nested)
+        self.assertTrue(sidebar.items["gpu-demo"].get_visible())  # not hidden by the collapse
+        self.assertNotEqual(win.visible_page_id(), "group-gpu")
+        order = sidebar.order()
+        self.assertEqual(order[order.index("gpu-demo") - 1], "memory")   # where the group was
+        self.settings.set("sidebar-grouped-kinds", ["gpu", "drive", "network", "battery"])
+        self.assertIn("group-gpu", win.containers)
+        self.assertEqual(sidebar.group_of(), {"gpu-demo": "group-gpu",
+                                              "gpu-demo-amd": "group-gpu"})
+        self.assertFalse(sidebar.items["group-gpu"].expanded)    # still collapsed
+
     def test_the_overview_keeps_a_card_per_device(self):
         win = self.make()
         self.assertNotIn("group-gpu", win.overview.order())
@@ -250,10 +270,35 @@ class WindowGroupsTest(unittest.TestCase):
 
     def test_the_group_goes_with_its_last_device(self):
         win = self.make()
+        self.settings.set("sidebar-group-single-devices", True)
         win._on_device_removed("gpu-demo")
         self.assertIn("group-gpu", win.containers)
         win._on_device_removed("gpu-demo-amd")
         self.assertNotIn("group-gpu", win.containers)
+
+    def test_a_single_device_stands_on_its_own(self):
+        """With one GPU left, it's a top-level entry where the group was;
+        with a second one again, the group comes back."""
+        win = self.make()
+        sidebar = win.sidebar
+        win.select_page("group-gpu")
+        win._on_device_removed("gpu-demo")
+        self.assertNotIn("group-gpu", win.containers)
+        self.assertNotIn("group-gpu", sidebar.items)
+        self.assertEqual(sidebar.group_of(), {})
+        self.assertFalse(sidebar.items["gpu-demo-amd"].nested)
+        self.assertNotEqual(win.visible_page_id(), "group-gpu")
+        self.settings.set("sidebar-group-single-devices", True)  # a group of one, by choice
+        self.assertIn("group-gpu", win.containers)
+        self.assertEqual(sidebar.group_of(), {"gpu-demo-amd": "group-gpu"})
+        self.settings.set("sidebar-group-single-devices", False)
+        self.assertNotIn("group-gpu", win.containers)
+
+    def test_two_devices_group_whatever_the_setting(self):
+        win = self.make()
+        self.settings.set("sidebar-group-single-devices", False)
+        self.assertEqual(win.sidebar.group_of(), {"gpu-demo": "group-gpu",
+                                                  "gpu-demo-amd": "group-gpu"})
 
 
 if __name__ == "__main__":

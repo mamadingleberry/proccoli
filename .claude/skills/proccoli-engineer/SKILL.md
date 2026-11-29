@@ -5,7 +5,16 @@ description: How to make any change in Proccoli (feature, bug fix, refactor, doc
 
 # Engineering on Proccoli
 
-**Load `software-project` first**; it brings in `software-design`,
+**Mode:** full (2026-11-29: Proccoli is released and installed by others,
+so the setup step's question doesn't apply).
+
+**Depends on:** `software-project` (the `software-engineering` plugin,
+`software-engineering:software-project`), which loads `software-design`,
+`software-testing` and `application-design`; the plugin itself depends on
+`engineering-skills`. Load `software-project` before anything else here.
+
+**Load `software-project` first** (from the `software-engineering`
+plugin, see `CLAUDE.md`); it brings in `software-design`,
 `software-testing` and `application-design`. Those say *what* good
 practice is. This skill says *where* it lives in Proccoli, and where
 Proccoli is stricter. A change isn't finished until every section below
@@ -136,7 +145,7 @@ and `dist/proccoli-gui_X.Y.Z_all.deb`, which the GitHub release attaches.
 - [ ] PLAN.md: the feature's or bug's file, its index line, *Unreleased*,
       test counts
 - [ ] `docs/work-log.csv`: its row added, then marked done with its cost
-      (`work_log.py`)
+      (`work_log.py`, in the plugin's `software-project/scripts/`)
 - [ ] DESIGN.md: the section files, `DESIGN_UML.md` and `DESIGN_DB.md`
       match the code
 - [ ] docs/USER-GUIDE.md (and README.md if a task changed): user-visible changes described

@@ -5,8 +5,11 @@ the accent color, optional grid) follows Resources' observable design; the
 code is our own, with pixel-snapping and palette helpers ported from
 intel_gpu_top_gui.
 
-Stretches filled from the history for a time Proccoli wasn't running
-(``Series.offline``) get a dithered bar under the lines.
+Stretches with no data to draw (before the history starts, while
+Proccoli wasn't running, or where every shown line's reading is missing)
+are marked as *No Data* chooses (``NoDataStyle``): gray and light gray
+diagonal stripes (the default), a dotted bar labelled when there's room
+("No Data (from 30 - 15 seconds ago)"), or not at all.
 
 Two kinds: ``PaneGraph``, every chart on a pane (device pages, GPU
 Details, the Overview's cards), and ``SidebarGraph``, the sidebar's small
@@ -31,12 +34,13 @@ gi.require_version("Adw", "1")
 gi.require_version("PangoCairo", "1.0")
 from gi.repository import Adw, Gtk, Pango, PangoCairo  # noqa: E402
 
-from ...core.history import Series, offline_runs  # noqa: E402
+from ...core.history import Series  # noqa: E402
 from ...core.units import format_reading, nice_ceiling  # noqa: E402,F401
 from ...core.palette import (RGB, entry_colors, hex_to_rgb, offline_rgba,  # noqa: E402,F401
                              secondary)
 from ..axes import (AxisGutter, PaneAxes, SidebarAxes, is_percent_graph,  # noqa: E402
                     time_ticks)
+from ..hover import NoDataStyle, no_data_runs, no_data_text, run_span  # noqa: E402
 from .graph_hover import GraphHover  # noqa: E402
 from ..layout import aspect_height  # noqa: E402
 from ..theme import DEFAULT_ACCENT, default_theme_colors, theme_of  # noqa: E402
@@ -91,24 +95,6 @@ def graph_runs(values: Sequence[Optional[float]], capacity: int, width: float,
     return runs
 
 
-def offline_spans(flags: Sequence[bool], capacity: int,
-                  width: float) -> list[tuple[float, float]]:
-    """``(x0, x1)`` of each offline run, placed like ``graph_runs`` places
-    points (newest at the right edge), widened by half a point each side
-    so neighbouring runs and lines meet, clamped to the plot."""
-    if capacity < 2 or width <= 0 or not flags:
-        return []
-    step = width / (capacity - 1)
-    n = len(flags)
-    spans = []
-    for first, last in offline_runs(flags):
-        x0 = width - (n - 1 - first) * step - step / 2
-        x1 = width - (n - 1 - last) * step + step / 2
-        if x1 > 0:
-            spans.append((max(0.0, x0), min(width, x1)))
-    return spans
-
-
 def dither_pattern(rgba: tuple[float, float, float, float], scale: float):
     """A 2×2 checker of ``rgba`` and clear, one pattern pixel per device
     pixel at ``scale``, repeating."""
@@ -118,6 +104,33 @@ def dither_pattern(rgba: tuple[float, float, float, float], scale: float):
     c.rectangle(0, 0, 1, 1)
     c.rectangle(1, 1, 1, 1)
     c.fill()
+    pattern = cairo.SurfacePattern(surface)
+    pattern.set_extend(cairo.EXTEND_REPEAT)
+    pattern.set_filter(cairo.FILTER_NEAREST)
+    pattern.set_matrix(cairo.Matrix(xx=scale, yy=scale))   # user space → pattern pixels
+    return pattern
+
+
+# Gray and light gray: (light style, dark style); stripes of this many
+# device pixels.
+STRIPE_GRAYS = {False: ((0.70, 0.70, 0.70, 0.55), (0.88, 0.88, 0.88, 0.55)),
+                True: ((0.32, 0.32, 0.32, 0.6), (0.44, 0.44, 0.44, 0.6))}
+STRIPE_WIDTH = 4
+
+
+def stripe_pattern(dark: bool, scale: float):
+    """Diagonal stripes of gray and light gray, ``STRIPE_WIDTH`` device
+    pixels each, repeating (the default *No Data* look)."""
+    size = 2 * STRIPE_WIDTH
+    surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, size, size)
+    c = cairo.Context(surface)
+    for band, rgba in enumerate(STRIPE_GRAYS[dark]):
+        c.set_source_rgba(*rgba)
+        for x in range(size):
+            for y in range(size):
+                if ((x + y) // STRIPE_WIDTH) % 2 == band:
+                    c.rectangle(x, y, 1, 1)
+        c.fill()
     pattern = cairo.SurfacePattern(surface)
     pattern.set_extend(cairo.EXTEND_REPEAT)
     pattern.set_filter(cairo.FILTER_NEAREST)
@@ -201,6 +214,7 @@ class Graph(Gtk.DrawingArea):
         self.max_value = max_value
         self.min_max = min_max
         self.show_grid = False
+        self.no_data_style = NoDataStyle.STRIPED
         self.show_axes = False
         self.time_span_s: Optional[float] = None
         self.series: list[Series] = []
@@ -266,6 +280,27 @@ class Graph(Gtk.DrawingArea):
         """The shown series' offline flags (shared by a history's series),
         or None."""
         return next((s.offline for s in self.series if s.offline is not None), None)
+
+    def capacity(self) -> int:
+        """Slots across the plot: the shown lines' history size."""
+        return max((s.capacity for i, s in enumerate(self.series) if i not in self.hidden),
+                   default=0)
+
+    def no_data_runs(self) -> list[tuple[int, int]]:
+        """``(first, last)`` slots with nothing to draw (``hover.
+        no_data_runs``); none when they aren't marked (``HIDDEN``) or the
+        graph has no lines."""
+        shown = [list(s.values) for i, s in enumerate(self.series) if i not in self.hidden]
+        if self.no_data_style == NoDataStyle.HIDDEN or not shown:
+            return []
+        return no_data_runs(shown, self.capacity())
+
+    def set_no_data_style(self, style) -> None:
+        """How stretches with no data are marked (a ``NoDataStyle``)."""
+        style = NoDataStyle(style)
+        if style != self.no_data_style:
+            self.no_data_style = style
+            self.queue_draw()
 
     def set_series(self, series: Sequence[Series],
                    colors: Optional[Sequence[Optional[RGB]]] = None,
@@ -418,6 +453,26 @@ class Graph(Gtk.DrawingArea):
         return self.AXES.ticks(self.is_percent(), self.axis_format, self.y_max(),
                                plot_h, label_h)
 
+    def _draw_no_data_label(self, cr, run, capacity, x0: float, x1: float,
+                            height: float, fg) -> None:
+        """The overlay's label, centred in it: the whole "No Data (from …)"
+        when it fits, else "No Data", else none."""
+        pad = 6
+        for text in (no_data_text(run, capacity, self.time_span_s), "No Data"):
+            layout = self._layout(text)
+            w, h = layout.get_pixel_size()
+            if w + 4 * pad <= x1 - x0 and h + 2 * pad <= height:
+                x, y = round(x0 + (x1 - x0 - w) / 2), round((height - h) / 2)
+                # A pill behind the text, so it reads over the dither.
+                dark = Adw.StyleManager.get_default().get_dark()
+                cr.set_source_rgba(*((0.14, 0.14, 0.14) if dark else (1.0, 1.0, 1.0)), 0.9)
+                rounded_rect(cr, x - pad, y - pad / 2, w + 2 * pad, h + pad, (h + pad) / 2)
+                cr.fill()
+                cr.set_source_rgba(fg.red, fg.green, fg.blue, 0.75)
+                cr.move_to(x, y)
+                PangoCairo.show_layout(cr, layout)
+                return
+
     def _layout(self, text: str):
         layout = self.create_pango_layout(text)
         font = Pango.FontDescription.from_string(
@@ -528,16 +583,21 @@ class Graph(Gtk.DrawingArea):
                 cr.line_to(x, height)
             cr.stroke()
 
-        flags = self.offline_flags()
-        if flags:
-            capacity = max((s.capacity for s in self.series), default=0)
-            spans = offline_spans(list(flags), capacity, width)
-            if spans:
-                cr.set_source(dither_pattern(offline_color(self), scale))
-                for x0, x1 in spans:
-                    x0, x1 = round(x0 * scale) / scale, round(x1 * scale) / scale
-                    cr.rectangle(x0, 0, x1 - x0, height)
-                cr.fill()
+        runs = self.no_data_runs()
+        if runs:
+            capacity = self.capacity()
+            spans = [(run, run_span(run, capacity, width)) for run in runs]
+            labelled = self.no_data_style == NoDataStyle.LABELLED
+            cr.set_source(dither_pattern(offline_color(self), scale) if labelled
+                          else stripe_pattern(Adw.StyleManager.get_default().get_dark(),
+                                              scale))
+            for _run, (x0, x1) in spans:
+                x0, x1 = round(x0 * scale) / scale, round(x1 * scale) / scale
+                cr.rectangle(x0, 0, x1 - x0, height)
+            cr.fill()
+            if labelled and self.style == GraphStyle.NORMAL:
+                for run, (x0, x1) in spans:
+                    self._draw_no_data_label(cr, run, capacity, x0, x1, height, fg)
 
         y_max = self.y_max()
         cr.set_line_width(self.line_width)

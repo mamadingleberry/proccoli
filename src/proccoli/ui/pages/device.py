@@ -1,8 +1,9 @@
 """Base class of every device page (Processor, Memory, Drive, ...).
 
 Handles what all of them share: following the graph and unit preferences,
-redrawing only while visible, the sidebar summary, and the Properties group.
-Subclasses build their groups in ``__init__`` and fill labels in
+redrawing only while visible, the sidebar summary, and the Properties
+section. Subclasses build their sections (``add_section``: a titled block
+of related graphs and readings) in ``__init__`` and fill labels in
 ``update_labels()``.
 """
 
@@ -19,16 +20,33 @@ from ..axes import AxisGutter
 from ..chart_settings import ChartKind, ChartSettings
 from ..page import FittingPage, PageKind, ScrollingPage, SidebarSummary
 from ..summaries import sort_name_for, summary_for
-from ..layout import (LIMITS, GraphLimits, fit_heights, graph_in_area, group_rows, needs_update,
+from ..layout import (LIMITS, GraphLimits, group_height, group_rows, needs_update,
                       stack_pair)
 from ..widgets.graph import Graph, GraphStyle
 from ..widgets.double_graph_box import SPACING as PAIR_SPACING, DoubleGraphBox
 from ..widgets.graph_box import GraphBox
 from ..widgets.info_row import InfoRow
 from ..widgets.legend_chart import LegendChart
+from ..widgets.section import ListSection
 
 # Preferences that change how values are formatted.
 UNIT_KEYS = ("base", "network-bits", "temperature-unit")
+
+
+def _fitted_area(graph: Graph) -> Gtk.Widget:
+    """What must stay in view below ``graph``: its row (title and info
+    line), and, when that row ends its section, the section's block (its
+    padding and border) too."""
+    row = graph.get_ancestor(Adw.PreferencesRow) or graph
+    section = row.get_ancestor(ListSection)
+    if section is None:
+        return row
+    after = row.get_next_sibling()
+    while after is not None:
+        if after.get_visible():
+            return row
+        after = after.get_next_sibling()
+    return section
 
 
 class DevicePage(FittingPage):
@@ -90,7 +108,7 @@ class DevicePage(FittingPage):
         self.graphs.append(graph)
         return graph
 
-    def add_legend_chart(self, group: Adw.PreferencesGroup, title: str,
+    def add_legend_chart(self, group: ListSection, title: str,
                          max_value: Optional[float] = 100.0, min_max: float = 0.0,
                          **options) -> LegendChart:
         """A ``LegendChart`` (many lines, legend inside its card) fitted like
@@ -102,7 +120,7 @@ class DevicePage(FittingPage):
         group.add(chart)
         return chart
 
-    def graph_box(self, group: Adw.PreferencesGroup, title: str,
+    def graph_box(self, group: ListSection, title: str,
                   series: Iterable[tuple[str, str]], max_value: Optional[float] = 100.0,
                   min_max: float = 0.0, color_offset: int = 0) -> GraphBox:
         """A GraphBox plotting history series ``[(name, unit), ...]``."""
@@ -113,7 +131,7 @@ class DevicePage(FittingPage):
         group.add(box)
         return box
 
-    def add_pair(self, group: Adw.PreferencesGroup, pair: DoubleGraphBox) -> DoubleGraphBox:
+    def add_pair(self, group: ListSection, pair: DoubleGraphBox) -> DoubleGraphBox:
         """A DoubleGraphBox; it stacks on narrow or portrait pages."""
         for g in pair.graphs:
             self.add_graph(g)
@@ -122,8 +140,8 @@ class DevicePage(FittingPage):
         return pair
 
     def add_properties(self, properties: Mapping[str, str],
-                       title: str = "Properties") -> Adw.PreferencesGroup:
-        group = self.add_group(title)
+                       title: str = "Properties") -> ListSection:
+        group = self.add_section(title)
         self.property_rows = {}
         for key, value in properties.items():
             row = InfoRow(key, value)
@@ -203,14 +221,14 @@ class DevicePage(FittingPage):
             return False
         rows = group_rows([b.get_y() for _, b in bounds])
         widths = [min(bounds[i][1].get_width() for i in r) for r in rows]
-        # A graph's area includes what's reserved for it (a legend).
+        # What's reserved under a graph (a legend) adds to its row.
         reserves = [self.graph_reserve(g, int(b.get_width())) for g, (_, b)
                     in zip(graphs, bounds)]
         current = [max(graphs[i].get_content_height() + reserves[i] for i in r)
                    for r in rows]
         bottom = 0.0
         for g in graphs:      # the lowest graph row, with its title and info
-            row = g.get_ancestor(Adw.PreferencesRow) or g
+            row = _fitted_area(g)
             ok, b = row.compute_bounds(self.box)
             if ok:
                 bottom = max(bottom, b.get_y() + b.get_height())
@@ -218,19 +236,23 @@ class DevicePage(FittingPage):
         # plus the column's top and bottom margins.
         fixed = bottom - sum(current) + self.box.get_margin_top() \
             + self.box.get_margin_bottom()
-        targets = fit_heights(vh, fixed, widths, self.limits)
-        for r, target in zip(rows, targets):
-            for i in r:
-                height = graph_in_area(target, reserves[i])
-                if needs_update(graphs[i].get_content_height(), height):
-                    graphs[i].set_content_height(height)
+        # One height for every graph: they're a group, and resize together.
+        height = group_height(vh, fixed, widths,
+                              [max(reserves[i] for i in r) for r in rows], self.limits)
+        for g in graphs:
+            if needs_update(g.get_content_height(), height):
+                g.set_content_height(height)
         return self.fit_legends()
 
     def fit_key(self) -> tuple:
         # A legend chart's legend can wrap to more or fewer lines.
         heights = tuple(c.legend_height(c.graph.get_width())
                         for c in self.legend_charts if c.graph.get_mapped())
-        return (*super().fit_key(), heights)
+        # A graph's title and info line can wrap as their text changes,
+        # which moves the graphs below without resizing the window.
+        around = tuple((g.get_ancestor(Adw.PreferencesRow) or g).get_height()
+                       - g.get_height() for g in self.fitting_graphs())
+        return (*super().fit_key(), heights, around)
 
     def fit_legends(self) -> bool:
         """Compact legends where values would cramp their chart; True if

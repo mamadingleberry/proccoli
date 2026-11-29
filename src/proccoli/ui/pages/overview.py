@@ -9,10 +9,15 @@ instead (no axes, no hover; the sidebar is icons only then), the cards
 form a plain list in columns, and the tables show five rows each, without
 icons.
 
-The cards form an N × M grid that tries to fill the height the page
-gives it, each chart shorter than it is wide:
-``layout.plan_grid()`` picks the columns and chart height for the
-space left above the tables, on every size change.
+The cards come in sections (``ui/sections.py``): *System* (processor,
+memory, battery), *Graphics*, *Storage*, *Network*, each a titled block
+(``widgets/section.py``) whose header shows the section's total where
+adding up means something (all drives' reads and writes). Sections
+follow the sidebar's order. Together they form an N × M grid that tries
+to fill the height the page gives it, each chart shorter than it is wide:
+``layout.plan_sections()`` picks the columns and chart height for the
+space left above the tables, on every size change, and small sections
+share a band side by side.
 
 The page knows nothing about the sidebar: the window hands it the entries
 (``sync([(page, color index), ...])``) whenever they change, and a
@@ -31,13 +36,15 @@ from ... import OVERVIEW_ICON
 from ...core.connections import Connections
 from ...core.profile import Profile
 from ..chart_settings import ChartKind, ChartSettings
-from ..layout import (GRID_MAX_RATIO, GRID_MIN_CHART, LIMITS, GridPlan, card_width,
-                      needs_update, plan_grid)
+from ..layout import (GRID_MAX_RATIO, GRID_MIN_CHART, LIMITS, GridPlan, SectionChrome,
+                      card_width, needs_update, plan_sections)
 from ..page import FittingPage, PageKind, ResourcePage, ScrollingPage, SidebarSummary
 from ...core.units import Base, format_bytes, format_percent
+from ..sections import SectionSpec, sections_of, total_text, totals_for
 from ...processes.top import TOP_COUNT, TopMetric, top_apps, top_processes
 from ..widgets.graph import Graph, PaneGraph, SidebarGraph
 from ..widgets.meter import METER_HEIGHT, METER_HEIGHT_WITH_AXES
+from ..widgets.section import SECTION_SPACING, CardSection, SectionGrid
 from ..widgets.top_table import TopTable
 
 CARD_MIN_WIDTH = LIMITS.min_width      # narrower cards would cramp the chart
@@ -47,6 +54,7 @@ CARD_START_CHART = 120                 # until the first fit
 CARD_CHROME_H = 70                     # header and labels, until measured
 CARD_CHROME_W = 2 * CARD_PADDING + 8   # margins, border, padding: until measured
 MAX_COLUMNS = 4
+SMALL_COLUMNS = 3                      # Lightweight Mode's list: at most this many
 TOP_TABLE_MIN_WIDTH = 340              # two tables side by side above 2 × this
 
 
@@ -58,9 +66,11 @@ class OverviewCard(Gtk.Box):
     """One entry: icon, name, usage line, chart."""
 
     def __init__(self, page: ResourcePage, color: Optional[int],
-                 charts: Optional[ChartSettings], chart: Optional[str] = CHART_FULL) -> None:
+                 charts: Optional[ChartSettings], chart: Optional[str] = CHART_FULL,
+                 on_update: Optional[Callable[["OverviewCard"], None]] = None) -> None:
         """``chart``: ``CHART_FULL``, ``CHART_SMALL`` (Lightweight Mode) or
-        None (name and readings only)."""
+        None (name and readings only). ``on_update(card)`` runs after each
+        update (the page's section totals)."""
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=8,
                          width_request=CARD_MIN_WIDTH)
         self.add_css_class("card")
@@ -107,6 +117,7 @@ class OverviewCard(Gtk.Box):
             inner.append(self.empty_label)
         self.append(inner)
         self.charts = charts            # axes, time span, hover units
+        self.on_update = on_update
         self.page: Optional[ResourcePage] = None
         self._handler = 0
         if charts is not None and self.graph is not None:
@@ -161,6 +172,8 @@ class OverviewCard(Gtk.Box):
                 self.graph.set_max(summary.max_value)
             if self.get_mapped():
                 self.graph.queue_draw()
+        if self.on_update is not None:
+            self.on_update(self)
 
     def _small_axes(self, show: bool) -> None:
         """A small chart grows by a label row with axes, like a meter."""
@@ -190,14 +203,21 @@ class OverviewCard(Gtk.Box):
     def min_width(self) -> int:
         return self.cell().measure(Gtk.Orientation.HORIZONTAL, -1)[0]
 
-    def chrome_width(self, slot: float) -> Optional[int]:
-        """The width of a ``slot``-wide grid column apart from the chart
-        (the FlowBox child's margins, the card's border and padding), once
-        laid out; None before."""
+    def chrome_width(self) -> Optional[int]:
+        """The width of the card's slot in its section's FlowBox apart from
+        the chart (the FlowBox child's margins, the card's border and
+        padding), once laid out; None before."""
         chart = self.graph.get_width() if self.graph is not None else 0
-        if slot > 0 and chart > 0 and self.graph.get_visible():
-            return int(round(slot - chart))
-        return None
+        flow = self.cell().get_parent()
+        if not isinstance(flow, Gtk.FlowBox) or chart <= 0 or not self.graph.get_visible():
+            return None
+        children, child = 0, flow.get_first_child()
+        while child is not None:
+            children += 1
+            child = child.get_next_sibling()
+        per_line = max(1, min(flow.get_max_children_per_line(), children))
+        slot = card_width(flow.get_width(), per_line, flow.get_column_spacing())
+        return int(round(slot - chart)) if slot > 0 else None
 
     def _disconnect(self) -> None:
         if self.page is not None and self._handler:
@@ -311,8 +331,8 @@ class TopTables(Gtk.Box):
 
 
 class OverviewPage(FittingPage):
-    """A grid of ``OverviewCard`` s that tries to fill the page (charts
-    shorter than wide), then the top apps
+    """Sections of ``OverviewCard`` s on a grid that tries to fill the
+    page (charts shorter than wide), then the top apps
     and processes (when there's a process monitor). The tables keep their
     natural height and the cards share what's left; when that would make
     the charts shorter than ``GRID_MIN_CHART``, the cards take the whole
@@ -331,18 +351,15 @@ class OverviewPage(FittingPage):
         self.profile = profile or Profile.full()
         self.navigate = navigate
         self.cards: dict[str, OverviewCard] = {}
+        self.sections: dict[str, CardSection] = {}      # by section key, in order
+        self.section_of: dict[str, str] = {}            # card page ID -> section key
         self.plan = GridPlan(1, 0, CARD_START_CHART)
         self._settling = False
         self.chrome_measured = False
-        self.flow = Gtk.FlowBox(homogeneous=True, min_children_per_line=1,
-                                max_children_per_line=1, column_spacing=CARD_SPACING,
-                                row_spacing=CARD_SPACING, selection_mode=Gtk.SelectionMode.NONE,
-                                activate_on_single_click=True, valign=Gtk.Align.START)
+        self.grid = SectionGrid(SECTION_SPACING, CARD_SPACING)
+        self.grid.set_valign(Gtk.Align.START)
         self.chart_kind = self.profile.overview_chart
-        if self.chart_kind != CHART_FULL:
-            self.flow.set_max_children_per_line(3)     # a list in columns
-        self.flow.connect("child-activated", self._on_activated)
-        self.box.append(self.flow)
+        self.box.append(self.grid)
         self.empty = Gtk.Label(label="No devices yet", vexpand=True)
         self.empty.add_css_class("dim-label")
         self.box.append(self.empty)
@@ -364,40 +381,84 @@ class OverviewPage(FittingPage):
             self.tops.stop()
         ScrollingPage.do_unmap(self)
 
+    # -- sections ---------------------------------------------------------
+
+    def sections_for(self, entries: Sequence[tuple[ResourcePage, Optional[int]]]
+                     ) -> list[tuple[SectionSpec, list]]:
+        """The entries, in sections by kind (a group page has just one)."""
+        return sections_of(entries, lambda entry: entry[0].kind)
+
     def sync(self, entries: Sequence[tuple[ResourcePage, Optional[int]]]) -> None:
         """Show these ``(page, color index)`` entries, in this order;
         pages with no summary at all (placeholders) are left out."""
         entries = [(p, c) for p, c in entries if p.sidebar_summary() is not None]
-        wanted = [page.page_id for page, _ in entries]
+        wanted = {page.page_id for page, _ in entries}
         for page_id in [i for i in self.cards if i not in wanted]:
             card = self.cards.pop(page_id)
             card.shutdown()
-            self.flow.remove(card.get_parent())
-        for page, color in entries:
-            card = self.cards.get(page.page_id)
-            if card is None:
-                card = self.cards[page.page_id] = OverviewCard(page, color, self.charts,
-                                                                  self.chart_kind)
-                self.flow.append(card)
-            else:
-                card.set_page(page, color)
-        # Reorder the FlowBox children to match.
-        for index, page_id in enumerate(wanted):
-            child = self.cards[page_id].get_parent()
-            if child.get_index() != index:
-                self.flow.remove(child)
-                child.set_child(None)
-                self.flow.insert(self.cards[page_id], index)
+            section = self.sections.get(self.section_of.pop(page_id, ""))
+            if section is not None:
+                section.take(card)
+        grouped = self.sections_for(entries)
+        keys = [spec.key for spec, _ in grouped]
+        for key in [k for k in self.sections if k not in keys]:
+            del self.sections[key]
+        sections = {}
+        for spec, members in grouped:
+            section = self.sections.get(spec.key)
+            if section is None:
+                section = CardSection(spec.title, CARD_SPACING)
+                section.flow.connect("child-activated", self._on_activated)
+            section.set_title(spec.title)
+            sections[spec.key] = section
+            for index, (page, color) in enumerate(members):
+                card = self.cards.get(page.page_id)
+                if card is None:
+                    card = self.cards[page.page_id] = OverviewCard(
+                        page, color, self.charts, self.chart_kind, self._card_updated)
+                else:
+                    card.set_page(page, color)
+                old = self.sections.get(self.section_of.get(page.page_id, ""))
+                if old is not None and old is not section:
+                    old.take(card)
+                section.place(card, index)
+                self.section_of[page.page_id] = spec.key
+        self.sections = sections
+        self.grid.set_sections(list(sections.values()))
+        for key in self.sections:
+            self._update_total(key)
         self.empty.set_visible(not self.cards)
-        self.flow.set_visible(bool(self.cards))
+        self.grid.set_visible(bool(self.cards))
 
     def order(self) -> list[str]:
         """Card page IDs in display order."""
-        out, child = [], self.flow.get_first_child()
-        while child is not None:
-            out.append(child.get_child().page_id)
-            child = child.get_next_sibling()
-        return out
+        return [card.page_id for section in self.sections.values()
+                for card in section.cards()]
+
+    def section_order(self) -> list[str]:
+        """Section titles in display order."""
+        return [section.title for section in self.sections.values()]
+
+    def _card_updated(self, card: OverviewCard) -> None:
+        key = self.section_of.get(card.page.page_id)
+        if key is not None:
+            self._update_total(key)
+
+    def _update_total(self, key: str) -> None:
+        """The section's total in its header: only for two devices or more
+        of a kind that adds up (one device's card says it already)."""
+        section = self.sections.get(key)
+        if section is None:
+            return
+        pages = [c.page for c in section.cards()]
+        fields = totals_for(p.kind for p in pages) if len(pages) > 1 else None
+        text = ""
+        if fields:
+            base = Base(self.settings.get("base")) if self.settings is not None \
+                else Base.DECIMAL
+            snapshots = [getattr(getattr(p, "monitor", None), "latest", None) for p in pages]
+            text = total_text([s for s in snapshots if s is not None], fields, base)
+        section.set_summary(text)
 
     # -- the grid fills the page ---------------------------------------
 
@@ -406,7 +467,8 @@ class OverviewPage(FittingPage):
         # cards come and go: either changes the space to share.
         # A card's readings line appears with its first data: the
         # cards' chrome changes, so fit again then too.
-        return (*self.viewport_size(), len(self.cards), self._tables_height(),
+        return (*self.viewport_size(), len(self.cards), tuple(self.grid.counts()),
+                self._tables_height(),
                 sum(c.facts_label.get_visible() for c in self.cards.values()))
 
     def _tables_height(self) -> int:
@@ -426,6 +488,14 @@ class OverviewPage(FittingPage):
             return CARD_CHROME_H
         return max(c.chrome_height(card_width) for c in cards)
 
+    def section_chrome(self, width: int) -> SectionChrome:
+        """What each section's block adds around its cards (they're alike)."""
+        chromes = [s.chrome(width) for s in self.sections.values()]
+        if not chromes:
+            return SectionChrome(0, 0, SECTION_SPACING)
+        return SectionChrome(max(w for w, _ in chromes), max(h for _, h in chromes),
+                             SECTION_SPACING)
+
     def grid_area(self, viewport_h: int, with_tables: bool) -> int:
         """Height the cards may fill: the viewport, less the column's
         margins and, ``with_tables``, the tables and the gap above them."""
@@ -437,45 +507,47 @@ class OverviewPage(FittingPage):
 
     def plan_for(self, width: int, viewport_h: int) -> GridPlan:
         """The grid for a ``width``-wide column in a ``viewport_h`` page."""
-        count = len(self.cards)
+        counts = self.grid.counts()
         min_width = max([CARD_MIN_WIDTH] + [c.min_width() for c in self.cards.values()])
-        # The chart's real width, so "shorter than wide" holds on screen
-        #. Before the first layout it's estimated, and the page fits
+        # The chart's real width, so "shorter than wide" holds on screen.
+        # Before the first layout it's estimated, and the page fits
         # again once laid out.
-        slot = card_width(self.flow.get_width(), self.flow.get_max_children_per_line(),
-                          CARD_SPACING)
-        measured = [w for w in (c.chrome_width(slot) for c in self.cards.values()) if w]
+        measured = [w for w in (c.chrome_width() for c in self.cards.values()) if w]
         self.chrome_measured = bool(measured)
         chrome_w = max(measured) if measured else CARD_CHROME_W
-        rough = plan_grid(count, width, self.grid_area(viewport_h, True), CARD_SPACING,
-                          chrome_w, CARD_CHROME_H, MAX_COLUMNS, min_width)
+        section = self.section_chrome(width)
+        rough = plan_sections(counts, width, self.grid_area(viewport_h, True), CARD_SPACING,
+                              chrome_w, CARD_CHROME_H, section, MAX_COLUMNS, min_width)
         if not rough.columns:
             return rough
-        chrome = self._chrome(int(card_width(width, rough.columns, CARD_SPACING)))
+        chrome = self._chrome(int(min_width))
+        cell = [c.cell().get_width() for c in self.cards.values() if c.cell().get_width() > 0]
+        if cell:
+            chrome = self._chrome(min(cell))
 
         def plan(with_tables: bool) -> GridPlan:
-            return plan_grid(count, width, self.grid_area(viewport_h, with_tables),
-                             CARD_SPACING, chrome_w, chrome, MAX_COLUMNS,
-                             min_width, GRID_MIN_CHART, max_ratio=GRID_MAX_RATIO)
+            return plan_sections(counts, width, self.grid_area(viewport_h, with_tables),
+                                 CARD_SPACING, chrome_w, chrome, section, MAX_COLUMNS,
+                                 min_width, GRID_MIN_CHART, max_ratio=GRID_MAX_RATIO)
         best = plan(True)
         if best.chart_height <= GRID_MIN_CHART and self._tables_height():
             best = plan(False)          # too cramped: the tables go below the fold
         return best
 
     def fit(self, _vw: int, vh: int) -> bool:
-        if self.chart_kind != CHART_FULL:          # a plain list: nothing to fit
-            return False
         width = self.box.get_width()
         if not self.cards or width <= 0 or vh <= 0:
+            return False
+        if self.chart_kind != CHART_FULL:          # a plain list in columns
+            columns = (width + CARD_SPACING) // (CARD_MIN_WIDTH + CARD_SPACING)
+            self.grid.set_columns(max(1, min(SMALL_COLUMNS, columns, len(self.cards))))
             return False
         plan = self.plan_for(width, vh)
         changed = plan.columns != self.plan.columns
         self.plan = plan
-        if changed:
-            # Only the maximum: the plan's cards fit, so the FlowBox fills
-            # each line, and its minimum width stays one card's, so the
-            # window can still be made narrower.
-            self.flow.set_max_children_per_line(plan.columns)
+        # Only the columns: each block's minimum width stays one card's,
+        # so the window can still be made narrower.
+        self.grid.set_columns(plan.columns)
         for card in self.cards.values():
             card.set_chart_height(plan.chart_height)
         # New columns change the cards' width (and so their measured

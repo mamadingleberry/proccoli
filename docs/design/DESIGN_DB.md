@@ -17,7 +17,11 @@ here.
 
 OLTP-style: small, frequent appends (a row per device each update) and
 range reads by time. SQLite in WAL mode, one writer (the `HistoryLock`)
-and any number of read-only readers. Exports turn ranges into CSV.
+and any number of read-only readers. A reader that can't write the
+file's folder (the machine's history, Feature 25) reads through the
+writer's `-wal` and `-shm` while the writer has it open, and otherwise
+as an unchanging snapshot (`immutable=1`, `HistoryDb.immutable`), opened
+again once a writer starts. Exports turn ranges into CSV.
 
 ## Schema (version 2)
 

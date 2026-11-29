@@ -2,6 +2,8 @@
 
 Design note: [design/features/feature-19-the-window-reads-nothing-proccoli-serves.md](../../design/features/feature-19-the-window-reads-nothing-proccoli-serves.md)
 
+*✅ Built; in v0.9.0 (19c; 19a and 19b in v0.5.0).*
+
 **Status: in three parts, each approved before the next** (asked for:
 "break it up into incremental sub-Features that I can periodically approve"):
 
@@ -9,7 +11,7 @@ Design note: [design/features/feature-19-the-window-reads-nothing-proccoli-serve
 |---|---|---|
 | **19a** | The collector serves every reading over D-Bus (steps F19.1–F19.2, and `--watch`); the window unchanged | Done as v0.5.0 |
 | **19b** | The window switches: `RemoteDeviceManager`, history read-only, the collector started on demand and always on (packaging), the "Not receiving readings" banner (F19.3–F19.5, F19.6's packaging); open question 1 | Done as v0.5.0 |
-| **19c** | The features that need administrator rights (open questions 2 and 3), Preferences' rows, the `strace` check and measurements (F19.6's Preferences, F19.7–F19.8) | After 19b |
+| **19c** | The features that need administrator rights (open questions 2 and 3), Preferences' rows, the `strace` check and measurements (F19.6's Preferences, F19.7–F19.8) | Built 2026-11-28; in Unreleased |
 
 *Designed as one feature, first:* asked for after v0.5.0:
 "The GUI must not collect/write metrics, it should rely on
@@ -181,3 +183,67 @@ collector shows the banner and recovers when it's back.
    rule)?
 3. **Memory module details** (`dmidecode`, the same kind of exception,
    once per run): same three choices.
+
+## 19c, as built (2026-11-28)
+
+Asked: "do … 19". The open questions 2 and 3 weren't answered, so the
+choices below were made and are open to change.
+
+**Question 2, Intel GPU Details (needs administrator rights):** none of
+the three options as written. *The window asks, the recorder reads.* The
+window, which can show a password prompt, runs `pkexec` with the
+helper's `gpu-top` and sends the read end of its output to the recorder
+over D-Bus (`AttachDetail(id, h)`, a Unix file descriptor). The recorder
+reads it like any detail source, records it and serves it. So the window
+still reads nothing, the readings are in the history, and they go on
+after the window closes. The helper stops `intel_gpu_top` when the
+recorder stops reading (it exits, or the GPU's details are turned off).
+
+**Question 3, memory module details (`dmidecode`):** kept in the window,
+through the helper, as before. It's a property read once on request, not
+a reading, and the recorder would only pass it back.
+
+**Question 1** (the process list) was settled in 19b: it stays in the
+window.
+
+| Step | Done | Test |
+|---|---|---|
+| F19.6 (Preferences) | *Record in the Background* removed (the recorder always runs while you're logged in); *Start at Boot* and *Recording* kept; `BackgroundService.set_enabled` removed | `test_start_at_boot_and_no_switch_for_always_on`, `test_record_in_the_background_without_the_unit` |
+| F19.7a | `StreamReader.start_fd`: records from a stream another process started | `test_reader_follows_a_stream_it_is_handed`, `test_stopping_a_handed_stream_closes_it` |
+| F19.7b | `DetailBackend.start_stream` / `elevated_argv`; `IntelGpuTopBackend` reads a handed stream, and asks for authentication again when its interval changes; `GpuController.attach_detail`; the recorder offers authentication (`NEEDS_AUTH`) instead of saying *off* | `HandedStreamTest`, `test_the_recorder_waits_for_the_window_to_authenticate`, `test_a_handed_stream_needs_a_source_that_reads_one`, `test_gpu_details_never_elevate` |
+| F19.7c | `MetricsService.AttachDetail(id, h) → b`; `Monitor.attach_detail` refuses by default | `test_a_stream_the_window_started_reaches_the_gpu`, `test_a_stream_for_a_device_that_takes_none` |
+| F19.7d | The window: `System.spawn_reading`, `RemoteDeviceManager.start_elevated_detail`, `RemoteGpuController.start_details(elevate=True)` | `test_details_that_need_a_password_are_started_by_the_window`, `test_without_the_helper_the_window_says_so` |
+| F19.7e | Intel *Details* shown from the recorder's readings: `RemoteIntelDetail` keeps Intel's own history of the samples the recorder sends | `RemoteIntelDetailsTest.test_intel_details_from_the_collectors_stream` (UI) |
+| F19.8 | The `strace` check; the process list reads `/proc/stat` once; measurements | Below |
+
+**The `strace` check** (`strace -f -e trace=openat` on the window from
+the checkout, against this machine's recorder, 20 s on the Overview).
+Before: 49 opens of `/proc/stat` (the process list's boot time and
+processor count, every refresh). After: one. Otherwise the window opens
+`/sys/devices/system/cpu/online` once, and per-process files
+(`/proc/PID/stat`, `status`, `io`, `cmdline`, `cgroup`) for the process
+list. That list stays in the window (question 1) and is read here only
+because the Overview shows the busiest apps. No GPU, drive, network or
+other `/sys` device files.
+
+**Measured** (the window on the headless display, against this
+machine's recorder, the Overview, 30 s): 18.3 % of one core and 149 MB
+(95 MB anonymous). The headless display draws in software and sends each
+frame as images, so most of this is drawing; it isn't comparable with a
+desktop session. The recorder: 43 MB peak and about 1 % of a core,
+from systemd's own accounting (Feature 40's journal lines).
+
+**Found while doing it:**
+- **Since 19b, Intel GPU *Details* never showed in the window,** password
+  or not: `detail_classes()` left `intel_gpu_top` out because its views
+  read their own backend's history and samples. `RemoteIntelDetail` now
+  keeps that history from the samples in the recorder's readings, adding
+  a sample once even though readings repeat it every update.
+- *Authenticate* on an Intel GPU page did nothing (the window's stand-in
+  only logged that details are the recorder's to start), and the
+  recorder showed such a GPU's Details as *off*.
+- The helper's protocol check left a file open (`ResourceWarning`); it
+  now closes it.
+- A handed stream can't restart itself, so a new `intel_gpu_top`
+  interval asks for authentication again.
+**Cost (19c):** 14.8 min; 83 model calls; 57,289 output tokens, 107,624 new input tokens, 29,450,798 cached input tokens re-read; ~$7.90 at API prices

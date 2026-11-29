@@ -17,17 +17,21 @@ class DemoPage(DevicePage):
         self.peak = 0.0
         h = monitor.history
 
-        usage_group = self.add_group("Usage")
+        # Sections: the graphs first, so they share the page's height,
+        # then the plain readings.
+        usage_group = self.add_section("Activity")
         self.usage = self.graph_box(usage_group, "Usage", [("usage", "%")])
+        transfer = self.add_section("Transfer")
         self.io = DoubleGraphBox("Read", "Write", max_value=None, min_max=1e6)
         self.io.start.set_series([h.define("read", "B/s")])
         self.io.end.set_series([h.define("write", "B/s")], color_offset=1)
-        self.add_pair(usage_group, self.io)
+        self.add_pair(transfer, self.io)
+        statistics = self.add_section("Statistics")
         self.current = InfoRow("Current Usage")
         self.peak_row = InfoRow("Peak Usage")
         self.samples = InfoRow("Samples")
         for row in (self.current, self.peak_row, self.samples):
-            usage_group.add(row)
+            statistics.add(row)
 
         self.add_properties({**monitor.info.properties, "Device": monitor.info.name})
 

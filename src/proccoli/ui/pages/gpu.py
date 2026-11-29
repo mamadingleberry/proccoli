@@ -163,7 +163,9 @@ class GpuPage(DevicePage):
 
     def _build_overview(self) -> None:
         c = self.controller
-        self.usage_group = usage = self.add_group("Usage")
+        # Sections: the engines' activity, the GPU's memory, power and
+        # temperature, then properties.
+        self.usage_group = usage = self.add_section("Activity")
         self.usage = self.graph_box(usage, "GPU Usage", [("usage", "%")])
         # One video engine on Intel; separate encoder and decoder elsewhere.
         combined = is_intel(c)
@@ -175,13 +177,8 @@ class GpuPage(DevicePage):
         self.add_pair(usage, self.video)
         self.video_combined.set_visible(combined)
         self.video.set_visible(not combined)
-        self.vram = self.graph_box(usage, "Video Memory", [("vram", "%")], color_offset=3)
-        self.vram.set_visible(False)
         self.frequency = InfoRow("GPU Frequency")
-        self.vram_frequency = InfoRow("Video Memory Frequency")
-        self.power = InfoRow("Power Usage")
-        for row in (self.frequency, self.vram_frequency, self.power):
-            usage.add(row)
+        usage.add(self.frequency)
         self.details_row: Optional[Adw.ActionRow] = None
         if c.detail_class is not None:
             self.details_row = Adw.ActionRow(title="Detailed Statistics", activatable=True)
@@ -190,10 +187,20 @@ class GpuPage(DevicePage):
                                      lambda _r: self.show_tab(c.detail_class.TABS[0].name))
             usage.add(self.details_row)
 
-        self.sensors = self.add_group("Sensors")
+        self.memory_section = memory = self.add_section("Memory")
+        self.vram = self.graph_box(memory, "Video Memory", [("vram", "%")], color_offset=3)
+        self.vram.set_visible(False)
+        self.vram_frequency = InfoRow("Video Memory Frequency")
+        memory.add(self.vram_frequency)
+        memory.set_visible(False)
+
+        self.sensors = self.add_section("Power and Temperature")
         self.temperature = self.graph_box(self.sensors, "Temperature",
                                           [("temperature", "°C")], max_value=None,
                                           min_max=100.0)
+        self.temperature.set_visible(False)
+        self.power = InfoRow("Power Usage")
+        self.sensors.add(self.power)
         self.sensors.set_visible(False)
         props = dict(c.info.properties)
         props["Max Power Cap"] = ""
@@ -213,6 +220,7 @@ class GpuPage(DevicePage):
             # An APU's graphics memory is system memory: its carve-out and
             # GTT together.
             self.vram.set_title(memory_title(s))
+            self.memory_section.set_title(memory_title(s))
             self.vram.set_info(f"{format_bytes(s.memory_used, self.base)} of "
                                f"{format_bytes(total, self.base)}")
         self.frequency.set_value(frequency_text(s.frequency_hz))
@@ -226,7 +234,9 @@ class GpuPage(DevicePage):
             self.power.set_value(text)
         else:
             self.power.set_value(None)
-        self.sensors.set_visible(s.temperature_c is not None)
+        self.memory_section.set_visible(bool(total) or bool(s.vram_frequency_hz))
+        self.temperature.set_visible(s.temperature_c is not None)
+        self.sensors.set_visible(s.temperature_c is not None or s.power_w is not None)
         if s.temperature_c is not None:
             self.temperature.set_info(format_temperature(s.temperature_c,
                                                          self.temperature_unit))
