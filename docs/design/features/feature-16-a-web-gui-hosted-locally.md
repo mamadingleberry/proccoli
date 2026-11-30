@@ -2,7 +2,7 @@
 
 Plan: [plan/features/feature-16-a-web-gui-hosted-locally.md](../../plan/features/feature-16-a-web-gui-hosted-locally.md)
 
-*✅ Built (2026-11-30); ships in the next release.* Settled with the user (2026-11-28). Refined in three rounds first. A browser view of
+*✅ Built in v1.4.0.* Settled with the user (2026-11-28). Refined in three rounds first. A browser view of
 this machine, as a fourth client of the recorder (after the window,
 `--watch` and the history): `proccoli --web`, started by systemd on the
 first request and gone when nobody's looking.

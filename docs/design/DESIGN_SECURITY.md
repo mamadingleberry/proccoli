@@ -29,7 +29,7 @@ Two reviews found and fixed the issues below:
 | The browser view | `proccoli --web` on `127.0.0.1:8737`; its sign-in code `~/.local/state/proccoli/web-token` (`0600`) | That person, through a browser holding the cookie the code buys ([Feature 16](features/feature-16-a-web-gui-hosted-locally.md)) |
 | The person's screen | markup in labels and dialogs | not something other users should control |
 
-## Who could attack, and how
+## Attackers and what they could try
 
 | Attacker | Needs | Could try |
 |---|---|---|

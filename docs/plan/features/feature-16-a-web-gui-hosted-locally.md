@@ -7,7 +7,7 @@ and the history, served by the machine itself, without GTK. Useful on a
 machine without a desktop (with `proccoli-metrics` from Feature 15), from a
 phone on the couch, or in a second monitor's browser tab.
 
-*✅ Built (2026-11-30); ships in the next release.*
+*✅ Built in v1.4.0.*
 
 **Status: a brainstorm, refined in three rounds (2026-11-28), then
 settled with the user's answers below.** The proposal below is ready to turn into steps once the
@@ -127,11 +127,10 @@ names), and a network tile shows "–" as its big value (no usage percent).
 
 **Pictures (2026-11-30):** the guide's *In a browser* page shows the
 browser view (`tests/ui/browser_shot.py`: the real server, made-up
-readings, headless Firefox). The window's pictures weren't refreshed:
-shot on Ubuntu 26.04 (libadwaita 1.9) they all change style, and most
-users run 24.04, so the user chose to retake them on the 24.04 machine
-before the next release (*Preferences › System* still shows the old
-*Lightweight Mode* subtitle until then).
+readings, headless Firefox). The window's pictures were first left
+alone, to be retaken on the 24.04 machine (shot on Ubuntu 26.04 with
+libadwaita 1.9, they all change style); for v1.4.0 the user chose to
+retake them all on 26.04 instead, in the newer style (49 changed).
 
 **Settled with the user (2026-11-28):**
 1. *Who first?* "a": you, in a browser on this machine. So

@@ -60,7 +60,7 @@ Diagrams use [Mermaid](https://mermaid.js.org/), which GitHub renders.
 
 **Data:** [work-log.csv](work-log.csv) has a row per Feature and Bug: when it was logged and finished, its release, complexity, time, tokens and estimated cost (`software-design`, *The work log*).
 
-Each feature's design note, which links its plan side (steps, status). ✅ built, 🚧 in progress, 💡 not yet.
+Each feature's design note, which links its plan side (steps, status). ✅ built, 🚧 in progress, 💡 not yet, ✖ dropped.
 
 - ✅ [Feature 1: Lightweight mode (minimal memory)](design/features/feature-01-lightweight-mode.md)
 - ✅ [Feature 2: Metrics history in a SQLite database](design/features/feature-02-metrics-history-in-a-sqlite-database.md)
@@ -123,7 +123,7 @@ Each feature's design note, which links its plan side (steps, status). ✅ built
 - ✅ [Feature 70: Proccoli on the software-engineering 1.11.0 standards](design/features/feature-70-the-software-engineering-1-11-0-standards.md)
 - ✅ [Feature 72: One light picture per scene, pairs only for Appearance](design/features/feature-72-one-light-picture-per-scene-pairs-only-for.md)
 - 🚧 [Feature 43: A versioned readings protocol](design/features/feature-43-a-versioned-readings-protocol.md)
-- 💡 [Feature 44: One recorder client for every reader](design/features/feature-44-one-recorder-client-for-every-reader.md)
+- 🚧 [Feature 44: One recorder client for every reader](design/features/feature-44-one-recorder-client-for-every-reader.md)
 - 💡 [Feature 45: A package per program](design/features/feature-45-a-package-per-program.md)
 - 💡 [Feature 46: Display-free views shared by every front end](design/features/feature-46-display-free-views-shared-by-every-front-end.md)
 - 💡 [Feature 47: History reading and writing apart](design/features/feature-47-history-reading-and-writing-apart.md)
@@ -216,6 +216,7 @@ Each spike's notes (sources, findings, options, answer), which link its plan sid
 - ✅ [Spike 4: What's unfinished, and what the docs lack, before 1.0.0](design/spikes/spike-04-what-s-unfinished-and-what-the-docs-lack-before-1-0-0.md)
 - ✅ [Spike 5: Standards audit](design/spikes/spike-05-standards-audit.md)
 - ✅ [Spike 6: Security review](design/spikes/spike-06-security-review.md)
+- ✅ [Spike 7: Standards audit](design/spikes/spike-07-standards-audit.md)
 
 ### Spikes that Require Human Input
 

@@ -2,7 +2,7 @@
 
 Design note: [design/bugs/bug-44-a-test-run-replaces-the-releases-packages.md](../../design/bugs/bug-44-a-test-run-replaces-the-releases-packages.md)
 
-*Fixed (2026-11-30); ships in the next release.*
+*Fixed in v1.4.0.*
 
 **Seen (2026-11-30):** when publishing v1.3.0, the `.deb` files and
 checksums in `dist/` weren't the tag's: `make test` had rebuilt them from

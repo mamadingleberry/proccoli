@@ -2,7 +2,7 @@
 
 Plan: [plan/bugs/bug-44-a-test-run-replaces-the-releases-packages.md](../../plan/bugs/bug-44-a-test-run-replaces-the-releases-packages.md)
 
-*Fixed (2026-11-30); ships in the next release.*
+*Fixed in v1.4.0.*
 
 ### Cause
 

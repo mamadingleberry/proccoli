@@ -103,7 +103,7 @@ erDiagram
 Housekeeping runs every few minutes, not only at quit: roll up, expire,
 cap, checkpoint the WAL.
 
-## Versions and permissions
+## Versions, permissions and migrations
 
 - `meta.schema` is the version. An older file gains new tables on open
   (nothing to migrate); a newer one stops a writer (`NewerSchema`), so a

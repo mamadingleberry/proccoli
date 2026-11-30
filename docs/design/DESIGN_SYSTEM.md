@@ -16,7 +16,7 @@ the user guide's [Preferences](../user-guide/preferences.md) and
 dialog's acknowledgements (`src/proccoli/ui/about_text.py`): a change
 updates them together.
 
-## Colors
+## Color tokens
 
 ### How colors are resolved
 

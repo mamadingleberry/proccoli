@@ -70,6 +70,15 @@
     <control>keyboard</control>
   </supports>
   <releases>
+    <release version="1.4.0" date="2026-11-30">
+      <description>
+        <p>Proccoli 1.4: Proccoli in a browser on this computer.</p>
+        <ul>
+          <li>Open in Browser shows this computer in a browser tab: a tile for each device, a usage chart over 5 minutes to 7 days, and the busiest processes</li>
+          <li>It answers only on this computer, only to pages opened with a sign-in code only you can read</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.3.0" date="2026-11-30">
       <description>
         <p>Proccoli 1.3: a simpler Lightweight Mode.</p>
