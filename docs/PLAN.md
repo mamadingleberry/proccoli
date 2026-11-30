@@ -50,6 +50,10 @@ Newer APIs go through `ui/compat.py` or a `hasattr` check, and
 - `tests/ui/perf.py`: Proccoli's own CPU use.
 - `tests/ui/dialog_memory.py`: whether a dialog gives its memory back (a real display).
 
+- **Version:** v1.3.0.
+- **Tests:** the counts `commands.check` reports.
+- **Platforms:** as `platforms` in `docs/project-engineer.yml` says.
+
 ## Open bugs
 
 Found but not fixed. Each is fixed as its own change, with a regression test; each file has the cause and the steps, and links to its design note.
