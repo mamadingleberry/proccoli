@@ -28,6 +28,8 @@ looks.
 
 ## What it shows
 
+<img src="../screenshots/browser-dashboard-light.png" alt="Proccoli in a browser: a tile per device, the usage chart over the last hour and the busiest processes">
+
 - **A tile per device:** its name in bold, its usage as a big number,
   and a detail line under it (the speed, how much memory is used, the
   read and write speeds). Each tile's colored top edge matches its line

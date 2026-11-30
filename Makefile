@@ -53,7 +53,7 @@ screenshots:
 	tests/run-headless.sh $(PYTHON) tests/ui/shoot.py tests/ui/out
 	mkdir -p docs/screenshots
 	for shot in $$($(PYTHON) tests/ui/shoot.py --doc-names); do \
-		cp tests/ui/out/$$shot.png docs/screenshots/; done
+		[ ! -f tests/ui/out/$$shot.png ] || cp tests/ui/out/$$shot.png docs/screenshots/; done
 
 install:
 	PREFIX="$(PREFIX)" DESTDIR="$(DESTDIR)" packaging/install.sh

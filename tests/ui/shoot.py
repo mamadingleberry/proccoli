@@ -411,8 +411,10 @@ def shoot(app: Adw.Application, name: str, scene, outdir: str, real: bool = Fals
 
 def doc_names() -> list[str]:
     """Every image the documentation uses (without .png)."""
+    import browser_shot
     import terminal_shot
-    return sorted(doc_scene_variants()) + sorted(terminal_shot.doc_names())
+    return (sorted(doc_scene_variants()) + sorted(terminal_shot.doc_names())
+            + sorted(browser_shot.doc_names()))
 
 
 def main() -> int:
@@ -439,6 +441,9 @@ def main() -> int:
                     for name, scene in REAL_SCENES.items() if not only or name in only]
     import terminal_shot                  # proccoli --watch, drawn without a terminal
     results += [terminal_shot.shoot(name, outdir) for name in terminal_shot.SCENES
+                if not only or name in only]
+    import browser_shot                   # proccoli --web, in Firefox without a window
+    results += [browser_shot.shoot(name, outdir) for name in browser_shot.SCENES
                 if not only or name in only]
     print(f"screenshots in {outdir}")
     return 0 if all(results) else 1

@@ -36,3 +36,47 @@ flowchart LR
 | A binary format (protobuf, CBOR) | Smaller messages | A new dependency; JSON already fits D-Bus strings, SSE and SSH lines |
 
 **Consequences:** Each snapshot class gets an `encode` to the documented form. Changing a field becomes a protocol change, with its version and a note in `PROTOCOL.md`.
+
+## Proposed design (2026-11-30)
+
+Written when building started; the four open choices at the end are the
+user's.
+
+**What a device reports is already defined once:** each snapshot's
+`stats_values()` and `stats_units()` name every reading the history and
+the exports keep (`usage` %, `temperature` °C, `rx` B/s...). The
+protocol reuses them, so the wire, the history and the exports name a
+reading the same way, and a new reading reaches all three at once.
+
+**Messages** (JSON objects, one per D-Bus signal, SSE event or SSH line;
+every one carries `"protocol": [1, 0]`, major and minor):
+
+| `type` | Fields |
+|---|---|
+| `devices` | `devices`: `[{id, kind, name, description, sort_name, units: {reading: unit}}]` |
+| `readings` | `time` (ms since the epoch, UTC); `devices`: `{id: {usage, usage_text, detail_text, values: {reading: number or null}}}` |
+| `device-added`, `device-removed` | one device as in `devices`; or its `id` |
+| `status` | `version` (Proccoli's), `protocol`, `running_since` |
+
+`usage` is a percent or `null`; `usage_text` and `detail_text` are the
+short texts the sidebar shows, in the recorder's units. Each kind's
+readings are listed in `PROTOCOL.md` from `stats_units()`.
+
+**The version rule:** a reader accepts any message with its own major
+version and ignores fields and readings it doesn't know; a new reading
+or field is a minor bump, a renamed or removed one a major bump.
+
+**Kept as they are:** the window's GPU *Details* samples (engines,
+clients) and memory modules, until the open choice below.
+
+**Chosen by the user (2026-11-30):**
+
+1. *The GPU Details samples* stay an internal, unversioned extension
+   that only the window reads: they change with each vendor's tool.
+2. *The upgrade window:* the recorder sends both forms for one release,
+   so a window newer than its recorder keeps working through an upgrade.
+3. *How far this time:* the protocol, `PROTOCOL.md`, the schemas, and
+   `--watch` and the browser view reading it (F43.1–F43.3); the window's
+   pages move over later (F43.4–F43.5).
+4. *Schema checks:* `python3-jsonschema`, test-only; the tests skip
+   without it.

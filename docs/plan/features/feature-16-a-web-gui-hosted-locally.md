@@ -125,6 +125,14 @@ seven devices repeated a color (the palette now has seven). Left as they
 are: three drives all named "NVMe Drive" on their tiles (the recorder's
 names), and a network tile shows "–" as its big value (no usage percent).
 
+**Pictures (2026-11-30):** the guide's *In a browser* page shows the
+browser view (`tests/ui/browser_shot.py`: the real server, made-up
+readings, headless Firefox). The window's pictures weren't refreshed:
+shot on Ubuntu 26.04 (libadwaita 1.9) they all change style, and most
+users run 24.04, so the user chose to retake them on the 24.04 machine
+before the next release (*Preferences › System* still shows the old
+*Lightweight Mode* subtitle until then).
+
 **Settled with the user (2026-11-28):**
 1. *Who first?* "a": you, in a browser on this machine. So
    `127.0.0.1` only; a phone comes with Feature 17.
