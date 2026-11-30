@@ -14,7 +14,8 @@
       "source": {
         "source": "github",
         "repo": "mamadingleberry/mamadingleberry-claude-skills"
-      }
+      },
+      "autoUpdate": true
     }
   },
   "env": {
