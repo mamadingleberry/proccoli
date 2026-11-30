@@ -36,10 +36,10 @@ the files a change needs.
 
 - **Version:** v1.3.0 (the newest release; Feature 16, a local Web GUI,
   is built for the next).
-- **Tests:** 1606, all passing on the headless display (`make ui-test`;
+- **Tests:** 1617, all passing on the headless display (`make ui-test`;
   on GTK 4.14, 3 skip because they need a window taller than the
   1024×768 headless screen; [why](plan/archive/milestones/M53-runs-on-ubuntu-24-04.md)).
-  A plain `make test` runs the 1226 that need no display and skips the
+  A plain `make test` runs the 1237 that need no display and skips the
   rest, so it never opens windows on your desktop.
 - **Platforms:** x86_64; Ubuntu 24.04 (Python 3.12, GTK 4.14,
   libadwaita 1.5, GLib 2.80, PyGObject 3.48) is tested on a real 24.04

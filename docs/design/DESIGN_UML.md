@@ -21,18 +21,18 @@ flowchart LR
             Collector --> Svc["MetricsService<br/>D-Bus: APP_ID.Metrics"]
         end
         subgraph Win["proccoli-gui (package proccoli-gui)"]
-            RDM["RemoteDeviceManager"] --> UI["MainWindow and pages"]
+            RDM["RemoteDeviceManager<br/>on RecorderClient"] --> UI["MainWindow and pages"]
             RStore["HistoryStore (read-only)"] --> UI
             PM["ProcessMonitor"] --> UI
         end
         subgraph Watch["proccoli --watch (package proccoli, a terminal)"]
-            WC["WatchClient"] --> WS["WatchState"] --> Term["render · Terminal (curses)"]
+            WC["WatchClient<br/>on RecorderClient"] --> WS["WatchState"] --> Term["render · Terminal (curses)"]
             WPM["ProcessMonitor"] --> WS
             LF["LogFollower"] --> WS
             JF["JournalFollower"] --> WS
         end
         subgraph Web["proccoli --web (package proccoli)<br/>proccoli-web.socket on 127.0.0.1, exits when idle"]
-            WWC["WatchClient (protocol messages)"] --> WSrv["WebServer (libsoup) · Gate"]
+            WWC["WatchClient on RecorderClient<br/>(protocol messages)"] --> WSrv["WebServer (libsoup) · Gate"]
             WDB["HistoryDb (read-only)"] --> WSrv
             WebPM["ProcessMonitor"] --> WSrv
         end
@@ -114,6 +114,10 @@ classDiagram
     class DeviceSource { <<abstract>> device-added; device-removed; refresh(now); flush(then) }
     class DeviceManager
     class RemoteDeviceManager
+    class RecorderClient { start(); stop(); reconnect(); call(method) }
+    class Transport { <<interface>> open; watch; listen; call }
+    class DBusTransport { session or system bus }
+    class WatchClient
     class Monitor { <<abstract>> sample(now); updated; history }
     class GpuController
     class GpuBackend { <<strategy>> SUMMARY / DETAIL roles }
@@ -141,7 +145,11 @@ classDiagram
     Collector --> HistoryStore
     Collector --> MetricsService
     MetricsService ..> DeviceManager : reads monitors
-    RemoteDeviceManager ..> MetricsService : D-Bus
+    RemoteDeviceManager *-- RecorderClient
+    WatchClient *-- RecorderClient
+    RecorderClient o-- Transport
+    Transport <|-- DBusTransport
+    DBusTransport ..> MetricsService : D-Bus
     AppContext o-- RemoteDeviceManager
     MainWindow --> AppContext
     MainWindow --> PageFactory

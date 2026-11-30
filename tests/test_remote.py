@@ -337,8 +337,8 @@ class NoStrayCollectorTest(unittest.TestCase):
                 pass
 
         devices = RemoteDeviceManager(Settings.for_tests(), Conn(), auto_start=True)
-        devices._appeared()                               # Describe
-        devices.connected = True
+        devices.client._appeared()                        # Describe
+        devices.connected = devices.client.connected = True
         devices._monitors["memory"] = FailedMonitor(
             DeviceInfo("memory", DeviceKind.MEMORY, "Memory"), "broke")
         devices.retry("memory")                           # Retry

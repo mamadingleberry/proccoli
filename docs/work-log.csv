@@ -42,7 +42,7 @@ Feature,40,"`proccoli --watch`, a terminal view in three tabs",done,2026-11-28,2
 Feature,41,A work log of every Feature and Bug,done,2026-11-28T18:53:44Z,2026-11-28T18:56:38Z,v0.8.0,Moderate,5,6.80,23,31761,94387,3807301,1.87,claude-opus-5-5,plan/features/feature-41-a-work-log.md,design/features/feature-41-a-work-log.md,,
 Feature,42,A group's only device shown on its own,done,2026-11-29T17:29:50Z,2026-11-29T17:44:46Z,v0.9.0,Easy,4,18.80,31,17324,31162,6031623,1.80,claude-opus-5-5,,,,
 Feature,43,A versioned readings protocol,in-progress,2026-11-29T18:15:43Z,,,Complex,,,,,,,,,plan/features/feature-43-a-versioned-readings-protocol.md,design/features/feature-43-a-versioned-readings-protocol.md,,
-Feature,44,One recorder client for every reader,open,2026-11-29T18:15:43Z,,,,,,,,,,,,plan/features/feature-44-one-recorder-client-for-every-reader.md,design/features/feature-44-one-recorder-client-for-every-reader.md,,
+Feature,44,One recorder client for every reader,in-progress,2026-11-29T18:15:43Z,,,,,,,,,,,,plan/features/feature-44-one-recorder-client-for-every-reader.md,design/features/feature-44-one-recorder-client-for-every-reader.md,,
 Feature,45,A package per program,open,2026-11-29T18:15:43Z,,,,,,,,,,,,plan/features/feature-45-a-package-per-program.md,design/features/feature-45-a-package-per-program.md,,
 Feature,46,Display-free views shared by every front end,open,2026-11-29T18:15:43Z,,,,,,,,,,,,plan/features/feature-46-display-free-views-shared-by-every-front-end.md,design/features/feature-46-display-free-views-shared-by-every-front-end.md,,
 Feature,47,History reading and writing apart,open,2026-11-29T18:15:43Z,,,,,,,,,,,,plan/features/feature-47-history-reading-and-writing-apart.md,design/features/feature-47-history-reading-and-writing-apart.md,,

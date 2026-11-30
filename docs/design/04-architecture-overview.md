@@ -71,6 +71,7 @@ proccoli/
 │   ├── watch/      client.py  state.py  logs.py  journal.py  render.py  terminal.py   # proccoli --watch (Feature 40)
 │   ├── web/        access.py  api.py  opener.py  run.py  server.py  static/   # proccoli --web (Feature 16)
 │   ├── protocol/   messages.py  reader.py   # the documented readings messages (PROTOCOL.md, Feature 43)
+│   ├── client/     recorder.py  transports.py   # RecorderClient: every reader's link to the recorder (Feature 44)
 │   ├── core/       system.py  sysroot.py  settings.py  ticker.py  history.py  units.py
 │   │               pciids.py  jsonstream.py  runner.py  privileged.py  palette.py
 │   │               styles.py  applog.py  trust.py  watchdog.py
@@ -82,7 +83,7 @@ proccoli/
 │   │               profile.py                                            # Feature 1's design
 │   ├── devices/    base.py  source.py  manager.py  cpu.py  memory.py  drive.py  network.py  nm.py
 │   │               battery.py  demo.py  snapshot_codec.py (Feature 19's design)
-│   │               remote.py (the window's link to the recorder)  remote_monitors.py (its monitors)
+│   │               remote.py (the window's layer on client/)  remote_monitors.py (its monitors)
 │   │               from_protocol.py (the window's snapshots from protocol messages, Feature 43)
 │   │               demo_machine.py (--demo's made-up computer: DemoRoot, demo_system; Feature 66)
 │   ├── gpu/        info.py  backend.py  registry.py  detect.py  controller.py  fdinfo.py

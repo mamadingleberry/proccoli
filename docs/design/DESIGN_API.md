@@ -108,8 +108,9 @@ ID (desktop file, D-Bus names and settings schema all use it).
 
 Served by the recorder (`src/proccoli/metrics_service.py`; names in
 `metrics_bus.py`). Read in the [protocol](PROTOCOL.md) by the window (`devices/remote.py`)
-and by `--watch` and the browser view (`watch/client.py`); each falls
-back to the old form with a recorder older than it. [§10 Runtime flow](10-runtime-flow.md)
+and by `--watch` and the browser view (`watch/client.py`), each through
+the shared `RecorderClient` (`client/recorder.py`, Feature 44), which
+falls back to the old form with a recorder older than it. [§10 Runtime flow](10-runtime-flow.md)
 shows the calls in order.
 
 | | Value |

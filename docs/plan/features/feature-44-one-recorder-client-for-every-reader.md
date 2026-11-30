@@ -2,7 +2,7 @@
 
 Design note: [design/features/feature-44-one-recorder-client-for-every-reader.md](../../design/features/feature-44-one-recorder-client-for-every-reader.md)
 
-*Open.* A refactor proposed on 2026-11-29 from a survey of the code; not scheduled, nothing built.
+*In progress.* A refactor proposed on 2026-11-29 from a survey of the code; F44.1, F44.3 and F44.4 built on 2026-11-30 (the D-Bus transport of F44.2 with them); the SSH transport comes with Feature 17, F44.5 with Feature 25.
 
 **Asked for (2026-11-29):** "Look for opportunities for medium to larger scale refactors. Keep in mind all the major aspects (proccoli (--watch and other options), the future Web GUI, database design, and proccoli-gui) and keep in mind future potential expansion to ARM machines. Document any and all refactors as new Features, do not implement any at this time."
 
@@ -16,16 +16,25 @@ Design note: [design/features/feature-44-one-recorder-client-for-every-reader.md
 
 **Goal:** One GLib-only `RecorderClient` (no Gtk) that finds the recorder, subscribes, follows devices coming and going, and reports the recorder starting and stopping, over a transport chosen when it's built: the session bus, the system bus (Feature 25), or a JSON-lines stream (Feature 17). The window's `RemoteDeviceManager`, `--watch` and the web server are thin layers on it.
 
-## Steps (draft)
+## Steps
 
 | Step | Create / change | Test |
 |---|---|---|
-| F44.1 | `client/recorder.py`: `RecorderClient` with callbacks (devices, readings, added, removed, gone) over a `Transport` | On `Gio.TestDBus` with a real recorder service: the same callbacks `WatchClient`'s tests expect |
-| F44.2 | `client/transports.py`: `SessionBus`, `SystemBus`, `JsonLines` (a stream through `System`'s stream reader) | Each transport against a fake recorder; the stream one from a recorded transcript |
-| F44.3 | `watch/client.py` built on it | The existing `--watch` tests unchanged |
-| F44.4 | `devices/remote.py` built on it: monitors and pages only | The existing window tests unchanged |
+| ✅ F44.1 | `client/recorder.py`: `RecorderClient` with callbacks (devices, readings, added, removed, gone) over a `Transport` | On `Gio.TestDBus` with a real recorder service: the same callbacks `WatchClient`'s tests expect |
+| F44.2 (D-Bus ✅; `JsonLines` with Feature 17) | `client/transports.py`: `SessionBus`, `SystemBus`, `JsonLines` (a stream through `System`'s stream reader) | Each transport against a fake recorder; the stream one from a recorded transcript |
+| ✅ F44.3 | `watch/client.py` built on it | The existing `--watch` tests unchanged |
+| ✅ F44.4 | `devices/remote.py` built on it: monitors and pages only | The existing window tests unchanged |
 | F44.5 | Choosing the transport: the system bus when the machine recorder serves (Feature 25), otherwise the session bus | Unit with both names on test buses |
 
 **Risks and open points:**
 
-- The window's client also calls `Retry`, `Flush` and `Detail`; those stay on the D-Bus transport only, or become messages every transport supports.
+- The window's client also calls `Retry`, `Flush` and `Detail`; those stay on the D-Bus transport only, or become messages every transport supports. *Decided 2026-11-30: D-Bus only, through `RecorderClient.call` and `DBusTransport.call_with_fd`.*
+
+**Asked for (2026-11-30):** "Feature 44: one client" (the user's *What next?*), with "D-Bus now, SSH later" and "Build now" (a temporary callback for an old recorder's readings).
+
+## Built (2026-11-30)
+
+- F44.1: `src/proccoli/client/recorder.py`, `RecorderClient`: `on_devices`, `on_message`, `on_status` (why, as one of five reasons) and, until the old form is retired, `on_old_readings`; `tests/test_client.py`.
+- F44.2 (D-Bus part): `src/proccoli/client/transports.py`, `Transport` and `DBusTransport` (one class for both buses: `bus=`; `call_with_fd` for `AttachDetail`). No `JsonLines` yet: nothing reads it before Feature 17.
+- F44.3: `WatchClient` on it, same interface; it now sends `Unsubscribe` when it stops.
+- F44.4: `RemoteDeviceManager` on it, same interface; its old-form readings come through `on_old_readings`, which goes when the old form is retired (Feature 43, F43.5).

@@ -122,3 +122,11 @@ recorder; `Monitor.message_reading`), `reader.py` reads them
 (`accepts`, `Reading`, `readings`, `gpu_use`, the old-form converters).
 Neither imports a device class, so `--watch` stays small
 (`tests/test_watch.py` checks that no device module loads).
+
+`src/proccoli/client/`: `RecorderClient` (`recorder.py`), every reader's
+link to the recorder, which finds it, follows it coming and going,
+listens, turns an older recorder's old form into these messages, and
+hands its reader each one; `transports.py`, how it reaches the recorder
+(`DBusTransport`: the session or the system bus). Built in
+[Feature 44](features/feature-44-one-recorder-client-for-every-reader.md);
+`tests/test_client.py`.
