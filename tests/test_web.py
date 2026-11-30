@@ -131,10 +131,10 @@ class ApiTest(unittest.TestCase):
     def test_an_event_keeps_every_line_as_data(self):
         self.assertEqual(api.event("x", "a\nb"), b"event: x\ndata: a\ndata: b\n\n")
 
-    def test_readings_pass_through_with_their_time(self):
-        data = api.readings_event(5, '{"cpu": {"snapshot": {"usage": 3}}}')
-        body = data.decode().split("data: ", 1)[1]
-        self.assertEqual(json.loads(body), {"time": 5, "devices": {"cpu": {"snapshot": {"usage": 3}}}})
+    def test_readings_pass_through_as_they_came(self):
+        text = '{"protocol":[1,0],"type":"readings","time":5,"devices":{"cpu":{"usage":3}}}'
+        body = api.readings_event(text).decode().split("data: ", 1)[1]
+        self.assertEqual(json.loads(body), json.loads(text))
 
     def test_ranges(self):
         self.assertEqual(api.range_seconds("5m"), 300)
@@ -374,11 +374,12 @@ class ServerTest(unittest.TestCase):
         seen = b""
         while b"event: devices" not in seen:
             seen += r.fp.readline()
-        self.on_loop(lambda: self.server.readings(42, '{"cpu": {"snapshot": {"usage": 7}}}'))
+        self.on_loop(lambda: self.server.readings(42, '{"protocol":[1,0],"type":"readings",'
+                                                      '"time":42,"devices":{"cpu":{"usage":7}}}'))
         while not seen.endswith(b"\n\n") or b"event: readings" not in seen:
             seen += r.fp.readline()
-        line = [x for x in seen.split(b"\n") if x.startswith(b'data: {"time"')][0]
-        self.assertEqual(json.loads(line[6:])["devices"]["cpu"]["snapshot"]["usage"], 7)
+        line = [x for x in seen.split(b"\n") if x.startswith(b'data: {"protocol"')][0]
+        self.assertEqual(json.loads(line[6:])["devices"]["cpu"]["usage"], 7)
 
     def test_leaves_when_nobody_has_looked_for_a_while(self):
         self.get("/")

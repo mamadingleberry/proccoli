@@ -27,14 +27,15 @@ flowchart LR
 
 ## Versions and breaking changes
 
-There is no separate API version number today. What is versioned:
+What is versioned:
 
 | What | Where | Meaning |
 |---|---|---|
 | The package version | `src/proccoli/__init__.py` `__version__` (semantic versioning) | Every interface below; printed by `--version`, in D-Bus `Status`, in `export.json` |
 | The history database schema | `meta.schema` row, `SCHEMA_VERSION` in `core/history_db.py` (now `2`) | [DESIGN_DB.md](DESIGN_DB.md): older files gain tables, a newer one stops a writer |
 | The privileged helper's protocol | `PROTOCOL = 4` in `helper/proccoli_helper.py` | Read from the installed file before any call (below) |
-| The D-Bus readings | none: class-tagged JSON | A versioned format is proposed in [Feature 43](features/feature-43-a-versioned-readings-protocol.md) |
+| The readings protocol | `"protocol": [1, 0]` in every message; `VERSION` in `protocol/__init__.py` | [PROTOCOL.md](PROTOCOL.md): readers take their own major version and ignore unknown fields ([Feature 43](features/feature-43-a-versioned-readings-protocol.md)) |
+| The window's D-Bus readings | none: class-tagged JSON | Internal: the window and recorder of one release; kept beside the protocol until the window reads it |
 
 A **breaking change** is one that makes a working script, client or file
 reader fail or misread; it needs a major version (after 1.0.0), a line in
@@ -106,8 +107,9 @@ ID (desktop file, D-Bus names and settings schema all use it).
 ## 3. D-Bus: `io.github.mamadingleberry.Proccoli.Metrics`
 
 Served by the recorder (`src/proccoli/metrics_service.py`; names in
-`metrics_bus.py`). Read by the window (`devices/remote.py`) and
-`--watch` (`watch/client.py`). [§10 Runtime flow](10-runtime-flow.md)
+`metrics_bus.py`). Read by the window (`devices/remote.py`, the old form) and by `--watch`
+and the browser view (`watch/client.py`, the
+[protocol](PROTOCOL.md)). [§10 Runtime flow](10-runtime-flow.md)
 shows the calls in order.
 
 | | Value |
@@ -122,14 +124,17 @@ shows the calls in order.
 |---|---|---|
 | `Devices()` | `→ s` | JSON list, one object per device: `id`, `kind`, `name`, `description`, `icon`, `properties`, `described`, `sort_name`, `history` (chart lines); a device that failed adds `failed: {message, details}`; GPUs add their own keys |
 | `Subscribe()` | `→ ()` | Starts `Readings` for the caller (commits buffered history first); forgotten when the caller leaves the bus. System bus: at most 64 subscribers, else `org.freedesktop.DBus.Error.LimitsExceeded` |
-| `Unsubscribe()` | `→ ()` | Stops them |
+| `Describe()` | `→ s` | The protocol's `devices` message ([PROTOCOL.md](PROTOCOL.md)) |
+| `Listen()` | `→ ()` | As `Subscribe`, for the `Message` signal; a caller may ask for both forms |
+| `Unsubscribe()` | `→ ()` | Stops both forms |
 | `Flush()` | `→ ()` | Writes buffered readings to the history now, before a reader refills its graphs from it |
-| `Status()` | `→ s` | JSON: `version`, `devices`, `subscribers`, `update_interval_ms`, `history`, `writing`, `session` |
+| `Status()` | `→ s` | The protocol's `status` message: `protocol`, `type`, `version`, `devices`, `subscribers`, `update_interval_ms`, `history`, `writing`, `session` |
 | `Retry(s id)` | `→ b` | Rebuilds a failed device; on the system bus once per caller per 10 s (else `false`) |
 | `AttachDetail(s id, h stream)` | `→ b` | Hands a GPU the output of a detail source the window started as root (e.g. `intel_gpu_top` through the helper); `false` for a device without one, a bad fd index, or a non-root caller on the system bus ([§7](07-the-gpu-carve-out.md), [Bug 32](bugs/bug-32-a-group-member-can-exhaust-or-forge-gpu-details.md)) |
 | `Readings` | signal `(x time_ms, d monotonic, s readings)` | Each update, to subscribers only (nothing is encoded with none): wall-clock UTC ms, the recorder's monotonic seconds, JSON `{device id: {"snapshot": {...}, "gpu": {...}}}` |
 | `DeviceAdded` | signal `(s device)` | One `Devices()` object |
 | `DeviceRemoved` | signal `(s id)` | |
+| `Message` | signal `(s message)` | A protocol message (`readings` each update, `device-added`, `device-removed`), to `Listen` callers only on the system bus; encoded only while someone listens |
 | unknown method | | `org.freedesktop.DBus.Error.UnknownMethod` |
 
 Payloads are JSON strings, not `a{sv}`: they carry `null` and nested
@@ -260,7 +265,7 @@ fetches from this origin only), `X-Frame-Options: DENY`, `nosniff` and
 | `/api/devices` | the cookie | `{"running": bool, "devices": [the recorder's Devices() entries]}` |
 | `/api/history?range=5m\|1h\|24h\|7d` | the cookie | `{"start": ms, "step": ms, "devices": {id: {"name", "kind", "values": [percent or null, …]}}}`: 120 averages across the range (an unknown range is `1h`), from the history read-only |
 | `/api/processes` | the cookie | `{"processes": [{"pid", "name", "user", "cpu", "memory", "gpu"}, …]}`: the ten busiest by processor; read only while asked for |
-| `/api/live` | the cookie | `text/event-stream`: a `devices` event (as `/api/devices`), then a `readings` event per update (`{"time": ms, "devices": the recorder's Readings JSON}`) |
+| `/api/live` | the cookie | `text/event-stream`: a `devices` event (as `/api/devices`), then a `readings` event per update (the protocol's `readings` message, as the recorder sent it) |
 
 The sign-in code is `$XDG_STATE_HOME/proccoli/web-token` (`0600`),
 created on first use; deleting it signs out every browser.

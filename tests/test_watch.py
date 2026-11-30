@@ -61,10 +61,10 @@ class ClientTest(unittest.TestCase):
     def tearDownClass(cls):
         cls.bus.stop()
 
-    def serve(self):
+    def serve(self, service_class=MetricsService):
         ctx = collector_context(self, RENOIR)
         ctx.start()
-        service = MetricsService(ctx.devices, ctx.ticker, settings=ctx.settings)
+        service = service_class(ctx.devices, ctx.ticker, settings=ctx.settings)
         service.start(self.bus.connect(self))
         self.addCleanup(service.stop)
         return ctx, service
@@ -100,23 +100,34 @@ class ClientTest(unittest.TestCase):
         service.stop()                                   # the recorder stops
         self.assertTrue(pump_until(lambda: seen["gone"] == 2))
 
-    def test_gpu_use_adds_up_each_gpu(self):
-        from proccoli.devices import snapshot_codec
-        from proccoli.gpu.backend import GpuProcessUsage
-        one = snapshot_codec.encode({7: GpuProcessUsage(7, usage=60.0), 8: GpuProcessUsage(8, 5.0)})
-        two = snapshot_codec.encode({7: GpuProcessUsage(7, usage=70.0)})
-        payload = {"gpu-a": {"snapshot": None, "gpu": {"processes": one}},
-                   "gpu-b": {"snapshot": None, "gpu": {"processes": two}},
-                   "cpu": {"snapshot": None}}
-        self.assertEqual(gpu_use(payload), {7: 100.0, 8: 5.0})
+    def test_a_recorder_older_than_the_protocol_is_read_in_its_old_form(self):
+        class Old(MetricsService):
+            def _method_call(self, connection, sender, path, iface, method, params, invocation):
+                if method in ("Describe", "Listen"):
+                    invocation.return_dbus_error("org.freedesktop.DBus.Error.UnknownMethod",
+                                                 method)
+                else:
+                    super()._method_call(connection, sender, path, iface, method, params,
+                                         invocation)
+        ctx, service = self.serve(Old)
+        seen = {"devices": [], "readings": {}}
+        client = WatchClient(self.bus.connect(self),
+                             on_devices=lambda d: seen.__setitem__("devices", [x["id"] for x in d]),
+                             on_readings=lambda _t, r: seen.__setitem__("readings", r))
+        client.start()
+        self.addCleanup(client.stop)
+        self.assertTrue(pump_until(lambda: seen["devices"]))
+        self.assertTrue(client.old_form)
+        self.assertTrue(pump_until(lambda: service.subscribers))
+        ctx.ticker.tick_now()
+        self.assertTrue(pump_until(lambda: seen["readings"]))
+        self.assertTrue(all(isinstance(r, Reading) for r in seen["readings"].values()))
 
-    def test_a_reading_is_read_straight_from_the_json(self):
-        from proccoli.devices import snapshot_codec
-        snap = Snapshot(1.0, usage=42.0, usage_text="42 %", detail_text="3 of 8 GB")
-        self.assertEqual(Reading.from_json(snapshot_codec.encode(snap)),
-                         Reading(42.0, "42 %", "3 of 8 GB"))
-        self.assertEqual(Reading.from_json(None), Reading())
-        self.assertEqual(Reading.from_json({"usage": "x"}).usage, None)
+    def test_gpu_use_adds_up_each_gpu(self):
+        message = {"devices": {"gpu-a": {"processes": {"7": 60.0, "8": 5.0}},
+                               "gpu-b": {"processes": {"7": 70.0}},
+                               "cpu": {"usage": 3.0}}}
+        self.assertEqual(gpu_use(message), {7: 100.0, 8: 5.0})
 
     def test_watch_loads_no_device_modules(self):
         code = ("import sys; import proccoli.metrics, proccoli.watch.terminal, "

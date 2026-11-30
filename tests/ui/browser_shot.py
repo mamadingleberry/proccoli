@@ -66,16 +66,18 @@ def write_history(path: Path, now_ms: int) -> None:
     db.close()
 
 
-def payload(tick: int) -> str:
-    """The recorder's ``Readings`` JSON for one update."""
+def message(tick: int) -> str:
+    """The recorder's ``readings`` message for one update."""
+    from proccoli.protocol import messages
     out = {}
     for d in devices():
         r = terminal_shot.READINGS[d["id"]]
-        snap = {"usage_text": r.usage_text, "detail_text": r.detail_text}
-        if r.usage is not None:
-            snap["usage"] = round(usage_at(d["id"], HISTORY_S // STEP_S + tick), 1)
-        out[d["id"]] = {"snapshot": snap}
-    return json.dumps(out)
+        usage = None if r.usage is None else round(usage_at(d["id"], HISTORY_S // STEP_S + tick), 1)
+        out[d["id"]] = {"usage": usage, "usage_text": r.usage_text,
+                        "detail_text": r.detail_text,
+                        "values": {} if usage is None else {"usage": usage},
+                        "units": {} if usage is None else {"usage": "%"}}
+    return messages.dumps(messages.readings(int(time.time() * 1000), out))
 
 
 class Processes:
@@ -216,7 +218,7 @@ def shoot(name: str, outdir: str) -> bool:
 
         def update() -> bool:
             tick[0] += 1
-            server.readings(int(time.time() * 1000), payload(tick[0]))
+            server.readings(int(time.time() * 1000), message(tick[0]))
             return True
 
         update()

@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mamadingleberry/proccoli/data/protocol/proccoli-protocol-1.schema.json",
+  "title": "Proccoli recorder messages, protocol 1.x",
+  "description": "Every message the recorder sends in the documented form (docs/design/PROTOCOL.md). Unknown fields are allowed: a reader ignores what it doesn't know, so a minor version can add fields.",
+  "type": "object",
+  "required": ["protocol", "type"],
+  "properties": {
+    "protocol": {"$ref": "#/$defs/version"},
+    "type": {"enum": ["devices", "readings", "device-added", "device-removed", "status"]}
+  },
+  "allOf": [
+    {"if": {"properties": {"type": {"const": "devices"}}}, "then": {"$ref": "#/$defs/devices"}},
+    {"if": {"properties": {"type": {"const": "readings"}}}, "then": {"$ref": "#/$defs/readings"}},
+    {"if": {"properties": {"type": {"const": "device-added"}}}, "then": {"$ref": "#/$defs/device-added"}},
+    {"if": {"properties": {"type": {"const": "device-removed"}}}, "then": {"$ref": "#/$defs/device-removed"}},
+    {"if": {"properties": {"type": {"const": "status"}}}, "then": {"$ref": "#/$defs/status"}}
+  ],
+  "$defs": {
+    "version": {
+      "description": "[major, minor]: readers accept their own major version.",
+      "type": "array",
+      "prefixItems": [{"const": 1}, {"type": "integer", "minimum": 0}],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "number": {"type": ["number", "null"]},
+    "device": {
+      "type": "object",
+      "required": ["id", "kind", "name", "description", "sort_name"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "kind": {"type": "string"},
+        "name": {"type": "string"},
+        "description": {"type": "string"},
+        "sort_name": {"type": "string"},
+        "failed": {
+          "type": "object",
+          "required": ["message"],
+          "properties": {"message": {"type": "string"}}
+        }
+      }
+    },
+    "reading": {
+      "type": "object",
+      "required": ["usage", "usage_text", "detail_text", "values", "units"],
+      "properties": {
+        "usage": {"$ref": "#/$defs/number", "description": "Percent, 0-100; null when the device has none."},
+        "usage_text": {"type": "string"},
+        "detail_text": {"type": "string"},
+        "values": {"type": "object", "additionalProperties": {"$ref": "#/$defs/number"}},
+        "units": {"type": "object", "additionalProperties": {"type": "string"}},
+        "processes": {
+          "description": "A graphics card's use per process: {pid: percent}.",
+          "type": "object",
+          "propertyNames": {"pattern": "^[0-9]+$"},
+          "additionalProperties": {"type": "number"}
+        }
+      }
+    },
+    "devices": {
+      "required": ["devices"],
+      "properties": {"devices": {"type": "array", "items": {"$ref": "#/$defs/device"}}}
+    },
+    "readings": {
+      "required": ["time", "devices"],
+      "properties": {
+        "time": {"type": "integer", "description": "Milliseconds since 1970-01-01 UTC."},
+        "devices": {"type": "object", "additionalProperties": {"$ref": "#/$defs/reading"}}
+      }
+    },
+    "device-added": {
+      "required": ["device"],
+      "properties": {"device": {"$ref": "#/$defs/device"}}
+    },
+    "device-removed": {
+      "required": ["id"],
+      "properties": {"id": {"type": "string", "minLength": 1}}
+    },
+    "status": {
+      "required": ["version", "devices", "subscribers"],
+      "properties": {
+        "version": {"type": "string"},
+        "devices": {"type": "integer", "minimum": 0},
+        "subscribers": {"type": "integer", "minimum": 0}
+      }
+    }
+  }
+}

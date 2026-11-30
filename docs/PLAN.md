@@ -36,10 +36,10 @@ the files a change needs.
 
 - **Version:** v1.3.0 (the newest release; Feature 16, a local Web GUI,
   is built for the next).
-- **Tests:** 1593, all passing on the headless display (`make ui-test`;
+- **Tests:** 1602, all passing on the headless display (`make ui-test`;
   on GTK 4.14, 3 skip because they need a window taller than the
   1024×768 headless screen; [why](plan/archive/milestones/M53-runs-on-ubuntu-24-04.md)).
-  A plain `make test` runs the 1213 that need no display and skips the
+  A plain `make test` runs the 1222 that need no display and skips the
   rest, so it never opens windows on your desktop.
 - **Platforms:** x86_64; Ubuntu 24.04 (Python 3.12, GTK 4.14,
   libadwaita 1.5, GLib 2.80, PyGObject 3.48) is tested on a real 24.04
@@ -75,7 +75,7 @@ Answered: [1](plan/spikes/spike-01-security-root-sudo-and-privilege-escalation.m
 Designed but not built. Each ships in the next release once it's built.
 
 - 💡 [Feature 17: The Web GUI for machines on the local network (brainstorm)](plan/features/feature-17-the-web-gui-for-machines-on.md): several machines read over SSH; the hub reachable from a phone with TLS (settled; ready after 16)
-- 💡 [Feature 43: A versioned readings protocol](plan/features/feature-43-a-versioned-readings-protocol.md): refactor, medium to large; the recorder's readings as a documented, versioned format any reader can use
+- 🚧 [Feature 43: A versioned readings protocol](plan/features/feature-43-a-versioned-readings-protocol.md): refactor, medium to large; the recorder's readings as a documented, versioned format any reader can use (the protocol, `--watch` and the browser view built; the window next)
 - 💡 [Feature 44: One recorder client for every reader](plan/features/feature-44-one-recorder-client-for-every-reader.md): refactor, medium; one GLib-only client of the recorder for the window, `--watch` and the web server, over D-Bus or SSH
 - 💡 [Feature 45: A package per program](plan/features/feature-45-a-package-per-program.md): refactor, medium; `recorder/`, `watch/`, `web/`, `ui/` each with its own `main`; the install split by package
 - 💡 [Feature 46: Display-free views shared by every front end](plan/features/feature-46-display-free-views-shared-by-every-front-end.md): refactor, medium to large; ticks, time ranges, columns and summaries in a `views/` package the window, `--watch` and the Web GUI share

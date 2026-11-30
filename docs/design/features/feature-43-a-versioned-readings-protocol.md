@@ -2,7 +2,7 @@
 
 Plan: [plan/features/feature-43-a-versioned-readings-protocol.md](../../plan/features/feature-43-a-versioned-readings-protocol.md)
 
-*Open: a proposed refactor, not built.*
+*In progress: the protocol, `--watch` and the browser view are built (2026-11-30); the window's pages move over later.*
 
 Today the recorder's readings on the wire are its Python classes turned into JSON. This makes the format a documented contract with a version, so the window, `--watch`, the Web GUI and other machines can read it without Proccoli's classes.
 
@@ -36,6 +36,30 @@ flowchart LR
 | A binary format (protobuf, CBOR) | Smaller messages | A new dependency; JSON already fits D-Bus strings, SSE and SSH lines |
 
 **Consequences:** Each snapshot class gets an `encode` to the documented form. Changing a field becomes a protocol change, with its version and a note in `PROTOCOL.md`.
+
+## Built (2026-11-30)
+
+[PROTOCOL.md](../PROTOCOL.md) is how it works now: the messages, the
+version rule, the schema and the D-Bus calls. Where it differs from the
+proposal below: each value's unit travels with the reading (`units`
+beside `values`), not in the device list, so a value that appears later
+carries its own; `status` keeps the recorder's existing fields and adds
+`protocol` and `type`.
+
+- **Beside the old calls, not instead of them:** `Describe`, `Listen`
+  and the `Message` signal are new D-Bus members; the window's
+  `Devices`, `Subscribe` and `Readings` are unchanged. The recorder
+  records which form each subscriber asked for and encodes only those,
+  so a lone `--watch` costs no snapshot encoding.
+- **A reader falls back:** `WatchClient` calls `Describe`; on
+  `UnknownMethod` (a recorder from before the protocol) it uses the old
+  calls and converts their payloads into the same messages
+  (`protocol.reader.from_old_*`).
+- **The browser view forwards the readings message unread**; the page
+  checks its major version.
+- **Each monitor builds its own reading** (`Monitor.message_reading`;
+  `GpuController` adds each process's share), so `protocol/` never
+  imports a device class.
 
 ## Proposed design (2026-11-30)
 

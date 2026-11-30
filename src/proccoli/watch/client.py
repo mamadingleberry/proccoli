@@ -1,7 +1,11 @@
 """The running recorder, seen from ``proccoli --watch``.
 
 ``WatchClient`` asks the recorder for its devices, subscribes to its
-readings and follows devices coming and going. It watches the bus name,
+readings and follows devices coming and going, all in the documented
+form (``protocol``), so the device classes are never loaded: on a small
+computer they'd cost more memory than everything else here. A recorder
+older than that form is read in its old one, turned into the same
+messages. It watches the bus name,
 so a recorder that starts (or restarts) after ``--watch`` is picked up,
 and one that stops is reported. ``print_updates`` is the plain output
 on top of it: a line per update, for pipes, files and ``--plain``.
@@ -11,42 +15,29 @@ from __future__ import annotations
 
 import json
 import logging
-from typing import Callable, NamedTuple, Optional
+from typing import Callable, Optional
 
 from gi.repository import Gio, GLib
 
 from ..metrics_bus import BUS_NAME, INTERFACE, OBJECT_PATH
+from ..protocol import messages, reader
+from ..protocol.reader import Reading, gpu_use  # noqa: F401  what --watch shows
+
+UNKNOWN_METHOD = "org.freedesktop.DBus.Error.UnknownMethod"
 
 log = logging.getLogger(__name__)
 
 START_HINT = "systemctl --user start proccoli"
 
 
-class Reading(NamedTuple):
-    """The part of a device's snapshot ``--watch`` shows. Read straight
-    from the JSON, so the device classes are never loaded: on a small
-    computer they'd cost more memory than everything else here."""
-    usage: Optional[float] = None     # percent; None: the device has none
-    usage_text: str = ""
-    detail_text: str = ""
-
-    @classmethod
-    def from_json(cls, data) -> "Reading":
-        data = data if isinstance(data, dict) else {}
-        usage = data.get("usage")
-        return cls(float(usage) if isinstance(usage, (int, float)) else None,
-                   str(data.get("usage_text") or ""), str(data.get("detail_text") or ""))
-
-
 class WatchClient:
     """Callbacks (each optional):
 
     - ``on_devices(list_of_device_dicts)``: the recorder appeared and
-      said what it reads (``Monitor.describe``'s dicts);
+      said what it reads (the ``devices`` message's devices);
     - ``on_readings(time_ms, {device_id: Reading})``: an update;
-    - ``on_raw(time_ms, json_text)``: the same update as the recorder
-      sent it, for a client that passes it on unread (the web view);
-      when it's the only one given, the update is never parsed;
+    - ``on_raw(time_ms, json_text)``: the same update as a ``readings``
+      message's text, for a client that passes it on (the web view);
     - ``on_added(device_dict)``, ``on_removed(device_id)``;
     - ``on_gone()``: no recorder on the bus (at start, or it stopped).
     """
@@ -66,6 +57,8 @@ class WatchClient:
         self.on_removed = on_removed
         self.on_gone = on_gone
         self.running = False
+        self.old_form = False               # a recorder older than the protocol
+        self._refused: set = set()           # versions already said we can't read
         # Each process's GPU use (percent, all GPUs together) in the last
         # update: the recorder reads it, so --watch doesn't.
         self.gpu_use: dict[int, float] = {}
@@ -74,8 +67,9 @@ class WatchClient:
 
     def start(self) -> None:
         c = self.connection
-        for name, handler in (("Readings", self._readings), ("DeviceAdded", self._added),
-                              ("DeviceRemoved", self._removed)):
+        for name, handler in (("Message", self._message), ("Readings", self._old_readings),
+                              ("DeviceAdded", self._old_added),
+                              ("DeviceRemoved", self._old_removed)):
             self._signals.append(c.signal_subscribe(
                 BUS_NAME, INTERFACE, name, OBJECT_PATH, None,
                 Gio.DBusSignalFlags.NONE, handler))
@@ -94,21 +88,44 @@ class WatchClient:
     # -- the name -------------------------------------------------------------------
 
     def _appeared(self) -> None:
-        self.connection.call(BUS_NAME, OBJECT_PATH, INTERFACE, "Devices", None,
-                             GLib.VariantType.new("(s)"), Gio.DBusCallFlags.NONE, 5000,
-                             None, self._got_devices)
+        self._call("Describe", self._described)
 
-    def _got_devices(self, conn, result) -> None:
+    def _call(self, method: str, done: Optional[Callable] = None) -> None:
+        reply_type = GLib.VariantType.new("(s)") if done is not None else None
+        self.connection.call(BUS_NAME, OBJECT_PATH, INTERFACE, method, None, reply_type,
+                             Gio.DBusCallFlags.NONE, 5000, None, done)
+
+    def _described(self, conn, result) -> None:
+        try:
+            reply = conn.call_finish(result)
+        except GLib.Error as exc:
+            if Gio.DBusError.get_remote_error(exc) == UNKNOWN_METHOD:
+                log.debug("the recorder predates the documented form: reading its old one")
+                self._call("Devices", self._old_devices)
+            else:
+                log.debug("the recorder didn't answer: %s", exc.message)
+                self._vanished()
+            return
+        self.old_form = False
+        message = self._parse(reply.unpack()[0])
+        if message is None:
+            self._vanished()
+            return
+        self.running = True
+        self.on_devices(message.get("devices") or [])
+        self._call("Listen")
+
+    def _old_devices(self, conn, result) -> None:
         try:
             reply = conn.call_finish(result)
         except GLib.Error as exc:
             log.debug("the recorder didn't answer: %s", exc.message)
             self._vanished()
             return
+        self.old_form = True
         self.running = True
-        self.on_devices(json.loads(reply.unpack()[0]))
-        conn.call(BUS_NAME, OBJECT_PATH, INTERFACE, "Subscribe", None, None,
-                  Gio.DBusCallFlags.NONE, 5000, None, None)
+        self.on_devices(reader.from_old_devices(json.loads(reply.unpack()[0]))["devices"])
+        self._call("Subscribe")
 
     def _vanished(self) -> None:
         self.running = False
@@ -117,38 +134,61 @@ class WatchClient:
 
     # -- signals --------------------------------------------------------------------
 
-    def _readings(self, _c, _sender, _path, _iface, _signal, params) -> None:
-        time_ms, _mono, text = params.unpack()
+    def _parse(self, text: str) -> Optional[dict]:
+        """The message in ``text``, or None (and said once) for a version
+        this reader can't read."""
+        try:
+            message = json.loads(text)
+        except ValueError:
+            return None
+        if reader.accepts(message):
+            return message
+        version = str(message.get("protocol")) if isinstance(message, dict) else "?"
+        if version not in self._refused:
+            self._refused.add(version)
+            log.warning("the recorder speaks protocol %s; this reader understands %s.x",
+                        version, messages.VERSION[0])
+        return None
+
+    def _message(self, _c, _sender, _path, _iface, _signal, params) -> None:
+        if self.old_form:
+            return
+        text = params.unpack()[0]
+        message = self._parse(text)
+        if message is None:
+            return
+        kind = message["type"]
+        if kind == "readings":
+            self._readings(message, text)
+        elif kind == "device-added" and isinstance(message.get("device"), dict):
+            self.on_added(message["device"])
+        elif kind == "device-removed" and "id" in message:
+            self.on_removed(str(message["id"]))
+
+    def _readings(self, message: dict, text: str) -> None:
+        time_ms = int(message.get("time") or 0)
+        self.gpu_use = gpu_use(message)
         if self.on_raw is not None:
             self.on_raw(time_ms, text)
-        if self.on_readings is None and self.on_raw is not None:
-            return
-        payload = json.loads(text)
-        self.gpu_use = gpu_use(payload)
         if self.on_readings is not None:
-            self.on_readings(time_ms, {device_id: Reading.from_json(data.get("snapshot"))
-                                       for device_id, data in payload.items()})
+            self.on_readings(time_ms, reader.readings(message))
 
-    def _added(self, _c, _sender, _path, _iface, _signal, params) -> None:
-        self.on_added(json.loads(params.unpack()[0]))
+    # A recorder older than the protocol: the same, from its old signals.
 
-    def _removed(self, _c, _sender, _path, _iface, _signal, params) -> None:
-        self.on_removed(params.unpack()[0])
+    def _old_readings(self, _c, _sender, _path, _iface, _signal, params) -> None:
+        if not self.old_form:
+            return
+        time_ms, _mono, text = params.unpack()
+        message = reader.from_old_readings(time_ms, json.loads(text))
+        self._readings(message, messages.dumps(message))
 
+    def _old_added(self, _c, _sender, _path, _iface, _signal, params) -> None:
+        if self.old_form:
+            self.on_added(messages.device(json.loads(params.unpack()[0])))
 
-def gpu_use(payload: dict) -> dict[int, float]:
-    """``{pid: percent}`` from a ``Readings`` payload: each GPU's
-    per-process use, added up and capped at 100 % as the window does."""
-    out: dict[int, float] = {}
-    for data in payload.values():
-        processes = (data.get("gpu") or {}).get("processes") or {}
-        for pid, usage in processes.items():
-            if not str(pid).isdigit() or not isinstance(usage, dict):
-                continue
-            value = usage.get("usage")
-            if isinstance(value, (int, float)):
-                out[int(pid)] = min(out.get(int(pid), 0.0) + value, 100.0)
-    return out
+    def _old_removed(self, _c, _sender, _path, _iface, _signal, params) -> None:
+        if self.old_form:
+            self.on_removed(params.unpack()[0])
 
 
 def reading_label(snap) -> str:

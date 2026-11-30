@@ -76,7 +76,7 @@ class WebServer:
         self.running = False
         self.streams: list[Soup.ServerMessage] = []
         self.last_request = monotonic()
-        self._last_payload = ""             # the latest readings, as they came
+        self._last_payload = ""             # the latest readings message, as it came
         self._processes_held = False
         self._processes_read = 0.0          # when the table was last refreshed
         self._processes_asked = 0.0         # when a page last asked for it
@@ -124,10 +124,11 @@ class WebServer:
     def device_removed(self, device_id: str) -> None:
         self.set_devices([d for d in self.devices if d.get("id") != device_id])
 
-    def readings(self, time_ms: int, payload_text: str) -> None:
-        self._last_payload = payload_text
+    def readings(self, _time_ms: int, message_text: str) -> None:
+        """A ``readings`` message from the recorder: passed on unread."""
+        self._last_payload = message_text
         if self.streams:
-            self._send(api.readings_event(time_ms, payload_text))
+            self._send(api.readings_event(message_text))
 
     def recorder_gone(self) -> None:
         self.running = False
@@ -218,7 +219,7 @@ class WebServer:
     def _gpu_use(self) -> dict:
         if not self._last_payload:
             return {}
-        from ..watch.client import gpu_use
+        from ..protocol.reader import gpu_use
         try:
             return gpu_use(json.loads(self._last_payload))
         except ValueError:

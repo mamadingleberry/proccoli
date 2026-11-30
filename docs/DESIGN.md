@@ -21,6 +21,9 @@ command lines, the D-Bus interface, the helper and the export files) and
 and threats). All five are kept current: a change that alters what one
 shows updates it in the same change.
 
+**The readings protocol:** [PROTOCOL.md](design/PROTOCOL.md), the
+recorder's documented, versioned messages for any reader.
+
 Diagrams use [Mermaid](https://mermaid.js.org/), which GitHub renders.
 
 **The name.** Proccoli is a portmanteau of *process* and *broccoli*.
@@ -119,7 +122,7 @@ Each feature's design note, which links its plan side (steps, status). ✅ built
 - ✖ [Feature 69: A shared app library: mamadingleberry-app (cancelled: moved to mamadingleberry-app)](design/features/feature-69-a-shared-app-library.md)
 - ✅ [Feature 70: Proccoli on the software-engineering 1.11.0 standards](design/features/feature-70-the-software-engineering-1-11-0-standards.md)
 - ✅ [Feature 72: One light picture per scene, pairs only for Appearance](design/features/feature-72-one-light-picture-per-scene-pairs-only-for.md)
-- 💡 [Feature 43: A versioned readings protocol](design/features/feature-43-a-versioned-readings-protocol.md)
+- 🚧 [Feature 43: A versioned readings protocol](design/features/feature-43-a-versioned-readings-protocol.md)
 - 💡 [Feature 44: One recorder client for every reader](design/features/feature-44-one-recorder-client-for-every-reader.md)
 - 💡 [Feature 45: A package per program](design/features/feature-45-a-package-per-program.md)
 - 💡 [Feature 46: Display-free views shared by every front end](design/features/feature-46-display-free-views-shared-by-every-front-end.md)

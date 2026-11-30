@@ -302,6 +302,14 @@ class GpuController(Monitor):
         }
         return out
 
+    def message_reading(self) -> Optional[dict]:
+        """Each process's share of this card too, in percent."""
+        if self.latest is None:
+            return None
+        from ..protocol import messages
+        return messages.reading(self.latest, {pid: u.usage for pid, u in
+                                              self.process_usage().items()})
+
     def refresh(self, now: float) -> None:
         if self.summary_backend is not None:
             self.summary_backend.refresh(now)

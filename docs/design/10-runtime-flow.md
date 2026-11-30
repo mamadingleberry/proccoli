@@ -107,11 +107,11 @@ sequenceDiagram
     participant T as Terminal (curses)
     U->>A: proccoli --watch (a terminal at both ends; else a line per update)
     A->>WC: watch APP_ID.Metrics
-    WC->>MS: Devices(), Subscribe() (when the name appears)
+    WC->>MS: Describe(), Listen() (when the name appears; an older recorder: Devices(), Subscribe())
     A->>LF: open each log at its end
     A->>JF: journalctl --follow (systemd's lines about proccoli.service, the last 10 first)
     loop each update
-        MS-->>WC: Readings → WatchState (drawn only on the Overview)
+        MS-->>WC: Message (a readings message) → WatchState (drawn only on the Overview)
     end
     loop every second
         A->>LF: poll() → new lines into the bounded deque (drawn only on Logs)
@@ -146,12 +146,12 @@ sequenceDiagram
     W->>W: read (or create) web-token → http://127.0.0.1:8737/#code
     W->>B: open the address
     B->>S: GET / (the first request starts proccoli --web with the socket)
-    WS->>MS: Devices(), Subscribe() (WatchClient, raw JSON)
+    WS->>MS: Describe(), Listen() (WatchClient, the messages' text)
     B->>WS: GET /api/session, X-Proccoli-Token: code
     WS-->>B: 204, Set-Cookie (HttpOnly, SameSite=Strict)
     B->>WS: /api/devices, /api/history?range=1h, /api/live
     loop each update
-        MS-->>WS: Readings → an SSE readings event to each open page, unread
+        MS-->>WS: Message (a readings message) → an SSE readings event to each open page, unread
     end
     loop every 2 s, while the tab shows
         B->>WS: /api/processes (ProcessMonitor held while asked for)

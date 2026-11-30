@@ -144,6 +144,14 @@ class Monitor(GObject.Object):
             return None
         return {"snapshot": encode(self.latest)}
 
+    def message_reading(self) -> Optional[dict]:
+        """The latest reading in the documented form (``protocol``), or
+        None before the first."""
+        if self.latest is None:
+            return None
+        from ..protocol import messages
+        return messages.reading(self.latest)
+
     def attach_detail(self, fd: int) -> bool:
         """Take a detail source's output, started elsewhere with
         administrator rights (GPUs); other devices have none, so ``fd`` is

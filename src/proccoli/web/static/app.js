@@ -14,9 +14,10 @@ const KIND_ORDER = ["cpu", "memory", "gpu", "drive", "network", "battery"];
 const PROCESS_EVERY_MS = 2000;
 const LIVE_KEPT = 600;            // live points kept per device
 
+const PROTOCOL_MAJOR = 1;      // the readings messages this page reads
 const state = {
   devices: [],                    // as the recorder describes them, in tile order
-  readings: {},                   // id -> latest snapshot
+  readings: {},                   // id -> latest reading
   history: null,                  // the latest /api/history answer
   live: {},                       // id -> [[timeMs, percent], ...] since it
   range: "1h",
@@ -164,8 +165,10 @@ async function loadHistory() {
 
 function onReadings(event) {
   const data = JSON.parse(event.data);
+  // A readings message (docs/design/PROTOCOL.md): read only our major version.
+  if (!Array.isArray(data.protocol) || data.protocol[0] !== PROTOCOL_MAJOR) return;
   for (const [id, entry] of Object.entries(data.devices || {})) {
-    const snap = (entry && entry.snapshot) || {};
+    const snap = entry || {};
     state.readings[id] = snap;
     if (typeof snap.usage === "number") {
       const line = state.live[id] || (state.live[id] = []);

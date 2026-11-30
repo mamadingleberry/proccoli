@@ -30,9 +30,9 @@ def event(name: str, data_text: str) -> bytes:
     return f"event: {name}\n{lines}\n".encode()
 
 
-def readings_event(time_ms: int, payload_text: str) -> bytes:
-    """The recorder's ``Readings`` as an event: its JSON as it came."""
-    return event("readings", f'{{"time":{int(time_ms)},"devices":{payload_text}}}')
+def readings_event(message_text: str) -> bytes:
+    """A ``readings`` message (``protocol``) as an event, as it came."""
+    return event("readings", message_text)
 
 
 def devices_json(devices: Iterable[Mapping], running: bool) -> bytes:

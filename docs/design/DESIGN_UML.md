@@ -32,16 +32,16 @@ flowchart LR
             JF["JournalFollower"] --> WS
         end
         subgraph Web["proccoli --web (package proccoli)<br/>proccoli-web.socket on 127.0.0.1, exits when idle"]
-            WWC["WatchClient (raw JSON)"] --> WSrv["WebServer (libsoup) · Gate"]
+            WWC["WatchClient (protocol messages)"] --> WSrv["WebServer (libsoup) · Gate"]
             WDB["HistoryDb (read-only)"] --> WSrv
             WebPM["ProcessMonitor"] --> WSrv
         end
         WSrv -- "HTTP: page, /api/*, SSE" --> Browser["A browser on this computer"]
-        Svc -- "Readings, DeviceAdded/Removed" --> WWC
+        Svc -- "Message (readings, device-added/removed)" --> WWC
         Svc -- "Readings, DeviceAdded/Removed (signals)" --> RDM
         RDM -- "Devices(), Subscribe(), Flush(),<br/>AttachDetail(id, fd): a source started after the password" --> Svc
-        Svc -- "Readings, DeviceAdded/Removed" --> WC
-        WC -- "Devices(), Subscribe()" --> Svc
+        Svc -- "Message (readings, device-added/removed)" --> WC
+        WC -- "Describe(), Listen()" --> Svc
     end
     subgraph Machine["The machine (optional, Feature 25)"]
         MRec["proccoli --system<br/>proccoli-system.service, User=proccoli"]
@@ -119,7 +119,7 @@ classDiagram
     class GpuBackend { <<strategy>> SUMMARY / DETAIL roles }
     class HistoryStore { record; backfill; housekeeping }
     class HistoryDb { SQL only }
-    class MetricsService { Devices(); Subscribe(); Flush(); Readings }
+    class MetricsService { Devices(); Subscribe(); Flush(); Readings; Describe(); Listen(); Message }
     class Collector
     class MainWindow
     class NavigationController { back; forward; mouse buttons; Go To }
