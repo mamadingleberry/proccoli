@@ -137,6 +137,7 @@ number.
 
 - ARM support, primarily Raspberry Pi device and OS specs: which boards
   and operating systems, and whether they're tested or expected to work.
+- [Feature 71: The user guide to the new guide and screenshot standards](design/features/feature-71-the-user-guide-to-the-new-guide-and.md): which files are the UI (`screenshots.ui_paths`), whether to keep a light and dark pair of every scene, and the chapters' order.
 - *Default: nothing else is waiting for input.*
 
 ## Bugs' design notes
