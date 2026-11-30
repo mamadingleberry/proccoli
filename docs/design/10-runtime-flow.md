@@ -48,9 +48,10 @@ sequenceDiagram
     A->>A: Runtime.start(); Settings; the profile (Lightweight Mode or not)
     A->>C: build_context(settings, remote=True)
     C-->>A: AppContext (RemoteDeviceManager, ProcessMonitor, ProcessActions, helper)
-    RDM->>MS: watch the bus name (starts the recorder if it's away), Devices()
-    MS-->>RDM: every device's description → a RemoteMonitor each
-    RDM->>MS: Subscribe() (the recorder commits its buffer first)
+    RDM->>MS: watch the bus name (starts the recorder if it's away), Describe()
+    MS-->>RDM: the devices message → a RemoteMonitor each (an older recorder: Devices())
+    RDM->>MS: Listen() (an older recorder: Subscribe()); the recorder commits its buffer first
+    MS-->>RDM: Message: readings → snapshots again (from_protocol) → each monitor's refresh
     A->>HS: open the history read-only
     A->>W: create the window
     RDM-->>W: device-added × N → a page each (ctx.pages), sidebar groups, the Overview

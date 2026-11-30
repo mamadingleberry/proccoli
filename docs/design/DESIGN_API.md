@@ -34,8 +34,8 @@ What is versioned:
 | The package version | `src/proccoli/__init__.py` `__version__` (semantic versioning) | Every interface below; printed by `--version`, in D-Bus `Status`, in `export.json` |
 | The history database schema | `meta.schema` row, `SCHEMA_VERSION` in `core/history_db.py` (now `2`) | [DESIGN_DB.md](DESIGN_DB.md): older files gain tables, a newer one stops a writer |
 | The privileged helper's protocol | `PROTOCOL = 4` in `helper/proccoli_helper.py` | Read from the installed file before any call (below) |
-| The readings protocol | `"protocol": [1, 0]` in every message; `VERSION` in `protocol/__init__.py` | [PROTOCOL.md](PROTOCOL.md): readers take their own major version and ignore unknown fields ([Feature 43](features/feature-43-a-versioned-readings-protocol.md)) |
-| The window's D-Bus readings | none: class-tagged JSON | Internal: the window and recorder of one release; kept beside the protocol until the window reads it |
+| The readings protocol | `"protocol": [1, 1]` in every message; `VERSION` in `protocol/__init__.py` | [PROTOCOL.md](PROTOCOL.md): readers take their own major version and ignore unknown fields ([Feature 43](features/feature-43-a-versioned-readings-protocol.md)) |
+| The window's D-Bus readings | none: class-tagged JSON | Internal: kept one release beside the protocol, for a window older than it |
 
 A **breaking change** is one that makes a working script, client or file
 reader fail or misread; it needs a major version (after 1.0.0), a line in
@@ -107,9 +107,9 @@ ID (desktop file, D-Bus names and settings schema all use it).
 ## 3. D-Bus: `io.github.mamadingleberry.Proccoli.Metrics`
 
 Served by the recorder (`src/proccoli/metrics_service.py`; names in
-`metrics_bus.py`). Read by the window (`devices/remote.py`, the old form) and by `--watch`
-and the browser view (`watch/client.py`, the
-[protocol](PROTOCOL.md)). [§10 Runtime flow](10-runtime-flow.md)
+`metrics_bus.py`). Read in the [protocol](PROTOCOL.md) by the window (`devices/remote.py`)
+and by `--watch` and the browser view (`watch/client.py`); each falls
+back to the old form with a recorder older than it. [§10 Runtime flow](10-runtime-flow.md)
 shows the calls in order.
 
 | | Value |
@@ -144,8 +144,9 @@ fields it doesn't know and defaults missing ones
 ([§6 Devices layer](06-devices-layer-monitors-and-snapshots.md)). A GPU's
 `gpu` object holds `detail_state`, `detail_message`, `detail_source`,
 `detail_note`, `detail_sample` and `processes`. This is Python class
-names on the wire; [Feature 43](features/feature-43-a-versioned-readings-protocol.md)
-would replace it with a documented, versioned format.
+names on the wire, kept for a window older than the protocol; this
+release's window reads the protocol
+([Feature 43](features/feature-43-a-versioned-readings-protocol.md)).
 
 **Breaking:** removing or renaming a method, signal or argument, or
 changing a signature; changing the bus name or path; removing a JSON key

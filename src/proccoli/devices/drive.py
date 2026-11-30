@@ -99,6 +99,12 @@ class DriveSnapshot(Snapshot):
     def history_units(self) -> Mapping[str, str]:
         return {"usage": "%", "read": "B/s", "write": "B/s"}
 
+    def state_values(self):
+        return {"total-read": self.total_read, "total-written": self.total_written}
+
+    def state_units(self) -> Mapping[str, str]:
+        return {"total-read": "B", "total-written": "B"}
+
 
 class DriveMonitor(Monitor):
     def __init__(self, info: DeviceInfo, sysroot: SysRoot, history_points: int = 60) -> None:

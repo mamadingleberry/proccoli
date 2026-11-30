@@ -195,6 +195,12 @@ class MemorySnapshot(Snapshot):
     def history_units(self) -> Mapping[str, str]:
         return {"usage": "%", "swap": "%"}
 
+    def state_values(self):
+        return {"available": self.available}
+
+    def state_units(self) -> Mapping[str, str]:
+        return {"available": "B"}
+
 
 class MemoryMonitor(Monitor):
     def __init__(self, info: DeviceInfo, sysroot: SysRoot, history_points: int = 60) -> None:

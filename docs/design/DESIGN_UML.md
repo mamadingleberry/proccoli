@@ -39,7 +39,7 @@ flowchart LR
         WSrv -- "HTTP: page, /api/*, SSE" --> Browser["A browser on this computer"]
         Svc -- "Message (readings, device-added/removed)" --> WWC
         Svc -- "Readings, DeviceAdded/Removed (signals)" --> RDM
-        RDM -- "Devices(), Subscribe(), Flush(),<br/>AttachDetail(id, fd): a source started after the password" --> Svc
+        RDM -- "Describe(), Listen(), Flush(),<br/>AttachDetail(id, fd): a source started after the password" --> Svc
         Svc -- "Message (readings, device-added/removed)" --> WC
         WC -- "Describe(), Listen()" --> Svc
     end

@@ -73,6 +73,14 @@ class GpuSnapshot(Snapshot):
                 "vram-frequency": "Hz",
                 **{DETAIL_PREFIX + k: self.detail_units.get(k, "") for k in self.detail}}
 
+    def state_values(self):
+        s = self.summary
+        return {"combined-video": s.combined_video, "shared-memory": s.shared_memory,
+                "power-cap": s.power_cap_w, "power-is-package": s.power_is_package}
+
+    def state_units(self) -> Mapping[str, str]:
+        return {"power-cap": "W"}
+
 
 def merge_summaries(primary: GpuSummary, fallback: GpuSummary) -> GpuSummary:
     """``primary``'s values, with gaps filled from ``fallback`` (e.g. the
@@ -286,13 +294,11 @@ class GpuController(Monitor):
                         "detail_source": detail.id if detail is not None else None,
                         "needs_elevation": self.needs_elevation}}
 
-    def reading(self, encode) -> Optional[dict]:
-        """The Details state, sample and per-process use too."""
-        out = super().reading(encode)
-        if out is None:
-            return None
+    def details(self, encode) -> dict:
+        """The Details state, sample and per-process use, for Proccoli's
+        own window (``encode`` makes the samples JSON-ready)."""
         backend = self.detail_backend
-        out["gpu"] = {
+        return {
             "detail_state": self.detail_state.name,
             "detail_message": self.detail_message,
             "detail_source": getattr(backend, "id", None),
@@ -300,15 +306,26 @@ class GpuController(Monitor):
             "detail_sample": encode(getattr(backend, "sample", None)),
             "processes": encode(self.process_usage()),
         }
+
+    def reading(self, encode) -> Optional[dict]:
+        """The Details state, sample and per-process use too."""
+        out = super().reading(encode)
+        if out is None:
+            return None
+        out["gpu"] = self.details(encode)
         return out
 
     def message_reading(self) -> Optional[dict]:
-        """Each process's share of this card too, in percent."""
+        """Each process's share of this card too, in percent, and the
+        Details for Proccoli's window in the internal field."""
         if self.latest is None:
             return None
+        from ..devices import snapshot_codec
         from ..protocol import messages
-        return messages.reading(self.latest, {pid: u.usage for pid, u in
-                                              self.process_usage().items()})
+        out = messages.reading(self.latest, {pid: u.usage for pid, u in
+                                             self.process_usage().items()})
+        out[messages.INTERNAL_GPU] = self.details(snapshot_codec.encode)
+        return out
 
     def refresh(self, now: float) -> None:
         if self.summary_backend is not None:

@@ -49,6 +49,11 @@
         "usage_text": {"type": "string"},
         "detail_text": {"type": "string"},
         "values": {"type": "object", "additionalProperties": {"$ref": "#/$defs/number"}},
+        "state": {
+          "description": "Since 1.1: what a page shows that the history doesn't keep (frequency, totals, a network's name).",
+          "type": "object",
+          "additionalProperties": {"type": ["number", "string", "boolean", "null"]}
+        },
         "units": {"type": "object", "additionalProperties": {"type": "string"}},
         "processes": {
           "description": "A graphics card's use per process: {pid: percent}.",

@@ -104,3 +104,47 @@ clients) and memory modules, until the open choice below.
    pages move over later (F43.4–F43.5).
 4. *Schema checks:* `python3-jsonschema`, test-only; the tests skip
    without it.
+
+## The window on the protocol (built 2026-11-30)
+
+**What's missing:** the protocol's `values` are what the history keeps,
+but the window's pages also show figures it doesn't keep. Compared
+field by field on the fixture machines:
+
+| Kind | Shown but not in `values` |
+|---|---|
+| Processor | frequency, uptime |
+| Memory | available |
+| Drive | total read, total written |
+| Network | total received, total sent, link speed, network name |
+| Battery | state (charging, discharging, full) |
+| Graphics card | whether encode and decode share one engine; the *Details* samples (internal, by choice) |
+
+**Proposal:**
+
+1. **Protocol 1.1** (a minor version: old readers ignore it): each
+   reading gains `state`, `{name: number, string, boolean or null}`, the
+   figures a page shows that the history doesn't keep, with their units
+   in `units`. Built by each snapshot's `state_values()` beside
+   `stats_values()`.
+2. **The GPU Details samples travel inside the readings message** as one
+   internal field, `x-proccoli-gpu`, which the schema allows and other
+   readers ignore; it stays unversioned, as chosen. The window then
+   needs only `Describe`, `Listen` and `Message`.
+3. **The window rebuilds its snapshots from the messages**
+   (`devices/from_protocol.py`, display-free: one function per kind), so
+   the pages don't change and the snapshot classes no longer cross the
+   bus. F43.5 then drops `Devices`, `Subscribe`, `Readings` and the
+   class tags, one release after both forms shipped.
+
+**Chosen by the user (2026-11-30):** all three as proposed. Built so:
+`Snapshot.state_values()`/`state_units()` per kind; the devices message
+also carries the rest of `Monitor.describe` in `x-proccoli` (the window
+needs a device's icon, properties, chart lines, thread names, memory
+modules and GPU identity, not only the GPU samples);
+`RemoteDeviceManager` calls `Describe` and `Listen`, reads only the
+form it asked for (`old_form`), and falls back to the old calls on
+`UnknownMethod`. `tests/test_protocol.py` rebuilds every snapshot of
+both fixture machines from its message and checks it equals the
+original; `tests/test_remote.py` runs the window against a recorder
+of each kind.

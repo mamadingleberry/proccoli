@@ -118,6 +118,13 @@ class NetworkSnapshot(Snapshot):
     def history_units(self) -> Mapping[str, str]:
         return {"rx": "B/s", "tx": "B/s"}
 
+    def state_values(self):
+        return {"total-rx": self.total_rx, "total-tx": self.total_tx,
+                "link-speed": self.link_speed_mbps, "network-name": self.network_name}
+
+    def state_units(self) -> Mapping[str, str]:
+        return {"total-rx": "B", "total-tx": "B", "link-speed": "Mb/s"}
+
 
 class NetworkMonitor(Monitor):
     NAME_REFRESH_EVERY = 10   # samples between connection-name lookups

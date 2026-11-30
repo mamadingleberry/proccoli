@@ -2,7 +2,7 @@
 
 Design note: [design/features/feature-43-a-versioned-readings-protocol.md](../../design/features/feature-43-a-versioned-readings-protocol.md)
 
-*In progress.* A refactor proposed on 2026-11-29 from a survey of the code. F43.1–F43.3 built on 2026-11-30 (the protocol, `--watch` and the browser view); F43.4–F43.5 (the window) later, after the release that carries both forms.
+*In progress.* A refactor proposed on 2026-11-29 from a survey of the code. F43.1–F43.4 built on 2026-11-30 (the protocol, `--watch`, the browser view and the window, protocol 1.1); F43.5 (retiring the old form) after a release that carries both forms.
 
 **Asked for (2026-11-29):** "Look for opportunities for medium to larger scale refactors. Keep in mind all the major aspects (proccoli (--watch and other options), the future Web GUI, database design, and proccoli-gui) and keep in mind future potential expansion to ARM machines. Document any and all refactors as new Features, do not implement any at this time."
 
@@ -26,7 +26,7 @@ Design note: [design/features/feature-43-a-versioned-readings-protocol.md](../..
 | ✅ F43.1 | `docs/design/PROTOCOL.md`: the messages (`devices`, `readings`, `device-added`, `device-removed`, `status`), the common fields, each kind's values, and the version rule (readers accept the same major version and ignore unknown fields) | A JSON Schema per message in `data/protocol/`; `tests/test_protocol.py` validates real payloads from every device kind against it |
 | ✅ F43.2 | `protocol/` (display-free, no device classes): `encode_reading(snapshot)` from each snapshot to the documented form, and light reader types for clients | Round trip for every snapshot type; `--watch`'s reader built only from the documented fields |
 | ✅ F43.3 | `metrics_service`: a `protocol` field in `Status()`; `Readings` carries the new form; the old form kept one release for a window older than its recorder | A client of each version against a recorder of the other, on `Gio.TestDBus` |
-| F43.4 | The window's pages read the documented form through `devices/remote.py` (the snapshot classes stay inside the recorder) | The page smoke tests, fed from recorded protocol messages |
+| ✅ F43.4 | The window's pages read the documented form through `devices/remote.py` (the snapshot classes stay inside the recorder) | The page smoke tests, fed from recorded protocol messages |
 | F43.5 | Retire `snapshot_codec`'s class tags | `tests/test_static.py`: no `__type__` outside the recorder |
 
 **Risks and open points:**
@@ -40,3 +40,4 @@ Design note: [design/features/feature-43-a-versioned-readings-protocol.md](../..
 - F43.2: `src/proccoli/protocol/` (`messages.py`, `reader.py`) and `Monitor.message_reading`.
 - F43.3: `Describe`, `Listen` and the `Message` signal next to the old calls (not a changed `Readings`, so the window needs nothing); `Status` carries `protocol`. `--watch` and the browser view read only the protocol, falling back to the old form with an older recorder; tested against both on a private bus.
 - CI installs `python3-jsonschema` so the schema tests run there.
+- F43.4: protocol 1.1 (a reading's `state`); Proccoli's own `x-proccoli` and `x-proccoli-gpu` fields; `devices/from_protocol.py`; the window on `Describe`/`Listen`/`Message`, with the old form as its fallback.

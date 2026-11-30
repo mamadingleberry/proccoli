@@ -5,10 +5,13 @@ uses (``monitors``, ``monitor(id)``, ``device-added``,
 ``device-removed``, ``retry``), filled from the collector's D-Bus service
 (``metrics_service``). Its monitors have the ``Monitor`` interface (and a
 GPU's the ``GpuController`` one the GPU page uses), so pages, the sidebar,
-the Overview and the history's graph filling don't change: each
-``Readings`` signal is decoded (``snapshot_codec``) and fed to each
+the Overview and the history's graph filling don't change: each readings
+message (the documented protocol: ``Describe``, ``Listen``, ``Message``)
+is turned back into snapshots (``from_protocol``) and fed to each
 monitor's ``refresh``, which records it in its ``History`` and emits
-``updated``, as a local monitor does after sampling.
+``updated``, as a local monitor does after sampling. A recorder older
+than the protocol is read in its old form (``Devices``, ``Subscribe``,
+``Readings``, decoded by ``snapshot_codec``).
 
 Watching the collector's name asks the bus to start it if nobody owns it
 (D-Bus activation, ``AUTO_START``); while it's away ``connected`` is False
@@ -35,7 +38,8 @@ from ..core.ticker import PLAN_KEYS, graph_plan
 from ..gpu.backend import GpuProcessUsage, GpuSummary
 from ..gpu.controller import DetailState
 from ..metrics_bus import BUS_NAME, INTERFACE, OBJECT_PATH
-from . import snapshot_codec
+from ..protocol import messages, reader
+from . import from_protocol, snapshot_codec
 from .base import DeviceInfo, DeviceKind, FailedMonitor, Monitor
 
 log = logging.getLogger(__name__)
@@ -44,6 +48,7 @@ TIMEOUT_MS = 10_000
 # Calls never start the collector: only the name watcher asks the bus to
 # (``auto_start``), so a window closing after it stopped can't launch one.
 NO_START = Gio.DBusCallFlags.NO_AUTO_START
+UNKNOWN_METHOD = "org.freedesktop.DBus.Error.UnknownMethod"
 
 
 def detail_classes() -> dict:
@@ -53,6 +58,16 @@ def detail_classes() -> dict:
     from ..gpu.intel_gpu_top.backend import IntelGpuTopBackend
     from ..gpu.nvidia.backend import NvidiaBackend
     return {c.id: c for c in (AmdgpuBackend, NvidiaBackend, IntelGpuTopBackend)}
+
+
+def described_of(device: dict) -> dict:
+    """What the old ``Devices()`` said of a device, from its documented
+    form: the protocol's fields and the rest Proccoli's window reads
+    (``messages.INTERNAL``)."""
+    internal = device.get(messages.INTERNAL)
+    return {**{k: device.get(k, "") for k in messages.DEVICE_FIELDS},
+            **({"failed": device["failed"]} if "failed" in device else {}),
+            **(internal if isinstance(internal, dict) else {})}
 
 
 def device_info_of(data: dict) -> DeviceInfo:
@@ -91,11 +106,19 @@ class RemoteMonitor(Monitor):
         return list(self._thread_names)
 
     def feed(self, data: dict, now: float) -> None:
-        """One reading, on this process's clock ``now``."""
+        """One reading in the old form, on this process's clock ``now``."""
         snap = snapshot_codec.decode(data.get("snapshot"))
         if not dataclasses.is_dataclass(snap):
             return
         self._pending = dataclasses.replace(snap, time=now)
+        self.refresh(now)
+
+    def feed_message(self, data: dict, now: float) -> None:
+        """One reading from a readings message, on this process's clock."""
+        snap = from_protocol.snapshot(self.info.kind.value, data, now)
+        if snap is None:
+            return
+        self._pending = snap
         self.refresh(now)
 
     def sample(self, now: float):
@@ -290,7 +313,15 @@ class RemoteGpuController(RemoteMonitor):
 
     def feed(self, data: dict, now: float) -> None:
         super().feed(data, now)
-        gpu = data.get("gpu") or {}
+        self._feed_details(data.get("gpu") or {}, now)
+
+    def feed_message(self, data: dict, now: float) -> None:
+        super().feed_message(data, now)
+        details = data.get(messages.INTERNAL_GPU) if isinstance(data, dict) else None
+        self._feed_details(details if isinstance(details, dict) else {}, now)
+
+    def _feed_details(self, gpu: dict, now: float) -> None:
+        """The Details state, sample and per-process use from a reading."""
         self._processes = {int(pid): usage for pid, usage in
                            (snapshot_codec.decode(gpu.get("processes")) or {}).items()
                            if isinstance(usage, GpuProcessUsage)}
@@ -349,6 +380,12 @@ class RemoteDeviceManager(DeviceSource):
         self.status = "Connecting to proccoli…"
         self._watch = 0
         self._subscriptions: list[int] = []
+        # Which form the recorder is read in: the documented messages, or
+        # the old one for a recorder older than them. Only that form's
+        # signals are read (on the session bus another reader's form is
+        # broadcast too).
+        self.old_form = False
+        self._refused_logged = False
         self.connections = Connections()
         self.connections.watch(settings, PLAN_KEYS, lambda *_: self._on_plan_changed())
 
@@ -449,6 +486,8 @@ class RemoteDeviceManager(DeviceSource):
             lambda *_: self._appeared(), lambda *_: self._vanished())
         conn = self.connection
         self._subscriptions = [
+            conn.signal_subscribe(BUS_NAME, INTERFACE, "Message", OBJECT_PATH, None,
+                                  Gio.DBusSignalFlags.NONE, self._on_message),
             conn.signal_subscribe(BUS_NAME, INTERFACE, "Readings", OBJECT_PATH, None,
                                   Gio.DBusSignalFlags.NONE, self._on_readings),
             conn.signal_subscribe(BUS_NAME, INTERFACE, "DeviceAdded", OBJECT_PATH, None,
@@ -480,9 +519,37 @@ class RemoteDeviceManager(DeviceSource):
         super()._set_status(connected, status)
 
     def _appeared(self) -> None:
-        self.connection.call(BUS_NAME, OBJECT_PATH, INTERFACE, "Devices", None,
+        self.connection.call(BUS_NAME, OBJECT_PATH, INTERFACE, "Describe", None,
                              GLib.VariantType.new("(s)"), NO_START, TIMEOUT_MS,
-                             None, self._got_devices)
+                             None, self._described)
+
+    def _described(self, conn, result) -> None:
+        """The devices message; a recorder older than the protocol answers
+        UnknownMethod, and is read in its old form."""
+        try:
+            message = json.loads(conn.call_finish(result).unpack()[0])
+        except GLib.Error as exc:
+            if Gio.DBusError.get_remote_error(exc) == UNKNOWN_METHOD:
+                log.info("the recorder predates the readings protocol: reading its old form")
+                self.old_form = True
+                conn.call(BUS_NAME, OBJECT_PATH, INTERFACE, "Devices", None,
+                          GLib.VariantType.new("(s)"), NO_START, TIMEOUT_MS,
+                          None, self._got_devices)
+                return
+            self._set_status(False, f"proccoli didn't answer: {exc.message}")
+            return
+        except ValueError as exc:
+            self._set_status(False, f"proccoli didn't answer: {exc}")
+            return
+        if not self._accepts(message) or not isinstance(message.get("devices"), list):
+            self._set_status(False, "proccoli sent readings this window can't read: "
+                                    "update Proccoli")
+            return
+        self.old_form = False
+        self._have_devices([described_of(d) for d in message["devices"]
+                            if isinstance(d, dict) and d.get("id")])
+        conn.call(BUS_NAME, OBJECT_PATH, INTERFACE, "Listen", None, None,
+                  NO_START, TIMEOUT_MS, None, self._subscribed)
 
     def _got_devices(self, conn, result) -> None:
         try:
@@ -490,6 +557,12 @@ class RemoteDeviceManager(DeviceSource):
         except (GLib.Error, ValueError) as exc:
             self._set_status(False, f"proccoli didn't answer: {exc}")
             return
+        self._have_devices(devices)
+        conn.call(BUS_NAME, OBJECT_PATH, INTERFACE, "Subscribe", None, None,
+                  NO_START, TIMEOUT_MS, None, self._subscribed)
+
+    def _have_devices(self, devices: list) -> None:
+        """The recorder's devices: add the new, drop the gone."""
         seen = set()
         for data in devices:
             seen.add(data["id"])
@@ -497,8 +570,17 @@ class RemoteDeviceManager(DeviceSource):
                 self._add(data)
         for device_id in [i for i in self._monitors if i not in seen]:
             self._remove(device_id)
-        conn.call(BUS_NAME, OBJECT_PATH, INTERFACE, "Subscribe", None, None,
-                  NO_START, TIMEOUT_MS, None, self._subscribed)
+
+    def _accepts(self, message) -> bool:
+        """Whether this window reads ``message``; another major version is
+        logged once and ignored."""
+        if reader.accepts(message):
+            return True
+        if not self._refused_logged:
+            self._refused_logged = True
+            log.warning("ignoring a recorder message of another protocol version: %s",
+                        message.get("protocol") if isinstance(message, dict) else None)
+        return False
 
     def _subscribed(self, conn, result) -> None:
         """Connected once the collector has us down for readings."""
@@ -538,16 +620,46 @@ class RemoteDeviceManager(DeviceSource):
             monitor.stop()
             self.emit("device-removed", device_id)
 
-    def _on_device_added(self, _c, _sender, _path, _iface, _signal, params) -> None:
-        data = json.loads(params.unpack()[0])
+    def _device_added(self, data: dict) -> None:
         if data["id"] in self._monitors:
             self._remove(data["id"])               # rebuilt (Retry)
         self._add(data)
 
+    def _on_message(self, _c, _sender, _path, _iface, _signal, params) -> None:
+        if self.old_form:
+            return
+        try:
+            message = json.loads(params.unpack()[0])
+        except ValueError:
+            return
+        if not self._accepts(message):
+            return
+        kind = message["type"]
+        if kind == "readings":
+            found = message.get("devices")
+            now = self.clock()
+            self.readings += 1
+            for device_id, data in (found.items() if isinstance(found, dict) else ()):
+                monitor = self._monitors.get(device_id)
+                if isinstance(monitor, RemoteMonitor):
+                    monitor.feed_message(data, now)
+        elif kind == "device-added" and isinstance(message.get("device"), dict) \
+                and message["device"].get("id"):
+            self._device_added(described_of(message["device"]))
+        elif kind == "device-removed" and isinstance(message.get("id"), str):
+            self._remove(message["id"])
+
+    def _on_device_added(self, _c, _sender, _path, _iface, _signal, params) -> None:
+        if self.old_form:
+            self._device_added(json.loads(params.unpack()[0]))
+
     def _on_device_removed(self, _c, _sender, _path, _iface, _signal, params) -> None:
-        self._remove(params.unpack()[0])
+        if self.old_form:
+            self._remove(params.unpack()[0])
 
     def _on_readings(self, _c, _sender, _path, _iface, _signal, params) -> None:
+        if not self.old_form:
+            return
         _time_ms, _mono, text = params.unpack()
         now = self.clock()
         self.readings += 1

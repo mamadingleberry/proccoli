@@ -76,9 +76,34 @@ class SchemaTest(unittest.TestCase):
         self.assertEqual(readings["protocol"], list(VERSION))
         self.assertIn("usage", cpu["values"])
         self.assertEqual(cpu["units"]["usage"], "%")
-        self.assertLessEqual(set(cpu["units"]), set(cpu["values"]))
+        self.assertLessEqual(set(cpu["units"]), set(cpu["values"]) | set(cpu["state"]))
+        self.assertEqual(cpu["units"]["frequency"], "Hz")
         gpu = [d for i, d in readings["devices"].items() if i.startswith("gpu")]
         self.assertTrue(gpu and all("processes" in d for d in gpu))
+
+
+class RebuildTest(unittest.TestCase):
+    def test_the_window_rebuilds_every_snapshot_from_its_message(self):
+        from proccoli.devices import from_protocol
+        for root in (LAPTOP, RENOIR):
+            ctx = collector_context(self, root)
+            ctx.devices.start()
+            ctx.devices.refresh(1.0)
+            ctx.devices.refresh(2.0)
+            for m in ctx.devices.monitors():
+                if m.latest is None:
+                    continue
+                sent = json.loads(messages.dumps(m.message_reading()))
+                rebuilt = from_protocol.snapshot(m.info.kind.value, sent, m.latest.time)
+                self.assertEqual(rebuilt, m.latest, (root, m.info.id))
+
+    def test_what_a_message_lacks_keeps_its_default(self):
+        from proccoli.devices import from_protocol
+        snap = from_protocol.snapshot("network", {"usage": None, "values": {"rx": "x"},
+                                                  "state": {"network-name": 4}}, 3.0)
+        self.assertEqual((snap.rx_bps, snap.network_name, snap.time), (0.0, None, 3.0))
+        self.assertEqual(type(from_protocol.snapshot("npu", {"usage": 5}, 1.0)), Snapshot)
+        self.assertIsNone(from_protocol.snapshot("cpu", None, 1.0))
 
 
 class MessagesTest(unittest.TestCase):

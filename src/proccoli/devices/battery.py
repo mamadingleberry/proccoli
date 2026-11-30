@@ -90,6 +90,9 @@ class BatterySnapshot(Snapshot):
     def history_units(self) -> Mapping[str, str]:
         return {"usage": "%", "power": "W"}
 
+    def state_values(self):
+        return {"state": self.state}
+
 
 class BatteryMonitor(Monitor):
     def __init__(self, info: DeviceInfo, sysroot: SysRoot, history_points: int = 60) -> None:

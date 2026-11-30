@@ -62,6 +62,14 @@ class Snapshot:
     def stats_units(self) -> Mapping[str, str]:
         return self.history_units()
 
+    # What a page shows that the history doesn't keep (the readings
+    # protocol's ``state``): numbers, strings or booleans, by name.
+    def state_values(self) -> dict:
+        return {}
+
+    def state_units(self) -> Mapping[str, str]:
+        return {}
+
 
 class Monitor(GObject.Object):
     """Base class for everything that samples a device on each tick.

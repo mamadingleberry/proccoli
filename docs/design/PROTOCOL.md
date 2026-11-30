@@ -4,8 +4,9 @@
 
 What the recorder promises any reader: its devices and readings as
 plain, versioned JSON messages that need none of Proccoli's classes.
-`proccoli --watch` and the browser view read only these; anything else
-(a script, another language, a hub reading several machines) can too.
+The window, `proccoli --watch` and the browser view read only these;
+anything else (a script, another language, a hub reading several
+machines) can too.
 Built in [Feature 43](features/feature-43-a-versioned-readings-protocol.md).
 
 The schema is
@@ -15,8 +16,8 @@ built from two fixture machines against it.
 
 ## Version rule
 
-Every message has `"protocol": [major, minor]`, now `[1, 0]`
-(`protocol.VERSION`), and a `type`.
+Every message has `"protocol": [major, minor]`, now `[1, 1]`
+(`protocol.VERSION`), and a `type`. 1.1 added a reading's `state`.
 
 - A reader reads a message whose **major** version is its own, and
   ignores any other (`protocol.reader.accepts`; `--watch` logs it once,
@@ -50,13 +51,36 @@ A **reading** is:
 | `usage_text` | string | The short text a tile shows ("42 %", "3.1 MB/s") |
 | `detail_text` | string | The line under it ("3.2 of 16 GB") |
 | `values` | `{name: number or null}` | Every value the history records for it, by the history's names (`usage`, `temperature`, `cpu0`, `rx`, …) |
-| `units` | `{name: unit}` | Each value's unit (`%`, `°C`, `B/s` and so on) |
+| `state` | `{name: number, string, boolean or null}` | Since 1.1: what a page shows that the history doesn't keep (below) |
+| `units` | `{name: unit}` | Each value's and figure's unit (`%`, `°C`, `B/s` and so on) |
 | `processes` | `{pid: percent}` | Graphics cards only: each process's share of the card |
 
 `values` and `units` are the snapshot's `stats_values()` and
 `stats_units()`, so the protocol, the history and the exports name every
 value the same way. `null` is a value Proccoli couldn't read this time
 (JSON can't carry NaN).
+
+`state` is the snapshot's `state_values()` (units in `state_units()`):
+
+| Kind | `state` |
+|---|---|
+| `cpu` | `frequency` (Hz), `uptime` (s) |
+| `memory` | `available` (B) |
+| `drive` | `total-read`, `total-written` (B) |
+| `network` | `total-rx`, `total-tx` (B), `link-speed` (Mb/s), `network-name` |
+| `battery` | `state` (`Charging`, `Discharging`, `Full`, …) |
+| `gpu` | `combined-video`, `shared-memory`, `power-is-package` (booleans), `power-cap` (W) |
+
+## Proccoli's own fields
+
+Proccoli's window needs more than the protocol promises, and reads it
+from two **unversioned** fields any other reader ignores (as it ignores
+any field it doesn't know): a device's `x-proccoli` (the rest of what the
+monitor says of itself: its icon, properties, chart lines, a processor's
+thread names, the memory modules, a graphics card's identity and plan)
+and a graphics card reading's `x-proccoli-gpu` (the *Details* state and
+sample, and each process's encode, decode and memory use). They may
+change in any release; nothing outside Proccoli should read them.
 
 ## Carried by
 
@@ -74,12 +98,13 @@ value the same way. `null` is a value Proccoli couldn't read this time
 
 ## Beside the old form
 
-The window still reads the old form (`Devices()`, `Subscribe()`, the
-`Readings` signal with class-tagged snapshots), and keeps doing so until
-its pages read the protocol (Feature 43's later steps). The recorder
-encodes each form only while someone asked for it.
+The recorder still serves the old form (`Devices()`, `Subscribe()`, the
+`Readings` signal with class-tagged snapshots) for one release, for a
+window older than the protocol; it encodes each form only while someone
+asked for it. The window turns the messages back into its snapshot
+classes (`devices/from_protocol.py`), so its pages are unchanged.
 
-A reader that finds a recorder older than the protocol (`Describe`
+A reader (the window included) that finds a recorder older than the protocol (`Describe`
 answers `org.freedesktop.DBus.Error.UnknownMethod`) falls back to the
 old form and turns it into the same messages
 (`protocol.reader.from_old_devices`, `from_old_readings`), with empty
@@ -88,8 +113,7 @@ release, so a window, `--watch` or browser view of one version works
 with a recorder of the other during an upgrade.
 
 **Not in the protocol:** the GPU *Details* samples (engines, clients,
-the vendor tool's figures). They stay an internal, unversioned part of
-the old form that only the window reads.
+the vendor tool's figures). They're in `x-proccoli-gpu`, above.
 
 ## Where it lives
 

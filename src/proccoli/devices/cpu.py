@@ -169,6 +169,12 @@ class CpuSnapshot(Snapshot):
         units.update({f"cpu{i}": "%" for i in range(len(self.per_thread))})
         return units
 
+    def state_values(self):
+        return {"frequency": self.frequency_hz, "uptime": self.uptime_s}
+
+    def state_units(self) -> Mapping[str, str]:
+        return {"frequency": "Hz", "uptime": "s"}
+
 
 class CpuMonitor(Monitor):
     def __init__(self, info: DeviceInfo, sysroot: SysRoot, history_points: int = 60) -> None:

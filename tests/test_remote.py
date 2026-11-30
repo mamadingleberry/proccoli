@@ -22,7 +22,18 @@ from proccoli.devices.base import DeviceInfo, DeviceKind, FailedMonitor  # noqa:
 from proccoli.devices.remote import (RemoteDetailBackend, RemoteDeviceManager,  # noqa: E402
                                      RemoteGpuController, RemoteMonitor)
 from proccoli.gpu.controller import DetailState, GpuSnapshot  # noqa: E402
-from proccoli.metrics_service import MetricsService  # noqa: E402
+from proccoli.metrics_service import MESSAGES, OLD, MetricsService  # noqa: E402
+
+
+class OldRecorder(MetricsService):
+    """A recorder from before the readings protocol: it knows only the
+    old form."""
+
+    def _method_call(self, connection, sender, path, iface, method, params, invocation):
+        if method in ("Describe", "Listen"):
+            invocation.return_dbus_error("org.freedesktop.DBus.Error.UnknownMethod", method)
+        else:
+            super()._method_call(connection, sender, path, iface, method, params, invocation)
 
 
 @unittest.skipUnless(shutil.which("dbus-daemon"), "no dbus-daemon")
@@ -35,7 +46,7 @@ class RemoteDevicesTest(unittest.TestCase):
     def tearDownClass(cls):
         cls.bus.stop()
 
-    def collector(self, root=RENOIR, settings=None, system=None):
+    def collector(self, root=RENOIR, settings=None, system=None, service_class=MetricsService):
         ticker = Ticker(timeout_add=lambda ms, cb: 1, source_remove=lambda _s: None,
                         clock=iter(range(100, 100_000)).__next__)
         self.settings = settings or Settings.for_tests()
@@ -45,7 +56,7 @@ class RemoteDevicesTest(unittest.TestCase):
                                     connection_name=None, ticker=ticker)
         ctx.start()
         self.addCleanup(ctx.stop)
-        service = MetricsService(ctx.devices, ctx.ticker, settings=ctx.settings)
+        service = service_class(ctx.devices, ctx.ticker, settings=ctx.settings)
         service.start(self.bus.connect(self))
         self.addCleanup(service.stop)
         self.service = service
@@ -109,6 +120,28 @@ class RemoteDevicesTest(unittest.TestCase):
         self.assertEqual(len(memory.history), 3)
         # On the window's own clock, so its graphs and history filling line up.
         self.assertEqual(memory.latest.time, memory.history.times[-1])
+
+    def test_the_window_reads_the_documented_form_only(self):
+        ctx = self.collector(LAPTOP)
+        devices, _ = self.window()
+        self.assertFalse(devices.old_form)
+        self.assertEqual(list(self.service.forms.values()), [{MESSAGES}])
+        self.tick(ctx, devices, 2)
+        for local in ctx.devices.monitors():
+            if local.latest is not None:
+                remote = devices.monitor(local.info.id).latest
+                self.assertEqual(type(remote), type(local.latest), local.info.id)
+                self.assertEqual(remote.usage_text, local.latest.usage_text, local.info.id)
+
+    def test_a_recorder_older_than_the_protocol_is_read_in_its_old_form(self):
+        ctx = self.collector(RENOIR, service_class=OldRecorder)
+        devices, _ = self.window()
+        self.assertTrue(devices.old_form)
+        self.assertEqual(list(self.service.forms.values()), [{OLD}])
+        self.tick(ctx, devices, 2)
+        gpu = devices.monitor("gpu-0000:03:00.0")
+        self.assertEqual(gpu.detail_state, DetailState.RUNNING)
+        self.assertIsInstance(gpu.latest, GpuSnapshot)
 
     def test_a_gpu_with_its_details(self):
         ctx = self.collector(RENOIR)
@@ -303,13 +336,13 @@ class NoStrayCollectorTest(unittest.TestCase):
                 pass
 
         devices = RemoteDeviceManager(Settings.for_tests(), Conn(), auto_start=True)
-        devices._appeared()                               # Devices
+        devices._appeared()                               # Describe
         devices.connected = True
         devices._monitors["memory"] = FailedMonitor(
             DeviceInfo("memory", DeviceKind.MEMORY, "Memory"), "broke")
         devices.retry("memory")                           # Retry
         devices.stop()                                    # Unsubscribe
-        self.assertEqual([m for m, _f in calls], ["Devices", "Retry", "Unsubscribe"])
+        self.assertEqual([m for m, _f in calls], ["Describe", "Retry", "Unsubscribe"])
         for method, flags in calls:
             self.assertTrue(flags & Gio.DBusCallFlags.NO_AUTO_START, method)
 
