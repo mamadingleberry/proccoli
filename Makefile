@@ -27,9 +27,9 @@ worklog-text:
 	$(PYTHON) $(WORK_LOG_REPORT) --text
 
 # The tests that need no display. Quiet: one line when all pass, else each
-# failure in short (tests/run_quiet.py); test-verbose prints every test.
+# failure in short (tools/software-engineering/run_quiet.py, from the plugin); test-verbose prints every test.
 test:
-	@$(PYTHON) tests/run_quiet.py
+	@$(PYTHON) tools/software-engineering/run_quiet.py tests
 
 test-verbose:
 	$(PYTHON) -m unittest discover -s tests -v
@@ -37,7 +37,7 @@ test-verbose:
 # All tests, the widget and window tests too, on a private headless display.
 # Screenshots are their own target (make screenshots), for visual changes.
 ui-test:
-	@tests/run-headless.sh $(PYTHON) tests/run_quiet.py
+	@tests/run-headless.sh $(PYTHON) tools/software-engineering/run_quiet.py tests
 
 ui-test-verbose:
 	tests/run-headless.sh $(PYTHON) -m unittest discover -s tests -v

@@ -102,7 +102,7 @@ skill.
 - While working, `make test` (no display, seconds); before finishing,
   `make check` (everything, on the headless display), and report the
   real results. Both print one line when all pass, and only the failures
-  otherwise (`tests/run_quiet.py`); `make test-verbose` is for people.
+  otherwise (`tools/software-engineering/run_quiet.py`, copied from the plugin by `vendor.py`); `make test-verbose` is for people.
 
 ## 3. Docs: PLAN.md, DESIGN.md, the user guide and README.md
 

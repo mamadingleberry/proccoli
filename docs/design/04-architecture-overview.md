@@ -114,10 +114,11 @@ proccoli/
 ├── data/       .desktop  .metainfo.xml  .gschema.xml  .policy  proccoli.service  icons/hicolor/...  man/
 ├── packaging/  install.sh  build-deb.sh  split.py (which install each file is in, Feature 15's design)
 │               make-logo.py  render-icons.py  make-man.py (the man pages, Feature 65)
-└── tests/      helpers.py (FakeRoot, FakeSystem, make_context, pump, resize_window)  fixtures/  test_*.py
-                ui/shoot.py (screenshots)  ui/terminal_shot.py (--watch pictures)  ui/perf.py (CPU use)
-                ui/dialog_memory.py  run-headless.sh
-                run_quiet.py (make test / check: one line, or the failures)
+├── tests/      helpers.py (FakeRoot, FakeSystem, make_context, pump, resize_window)  fixtures/  test_*.py
+│               ui/shoot.py (screenshots)  ui/terminal_shot.py (--watch pictures)  ui/perf.py (CPU use)
+│               ui/dialog_memory.py  run-headless.sh
+└── tools/software-engineering/  run_quiet.py (make test / check: one line, or the failures;
+                               copied from the plugin by vendor.py)  MANIFEST
 ```
 
 ## 4.2 Dependency injection: the composition root

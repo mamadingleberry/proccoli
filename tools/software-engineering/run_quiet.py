@@ -1,10 +1,16 @@
-"""Run the test suite and print only what's needed: one line when every
+#!/usr/bin/python3
+"""Run a unittest suite and print only what's needed: one line when every
 test passes, and for each failing test its name and the end of its
-traceback. ``make test-verbose`` keeps unittest's full output.
+traceback. Keep a verbose target beside it for people
+(``python3 -m unittest discover -s tests -v``).
 
-    python3 tests/run_quiet.py [start folder]
+    python3 run_quiet.py [start folder]
 
-The exit status is unittest's: 0 when everything passed.
+Copy it into the project's ``tests/`` folder; with no argument it runs the
+tests in its own folder. While the tests run, the process's standard
+output and error go nowhere (tests, their child processes, C libraries and
+toolkit warnings all print there), so only the report reaches the
+terminal. The exit status is unittest's: 0 when everything passed.
 """
 
 from __future__ import annotations
@@ -15,18 +21,26 @@ import sys
 import unittest
 
 TRACEBACK_LINES = 12      # the end of a traceback: where it failed, and why
+LINE_CHARS = 300          # one line's most: an assertion can print a whole file
 
 
-def short(traceback: str, lines: int = TRACEBACK_LINES) -> str:
-    """The last ``lines`` lines of ``traceback``, marked when cut."""
-    parts = traceback.rstrip().splitlines()
+def _clip(line: str, chars: int) -> str:
+    if len(line) <= chars:
+        return line
+    return f"{line[:chars]} … [{len(line) - chars} more characters]"
+
+
+def short(traceback: str, lines: int = TRACEBACK_LINES, chars: int = LINE_CHARS) -> str:
+    """The last ``lines`` lines of ``traceback``, each at most ``chars``
+    long, marked where cut."""
+    parts = [_clip(p, chars) for p in traceback.rstrip().splitlines()]
     if len(parts) <= lines:
         return "\n".join(parts)
     return "\n".join(["  …"] + parts[-lines:])
 
 
 def report(result: unittest.TestResult) -> str:
-    """One summary line, then each failure and error, shortened."""
+    """Each failure and error, shortened, then one summary line."""
     out = []
     for kind, items in (("FAIL", result.failures), ("ERROR", result.errors),
                         ("UNEXPECTED SUCCESS", [(t, "") for t in result.unexpectedSuccesses])):
@@ -52,11 +66,10 @@ def run(start: str, stream=None) -> unittest.TestResult:
 
 def silenced(fn, fds=(1, 2)):
     """Call ``fn`` with the process's standard output and error going
-    nowhere (tests, their child processes, GTK's warnings and C code all
-    print there), and give them back afterwards, so only the report reaches
-    the terminal. A failing test's traceback is in the report anyway; a
-    crash of the whole process still shows in the exit status, and
-    ``make test-verbose`` shows everything."""
+    nowhere, and give them back afterwards, also after an exception. A
+    failing test's traceback is in the report anyway; a crash of the whole
+    process still shows in the exit status, and the verbose target shows
+    everything."""
     for stream in (sys.stdout, sys.stderr):
         stream.flush()
     saved = {fd: os.dup(fd) for fd in fds}
@@ -75,7 +88,7 @@ def silenced(fn, fds=(1, 2)):
 
 
 def main(argv) -> int:
-    start = argv[1] if len(argv) > 1 else os.path.dirname(os.path.abspath(__file__))
+    start = os.path.abspath(argv[1] if len(argv) > 1 else os.path.dirname(os.path.abspath(__file__)))
     result = silenced(lambda: run(start))
     print(report(result))
     return 0 if result.wasSuccessful() else 1

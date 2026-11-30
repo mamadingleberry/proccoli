@@ -203,3 +203,6 @@ version:               # software-project's *The version scheme* and *Where a ve
       pattern: 'newest: ([0-9.]+)\)'
                        # install commands, download links, badges, CHANGELOG.md
   artifacts: "dist/proccoli_X.Y.Z_all.deb, dist/proccoli-gui_X.Y.Z_all.deb, dist/proccoli_X.Y.Z_SHA256SUMS"  # what the build writes, for the release to attach
+
+vendor:   # project-engineer's *Scripts the project runs without Claude*
+  scripts: [run_quiet]   # which: run_quiet, check_screenshots, package_version; [] none. A copy is never edited here: a change goes to the plugin

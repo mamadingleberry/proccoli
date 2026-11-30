@@ -8,7 +8,7 @@ import tempfile
 import textwrap
 import unittest
 
-sys.path.insert(0, os.path.dirname(__file__))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools", "software-engineering"))
 import run_quiet  # noqa: E402
 
 
