@@ -97,7 +97,7 @@ class RemoteWindowTest(unittest.TestCase):
         win = self.window()
         self.assertNotIsInstance(win.ctx.devices, DeviceManager)
         self.assertEqual(win.ctx.devices.monitors()[0].__class__.__module__,
-                         "proccoli.devices.remote")
+                         "proccoli.devices.remote_monitors")
 
     def test_lightweight_overview_before_any_reading(self):
         # Lightweight Mode's Overview charts every device at once;

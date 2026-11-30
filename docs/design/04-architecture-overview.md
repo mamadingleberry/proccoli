@@ -82,6 +82,7 @@ proccoli/
 │   │               profile.py                                            # Feature 1's design
 │   ├── devices/    base.py  source.py  manager.py  cpu.py  memory.py  drive.py  network.py  nm.py
 │   │               battery.py  demo.py  snapshot_codec.py (Feature 19's design)
+│   │               remote.py (the window's link to the recorder)  remote_monitors.py (its monitors)
 │   │               from_protocol.py (the window's snapshots from protocol messages, Feature 43)
 │   │               demo_machine.py (--demo's made-up computer: DemoRoot, demo_system; Feature 66)
 │   ├── gpu/        info.py  backend.py  registry.py  detect.py  controller.py  fdinfo.py

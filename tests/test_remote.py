@@ -19,8 +19,9 @@ from proccoli.core.settings import Settings  # noqa: E402
 from proccoli.core.sysroot import SysRoot  # noqa: E402
 from proccoli.core.ticker import Ticker  # noqa: E402
 from proccoli.devices.base import DeviceInfo, DeviceKind, FailedMonitor  # noqa: E402
-from proccoli.devices.remote import (RemoteDetailBackend, RemoteDeviceManager,  # noqa: E402
-                                     RemoteGpuController, RemoteMonitor)
+from proccoli.devices.remote import RemoteDeviceManager  # noqa: E402
+from proccoli.devices.remote_monitors import (RemoteDetailBackend,  # noqa: E402
+                                              RemoteGpuController, RemoteMonitor)
 from proccoli.gpu.controller import DetailState, GpuSnapshot  # noqa: E402
 from proccoli.metrics_service import MESSAGES, OLD, MetricsService  # noqa: E402
 
@@ -201,7 +202,7 @@ class RemoteDevicesTest(unittest.TestCase):
         self.assertEqual(recorder_system.runs, [])       # and never ran pkexec itself
         # A sample from the stream: recorded, and shown in the window's
         # Intel Details (its own history of raw samples).
-        from proccoli.devices.remote import RemoteIntelDetail
+        from proccoli.devices.remote_monitors import RemoteIntelDetail
         sample = {"period": {"duration": 1000.0}, "engines": {"Render/3D": {"busy": 42.0}}}
         reader.feed(sample)
         self.assertEqual(intel.detail_state, DetailState.RUNNING)

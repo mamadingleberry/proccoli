@@ -78,7 +78,7 @@ class DescribeTest(unittest.TestCase):
 
     def round_trip(self, monitor):
         import json
-        from proccoli.devices.remote import monitor_for
+        from proccoli.devices.remote_monitors import monitor_for
         return monitor_for(json.loads(json.dumps(monitor.describe(self.encode))), self.settings)
 
     def build(self, discoverer):
