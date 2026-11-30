@@ -45,6 +45,25 @@ class RepositoryLogTest(unittest.TestCase):
                 if row["Design"]:
                     self.assertTrue(os.path.exists(os.path.join(ROOT, "docs", row["Design"])))
 
+    def test_each_row_agrees_with_its_plan_files_status(self):
+        """A row's status and release say what its plan file's status line
+        says, so built work isn't offered as work still to do."""
+        for row in work_log.load(LOG):
+            if not row["No"] or not row["Plan"]:
+                continue
+            with open(os.path.join(ROOT, "docs", row["Plan"]), encoding="utf-8") as f:
+                status = next((line for line in f
+                               if line.startswith("*") and not line.startswith("**")), "")
+            with self.subTest(item=f"{row['Kind']} {row['No']}", plan=status.strip()[:40]):
+                if re.match(r"\*(✅ Built|Fixed|Done)", status):
+                    self.assertEqual(row["Status"], "done")
+                    release = re.search(r"v\d+\.\d+\.\d+|Unreleased", status)
+                    self.assertEqual(row["Release"], release.group(0) if release else row["Release"])
+                elif status.startswith("*Cancelled"):
+                    self.assertEqual(row["Status"], "cancelled")
+                else:
+                    self.assertNotIn(row["Status"], ("done", "cancelled"))
+
     def test_the_header_is_the_scripts(self):
         with open(LOG, encoding="utf-8", newline="") as f:
             self.assertEqual(next(csv.reader(f)), work_log.COLUMNS)

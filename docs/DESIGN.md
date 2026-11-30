@@ -188,6 +188,7 @@ Each bug's cause and fix design, which links its plan side. ✅ fixed, 💡 not 
 - ✅ [Bug 39: Some palette colors are too close or too faint](design/bugs/bug-39-palette-colors-too-close-or-too-faint.md)
 - ✅ [Bug 40: A few labels break the wording rules](design/bugs/bug-40-ui-wording-slips.md)
 - ✅ [Bug 41: A graphs-fit test fails at random on CI](design/bugs/bug-41-a-graphs-fit-test-fails-at-random.md)
+- ✅ [Bug 42: Eleven built Features are still open in the work log](design/bugs/bug-42-eleven-built-features-are-still-open-in-the.md)
 
 ### Bugs that Require Human Input
 

@@ -10,4 +10,4 @@ The README and the user guide show one full-width picture of each thing, in the 
 
 ## Bugs fixed
 
-- *None yet.*
+- [Bug 42: Eleven built Features are still open in the work log](../bugs/bug-42-eleven-built-features-are-still-open-in-the.md)
