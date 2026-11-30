@@ -18,6 +18,6 @@ Design note: [design/bugs/bug-39-palette-colors-too-close-or-too-faint.md](../..
 
 **Proof:** red (ΔE 3.7 between `#d95926` and `#0ca30c` with deuteranopia; `#1baf7a` at 2.7:1); green; the old colors restored, red again; the new ones back, green.
 
-**Left as they are:** the other palettes are published sets (Okabe–Ito, Paul Tol's, Viridis, Tableau, the editor and terminal themes); many of their colors are under 3:1 on a light background, and the color-blind tests don't ask the non-color-blind ones to stay apart. Changing them would break what their names promise; the user decides (see *Next*).
+**Left as they are:** the other palettes are published sets (Okabe–Ito, Paul Tol's, Viridis, Tableau, the editor and terminal themes); many of their colors are under 3:1 on a light background, and the color-blind tests don't ask the non-color-blind ones to stay apart. Changing them would break what their names promise, so they stay as published (the user's decision, 2026-11-29): System and the five color-blind palettes are the ones for accessibility.
 
 **Cost:** Bugs 36–40 measured together: 10.1 min; 66 model calls; 42,284 output tokens, 153,509 new input tokens, 8,104,344 cached input tokens re-read; ~$3.69 at API prices.
