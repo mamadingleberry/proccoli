@@ -28,7 +28,7 @@ session:               # software-design's *Compacting the conversation*
 plugin:                # project-engineer's *When the plugin isn't enabled*
   check_installed: true  # notice when the skills are used but the plugin isn't enabled
                        # here, and ask the user to install it
-  install_scope: project # the scope to suggest: project (.claude/settings.json, checked
+  install_scope: user # the scope to suggest: project (.claude/settings.json, checked
                        # by `check`) or user (every project; not checked here)
 
 settings:              # how the agent keeps this file current (project-engineer,
