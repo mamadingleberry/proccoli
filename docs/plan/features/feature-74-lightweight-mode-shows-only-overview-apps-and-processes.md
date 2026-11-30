@@ -2,7 +2,7 @@
 
 Design note: [design/features/feature-74-lightweight-mode-shows-only-overview-apps-and-processes.md](../../design/features/feature-74-lightweight-mode-shows-only-overview-apps-and-processes.md)
 
-*✅ Built; in Unreleased.*
+*✅ Built in v1.3.0.*
 
 **Asked for (2026-11-30):** "i need a new feature logged for making lightweight mode only have Overview, Apps, and Processes panes"
 

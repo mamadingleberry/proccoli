@@ -6,6 +6,8 @@ Plan: [plan/features/feature-01-lightweight-mode.md](../../plan/features/feature
 *Built in v0.3.0 (PLAN.md has the steps, the measurements and the
 deviations). As built:*
 
+*Since [Feature 74](feature-74-lightweight-mode-shows-only-overview-apps-and-processes.md), Lightweight Mode opens only Overview, Apps and Processes; the device pages stay as unbuilt stubs that feed the Overview.*
+
 - **`core/profile.py`:** `Profile.full()` / `Profile.lightweight()`,
   chosen once by `Application` (`lightweight` setting or
   `--lightweight`). Everything gets `ProfileSettings`: the same store, with

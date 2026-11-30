@@ -70,6 +70,15 @@
     <control>keyboard</control>
   </supports>
   <releases>
+    <release version="1.3.0" date="2026-11-30">
+      <description>
+        <p>Proccoli 1.3: a simpler Lightweight Mode.</p>
+        <ul>
+          <li>Lightweight Mode has three pages, the Overview, Apps and Processes, and the sidebar can be full again</li>
+          <li>An export's copy of the database is readable only by you</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.2.0" date="2026-11-30">
       <description>
         <p>Proccoli 1.2: clearer pictures in the README and the user guide.</p>

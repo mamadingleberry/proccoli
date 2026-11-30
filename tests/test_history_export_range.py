@@ -122,6 +122,15 @@ class ExportRangeTest(RangeCase):
         self.assertGreater(copy.execute('SELECT count(*) FROM "d_cpu_h"').fetchone()[0], 100)
         self.assertNotIn("history.sqlite3", self.export(ExportScope.ALL).files)
 
+    def test_the_database_copy_is_readable_only_by_you(self):
+        # Like every other exported file, whatever the umask: a copy
+        # moved out of the private export folder stays private.
+        old = os.umask(0o022)
+        self.addCleanup(os.umask, old)
+        result = self.export(ExportScope.ALL, include_database=True)
+        mode = (result.folder / "history.sqlite3").stat().st_mode & 0o777
+        self.assertEqual(mode, 0o600)
+
     def test_cancelling_removes_the_folder(self):
         cancel = threading.Event()
         cancel.set()

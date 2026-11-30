@@ -21,6 +21,7 @@ flowchart LR
     Before --> I8
 ```
 
+- *Since [Feature 74](feature-74-lightweight-mode-shows-only-overview-apps-and-processes.md), the sidebar style isn't pinned: *Full* is back, its entries fixed to progress bars (`sidebar-meter-type`, `sidebar-graph-types`), and only Overview, Apps and Processes open. What follows is how Feature 8 built it.*
 - `ProfileSettings` pins `sidebar-style` to `icons`; `sidebar-shown`
   still chooses between the rail and *Hidden*. `primary_menu(goto,
   modes)` gets `sidebar_style.menu_modes(full_allowed)`, and

@@ -2,7 +2,7 @@
 
 Plan: [plan/features/feature-74-lightweight-mode-shows-only-overview-apps-and-processes.md](../../plan/features/feature-74-lightweight-mode-shows-only-overview-apps-and-processes.md)
 
-*✅ Built; in Unreleased.*
+*✅ Built in v1.3.0.*
 
 ### Context
 

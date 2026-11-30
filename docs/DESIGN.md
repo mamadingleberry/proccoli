@@ -64,6 +64,7 @@ Each feature's design note, which links its plan side (steps, status). ✅ built
 - ✅ [Feature 3: Intel Details graphs on the shared chart code](design/features/feature-03-intel-details-graphs-on-the-shared.md)
 - ✅ [Feature 4: One chart family everywhere](design/features/feature-04-one-chart-family-everywhere.md)
 - ✅ [Feature 5: Switch To any running app (removed by Feature 61)](design/features/feature-05-switch-to-any-running-app.md)
+- ✅ [Feature 6: Update Interval instead of Refresh Speed](design/features/feature-06-update-interval-instead-of-refresh-speed.md)
 - ✅ [Feature 7: Export any part of the history](design/features/feature-07-export-any-part-of-the-history.md)
 - ✅ [Feature 8: Lightweight Mode: small charts on the Overview, a minimal sidebar](design/features/feature-08-lightweight-mode-small-charts-on-the.md)
 - ✅ [Feature 9: Custom graph time range](design/features/feature-09-custom-graph-time-range.md)
@@ -81,6 +82,7 @@ Each feature's design note, which links its plan side (steps, status). ✅ built
 - ✅ [Feature 21: Refactoring candidates](design/features/feature-21-refactoring-candidates.md)
 - ✅ [Feature 22: Recording from boot (lingering)](design/features/feature-22-recording-from-boot.md)
 - ✅ [Feature 23: Icons Only on narrow windows](design/features/feature-23-icons-only-on-narrow-windows.md)
+- ✅ [Feature 24: The docs as short indexes, with one file per topic](design/features/feature-24-docs-as-indexes-with-one-file.md)
 - ✅ [Feature 25: A recorder for the whole machine](design/features/feature-25-a-recorder-for-the-whole-machine.md)
 - ✅ [Feature 26: Releases and Features instead of Milestones and Ideas](design/features/feature-26-releases-and-features.md)
 - ✅ [Feature 27: Always-current UML and database design docs](design/features/feature-27-uml-and-database-design-docs.md)
@@ -129,6 +131,7 @@ Each feature's design note, which links its plan side (steps, status). ✅ built
 - 💡 [Feature 52: One process sampler for every front end](design/features/feature-52-one-process-sampler-for-every-front-end.md)
 - 💡 [Feature 53: A history per machine, with schema migrations](design/features/feature-53-a-history-per-machine-with-schema-migrations.md)
 - 💡 [Feature 71: The user guide to the new guide and screenshot standards](design/features/feature-71-the-user-guide-to-the-new-guide-and.md)
+- 💡 [Feature 73: Datadog-like monitoring in the Web GUI](design/features/feature-73-datadog-like-monitoring-in-the-web-gui.md)
 - ✅ [Feature 74: Lightweight Mode shows only Overview, Apps and Processes](design/features/feature-74-lightweight-mode-shows-only-overview-apps-and-processes.md)
 
 ### Features that Require Human Input
@@ -138,8 +141,7 @@ question about them. Each bullet says what was asked and what's still to
 decide; once it's settled, it moves to *Features' design notes* with a
 number.
 
-- [Feature 73: Datadog-like monitoring in the Web GUI](design/features/feature-73-datadog-like-monitoring-in-the-web-gui.md): which parts (dashboards, a metrics explorer, alerts, an events timeline...), one machine or several, the audience, alerts, the history, security, and how it builds on Features 16 and 17.
-- *Default: nothing else is waiting for input.*
+- *Default: nothing is waiting for input.*
 
 ## Bugs' design notes
 
@@ -189,6 +191,7 @@ Each bug's cause and fix design, which links its plan side. ✅ fixed, 💡 not 
 - ✅ [Bug 40: A few labels break the wording rules](design/bugs/bug-40-ui-wording-slips.md)
 - ✅ [Bug 41: A graphs-fit test fails at random on CI](design/bugs/bug-41-a-graphs-fit-test-fails-at-random.md)
 - ✅ [Bug 42: Eleven built Features are still open in the work log](design/bugs/bug-42-eleven-built-features-are-still-open-in-the.md)
+- ✅ [Bug 43: An export's database copy is readable by other users](design/bugs/bug-43-an-exports-database-copy-is-readable-by-other.md)
 
 ### Bugs that Require Human Input
 
@@ -207,6 +210,8 @@ Each spike's notes (sources, findings, options, answer), which link its plan sid
 - ✅ [Spike 1: Security: root, sudo and privilege escalation](design/spikes/spike-01-security-root-sudo-and-privilege-escalation.md)
 - ✅ [Spike 2: Security: a second review, beyond root](design/spikes/spike-02-security-a-second-review-beyond-root.md)
 - ✅ [Spike 4: What's unfinished, and what the docs lack, before 1.0.0](design/spikes/spike-04-what-s-unfinished-and-what-the-docs-lack-before-1-0-0.md)
+- ✅ [Spike 5: Standards audit](design/spikes/spike-05-standards-audit.md)
+- ✅ [Spike 6: Security review](design/spikes/spike-06-security-review.md)
 
 ### Spikes that Require Human Input
 

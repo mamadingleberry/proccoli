@@ -2,7 +2,7 @@
 
 Plan: [plan/features/feature-73-datadog-like-monitoring-in-the-web-gui.md](../../plan/features/feature-73-datadog-like-monitoring-in-the-web-gui.md)
 
-*Needs your input: a larger design discussion before any steps.*
+*Open: every question answered; it waits on Feature 16.*
 
 ### Context
 
@@ -56,14 +56,27 @@ names server administrators and fleets as *not* the audience).
 7. **Relation to Features 16 and 17:** extend them as planned, or revisit
    their design first?
 
-### Options
+### Answers so far (2026-11-30)
 
-*To be drawn up once the questions above are answered.*
+1. **Parts, in this order:** Dashboards, Monitors and alerts, Process history, Events timeline. Not chosen: metrics explorer, logs beside metrics, machine map, tags, notebooks.
+2. and 3. **One computer, desktop users:** it builds on Feature 16 only; `AUDIENCE.md` and *Goals and non-goals* stay as they are.
+4. **Alerts:** GNOME desktop notifications, checked by the recorder, so they come with no window or browser open. Nothing leaves the machine.
+5. **The history** grows to hold per-app history and events, summarised and capped like today's readings (every reading for a day, minutes for 30 days, hours after) within the same size limit.
+6. and 7. **Only you,** local to your login with no sign-in, built on Feature 16 as planned; Feature 17 is untouched.
 
 ### Decision
 
-*Waiting on the user.*
+Four Features, each planned when Feature 16 is built, in this order:
+
+| Part | Where it runs | Notes |
+|---|---|---|
+| Dashboards | the Web GUI; a dashboard store beside the settings | Chart, number and table widgets over the readings Feature 16 already serves |
+| Monitors and alerts | the recorder checks the rules on each reading; GNOME notifications | Rules kept with the settings; the window and the Web GUI edit them |
+| Process history | the recorder samples apps; new history tables | Summarised and capped like the device readings |
+| Events timeline | the recorder writes events (apps, devices, the recorder, reboots); new history table | Marked on every chart |
 
 ### Trade-offs
 
-*To be written with the decision.*
+- Alerts in the recorder mean it does a little more work each reading, but they work with nothing open, which is what makes them worth having.
+- Process history makes the history bigger within the same cap, so device readings are summarised a little sooner on a busy machine.
+- No sign-in keeps the Web GUI simple and private to your login, so nobody else on the network can view it.

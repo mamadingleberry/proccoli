@@ -257,7 +257,11 @@ def export_range(db_path: Path, parent: Path, start_ms: int, end_ms: int,
         result.files.append(DEVICES_CSV)
         if include_database:
             _check(cancel)
-            db.backup_to(result.folder / DATABASE_COPY)
+            copy = result.folder / DATABASE_COPY
+            # Created private first: SQLite would make it with the umask's
+            # mode, and its journal takes the database file's.
+            os.close(os.open(copy, os.O_WRONLY | os.O_CREAT | os.O_EXCL, EXPORT_FILE_MODE))
+            db.backup_to(copy)
             result.files.append(DATABASE_COPY)
             manifest["database"] = DATABASE_COPY
         _write(result.folder / "export.json", json.dumps(manifest, indent=2,

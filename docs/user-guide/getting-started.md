@@ -88,14 +88,14 @@ From the project folder:
 
 ```sh
 packaging/build-deb.sh
-sudo apt install ./dist/proccoli_1.2.0_all.deb ./dist/proccoli-gui_1.2.0_all.deb
+sudo apt install ./dist/proccoli_1.3.0_all.deb ./dist/proccoli-gui_1.3.0_all.deb
 ```
 
 Proccoli then appears in your app grid; from a terminal, the window is
-`proccoli-gui`. The build also writes `dist/proccoli_1.2.0_SHA256SUMS`.
+`proccoli-gui`. The build also writes `dist/proccoli_1.3.0_SHA256SUMS`.
 Packages downloaded from the
 [release page](https://github.com/mamadingleberry/proccoli/releases) come
-with it too: check them with `sha256sum -c proccoli_1.2.0_SHA256SUMS`
+with it too: check them with `sha256sum -c proccoli_1.3.0_SHA256SUMS`
 before installing them, since installing runs their scripts as
 administrator. Installing over an older Proccoli keeps your history and
 settings. Before 0.5.0 the recorder was called `proccoli-metrics` and
@@ -110,7 +110,7 @@ On a machine without a screen, install only `proccoli` (build the
 packages there, or build them elsewhere and copy the file over):
 
 ```sh
-sudo apt install ./dist/proccoli_1.2.0_all.deb
+sudo apt install ./dist/proccoli_1.3.0_all.deb
 proccoli --start-at-boot                 # optional: record from boot
 proccoli --status                        # is it recording?
 ```
@@ -122,14 +122,14 @@ later shows everything recorded so far.
 
 Build again and install both packages it names at the end. A build
 that isn't a tagged release gets a version of its own, such as
-`1.2.0+dev.20261129T0900.1a2b3c4`, so apt replaces both packages
+`1.3.0+dev.20261129T0900.1a2b3c4`, so apt replaces both packages
 without `--reinstall`:
 
 ```sh
 packaging/build-deb.sh
 # then the line it prints, for example:
-sudo apt install ./dist/proccoli_1.2.0+dev.20261129T0900.1a2b3c4_all.deb \
-     ./dist/proccoli-gui_1.2.0+dev.20261129T0900.1a2b3c4_all.deb
+sudo apt install ./dist/proccoli_1.3.0+dev.20261129T0900.1a2b3c4_all.deb \
+     ./dist/proccoli-gui_1.3.0+dev.20261129T0900.1a2b3c4_all.deb
 ```
 
 Always install both from the same build: the window won't start with an
