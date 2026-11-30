@@ -2,7 +2,7 @@
 
 Design note: [design/features/feature-72-one-light-picture-per-scene-pairs-only-for.md](../../design/features/feature-72-one-light-picture-per-scene-pairs-only-for.md)
 
-*✅ Built; in Unreleased.*
+*✅ Built; in v1.2.0.*
 
 **Asked for (2026-11-30):** "why do we still show light and dark mode screenshot examples for everything? didn't a skill update to say not to do this? check the skills and prompt me"
 

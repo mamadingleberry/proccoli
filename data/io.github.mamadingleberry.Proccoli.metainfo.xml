@@ -70,6 +70,14 @@
     <control>keyboard</control>
   </supports>
   <releases>
+    <release version="1.2.0" date="2026-11-30">
+      <description>
+        <p>Proccoli 1.2: clearer pictures in the README and the user guide.</p>
+        <ul>
+          <li>The README and the user guide show one full-width picture of each page, in the light style</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.1.0" date="2026-11-29">
       <description>
         <p>Proccoli 1.1: a demo of every page, a user guide in topic pages, and exports only you can read.</p>

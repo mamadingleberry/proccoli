@@ -2,7 +2,7 @@
 
 Plan: [plan/features/feature-72-one-light-picture-per-scene-pairs-only-for.md](../../plan/features/feature-72-one-light-picture-per-scene-pairs-only-for.md)
 
-*✅ Built; in Unreleased.*
+*✅ Built; in v1.2.0.*
 
 ### Context
 

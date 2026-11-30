@@ -2,7 +2,7 @@
 
 Plan: [plan/bugs/bug-42-eleven-built-features-are-still-open-in-the.md](../../plan/bugs/bug-42-eleven-built-features-are-still-open-in-the.md)
 
-*Fixed; in Unreleased.*
+*Fixed in v1.2.0.*
 
 ### Cause
 

@@ -2,7 +2,7 @@
 
 Design note: [design/bugs/bug-42-eleven-built-features-are-still-open-in-the.md](../../design/bugs/bug-42-eleven-built-features-are-still-open-in-the.md)
 
-*Fixed; in Unreleased.*
+*Fixed in v1.2.0.*
 
 **Seen (2026-11-30):** the plugin's `ending.py next` offered "Build Feature 1" and "Build Feature 2", built in v0.3.0. Eleven Features (1, 2, 3, 4, 8, 9, 10, 12, 13, 14, 15) were `open` with no release in `docs/work-log.csv`, though `docs/PLAN.md` and their plan files said built. The user asked for it to be fixed as a Bug.
 
