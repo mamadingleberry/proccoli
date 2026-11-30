@@ -1,5 +1,5 @@
 """Pictures of ``proccoli --watch``: its own screen (``watch.render``,
-the lines it prints) drawn as a dark terminal with Pango, no display or
+the lines it prints) drawn as a terminal with Pango, no display or
 terminal needed. The devices, readings and processes are made up, as in
 demo mode."""
 
@@ -140,10 +140,9 @@ def draw(lines, path: str, columns: int = COLUMNS, style: str = "dark") -> tuple
     return surface.get_width(), surface.get_height()
 
 
-# A scene per tab, each in a light and a dark terminal.
+# A scene per tab, in a light terminal, like the window's pictures.
 TABS = {"watch-overview": "overview", "watch-processes": "processes", "watch-logs": "logs"}
-SCENES = {f"{name}-{style}": (tab, style) for name, tab in TABS.items()
-          for style in ("light", "dark")}
+SCENES = {f"{name}-light": (tab, "light") for name, tab in TABS.items()}
 
 
 def doc_names() -> list[str]:

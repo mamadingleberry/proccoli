@@ -11,10 +11,9 @@ window follows, ready to copy or save into a report (*Report an Issue*
 opens the project's issues). It names nothing about you or your machine.
 *What's New* lists this version's changes.
 
-| Light | Dark |
-|---|---|
-| ![About Proccoli (light)](../screenshots/about-light.png) | ![About Proccoli (dark)](../screenshots/about-dark.png) |
-| ![About Proccoli, Troubleshooting (light)](../screenshots/about-troubleshooting-light.png) | ![About Proccoli, Troubleshooting (dark)](../screenshots/about-troubleshooting-dark.png) |
+![About Proccoli](../screenshots/about-light.png)
+
+![About Proccoli, Troubleshooting](../screenshots/about-troubleshooting-light.png)
 
 ## Common problems
 

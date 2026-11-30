@@ -33,9 +33,7 @@ bottom; the search button finds any setting.
 
 ## Sidebar
 
-| Light | Dark |
-|---|---|
-| ![Preferences, Sidebar (light)](../screenshots/preferences-sidebar-light.png) | ![Preferences, Sidebar (dark)](../screenshots/preferences-sidebar-dark.png) |
+![Preferences, Sidebar](../screenshots/preferences-sidebar-light.png)
 
 Its *Style*: *Full*, *Icons Only* or *Hidden*, as in the main menu (no
 *Full* in Lightweight Mode); the *Graph Type* (an area chart or a
@@ -46,9 +44,7 @@ the rest (*Default* follows the one for all entries).
 
 ## Tables
 
-| Light | Dark |
-|---|---|
-| ![Preferences, Tables (light)](../screenshots/preferences-tables-light.png) | ![Preferences, Tables (dark)](../screenshots/preferences-tables-dark.png) |
+![Preferences, Tables](../screenshots/preferences-tables-light.png)
 
 *Normalize Processor Usage* (on, each app's or process's processor use is
 its share of the whole processor, so the column adds up to the total;
@@ -57,9 +53,7 @@ and which columns *Apps* and *Processes* show (each list opens in place).
 
 ## Recording
 
-| Light | Dark |
-|---|---|
-| ![Preferences, Recording (light)](../screenshots/preferences-recording-light.png) | ![Preferences, Recording (dark)](../screenshots/preferences-recording-dark.png) |
+![Preferences, Recording](../screenshots/preferences-recording-light.png)
 
 - *History:* keep a history of every reading (on by default), how many
   hours every reading is kept, the most it may take on disk (512 MiB by
@@ -74,9 +68,7 @@ and which columns *Apps* and *Processes* show (each list opens in place).
 
 ## Devices
 
-| Light | Dark |
-|---|---|
-| ![Preferences, Devices (light)](../screenshots/preferences-devices-light.png) | ![Preferences, Devices (dark)](../screenshots/preferences-devices-dark.png) |
+![Preferences, Devices](../screenshots/preferences-devices-light.png)
 
 Whether to list virtual drives and network connections; detailed GPU
 statistics on or off per graphics card, and how often `intel_gpu_top`
@@ -85,9 +77,7 @@ Range*).
 
 ## System
 
-| Light | Dark |
-|---|---|
-| ![Preferences, System (light)](../screenshots/preferences-system-light.png) | ![Preferences, System (dark)](../screenshots/preferences-system-dark.png) |
+![Preferences, System](../screenshots/preferences-system-light.png)
 
 - *Memory Use:* *Lightweight Mode* ([Lightweight Mode](lightweight-mode.md)).
 - *Readings:* *Update Interval* (how often Proccoli takes readings: every

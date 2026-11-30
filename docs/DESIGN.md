@@ -112,10 +112,11 @@ Each feature's design note, which links its plan side (steps, status). ✅ built
 - ✅ [Feature 64: A picture of proccoli --watch](design/features/feature-64-a-picture-of-proccoli-watch.md)
 - ✅ [Feature 65: Man pages](design/features/feature-65-man-pages.md)
 - ✅ [Feature 66: Demo mode shows every page](design/features/feature-66-demo-mode-shows-every-page.md)
-- ✅ [Feature 67: Every screenshot in light and dark, with color-blind palettes](design/features/feature-67-every-screenshot-in-light-and-dark.md)
+- ✅ [Feature 67: Every screenshot in light and dark, with color-blind palettes](design/features/feature-67-every-screenshot-in-light-and-dark.md) (pairs since narrowed by Feature 72)
 - ✅ [Feature 68: The user guide in topic pages, showing everything](design/features/feature-68-the-user-guide-in-topic-pages.md)
 - ✖ [Feature 69: A shared app library: mamadingleberry-app (cancelled: moved to mamadingleberry-app)](design/features/feature-69-a-shared-app-library.md)
 - ✅ [Feature 70: Proccoli on the software-engineering 1.11.0 standards](design/features/feature-70-the-software-engineering-1-11-0-standards.md)
+- ✅ [Feature 72: One light picture per scene, pairs only for Appearance](design/features/feature-72-one-light-picture-per-scene-pairs-only-for.md)
 - 💡 [Feature 43: A versioned readings protocol](design/features/feature-43-a-versioned-readings-protocol.md)
 - 💡 [Feature 44: One recorder client for every reader](design/features/feature-44-one-recorder-client-for-every-reader.md)
 - 💡 [Feature 45: A package per program](design/features/feature-45-a-package-per-program.md)
@@ -137,7 +138,7 @@ number.
 
 - ARM support, primarily Raspberry Pi device and OS specs: which boards
   and operating systems, and whether they're tested or expected to work.
-- [Feature 71: The user guide to the new guide and screenshot standards](design/features/feature-71-the-user-guide-to-the-new-guide-and.md): which files are the UI (`screenshots.ui_paths`), whether to keep a light and dark pair of every scene, and the chapters' order.
+- [Feature 71: The user guide to the new guide and screenshot standards](design/features/feature-71-the-user-guide-to-the-new-guide-and.md): which files are the UI (`screenshots.ui_paths`), and the chapters' order (the light and dark pairs: settled by Feature 72).
 - *Default: nothing else is waiting for input.*
 
 ## Bugs' design notes

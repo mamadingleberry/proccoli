@@ -85,12 +85,16 @@ skill.
   again before suspecting the change).
 - **Documentation pictures** (the README's and the user guide's) are
   `DOC_SCENES` in `tests/ui/shoot.py` (the terminal's in
-  `tests/ui/terminal_shot.py`): every one is shot in a light and a dark
-  style with a color-blind-safe palette (`DOC_PALETTE`, Okabe–Ito; the
-  accessibility examples use the other four), from the demo's made-up
-  computer, and shown as a Light | Dark pair. A user-visible feature gets
-  its scene and its pair in the guide; `test_every_picture_comes_in_light_and_dark`
-  (`tests/test_meta.py`) checks pairs, use and stale files.
+  `tests/ui/terminal_shot.py`): one picture per scene, in the light
+  style (`<scene>-light.png`), with a color-blind-safe palette
+  (`DOC_PALETTE`, Okabe–Ito; the accessibility examples use the other
+  four), from the demo's made-up computer. Only the scenes where the look
+  is the subject (`DOC_PAIRED`: *Preferences › Appearance*) are also shot
+  dark and shown as a Light | Dark pair; `STORE_SCENES` are also shot
+  dark for the metainfo's app listing only. A user-visible feature gets
+  its scene and one picture in the guide;
+  `test_pictures_are_light_with_pairs_only_where_chosen`
+  (`tests/test_meta.py`) checks the pairs, use and stale files.
 - **The plugin's checks** run as tests (`tests/test_standards.py`:
   `check_release.py`, `check_readme.py`, `check_privacy.py`), and skip
   where the plugin isn't installed (the CI). Run `check_forge.py` when

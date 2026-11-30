@@ -37,30 +37,26 @@ since the mode doesn't apply its own.
 
 **The Overview:**
 
-| | Light | Dark |
-|---|---|---|
-| Full | ![The Overview, full (light)](../screenshots/overview-light.png) | ![The Overview, full (dark)](../screenshots/overview-dark.png) |
-| Lightweight | ![The Overview, Lightweight Mode (light)](../screenshots/lightweight-overview-light.png) | ![The Overview, Lightweight Mode (dark)](../screenshots/lightweight-overview-dark.png) |
+| Full | Lightweight |
+|---|---|
+| ![The Overview, full](../screenshots/overview-light.png) | ![The Overview, Lightweight Mode](../screenshots/lightweight-overview-light.png) |
 
 **A device page (the Processor):**
 
-| | Light | Dark |
-|---|---|---|
-| Full | ![The Processor, full (light)](../screenshots/processor-light.png) | ![The Processor, full (dark)](../screenshots/processor-dark.png) |
-| Lightweight | ![The Processor, Lightweight Mode (light)](../screenshots/lightweight-processor-light.png) | ![The Processor, Lightweight Mode (dark)](../screenshots/lightweight-processor-dark.png) |
+| Full | Lightweight |
+|---|---|
+| ![The Processor, full](../screenshots/processor-light.png) | ![The Processor, Lightweight Mode](../screenshots/lightweight-processor-light.png) |
 
 **A graphics card:** the full window's *Details* tab, and Lightweight
 Mode's page without detailed statistics:
 
-| | Light | Dark |
-|---|---|---|
-| Full | ![A GPU's Details, full (light)](../screenshots/gpu-intel-details-light.png) | ![A GPU's Details, full (dark)](../screenshots/gpu-intel-details-dark.png) |
-| Lightweight | ![A GPU, Lightweight Mode (light)](../screenshots/lightweight-gpu-light.png) | ![A GPU, Lightweight Mode (dark)](../screenshots/lightweight-gpu-dark.png) |
+| Full | Lightweight |
+|---|---|
+| ![A GPU's Details, full](../screenshots/gpu-intel-details-light.png) | ![A GPU, Lightweight Mode](../screenshots/lightweight-gpu-light.png) |
 
 **Preferences:** the notice at the top, and settings the mode fixes with
 a padlock:
 
-| | Light | Dark |
-|---|---|---|
-| Full | ![Preferences, System, full (light)](../screenshots/preferences-system-light.png) | ![Preferences, System, full (dark)](../screenshots/preferences-system-dark.png) |
-| Lightweight | ![Preferences, System, Lightweight Mode (light)](../screenshots/lightweight-preferences-light.png) | ![Preferences, System, Lightweight Mode (dark)](../screenshots/lightweight-preferences-dark.png) |
+| Full | Lightweight |
+|---|---|
+| ![Preferences, System, full](../screenshots/preferences-system-light.png) | ![Preferences, System, Lightweight Mode](../screenshots/lightweight-preferences-light.png) |

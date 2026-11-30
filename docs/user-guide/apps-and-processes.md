@@ -8,9 +8,7 @@ The apps you're running, each with the processor, memory, drive and
 graphics use of all its processes combined. Processes that aren't part of
 an app (the desktop's own, services) are under *System*.
 
-| Light | Dark |
-|---|---|
-| ![The Apps page (light)](../screenshots/apps-light.png) | ![The Apps page (dark)](../screenshots/apps-dark.png) |
+![The Apps page](../screenshots/apps-light.png)
 
 ## Processes
 
@@ -18,9 +16,7 @@ Every process on the system, with columns you choose (Preferences →
 *Tables*): name, ID, user, memory, processor, graphics, drive reads and
 writes, priority and more.
 
-| Light | Dark |
-|---|---|
-| ![The Processes page (light)](../screenshots/processes-light.png) | ![The Processes page (dark)](../screenshots/processes-dark.png) |
+![The Processes page](../screenshots/processes-light.png)
 
 ## What you can do
 
@@ -32,17 +28,14 @@ writes, priority and more.
 - **Information** (Ctrl+I): what the app or process is using now, and
   since when it's been running.
 
-  | Light | Dark |
-  |---|---|
-  | ![An app's Information (light)](../screenshots/app-information-light.png) | ![An app's Information (dark)](../screenshots/app-information-dark.png) |
-  | ![A process's Information (light)](../screenshots/process-information-light.png) | ![A process's Information (dark)](../screenshots/process-information-dark.png) |
+  ![An app's Information](../screenshots/app-information-light.png)
+  
+  ![A process's Information](../screenshots/process-information-light.png)
 
 - **Options** (Processes): the process's priority, and which processor
   cores it may run on (*Processor Affinity*).
 
-  | Light | Dark |
-  |---|---|
-  | ![A process's Options (light)](../screenshots/process-options-light.png) | ![A process's Options (dark)](../screenshots/process-options-dark.png) |
+  ![A process's Options](../screenshots/process-options-light.png)
 
 - **End** (Delete) asks the app or process to quit; **Kill**
   (Ctrl+Delete) stops it at once; **Halt** pauses it and **Continue**

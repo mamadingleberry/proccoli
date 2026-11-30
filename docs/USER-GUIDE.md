@@ -6,13 +6,11 @@ the short version.
 
 > Proccoli was written with Claude (an AI assistant by Anthropic) in Claude Code, and is reviewed by its maintainer.
 
-Every picture in this guide comes in a light and a dark style, and uses
-a palette made for color blindness. They show the demo
+The pictures in this guide use the light style and a palette made for
+color blindness; *Preferences* shows the dark style too. They show the demo
 (`proccoli-gui --demo`): a made-up computer, so nothing in them is real.
 
-| Light | Dark |
-|---|---|
-| ![The Overview (light)](screenshots/overview-light.png) | ![The Overview (dark)](screenshots/overview-dark.png) |
+![The Overview](screenshots/overview-light.png)
 
 ## What it shows
 

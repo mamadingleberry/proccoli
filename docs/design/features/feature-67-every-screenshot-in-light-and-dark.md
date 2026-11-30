@@ -4,6 +4,8 @@ Plan: [plan/features/feature-67-every-screenshot-in-light-and-dark.md](../../pla
 
 *✅ Built; in v1.1.0.*
 
+*Since [Feature 72](feature-72-one-light-picture-per-scene-pairs-only-for.md), each scene is shot light only, except the paired and app-listing scenes; the palettes below are unchanged.*
+
 `DOC_SCENES` lists each documentation picture once; `doc_scene_variants()`
 expands each to `<name>-light` and `<name>-dark` with
 `{"palette": DOC_PALETTE, "color-scheme": light|dark}`, unless the scene

@@ -16,7 +16,7 @@ Design note: [design/features/feature-71-the-user-guide-to-the-new-guide-and.md]
 |---|---|---|
 | F71.1 | `docs/project-engineer.yml`: `screenshots.ui_paths` for this app's UI (proposed: `src/proccoli/ui/*`, `*.css`, `tests/ui/*`), `docs.user_guide_pages: docs/user-guide`, `docs.user_guide: docs/USER-GUIDE.md` | `project_config.py check` |
 | F71.2 | The guide's pages: each starts with its way back, a *User guide ›* link to the index (already done) and the chapters follow the standard's order where they can (Getting started, using it, Preferences, Accessibility, Files and privacy, Troubleshooting) | the docs test |
-| F71.3 | Screenshots: if the user takes one style per scene (the skills' Feature 61), shoot one style per scene, keep the pairs only where the look is the subject (*Accessibility*: palettes, contrast; *Preferences* → *Appearance*), and drop the *Light \| Dark* tables elsewhere | `check_screenshots.py` |
+| F71.3 | *(Superseded by [Feature 72](feature-72-one-light-picture-per-scene-pairs-only-for.md).)* Screenshots: if the user takes one style per scene (the skills' Feature 61), shoot one style per scene, keep the pairs only where the look is the subject (*Accessibility*: palettes, contrast; *Preferences* → *Appearance*), and drop the *Light \| Dark* tables elsewhere | `check_screenshots.py` |
 
 ## Found while doing it
 

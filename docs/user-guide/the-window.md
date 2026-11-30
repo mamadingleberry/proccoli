@@ -14,9 +14,7 @@ header shows their total read and write speeds, or download and upload.
 Each card adds the processor's temperature, or a graphics card's
 temperature and memory (used / total). Click a card to open its page.
 
-| Light | Dark |
-|---|---|
-| ![The Overview (light)](../screenshots/overview-light.png) | ![The Overview (dark)](../screenshots/overview-dark.png) |
+![The Overview](../screenshots/overview-light.png)
 
 Below the charts are the ten busiest apps and processes; click one to
 open it in *Apps* or *Processes*. Sections with only a card or two sit
@@ -25,9 +23,7 @@ much of the window as it can without any chart becoming taller than it is
 wide. When they'd get too small, the busiest apps and processes move
 below them, a scroll away.
 
-| Light | Dark |
-|---|---|
-| ![The busiest apps and processes (light)](../screenshots/overview-busiest-light.png) | ![The busiest apps and processes (dark)](../screenshots/overview-busiest-dark.png) |
+![The busiest apps and processes](../screenshots/overview-busiest-light.png)
 
 ## The sidebar
 
@@ -43,9 +39,7 @@ live chart. Overview, Apps and Processes always stay at the top.
   hides it and shows it again as it was. Proccoli remembers your choice.
   Without the sidebar, switch pages from the logo → *Go To*.
 
-  | Light | Dark |
-  |---|---|
-  | ![The icons-only sidebar (light)](../screenshots/sidebar-icons-light.png) | ![The icons-only sidebar (dark)](../screenshots/sidebar-icons-dark.png) |
+  ![The icons-only sidebar](../screenshots/sidebar-icons-light.png)
 
 - **Each entry:** right-click it (or press the Menu key) to move it,
   minimize it to its name, or choose what it shows: name, description,
@@ -54,9 +48,7 @@ live chart. Overview, Apps and Processes always stay at the top.
   slim progress bar (Preferences → *Sidebar*), for every entry or for
   each one on its own.
 
-  | Light | Dark |
-  |---|---|
-  | ![The sidebar with progress bars (light)](../screenshots/sidebar-progress-bars-light.png) | ![The sidebar with progress bars (dark)](../screenshots/sidebar-progress-bars-dark.png) |
+  ![The sidebar with progress bars](../screenshots/sidebar-progress-bars-light.png)
 
 - **Going back and forward:** through the pages you've visited with your
   mouse's back and forward buttons, or Alt+Left and Alt+Right.
@@ -85,9 +77,7 @@ or the names off; *Show Devices on Collapsed Groups* turns them off for
 every group. With them off, a collapsed group's graph has a line for
 each of its devices.
 
-| Light | Dark |
-|---|---|
-| ![Collapsed groups, a chart per device (light)](../screenshots/sidebar-group-collapsed-light.png) | ![Collapsed groups, a chart per device (dark)](../screenshots/sidebar-group-collapsed-dark.png) |
+![Collapsed groups, a chart per device](../screenshots/sidebar-group-collapsed-light.png)
 
 A device moves only within its group; a group moves with its devices.
 To list a kind's devices on their own instead, turn its switch off in
@@ -104,9 +94,7 @@ menus show their current choice, and the switches slide right and take
 the accent color when on. On the Processor page, a *Logical CPUs* switch
 is always at the end.
 
-| Light | Dark |
-|---|---|
-| ![The toolbar, with grids on (light)](../screenshots/toolbar-light.png) | ![The toolbar, with grids on (dark)](../screenshots/toolbar-dark.png) |
+![The toolbar, with grids on](../screenshots/toolbar-light.png)
 
 The toolbar shows only on pages with charts, and every switch applies to
 every chart: *Graph Grid* draws grid lines on the page's charts, the
@@ -127,14 +115,10 @@ it folds away: open it from the logo → *Sidebar* → *Show the Sidebar*
 (or F9), and it opens over the page. The menu always marks the mode you
 chose, whatever the window's width.
 
-| Light | Dark |
-|---|---|
-| ![A narrow window with the sidebar open (light)](../screenshots/narrow-sidebar-open-light.png) | ![A narrow window with the sidebar open (dark)](../screenshots/narrow-sidebar-open-dark.png) |
+![A narrow window with the sidebar open](../screenshots/narrow-sidebar-open-light.png)
 
 Charts rearrange to fit tall screens: pairs of charts stack, and the
 Overview's cards go one per row. The charts on a page are all the same
 height and grow or shrink together with the window.
 
-| Light | Dark |
-|---|---|
-| ![A portrait window (light)](../screenshots/portrait-light.png) | ![A portrait window (dark)](../screenshots/portrait-dark.png) |
+![A portrait window](../screenshots/portrait-light.png)

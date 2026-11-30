@@ -105,13 +105,17 @@ SCENES = {
     "palette-nord-dark-prefs": (1024, 768, "demo", {"palette": "nord", "color-scheme": "dark"},
                                 "preferences"),
 }
-# The documentation's scenes. Each is shot twice, in a light and a dark
-# style (``<name>-light``, ``<name>-dark``), with a color-blind-safe
-# palette, so the README and the user guide show every pair; a scene may
-# set its own pair with "_light" and "_dark" overrides.
+# The documentation's scenes, each shot in the light style
+# (``<name>-light``) with a color-blind-safe palette: one picture per idea.
+# The scenes whose subject is the look (DOC_PAIRED) are also shot dark and
+# shown side by side; the app listing's scenes (STORE_SCENES) are also
+# shot dark for the metainfo's dark-style screenshots. A scene may set its
+# own style with "_light" and "_dark" overrides.
 DOC_PALETTE = "okabe-ito"
 DOC_STYLES = {"light": {"color-scheme": "light"}, "dark": {"color-scheme": "dark"}}
 LIGHTWEIGHT = {"_lightweight": True}
+DOC_PAIRED = {"preferences-appearance"}
+STORE_SCENES = {"overview", "gpu-intel-details", "processes", "no-data-striped"}
 DOC_SCENES = {
     # the Overview and the sidebar
     "overview": (1024, 768, "overview", {}, False),
@@ -164,8 +168,7 @@ DOC_SCENES = {
     # styles and palettes for accessibility
     "style-high-contrast": (1024, 768, "cpu", {
         "show-logical-cpus": True, "palette": "tol-bright",
-        "_light": {"color-scheme": "high-contrast-light"},
-        "_dark": {"color-scheme": "high-contrast-dark"}}, False),
+        "_light": {"color-scheme": "high-contrast-light"}}, False),
     "palette-tol-vibrant": (1024, 768, "gpu", {"gpu-view": "details",
                                                "palette": "tol-vibrant"}, False),
     "palette-viridis": (1024, 768, "cpu", {"show-logical-cpus": True, "palette": "viridis"},
@@ -178,10 +181,14 @@ DOC_SCENES = {
 
 
 def doc_scene_variants() -> dict:
-    """``<name>-light`` and ``<name>-dark`` for every documentation scene."""
+    """``<name>-light`` for every documentation scene, and ``<name>-dark``
+    for the paired and the app listing's scenes."""
     out = {}
     for name, (w, h, page, overrides, dialog) in DOC_SCENES.items():
+        dark = name in DOC_PAIRED or name in STORE_SCENES
         for style, scheme in DOC_STYLES.items():
+            if style == "dark" and not dark:
+                continue
             o = {k: v for k, v in overrides.items() if k not in ("_light", "_dark")}
             o = {"palette": DOC_PALETTE, **scheme, **o, **overrides.get(f"_{style}", {})}
             if o.get("_lightweight"):

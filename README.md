@@ -12,7 +12,7 @@ Ubuntu, and adds detailed statistics for Intel, AMD and NVIDIA graphics.
 
 > Proccoli was written with Claude (an AI assistant by Anthropic) in Claude Code, and is reviewed by its maintainer.
 
-<img src="docs/screenshots/overview-light.png" width="49%" alt="The Overview: a live chart for each device (light)"> <img src="docs/screenshots/overview-dark.png" width="49%" alt="The Overview: a live chart for each device (dark)">
+<img src="docs/screenshots/overview-light.png" alt="The Overview: a live chart for each device">
 
 ## At a glance
 
@@ -89,30 +89,30 @@ open *Apps* and sort by *Processor* or *Memory*.
 *Details* tab breaks its work down by engine, clock, power and memory;
 *Processes* shows which apps are using it.
 
-<img src="docs/screenshots/gpu-intel-details-light.png" width="49%" alt="A GPU's Details tab (light)"> <img src="docs/screenshots/gpu-intel-details-dark.png" width="49%" alt="A GPU's Details tab (dark)">
+<img src="docs/screenshots/gpu-intel-details-light.png" alt="A GPU's Details tab">
 
 **See what happened while you were away.** Set the *Time Range* to an
 hour, a day or your own range: the graphs fill from the history. Time
 Proccoli wasn't running is shaded, and hovering says how long.
 
-<img src="docs/screenshots/no-data-striped-light.png" width="49%" alt="Graphs with a striped stretch while Proccoli wasn't running (light)"> <img src="docs/screenshots/no-data-striped-dark.png" width="49%" alt="Graphs with a striped stretch while Proccoli wasn't running (dark)">
+<img src="docs/screenshots/no-data-striped-light.png" alt="Graphs with a striped stretch while Proccoli wasn't running">
 
 **Deal with a stuck process.** Right-click it in *Apps* or *Processes* to
 end, kill, pause or continue it, or to change its priority (some need
 your password).
 
-<img src="docs/screenshots/processes-light.png" width="49%" alt="The Processes page (light)"> <img src="docs/screenshots/processes-dark.png" width="49%" alt="The Processes page (dark)">
+<img src="docs/screenshots/processes-light.png" alt="The Processes page">
 
 **Keep it small.** Turn on Lightweight Mode (Preferences → System →
 *Memory Use*): less than half the memory, with the charts on the
 Overview. Or show the sidebar as icons only (F9 hides it).
 
-<img src="docs/screenshots/lightweight-overview-light.png" width="49%" alt="The Overview in Lightweight Mode (light)"> <img src="docs/screenshots/lightweight-overview-dark.png" width="49%" alt="The Overview in Lightweight Mode (dark)">
+<img src="docs/screenshots/lightweight-overview-light.png" alt="The Overview in Lightweight Mode">
 
 **Watch from a terminal.** `proccoli --watch` shows the readings,
 processes and logs in a terminal, over SSH too.
 
-<img src="docs/screenshots/watch-overview-light.png" width="49%" alt="proccoli --watch in a terminal (light)"> <img src="docs/screenshots/watch-overview-dark.png" width="49%" alt="proccoli --watch in a terminal (dark)">
+<img src="docs/screenshots/watch-overview-light.png" alt="proccoli --watch in a terminal">
 
 **Get the numbers out.** *Export Statistics* (the logo's menu) saves
 this session, the last hour, day or week, or everything saved as CSV
@@ -120,7 +120,7 @@ files, one per device.
 
 **Make it yours.** 25 styles and 21 palettes, five safe for color blindness.
 
-<img src="docs/screenshots/style-high-contrast-light.png" width="49%" alt="The high-contrast styles with a color-blind palette (light)"> <img src="docs/screenshots/style-high-contrast-dark.png" width="49%" alt="The high-contrast styles with a color-blind palette (dark)">
+<img src="docs/screenshots/style-high-contrast-light.png" alt="The High Contrast Light style with a color-blind palette">
 
 ## Privacy and safety
 

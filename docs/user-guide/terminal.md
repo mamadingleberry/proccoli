@@ -17,18 +17,14 @@ such as a Raspberry Pi: about 30 MB of memory. It has three tabs:
   it (`systemctl --user start proccoli`), and fills in as soon as it
   starts.
 
-  | Light terminal | Dark terminal |
-  |---|---|
-  | ![--watch, Overview (light)](../screenshots/watch-overview-light.png) | ![--watch, Overview (dark)](../screenshots/watch-overview-dark.png) |
+  ![--watch, Overview](../screenshots/watch-overview-light.png)
 
 - **Processes:** every process with its processor and memory use, PID
   and user (and GPU use, where the recorder reads it). You can sort it
   and filter it by name; to end a process, use the window. It reads the
   processes only while this tab is showing.
 
-  | Light terminal | Dark terminal |
-  |---|---|
-  | ![--watch, Processes (light)](../screenshots/watch-processes-light.png) | ![--watch, Processes (dark)](../screenshots/watch-processes-dark.png) |
+  ![--watch, Processes](../screenshots/watch-processes-light.png)
 
 - **Logs:** what the recorder and the window log
   (`~/.local/state/proccoli/proccoli.log` and `proccoli-gui.log`), from
@@ -39,9 +35,7 @@ such as a Raspberry Pi: about 30 MB of memory. It has three tabs:
   went missing. Only the last 1000 lines are kept; `--log-lines N` keeps
   another number (10 to 100 000).
 
-  | Light terminal | Dark terminal |
-  |---|---|
-  | ![--watch, Logs (light)](../screenshots/watch-logs-light.png) | ![--watch, Logs (dark)](../screenshots/watch-logs-dark.png) |
+  ![--watch, Logs](../screenshots/watch-logs-light.png)
 
 | Keys | Action |
 |---|---|

@@ -14,28 +14,23 @@ data are shaded with stripes.
 *Tol Vibrant* on a GPU's *Details* tab, and *Viridis* (light to dark as
 well as by hue) on each core's usage:
 
-| Light | Dark |
-|---|---|
-| ![Tol Vibrant (light)](../screenshots/palette-tol-vibrant-light.png) | ![Tol Vibrant (dark)](../screenshots/palette-tol-vibrant-dark.png) |
-| ![Viridis (light)](../screenshots/palette-viridis-light.png) | ![Viridis (dark)](../screenshots/palette-viridis-dark.png) |
+![Tol Vibrant](../screenshots/palette-tol-vibrant-light.png)
+
+![Viridis](../screenshots/palette-viridis-light.png)
 
 ## Contrast
 
 The *High Contrast Light* and *High Contrast Dark* styles (Preferences →
-*Appearance*), here with *Tol Bright*:
+*Appearance*). Here's *High Contrast Light*, with *Tol Bright*:
 
-| High Contrast Light | High Contrast Dark |
-|---|---|
-| ![High Contrast Light](../screenshots/style-high-contrast-light.png) | ![High Contrast Dark](../screenshots/style-high-contrast-dark.png) |
+![High Contrast Light](../screenshots/style-high-contrast-light.png)
 
 ## Keyboard
 
 Every page, menu and dialog works from the keyboard. F1 (or Ctrl+?) shows
 the shortcuts:
 
-| Light | Dark |
-|---|---|
-| ![Keyboard Shortcuts (light)](../screenshots/shortcuts-light.png) | ![Keyboard Shortcuts (dark)](../screenshots/shortcuts-dark.png) |
+![Keyboard Shortcuts](../screenshots/shortcuts-light.png)
 
 | Keys | Action |
 |---|---|

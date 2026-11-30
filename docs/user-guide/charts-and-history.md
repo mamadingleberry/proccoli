@@ -21,9 +21,7 @@ seconds to a day, or *Custom…*, any number of seconds, minutes, hours or
 days from 10 seconds to 30 days. The time axis follows: seconds, minutes,
 hours or days.
 
-| Light | Dark |
-|---|---|
-| ![A custom range of 3 days (light)](../screenshots/custom-range-light.png) | ![A custom range of 3 days (dark)](../screenshots/custom-range-dark.png) |
+![A custom range of 3 days](../screenshots/custom-range-light.png)
 
 Ranges of 30 minutes or more show each point as the average of several
 readings, so a day takes no more memory than ten minutes, and 30 days no
@@ -43,10 +41,9 @@ ago)"). Preferences → *Appearance* → *No Data* chooses how: *Striped*
 text on it where there's room) or *Hidden* (not marked). A gap is never
 drawn as zero.
 
-| | Light | Dark |
-|---|---|---|
-| *Striped* | ![No Data, striped (light)](../screenshots/no-data-striped-light.png) | ![No Data, striped (dark)](../screenshots/no-data-striped-dark.png) |
-| *Labelled* | ![No Data, labelled (light)](../screenshots/no-data-labelled-light.png) | ![No Data, labelled (dark)](../screenshots/no-data-labelled-dark.png) |
+| *Striped* | *Labelled* |
+|---|---|
+| ![No Data, striped](../screenshots/no-data-striped-light.png) | ![No Data, labelled](../screenshots/no-data-labelled-light.png) |
 
 ## How Proccoli reads and records
 
@@ -86,9 +83,7 @@ the default), the *Last Hour*, *Last Day* or *Last Week*, or *All Saved
 History*. It shows about how big that will be before you pick a folder,
 and says so if the folder's disk hasn't room.
 
-| Light | Dark |
-|---|---|
-| ![Export Statistics (light)](../screenshots/export-light.png) | ![Export Statistics (dark)](../screenshots/export-dark.png) |
+![Export Statistics](../screenshots/export-light.png)
 
 Proccoli makes a new folder there
 (`proccoli-statistics-20261124T101530Z`), so nothing is overwritten; the

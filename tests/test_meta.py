@@ -120,10 +120,15 @@ class ReadmeTest(unittest.TestCase):
         for rel in guide_files():
             self.check_links(*rel.split(os.sep))
 
-    def test_every_picture_comes_in_light_and_dark(self):
-        """The README and the guide show each picture in a light and a dark
-        style, side by side; every picture make screenshots keeps is used,
-        and docs/screenshots holds nothing else."""
+    def test_pictures_are_light_with_pairs_only_where_chosen(self):
+        """The README and the guide show one light picture per scene; a
+        dark one appears only beside its light twin, for the scenes where
+        the look is the subject. Every picture make screenshots keeps is
+        used (the app listing's dark ones by the metainfo), and
+        docs/screenshots holds nothing else."""
+        sys.path.insert(0, os.path.join(ROOT, "tests", "ui"))
+        import importlib
+        shoot = importlib.import_module("shoot")
         texts = {"README.md": self.read("README.md")}
         texts.update({rel: self.read(*rel.split(os.sep)) for rel in guide_files()})
         used = set()
@@ -134,13 +139,15 @@ class ReadmeTest(unittest.TestCase):
                 for name in names:
                     with self.subTest(file=rel, picture=name):
                         self.assertRegex(name, r"-(light|dark)$")
-                        twin = re.sub(r"-(light|dark)$",
-                                      lambda m: "-dark" if m.group(1) == "light" else "-light",
-                                      name)
-                        self.assertIn(f"screenshots/{twin}.png", line)   # on the same row
-        sys.path.insert(0, os.path.join(ROOT, "tests", "ui"))
-        import importlib
-        shoot = importlib.import_module("shoot")
+                        scene = re.sub(r"-(light|dark)$", "", name)
+                        if scene in shoot.DOC_PAIRED:
+                            other = "dark" if name.endswith("-light") else "light"
+                            self.assertIn(f"screenshots/{scene}-{other}.png", line)
+                        else:
+                            self.assertTrue(name.endswith("-light"), "a dark copy outside a pair")
+        meta = self.read("data", "io.github.mamadingleberry.Proccoli.metainfo.xml")
+        used.update(re.findall(r"docs/screenshots/([\w.-]+)\.png", meta))
+        self.assertLessEqual(shoot.DOC_PAIRED | shoot.STORE_SCENES, set(shoot.DOC_SCENES))
         kept = set(shoot.doc_names())
         self.assertEqual(sorted(kept - used), [], "kept but never shown")
         self.assertEqual(sorted(used - kept), [], "shown but never shot")

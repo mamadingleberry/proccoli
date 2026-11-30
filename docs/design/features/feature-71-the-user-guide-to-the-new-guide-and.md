@@ -23,6 +23,9 @@ keeping pairs only where the look is the subject.
 2. **Light and dark pairs:** keep a pair of every scene (today), or one
    style per scene, with pairs only in *Accessibility* and *Appearance*
    (recommended, and the skills' Feature 61, once decided there)?
+   *Answered 2026-11-30 by [Feature 72](feature-72-one-light-picture-per-scene-pairs-only-for.md):
+   one light picture per scene, a pair only in Appearance (not
+   Accessibility).*
 3. **The chapters' order:** keep this guide's order (it reads well for
    a system monitor), or follow the standard's (Getting started, using
    it, Preferences, Accessibility, Files and privacy, Troubleshooting)?
@@ -35,4 +38,4 @@ keeping pairs only where the look is the subject.
 
 - Dropping the pairs halves the screenshots to make and keep, and gives
   each picture the full width; readers of the dark style see light
-  pictures outside *Accessibility*.
+  pictures outside *Appearance* (Feature 72).
