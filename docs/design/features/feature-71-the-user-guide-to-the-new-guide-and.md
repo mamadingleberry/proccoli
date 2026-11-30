@@ -2,7 +2,7 @@
 
 Plan: [plan/features/feature-71-the-user-guide-to-the-new-guide-and.md](../../plan/features/feature-71-the-user-guide-to-the-new-guide-and.md)
 
-*Needs your input.*
+*Open.*
 
 ### Context
 
@@ -20,6 +20,7 @@ keeping pairs only where the look is the subject.
 
 1. **`screenshots.ui_paths`:** which files change what's seen? Proposed:
    `src/proccoli/ui/*`, `*.css`, `tests/ui/*` (the screenshot script).
+   *Answered 2026-11-30: those three, as proposed.*
 2. **Light and dark pairs:** keep a pair of every scene (today), or one
    style per scene, with pairs only in *Accessibility* and *Appearance*
    (recommended, and the skills' Feature 61, once decided there)?
@@ -29,10 +30,23 @@ keeping pairs only where the look is the subject.
 3. **The chapters' order:** keep this guide's order (it reads well for
    a system monitor), or follow the standard's (Getting started, using
    it, Preferences, Accessibility, Files and privacy, Troubleshooting)?
+   *Answered 2026-11-30: the standard's order. *Lightweight Mode* and
+   *In a terminal* move before *Preferences*, with the other "using it"
+   chapters.*
 
 ### Decision
 
-*Waiting on the user.*
+Settled with the user on 2026-11-30:
+
+- `screenshots.ui_paths` names `src/proccoli/ui/*`, `*.css` and
+  `tests/ui/*`: a change to any of them, with no screenshot changed,
+  asks at the end of the response to refresh the pictures.
+- The guide's chapters follow the standard's order: Getting started;
+  using it (the window, devices, apps and processes, charts and history,
+  Lightweight Mode, the terminal); Preferences; Accessibility; Files and
+  privacy; Troubleshooting.
+- One light picture per scene, a pair only in *Preferences › Appearance*
+  (Feature 72, built).
 
 ### Trade-offs
 

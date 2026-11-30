@@ -52,7 +52,8 @@
   ([Feature 25](features/feature-25-a-recorder-for-the-whole-machine.md))
   for servers.
 
-- **ARM machines** (Raspberry Pi and other boards, ARM laptops): GPUs
+- **ARM machines**, the Raspberry Pi 5 first (Raspberry Pi OS on
+  Debian 13, or Ubuntu 24.04), then other boards and ARM laptops: GPUs
   that aren't on PCI, hardware named from the devicetree, a frequency
   per CPU cluster ([Feature 50](features/feature-50-arm-and-other-non-pci-hardware.md),
   with stable device IDs, [Feature 49](features/feature-49-stable-device-identity.md)).

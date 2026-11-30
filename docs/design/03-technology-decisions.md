@@ -30,5 +30,5 @@ libraries do; what's listed is what's promised.
 | Ubuntu 24.04 and newer, x86_64 | Tested | The floor (GTK 4.14, libadwaita 1.5, GLib 2.80, PyGObject 3.48), on the maintainer's machine; the CI runs `make check` there |
 | Debian 13 and newer, x86_64 | Expected to work | Newer GTK, libadwaita and Python than the floor; the `.deb` packages install as on Ubuntu |
 | Any recent Linux with GTK 4.10+, libadwaita 1.5+, Python 3.10+ | Expected to work | Run from the checkout (`make run`) or installed by hand; not packaged |
-| ARM (aarch64, a Raspberry Pi) | Out, for now | Nothing stops it, but no one has tested it and the GPU readers assume a PC's cards; waiting for input in [DESIGN.md](../DESIGN.md) (*Features that Require Human Input*) |
+| ARM (aarch64, a Raspberry Pi) | Out, for now | Nothing stops it, but no one has tested it and the GPU readers assume a PC's cards. The target, settled 2026-11-30: a Raspberry Pi 5 with Raspberry Pi OS (Debian 13) or Ubuntu 24.04, *expected to work* from Pi 5 fixtures and an arm64 CI run ([Feature 50](features/feature-50-arm-and-other-non-pci-hardware.md)) |
 | Other operating systems (BSD, macOS, Windows) | Out | Every reading comes from Linux's `/proc` and `/sys` |

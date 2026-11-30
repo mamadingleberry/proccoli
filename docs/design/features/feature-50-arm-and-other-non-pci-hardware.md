@@ -30,4 +30,6 @@ flowchart TB
 | A separate ARM build | No risk to x86 | Two code bases for one program |
 | Wait for users to report | No work now | ARM machines show no GPU until someone asks |
 
+**Settled with the user (2026-11-30):** the Raspberry Pi 5 first; Raspberry Pi OS (Debian 13) and Ubuntu 24.04 for Raspberry Pi; support is *expected to work*, backed by Pi 5 fixtures and an arm64 CI run rather than a board of ours.
+
 **Consequences:** `pci_slot` gives way to `bus_id` across the GPU code (Feature 49). The packaging stays `Architecture: all`; the vendor tools (`intel_gpu_top`, `nvidia-smi`) simply aren't found on ARM.

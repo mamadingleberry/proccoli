@@ -128,6 +128,7 @@ Each feature's design note, which links its plan side (steps, status). ✅ built
 - 💡 [Feature 51: Layered settings for every program](design/features/feature-51-layered-settings-for-every-program.md)
 - 💡 [Feature 52: One process sampler for every front end](design/features/feature-52-one-process-sampler-for-every-front-end.md)
 - 💡 [Feature 53: A history per machine, with schema migrations](design/features/feature-53-a-history-per-machine-with-schema-migrations.md)
+- 💡 [Feature 71: The user guide to the new guide and screenshot standards](design/features/feature-71-the-user-guide-to-the-new-guide-and.md)
 
 ### Features that Require Human Input
 
@@ -136,9 +137,7 @@ question about them. Each bullet says what was asked and what's still to
 decide; once it's settled, it moves to *Features' design notes* with a
 number.
 
-- ARM support, primarily Raspberry Pi device and OS specs: which boards
-  and operating systems, and whether they're tested or expected to work.
-- [Feature 71: The user guide to the new guide and screenshot standards](design/features/feature-71-the-user-guide-to-the-new-guide-and.md): which files are the UI (`screenshots.ui_paths`), and the chapters' order (the light and dark pairs: settled by Feature 72).
+- [Feature 73: Datadog-like monitoring in the Web GUI](design/features/feature-73-datadog-like-monitoring-in-the-web-gui.md): which parts (dashboards, a metrics explorer, alerts, an events timeline...), one machine or several, the audience, alerts, the history, security, and how it builds on Features 16 and 17.
 - *Default: nothing else is waiting for input.*
 
 ## Bugs' design notes

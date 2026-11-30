@@ -6,6 +6,8 @@ Design note: [design/features/feature-50-arm-and-other-non-pci-hardware.md](../.
 
 **Asked for (2026-11-29):** "Look for opportunities for medium to larger scale refactors. Keep in mind all the major aspects (proccoli (--watch and other options), the future Web GUI, database design, and proccoli-gui) and keep in mind future potential expansion to ARM machines. Document any and all refactors as new Features, do not implement any at this time."
 
+**Also asked for (2026-11-28):** "ARM support, primarily Raspberry Pi devices and OS". **Settled (2026-11-30):** the Raspberry Pi 5 first; Raspberry Pi OS based on Debian 13 and Ubuntu 24.04 for Raspberry Pi; *expected to work*, proven by fixtures captured on a Pi 5 and an arm64 CI run, not tested on a board of ours. (The Raspberry Pi OS based on Debian 12 has GTK 4.8 and libadwaita 1.2, below the floor.)
+
 **Size:** Large. **Depends on:** Feature 49 (GPU IDs without a PCI slot). **Helps:** Running Proccoli on ARM machines (Raspberry Pi, Rockchip boards, Snapdragon laptops) and the headless recorder there.
 
 **Why (what the survey found):**
@@ -23,12 +25,12 @@ Design note: [design/features/feature-50-arm-and-other-non-pci-hardware.md](../.
 
 | Step | Create / change | Test |
 |---|---|---|
-| F50.1 | Fixtures captured with `tests/fixtures/capture.sh` on a Raspberry Pi 5 and a Rockchip RK3588 board (and a Snapdragon X laptop if one is at hand) | The fixtures load; today's code on them shows what's missing (the baseline) |
+| F50.1 | Fixtures captured with `tests/fixtures/capture.sh` on a Raspberry Pi 5 (other boards, such as Rockchip RK3588 or Snapdragon X, only if fixtures turn up) | The fixtures load; today's code on them shows what's missing (the baseline) |
 | F50.2 | `gpu/info.py`: discovery by DRM driver for any bus; `GpuInfo.bus_id` (PCI slot or platform device name) instead of `pci_slot`; names from the devicetree `compatible` and a table | The ARM fixtures' GPUs appear with names; the x86 fixtures unchanged |
 | F50.3 | `gpu/generic_drm.py` and `gpu/fdinfo.py`: busy time and memory from fdinfo for platform GPUs (`drm-pdev` holds the platform name) | fdinfo fixtures from `v3d` and `panthor` |
 | F50.4 | `devices/cpu.py`: the name from the devicetree or an implementer/part table; frequency per cpufreq policy (a value per cluster, the fastest for the summary) | big.LITTLE fixture: two clusters with their own frequencies |
 | F50.5 | Temperatures: `thermal_zone` types (`cpu-thermal`, `soc-thermal`) when no hwmon chip matches | ARM fixture's temperature found |
-| F50.6 | An arm64 test run (a CI job, or `make check` on a board) and the platform floor for arm64 in the docs | `make check` passes on arm64 |
+| F50.6 | An arm64 CI job running `make check`, and the platform floor for arm64 in the docs: Raspberry Pi 5 with Raspberry Pi OS (Debian 13) or Ubuntu 24.04, expected to work | `make check` passes on arm64 |
 
 **Risks and open points:**
 
