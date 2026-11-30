@@ -367,23 +367,36 @@ class GraphsFillThePageTest(unittest.TestCase):
                 bottom = max(bottom, b.get_y() + b.get_height())
         return bottom + page.box.get_margin_bottom(), page.viewport_size()[1]
 
+    def graphs_fit(self, page) -> bool:
+        bottom, viewport = self.graphs_bottom(page)
+        return bottom <= viewport + 2
+
+    def assert_settles_to_fit(self, page, laid_out):
+        """Wait for the page to lay out a change (``laid_out()``), then for
+        the graphs to fit again. Fitting takes two frames, and the headless
+        display draws about one a second once it's idle, so a fixed wait
+        can end between them."""
+        self.assertTrue(pump(until=laid_out, timeout=5), "the change was never laid out")
+        pump(until=lambda: self.graphs_fit(page), timeout=5)
+        bottom, viewport = self.graphs_bottom(page)
+        self.assertLessEqual(bottom, viewport + 2)
+
     def test_graphs_still_fit_when_an_info_line_wraps(self):
         win, page = self.window("memory")
-        bottom, viewport = self.graphs_bottom(page)
-        self.assertLessEqual(bottom, viewport + 2)
+        self.assertTrue(self.graphs_fit(page))
+        row = page.memory
+        around = row.get_height() - row.graph.get_height()
         page.memory.set_info("\n".join(["a reading of several lines"] * 4))
-        pump(timeout=1.5)
-        bottom, viewport = self.graphs_bottom(page)
-        self.assertLessEqual(bottom, viewport + 2)
+        self.assert_settles_to_fit(
+            page, lambda: row.get_height() - row.graph.get_height() > around)
 
     def test_graphs_still_fit_when_a_graph_appears(self):
         win, page = self.window("memory")
         page.swap.set_visible(False)
-        pump(timeout=1.5)
+        self.assertTrue(pump(until=lambda: not page.swap.get_mapped(), timeout=5))
         page.swap.set_visible(True)
-        pump(timeout=1.5)
-        bottom, viewport = self.graphs_bottom(page)
-        self.assertLessEqual(bottom, viewport + 2)
+        self.assert_settles_to_fit(
+            page, lambda: page.swap.get_mapped() and page.swap.get_height() > 0)
 
     def test_axes_follow_settings(self):
         win, page = self.window("memory")

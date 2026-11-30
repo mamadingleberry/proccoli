@@ -26,3 +26,4 @@ same release.
 - [Bug 38: `proccoli --system --status` reads your own history](../bugs/bug-38-proccoli-system-status-reads-your-own-history.md)
 - [Bug 39: Some palette colors are too close or too faint](../bugs/bug-39-palette-colors-too-close-or-too-faint.md)
 - [Bug 40: A few labels break the wording rules](../bugs/bug-40-ui-wording-slips.md)
+- [Bug 41: A graphs-fit test fails at random on CI](../bugs/bug-41-a-graphs-fit-test-fails-at-random.md)
