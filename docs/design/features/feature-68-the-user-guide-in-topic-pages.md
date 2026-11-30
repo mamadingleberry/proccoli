@@ -2,7 +2,7 @@
 
 Plan: [plan/features/feature-68-the-user-guide-in-topic-pages.md](../../plan/features/feature-68-the-user-guide-in-topic-pages.md)
 
-*✅ Built; in Unreleased.*
+*✅ Built; in v1.1.0.*
 
 The guide outgrew one file (740 lines). It is now an index,
 `docs/USER-GUIDE.md` (kept at that path: the README, About and older

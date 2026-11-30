@@ -70,6 +70,17 @@
     <control>keyboard</control>
   </supports>
   <releases>
+    <release version="1.1.0" date="2026-11-29">
+      <description>
+        <p>Proccoli 1.1: a demo of every page, a user guide in topic pages, and exports only you can read.</p>
+        <ul>
+          <li>The demo shows every page of a made-up computer, its graphics cards included</li>
+          <li>The user guide has a page per topic, with pictures in light and dark and a palette made for color blindness</li>
+          <li>Exported statistics are readable only by you; proccoli --system --status reports the machine's recorder</li>
+          <li>The System palette's colors stand apart for color-blind eyes; the Overview's cards no longer stack with some fonts</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.0.0" date="2026-11-29">
       <description>
         <p>Proccoli 1.0: export any part of the history, man pages, and a complete user guide.</p>

@@ -2,7 +2,7 @@
 
 Design note: [design/bugs/bug-38-proccoli-system-status-reads-your-own-history.md](../../design/bugs/bug-38-proccoli-system-status-reads-your-own-history.md)
 
-*Fixed; in Unreleased.*
+*Fixed in v1.1.0.*
 
 **Seen (2026-11-29):** found while writing the API overview: `proccoli --system --status` reports the user's own history (`~/.local/state/proccoli/`) instead of the machine recorder's in `/var/lib/proccoli/`.
 

@@ -2,7 +2,7 @@
 
 Plan: [plan/bugs/bug-38-proccoli-system-status-reads-your-own-history.md](../../plan/bugs/bug-38-proccoli-system-status-reads-your-own-history.md)
 
-*Fixed; in Unreleased.*
+*Fixed in v1.1.0.*
 
 **Cause in the code:** `metrics.status(history_path, ...)` is called with the user's path; `--system` only changes the path for recording.
 

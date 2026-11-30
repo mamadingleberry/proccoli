@@ -7,7 +7,7 @@ fixes.
 
 | Version | Supported |
 |---|---|
-| 1.0.x (newest: 1.0.0) | Yes |
+| 1.1.x (newest: 1.1.0) | Yes |
 | anything older | No: update to the newest release |
 
 ## Reporting a vulnerability

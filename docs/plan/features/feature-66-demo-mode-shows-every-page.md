@@ -2,7 +2,7 @@
 
 Design note: [design/features/feature-66-demo-mode-shows-every-page.md](../../design/features/feature-66-demo-mode-shows-every-page.md)
 
-*✅ Built; in Unreleased.*
+*✅ Built; in v1.1.0.*
 
 **Goal:** `--demo` shows every page with made-up data, so the pictures
 (and anyone trying Proccoli) see the Processor, Memory, drives, network,

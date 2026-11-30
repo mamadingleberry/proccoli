@@ -2,7 +2,7 @@
 
 Design note: [design/bugs/bug-41-a-graphs-fit-test-fails-at-random.md](../../design/bugs/bug-41-a-graphs-fit-test-fails-at-random.md)
 
-*Fixed; in Unreleased.*
+*Fixed in v1.1.0.*
 
 **Seen (2026-11-29):** CI failed on a docs-only commit: `test_graphs_still_fit_when_an_info_line_wraps` (`679.0 not less than or equal to 667`). With CI's DejaVu fonts it failed about half the time locally, also on the commits before Bugs 36–40.
 

@@ -2,7 +2,7 @@
 
 Design note: [design/features/feature-68-the-user-guide-in-topic-pages.md](../../design/features/feature-68-the-user-guide-in-topic-pages.md)
 
-*✅ Built; in Unreleased.*
+*✅ Built; in v1.1.0.*
 
 **Goal:** the user guide split into topic pages at the grain a reader
 looks for (one page per part of the window or task), every function

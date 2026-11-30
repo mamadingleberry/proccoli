@@ -2,7 +2,7 @@
 
 Plan: [plan/bugs/bug-36-the-overview-s-grid-breaks-with-wider-fonts.md](../../plan/bugs/bug-36-the-overview-s-grid-breaks-with-wider-fonts.md)
 
-*Fixed; in Unreleased.*
+*Fixed in v1.1.0.*
 
 **Cause in the code:** `OverviewCard`'s ellipsized labels (title, description, facts) report their whole text as their natural width, and the section's non-homogeneous FlowBox breaks lines by natural widths, so one long description pushes a card onto its own line. (`plan_sections`' rounding, first suspected, is fine.)
 

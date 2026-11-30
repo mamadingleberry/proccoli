@@ -2,7 +2,7 @@
 
 Plan: [plan/bugs/bug-40-ui-wording-slips.md](../../plan/bugs/bug-40-ui-wording-slips.md)
 
-*Fixed; in Unreleased.*
+*Fixed in v1.1.0.*
 
 **Cause in the code:** `ui/dialogs/preferences_system.py` ("No GPUs found"), `ui/pages/overview.py` ("No data", "No devices yet"), `ui/dialogs/launch_auth.py` ("Don't ask at start-up").
 

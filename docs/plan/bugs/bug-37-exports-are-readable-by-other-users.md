@@ -2,7 +2,7 @@
 
 Design note: [design/bugs/bug-37-exports-are-readable-by-other-users.md](../../design/bugs/bug-37-exports-are-readable-by-other-users.md)
 
-*Fixed; in Unreleased.*
+*Fixed in v1.1.0.*
 
 **Seen (2026-11-29):** found while writing the security overview: *Export Statistics* writes its files readable by everyone (`0644`), and its folder with the default permissions, while the history they come from is readable only by you.
 

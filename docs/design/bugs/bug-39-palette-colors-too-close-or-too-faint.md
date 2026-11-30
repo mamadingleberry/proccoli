@@ -2,7 +2,7 @@
 
 Plan: [plan/bugs/bug-39-palette-colors-too-close-or-too-faint.md](../../plan/bugs/bug-39-palette-colors-too-close-or-too-faint.md)
 
-*Fixed; in Unreleased.*
+*Fixed in v1.1.0.*
 
 **Cause in the code:** the palettes in the appearance code (see [09.3 Appearance](../09.3-appearance.md)) have no checks.
 

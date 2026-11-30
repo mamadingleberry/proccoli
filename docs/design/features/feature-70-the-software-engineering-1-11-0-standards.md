@@ -2,7 +2,7 @@
 
 Plan: [plan/features/feature-70-the-software-engineering-1-11-0-standards.md](../../plan/features/feature-70-the-software-engineering-1-11-0-standards.md)
 
-*✅ Built; in Unreleased.*
+*✅ Built; in v1.1.0.*
 
 ### Context
 

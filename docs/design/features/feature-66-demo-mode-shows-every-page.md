@@ -2,7 +2,7 @@
 
 Plan: [plan/features/feature-66-demo-mode-shows-every-page.md](../../plan/features/feature-66-demo-mode-shows-every-page.md)
 
-*✅ Built; in Unreleased.*
+*✅ Built; in v1.1.0.*
 
 `--demo` used to show only a synthetic "Demo Device" and two GPUs, with
 placeholders for Processor, Memory, Apps and Processes, because it must

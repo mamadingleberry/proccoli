@@ -2,7 +2,7 @@
 
 Design note: [design/bugs/bug-40-ui-wording-slips.md](../../design/bugs/bug-40-ui-wording-slips.md)
 
-*Fixed; in Unreleased.*
+*Fixed in v1.1.0.*
 
 **Seen (2026-11-29):** found while writing the system overview: "No GPUs found" and "No devices yet" aren't in title case like the other empty states, the Overview says "No data" where the rest of the app says *No Data*, and "Don't ask at start-up" is British.
 

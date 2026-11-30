@@ -2,7 +2,7 @@
 
 Design note: [design/features/feature-67-every-screenshot-in-light-and-dark.md](../../design/features/feature-67-every-screenshot-in-light-and-dark.md)
 
-*✅ Built; in Unreleased.*
+*✅ Built; in v1.1.0.*
 
 **Goal:** every picture in the README and the user guide is shown twice,
 light and dark, with a color-blind-safe palette, and covers all of

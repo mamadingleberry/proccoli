@@ -2,7 +2,7 @@
 
 Plan: [plan/bugs/bug-37-exports-are-readable-by-other-users.md](../../plan/bugs/bug-37-exports-are-readable-by-other-users.md)
 
-*Fixed; in Unreleased.*
+*Fixed in v1.1.0.*
 
 **Cause in the code:** `history_export.py` `os.open(..., 0o644)` (two places) and `path.mkdir(parents=True)`.
 

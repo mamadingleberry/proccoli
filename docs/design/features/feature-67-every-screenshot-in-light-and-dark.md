@@ -2,7 +2,7 @@
 
 Plan: [plan/features/feature-67-every-screenshot-in-light-and-dark.md](../../plan/features/feature-67-every-screenshot-in-light-and-dark.md)
 
-*✅ Built; in Unreleased.*
+*✅ Built; in v1.1.0.*
 
 `DOC_SCENES` lists each documentation picture once; `doc_scene_variants()`
 expands each to `<name>-light` and `<name>-dark` with
