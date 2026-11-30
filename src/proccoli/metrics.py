@@ -47,6 +47,11 @@ LOG_NAME = f"{COLLECTOR}.log"
 
 
 def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
+    return build_parser().parse_args(argv)
+
+
+def build_parser() -> argparse.ArgumentParser:
+    """The recorder's options (also its man page's)."""
     parser = argparse.ArgumentParser(
         prog=PROGRAM, description="Record Proccoli's history in the background.")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
@@ -73,7 +78,7 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
                         help=f"with --watch: keep the last N log lines (default "
                              f"{DEFAULT_LOG_LINES}, {MIN_LOG_LINES} to {MAX_LOG_LINES})")
     parser.add_argument("--debug", action="store_true", help="log debugging to stderr")
-    return parser.parse_args(argv)
+    return parser
 
 
 def log_lines(text: str) -> int:

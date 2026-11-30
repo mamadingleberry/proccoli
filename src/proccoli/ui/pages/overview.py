@@ -45,6 +45,7 @@ from ...processes.top import TOP_COUNT, TopMetric, top_apps, top_processes
 from ..widgets.graph import Graph, PaneGraph, SidebarGraph
 from ..widgets.meter import METER_HEIGHT, METER_HEIGHT_WITH_AXES
 from ..widgets.section import SECTION_SPACING, CardSection, SectionGrid
+from ..cursor import clickable
 from ..widgets.top_table import TopTable
 
 CARD_MIN_WIDTH = LIMITS.min_width      # narrower cards would cramp the chart
@@ -75,6 +76,7 @@ class OverviewCard(Gtk.Box):
                          width_request=CARD_MIN_WIDTH)
         self.add_css_class("card")
         self.add_css_class("overview-card")
+        clickable(self)                   # opens its page
         for side in ("top", "bottom", "start", "end"):
             getattr(self, f"set_margin_{side}")(0)
         inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8,

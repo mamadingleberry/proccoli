@@ -55,7 +55,7 @@ class DependencyInjectionTest(unittest.TestCase):
     }
     FORBIDDEN = re.compile(
         r"\bos\.(kill|getpriority|setpriority|sched_getaffinity|sched_setaffinity|"
-        r"geteuid|getxattr|sysconf|uname)\b|\bpwd\.|\bshutil\.which\b|\bsubprocess\.|"
+        r"geteuid|getxattr|sysconf|uname)\b|\bpwd\.|\bshutil\.(which|disk_usage)\b|\bsubprocess\.|"
         r"\bDesktopAppInfo\b|\bpciids\.load\(")
 
     def test_os_access_goes_through_system(self):

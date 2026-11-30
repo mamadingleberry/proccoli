@@ -4,6 +4,8 @@ Design note: [design/bugs/bug-33-the-switch-to-extension-shares-window-titles.md
 
 *Fixed in v0.10.0.*
 
+*The extension was later removed with Switch To ([Feature 61](../features/feature-61-remove-switch-to.md)).*
+
 **Seen:** [Investigation 2](../investigations/investigation-02-security-a-second-review-beyond-root.md), finding N1. The user: "do the medium and low hardening items".
 
 **Cause:** the *Switch To* GNOME Shell extension exported `List` (every

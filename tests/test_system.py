@@ -107,7 +107,8 @@ class SystemPartsTest(unittest.TestCase):
     def test_system_is_made_of_its_parts(self):
         from proccoli.core import system
         parts = (system.Programs, system.Locks, system.ProcessControl,
-                 system.ChildProcesses, system.AppLauncher, system.ShellIntegration)
+                 system.ChildProcesses, system.AppLauncher, system.OldExtension,
+                 system.Disks)
         self.assertEqual(system.System.__bases__, parts)
         every = set().union(*(self.public(p) for p in parts))
         self.assertEqual(self.public(system.System), every)
@@ -124,7 +125,40 @@ class SystemPartsTest(unittest.TestCase):
     def test_the_fake_has_every_method_tests_can_reach(self):
         from helpers import FakeSystem
         from proccoli.core.system import System
-        # bus_name_owned is how the real AppLauncher decides; the fake
-        # answers app_switch_method directly.
         missing = self.public(System) - self.public(FakeSystem) - {"bus_name_owned"}
         self.assertEqual(missing, set())
+
+
+class DisksTest(unittest.TestCase):
+    def test_free_space_or_none(self):
+        import tempfile
+        from proccoli.core.system import Disks
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertGreater(Disks().free_bytes(tmp), 0)
+        self.assertIsNone(Disks().free_bytes("/nonexistent/folder"))
+
+
+class OldExtensionTest(unittest.TestCase):
+    """Window switching is gone: its extension in the person's own folder
+    is uninstalled when the window starts."""
+
+    def test_the_window_removes_a_left_over_copy(self):
+        import argparse
+        from helpers import FakeSystem
+        try:
+            from proccoli.app import Application
+        except (ImportError, ValueError):
+            self.skipTest("no GTK")
+        from proccoli.core.system import OLD_EXTENSION_UUID
+        app = Application(argparse.Namespace(demo=False))
+        system = FakeSystem()
+
+        class Ctx:
+            pass
+        app.ctx = Ctx()
+        app.ctx.system = system
+        app._remove_old_extension()                   # none there: nothing done
+        self.assertFalse(hasattr(system, "removed_extension"))
+        system.user_extension = True
+        app._remove_old_extension()
+        self.assertEqual(system.removed_extension, OLD_EXTENSION_UUID)

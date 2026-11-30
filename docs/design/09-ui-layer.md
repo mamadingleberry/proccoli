@@ -89,7 +89,7 @@ classDiagram
   GPUs' switches, the history's status and actions). `_builders()` maps
   every item to the function that adds its row; a group whose rows all
   need a service the dialog wasn't given (history store, background
-  unit, export, window switcher, log file) is hidden. The column lists
+  unit, export, log file) is hidden. The column lists
   are `Adw.ExpanderRow`s in place, not subpages, so search still finds
   each column. Every row is bound both ways to its key and applies
   immediately. Devices has one detailed-statistics switch per GPU that
@@ -102,8 +102,13 @@ flowchart LR
     B --> P["six Adw.PreferencesPages"]
     S["settings schema"] -. "test: every key placed once<br/>or in ELSEWHERE" .- L
 ```
-- `about_dialog()` and `shortcuts_dialog()` come from the `SHORTCUTS` table,
-  which tests check against the real accelerators.
+- `shortcuts_dialog()` comes from the `SHORTCUTS` table, which tests check
+  against the real accelerators. `about_dialog()` takes its text, links,
+  credits and acknowledgements from the display-free `ui/about_text.py`,
+  this version's notes from the metainfo file (`release_notes`), and
+  `Application.build_about()`'s troubleshooting text (versions, system,
+  session, mode, recorder; nothing personal)
+  ([Feature 60](features/feature-60-about-proccoli-says-what-it-does-now.md)).
 
 **Page lifecycle:** pages connect to longer-lived
 objects (monitors, settings, GPU controllers). Every such connection is

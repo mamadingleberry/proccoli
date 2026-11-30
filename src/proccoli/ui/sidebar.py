@@ -19,9 +19,9 @@ from gi.repository import GObject, Gtk, Pango
 
 from .sidebar_fields import (GRAPH_TYPES_SETTING, Field, graph_type_for, hidden,
                              set_graph_type, visible)
+from .cursor import clickable
 from .sidebar_style import compact_tooltip
 from ..core.units import format_axis_label
-from .theme import ENTRY_CSS_COUNT
 from .chart_settings import ChartKind, ChartSettings
 from .page import ResourcePage, SidebarSummary
 from .widgets.meter import Meter, MeterType
@@ -41,6 +41,7 @@ class StackSidebarItem(Gtk.ListBoxRow):
         """``charts`` binds the meter's graph when it's built;
         ``compact``: icons only from the start (no meter is built)."""
         super().__init__()
+        clickable(self)                  # opens its page
         self.charts = charts
         self.page: Optional[ResourcePage] = None
         self._summary_handler = 0
@@ -93,7 +94,8 @@ class StackSidebarItem(Gtk.ListBoxRow):
                           margin_start=ICON_SIZE + ICON_SPACING)
         details.append(self.detail_label)
         details.append(self.usage_label)
-        # A collapsed group: a slim bar per hidden device, in its color.
+        # A collapsed group: a chart per hidden device, in its color and in
+        # the group's Graph Type.
         self.member_bars = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3,
                                    visible=False)
         self.show_member_bars = False
@@ -200,43 +202,45 @@ class StackSidebarItem(Gtk.ListBoxRow):
         (``names``) the device's name above it."""
         self.show_member_bars = on
         self.show_member_names = names
-        self._update_member_bars()
+        self.update()                    # and whether the group draws its own chart
 
     def _update_member_bars(self) -> None:
         wanted = (self.page.is_group and not self.expanded and self.show_member_bars
                   and not self.compact)
-        meters = self.page.member_meters() if wanted else []
-        rows = []                         # (name label, bar) per device
+        graph = self.meter_type == MeterType.GRAPH
+        meters = ([m for m in self.page.member_meters() if m.shows(graph)]
+                  if wanted else [])
+        rows = []                         # (name label, meter) per device
         child = self.member_bars.get_first_child()
         while child is not None:
             rows.append(child)
             child = child.get_next_sibling()
         while len(rows) > len(meters):
-            self.member_bars.remove(rows.pop())
+            row = rows.pop()
+            if self.charts is not None:
+                self.charts.unbind(row.get_last_child().graph)
+            self.member_bars.remove(row)
         while len(rows) < len(meters):
             row = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
             name = Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END)
             name.add_css_class("caption")
             name.add_css_class("dim-label")
-            bar = Gtk.ProgressBar()
-            bar.add_css_class("slim")
+            meter = Meter(self.meter_type)
+            if self.charts is not None:
+                self.charts.bind(meter.graph, ChartKind.METER, show_axes=meter.set_show_axes)
             row.append(name)
-            row.append(bar)
+            row.append(meter)
             self.member_bars.append(row)
             rows.append(row)
-        for row, (page_id, fraction, color, text, title) in zip(rows, meters):
-            name, bar = row.get_first_child(), row.get_last_child()
-            name.set_label(title)
+        for row, member in zip(rows, meters):
+            name, meter = row.get_first_child(), row.get_last_child()
+            name.set_label(member.name)
             name.set_visible(self.show_member_names)
-            bar.set_fraction(fraction)
-            bar.set_tooltip_text(text)
-            bar.update_property([Gtk.AccessibleProperty.LABEL], [text])
-            css = f"entry-color-{color % ENTRY_CSS_COUNT}" if color is not None else None
-            for cls in [c for c in bar.get_css_classes() if c.startswith("entry-color-")]:
-                if cls != css:
-                    bar.remove_css_class(cls)
-            if css:
-                bar.add_css_class(css)
+            meter.set_meter_type(self.meter_type)
+            meter.set_entry_color(member.color)
+            meter.set_tooltip_text(member.text)
+            meter.update_property([Gtk.AccessibleProperty.LABEL], [member.text])
+            show_summary(meter, member.summary, self.charts)
         self.member_bars.set_visible(bool(meters))
 
     def set_expanded(self, expanded: bool) -> None:
@@ -244,7 +248,7 @@ class StackSidebarItem(Gtk.ListBoxRow):
         self.expanded = expanded
         self.expander.set_icon_name("pan-down-symbolic" if expanded else "pan-end-symbolic")
         self.expander.set_tooltip_text("Hide Devices" if expanded else "Show Devices")
-        self._update_member_bars()
+        self.update()                    # the devices' charts, and whether the group draws its own
 
     def set_style(self, show_details: bool, show_description: bool,
                   meter_type: str) -> None:
@@ -270,7 +274,9 @@ class StackSidebarItem(Gtk.ListBoxRow):
         # Without a percentage there's nothing for a progress bar to show;
         # the graph meter still works, scaled to the data.
         graph_mode = self.meter_type == MeterType.GRAPH
+        # A collapsed group showing each device's chart draws none of its own.
         wants_meter = (has_summary and self.shows(Field.CHART)
+                       and not self.member_bars.get_visible()
                        and (summary.usage is not None or (graph_mode and bool(summary.series))))
         if wants_meter or self._meter is not None:
             self.meter.set_visible(wants_meter)
@@ -286,20 +292,25 @@ class StackSidebarItem(Gtk.ListBoxRow):
             return
         self.usage_label.set_label(text)
         self.update_property([Gtk.AccessibleProperty.DESCRIPTION], [text])
-        meter = self._meter
-        if meter is None:
-            return
-        meter.set_fraction(None if summary.usage is None else summary.usage / 100)
-        if meter.graph.series != summary.series:
-            meter.set_series(summary.series)
-        if meter.graph.max_value != summary.max_value:
-            meter.graph.set_max(summary.max_value)
-        if summary.max_unit and meter.graph.axis_format is None and self.charts is not None:
-            charts, unit = self.charts, summary.max_unit
-            # its scale's ends, in the user's units (bits when chosen)
-            meter.graph.set_axis_format(lambda v: format_axis_label(
-                v, unit, charts.base, charts.network_bits, charts.temperature))
-        meter.refresh()
+        if self._meter is not None:
+            show_summary(self._meter, summary, self.charts)
+
+
+def show_summary(meter: Meter, summary: SidebarSummary,
+                 charts: Optional[ChartSettings]) -> None:
+    """``summary`` on ``meter``: its bar, its lines, its scale."""
+    meter.set_fraction(None if summary.usage is None else summary.usage / 100)
+    if (meter.graph.series != summary.series
+            or meter.graph.series_entries != summary.series_entries):
+        meter.set_series(summary.series, summary.series_entries)
+    if meter.graph.max_value != summary.max_value:
+        meter.graph.set_max(summary.max_value)
+    if summary.max_unit and meter.graph.axis_format is None and charts is not None:
+        unit = summary.max_unit
+        # its scale's ends, in the user's units (bits when chosen)
+        meter.graph.set_axis_format(lambda v: format_axis_label(
+            v, unit, charts.base, charts.network_bits, charts.temperature))
+    meter.refresh()
 
 
 class StackSidebar(Gtk.ScrolledWindow, SidebarArrangement, SidebarRowMenu):

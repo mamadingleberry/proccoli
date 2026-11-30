@@ -460,6 +460,26 @@ class HistoryDb:
                                  "WHERE time >= ? AND time < ? ORDER BY time",
                                  (start_ms, end_ms)).fetchall()
 
+    def oldest_any(self) -> Optional[int]:
+        """The oldest time any level of any device holds (UTC ms)."""
+        times = [t for t in (self._oldest(s) for s in LEVELS) if t is not None]
+        return min(times) if times else None
+
+    def count_between(self, tbl: str, start_ms: int, end_ms: int, level: str = "") -> int:
+        """Rows of a level in ``[start_ms, end_ms)``."""
+        return self.conn.execute(f"SELECT count(*) FROM {q(tbl + level)} "
+                                 "WHERE time >= ? AND time < ?",
+                                 (start_ms, end_ms)).fetchone()[0]
+
+    def backup_to(self, path) -> None:
+        """A consistent copy of the whole database at ``path`` (SQLite's
+        online backup: safe while another connection writes)."""
+        target = sqlite3.connect(str(path))
+        try:
+            self.conn.backup(target)
+        finally:
+            target.close()
+
     def oldest(self, tbl: str, level: str = "") -> Optional[int]:
         return self.conn.execute(f"SELECT min(time) FROM {q(tbl + level)}").fetchone()[0]
 

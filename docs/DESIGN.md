@@ -59,8 +59,8 @@ Each feature's design note, which links its plan side (steps, status). ✅ built
 - ✅ [Feature 2: Metrics history in a SQLite database](design/features/feature-02-metrics-history-in-a-sqlite-database.md)
 - ✅ [Feature 3: Intel Details graphs on the shared chart code](design/features/feature-03-intel-details-graphs-on-the-shared.md)
 - ✅ [Feature 4: One chart family everywhere](design/features/feature-04-one-chart-family-everywhere.md)
-- ✅ [Feature 5: Switch To any running app](design/features/feature-05-switch-to-any-running-app.md)
-- 💡 [Feature 7: Export any part of the history](design/features/feature-07-export-any-part-of-the-history.md)
+- ✅ [Feature 5: Switch To any running app (removed by Feature 61)](design/features/feature-05-switch-to-any-running-app.md)
+- ✅ [Feature 7: Export any part of the history](design/features/feature-07-export-any-part-of-the-history.md)
 - ✅ [Feature 8: Lightweight Mode: small charts on the Overview, a minimal sidebar](design/features/feature-08-lightweight-mode-small-charts-on-the.md)
 - ✅ [Feature 9: Custom graph time range](design/features/feature-09-custom-graph-time-range.md)
 - ✅ [Feature 10: Shade the time Proccoli wasn't running](design/features/feature-10-shade-the-time-proccoli-wasn-t.md)
@@ -101,6 +101,12 @@ Each feature's design note, which links its plan side (steps, status). ✅ built
 - ✅ [Feature 57: No Data overlays wherever a graph has nothing to show](design/features/feature-57-no-data-overlays.md)
 - ✅ [Feature 58: Hardening and verifiable releases](design/features/feature-58-hardening-and-verifiable-releases.md)
 - ✅ [Feature 59: A sleeker logo](design/features/feature-59-a-sleeker-logo.md)
+- ✅ [Feature 60: About Proccoli says what it does now](design/features/feature-60-about-proccoli-says-what-it-does-now.md)
+- ✅ [Feature 61: Remove Switch To](design/features/feature-61-remove-switch-to.md)
+- ✅ [Feature 62: A hand cursor on everything clickable](design/features/feature-62-a-hand-cursor-on-everything-clickable.md)
+- ✅ [Feature 63: The user docs for 1.0.0](design/features/feature-63-the-user-docs-for-1-0-0.md)
+- ✅ [Feature 64: A picture of proccoli --watch](design/features/feature-64-a-picture-of-proccoli-watch.md)
+- ✅ [Feature 65: Man pages](design/features/feature-65-man-pages.md)
 - 💡 [Feature 43: A versioned readings protocol](design/features/feature-43-a-versioned-readings-protocol.md)
 - 💡 [Feature 44: One recorder client for every reader](design/features/feature-44-one-recorder-client-for-every-reader.md)
 - 💡 [Feature 45: A package per program](design/features/feature-45-a-package-per-program.md)
@@ -159,6 +165,7 @@ Each bug's cause and fix design, which links its plan side. ✅ fixed, 💡 not 
 - ✅ [Bug 32: A group member can exhaust or forge the machine recorder's GPU details](design/bugs/bug-32-a-group-member-can-exhaust-or-forge-gpu-details.md)
 - ✅ [Bug 33: The Switch To extension shows every program the session's window titles](design/bugs/bug-33-the-switch-to-extension-shares-window-titles.md)
 - ✅ [Bug 34: Other people's process names and devices' text are read as markup](design/bugs/bug-34-process-names-and-device-text-read-as-markup.md)
+- ✅ [Bug 35: A collapsed group's chart shows only its first device](design/bugs/bug-35-a-collapsed-group-s-chart-shows-only-its-first-device.md)
 
 ### Bugs that Require Human Input
 
@@ -172,6 +179,7 @@ Each investigation's notes (sources, findings, options, answer), which link its 
 
 - ✅ [Investigation 1: Security: root, sudo and privilege escalation](design/investigations/investigation-01-security-root-sudo-and-privilege-escalation.md)
 - ✅ [Investigation 2: Security: a second review, beyond root](design/investigations/investigation-02-security-a-second-review-beyond-root.md)
+- ✅ [Investigation 4: What's unfinished, and what the docs lack, before 1.0.0](design/investigations/investigation-04-what-s-unfinished-and-what-the-docs-lack-before-1-0-0.md)
 
 ### Investigations that Require Human Input
 

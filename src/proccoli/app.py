@@ -124,12 +124,8 @@ class Application(Adw.Application):
         from .ui.style import ThemeCss
         self.theme_css = ThemeCss(self.ctx.theme) if self.ctx.profile.theme_css else None
         self.ctx.start()
-        if self.context_factory is None and not self.args.demo and self.ctx.windows:
-            # An older Switch To extension in the person's own folder would
-            # keep its old behaviour: replace it (the Shell loads it at log-in).
-            from .core.windows import extension_source
-            if self.ctx.windows.refresh_user_copy(extension_source()):
-                log.info("replaced an older copy of the Switch To extension")
+        if self.context_factory is None and not self.args.demo:
+            self._remove_old_extension()
         # Every reading, in the history database; never the demo's
         # made-up ones.
         if not self.args.demo and self.ctx.devices is not None:
@@ -211,8 +207,16 @@ class Application(Adw.Application):
         self._present(dialog)
         return dialog
 
+    def _remove_old_extension(self) -> None:
+        """Window switching is gone: uninstall the GNOME Shell extension it
+        used, if the person installed it in their own folder."""
+        from .core.system import OLD_EXTENSION_UUID
+        system = self.ctx.system
+        if system.user_extension_installed(OLD_EXTENSION_UUID) and \
+                system.remove_user_extension(OLD_EXTENSION_UUID):
+            log.info("removed the window switching extension, no longer used")
+
     def show_preferences(self) -> None:
-        from .core.windows import extension_source
         from .devices.base import DeviceKind
         from .ui.dialogs.preferences import PreferencesDialog
         gpus = self.ctx.devices.monitors(DeviceKind.GPU) if self.ctx.devices else []
@@ -221,8 +225,7 @@ class Application(Adw.Application):
             self.ctx.settings, gpus, self.ctx.theme, log_file=self.file_log.path,
             sidebar=getattr(window, "sidebar", None), history=self.history,
             export=self.export_statistics, restart=self.restart,
-            windows=getattr(self.ctx, "windows", None),
-            extension_source=extension_source(), background=self._background_service()))
+            background=self._background_service()))
 
     def _background_service(self):
         """*Start at Boot* and the *Recording* status: not in --demo,
@@ -233,14 +236,16 @@ class Application(Adw.Application):
         return BackgroundService(self.ctx.system)
 
     def export_statistics(self) -> None:
-        """Main menu → *Export Statistics…*: pick a folder, write the session."""
+        """Main menu → *Export Statistics…*: what to export, a folder, then
+        the files."""
         if self.history is None:
             return
         if self.exporter is None:
             from .ui.export import StatisticsExport, export_details
             self.exporter = StatisticsExport(self.history, __version__,
                                              describe=lambda: export_details(self.ctx),
-                                             settings=self.ctx.settings)
+                                             settings=self.ctx.settings,
+                                             free_bytes=self.ctx.system.free_bytes)
         self.exporter.start(self.get_active_window())
 
     def restart(self) -> None:
@@ -256,10 +261,25 @@ class Application(Adw.Application):
     def show_about(self) -> None:
         """The same About dialog each time: libadwaita keeps about 2 MiB
         of every About dialog it builds, even after freeing the dialog."""
-        from .ui.dialogs.about import about_dialog
         if self._about is None:
-            self._about = about_dialog()
+            self._about = self.build_about()
         self._present_once("about", lambda: self._about)
+
+    def build_about(self):
+        """The About dialog, with this release's notes and what a bug report
+        needs (versions, the session, the mode, which recorder)."""
+        from pathlib import Path
+        from .ui import about_text
+        from .ui.dialogs.about import about_dialog, about_facts
+        recorder = ""
+        if self.recorder is not None:
+            recorder = "the machine's" if self.recorder.machine else "your own"
+        profile = self.profile.name if self.profile is not None else ""
+        facts = about_facts("Lightweight Mode" if profile == "lightweight" else
+                            ("Full" if profile == "full" else profile), recorder)
+        notes = about_text.read_release_notes(
+            __version__, about_text.metainfo_candidates(Path(__file__).parent))
+        return about_dialog(about_text.debug_info(facts), notes)
 
     def do_activate(self) -> None:
         from .ui.window import MainWindow  # needs a display; import late
@@ -339,6 +359,11 @@ def on_sigint(callback) -> None:
 
 
 def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
+    return build_parser().parse_args(argv)
+
+
+def build_parser() -> argparse.ArgumentParser:
+    """The window's options (also its man page's)."""
     parser = argparse.ArgumentParser(
         prog=WINDOW, description=f"{APP_NAME}: a system resource monitor")
     parser.add_argument("--version", action="version",
@@ -349,7 +374,7 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
                         help="log debugging information to stderr")
     parser.add_argument("--lightweight", action="store_true",
                         help="use as little memory as possible (Lightweight Mode)")
-    return parser.parse_args(argv)
+    return parser
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:

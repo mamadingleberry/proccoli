@@ -12,7 +12,7 @@ cd "$(dirname "$0")/.."
 # (0.6.0+dev.<time>.<commit>), so apt replaces both packages together.
 VERSION=$(python3 packaging/deb_version.py)
 BUILD=build/deb
-MAINTAINER="The Proccoli contributors <maintainers@example.invalid>"
+MAINTAINER="mamadingleberry <maintainers@example.invalid>"
 # The single package before the split: these take its files over.
 # Before 0.5.0 the collector was the proccoli-metrics package and its
 # program, /usr/bin/proccoli was the window, and "proccoli" only pulled

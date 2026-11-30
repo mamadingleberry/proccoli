@@ -21,6 +21,7 @@ from ...core.connections import Connections
 from ...core.units import (format_bytes, format_frequency, format_percent, format_power,
                            format_temperature)
 from ...gpu.backend import DetailServices, DetailView, GpuSummary, frequency_text
+from ..cursor import clickable
 from ..markup import plain
 from ...gpu.controller import DetailState, GpuController, GpuSnapshot
 from .. import compat
@@ -182,7 +183,8 @@ class GpuPage(DevicePage):
         usage.add(self.frequency)
         self.details_row: Optional[Adw.ActionRow] = None
         if c.detail_class is not None:
-            self.details_row = Adw.ActionRow(title="Detailed Statistics", activatable=True)
+            self.details_row = clickable(Adw.ActionRow(title="Detailed Statistics",
+                                                       activatable=True))
             self.details_row.add_suffix(Gtk.Image(icon_name="go-next-symbolic"))
             self.details_row.connect("activated",
                                      lambda _r: self.show_tab(c.detail_class.TABS[0].name))

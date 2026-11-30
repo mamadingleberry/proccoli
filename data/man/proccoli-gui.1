@@ -1,0 +1,38 @@
+.TH PROCCOLI\-GUI 1 "" "Proccoli" "User Commands"
+.SH NAME
+proccoli\-gui \- a system resource monitor for the GNOME desktop
+.SH SYNOPSIS
+\fBproccoli\-gui\fR [\fIOPTIONS\fR]
+.SH DESCRIPTION
+proccoli\-gui is Proccoli's window: live charts of the processor, memory, drives, network and graphics, with their history, and the apps and processes using them. It shows what the recorder (proccoli) reads, and starts it when it isn't running.
+.SH OPTIONS
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Show the options and exit.
+.TP
+\fB\-\-version\fR
+Show the version and exit.
+.TP
+\fB\-\-demo\fR
+Show synthetic data instead of reading the system.
+.TP
+\fB\-\-debug\fR
+Log debugging information to stderr.
+.TP
+\fB\-\-lightweight\fR
+Use as little memory as possible (Lightweight Mode).
+.SH FILES
+.TP
+\fI~/.local/state/proccoli/proccoli\-gui.log\fR
+The window's log.
+.TP
+\fI~/.local/state/proccoli/history.sqlite3\fR
+The history it shows.
+.SH SEE ALSO
+\fBproccoli\fR(1)
+.PP
+.na
+.nh
+The user guide:
+.br
+https://github.com/mamadingleberry/proccoli/blob/main/docs/USER\-GUIDE.md

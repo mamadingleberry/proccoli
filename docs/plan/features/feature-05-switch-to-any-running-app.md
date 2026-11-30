@@ -4,6 +4,8 @@ Design note: [design/features/feature-05-switch-to-any-running-app.md](../../des
 
 *✅ Built in v0.3.0.*
 
+*Removed later by [Feature 61](feature-61-remove-switch-to.md).*
+
 **Goal:** the Apps page's right-click menu offers *Switch To* for every
 running app with a window, not only the ones v0.1.0 can reach, and it brings
 that app's window to the front.

@@ -161,8 +161,6 @@ class FakeSystem:
         self.capabilities = capabilities
         self.users = users if users is not None else {0: "root", 1000: "user"}
         self.apps = apps if apps is not None else {}
-        self.switchable: dict = {}       # app_id -> "dbus" / "launch" (Switch To)
-        self.activated: list = []
         self._machine = machine
         self.killed: list[tuple[int, int]] = []
         self.denied_pids: set[int] = set()
@@ -273,49 +271,14 @@ class FakeSystem:
     def desktop_app(self, app_id):
         return self.apps.get(app_id)
 
-    def app_switch_method(self, app_id):
-        return self.switchable.get(app_id)
-
-    def activate_app(self, app_id, launch_context=None):
-        self.activated.append(app_id)
-        self.launch_contexts = getattr(self, "launch_contexts", []) + [launch_context]
-        return app_id in self.switchable
-
-    # Windows: set ``windows`` to a list of (id, pid, app id, title,
-    # last used) for a running extension; None means it isn't running.
-    windows = None
-    extension_info = None          # None: not GNOME Shell; {}: unknown
-    session = "wayland"
-    wmctrl = ""
-
-    def shell_windows(self):
-        return self.windows
-
-    def shell_activate_window(self, window_id):
-        self.raised = getattr(self, "raised", []) + [window_id]
-        return True
-
-    def shell_extension_info(self, uuid):
-        return self.extension_info
-
-    def enable_shell_extension(self, uuid):
-        self.extension_info = {"state": 1.0, "enabled": True}
-        return True
+    def free_bytes(self, path):
+        return getattr(self, "free", None)
 
     def user_extension_installed(self, uuid):
         return getattr(self, "user_extension", False)
 
-    def install_user_extension(self, uuid, source):
-        self.user_extension = True
-        self.installed_from = source
-        return True
-
-    def user_extension_version(self, uuid):
-        return getattr(self, "user_extension_v", None)
-
     def remove_user_extension(self, uuid):
         self.user_extension = False
-        self.user_extension_v = None
         self.removed_extension = uuid
         return True
 

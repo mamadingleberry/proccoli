@@ -179,13 +179,48 @@ class WindowGroupsTest(unittest.TestCase):
         self.assertTrue(labels["gpu-demo"].startswith(" "))
         self.assertFalse(labels["group-gpu"].startswith(" "))
 
-    def bars(self, item):
-        """Each device's bar (a row: its name above it)."""
+    def meters(self, item):
+        """Each device's chart (a row: its name above it)."""
         out, child = [], item.member_bars.get_first_child()
         while child is not None:
             out.append(child.get_last_child())
             child = child.get_next_sibling()
         return out
+
+    def bars(self, item):
+        return [m.progress for m in self.meters(item)]
+
+    def test_a_collapsed_groups_devices_follow_the_graph_type(self):
+        from proccoli.ui.widgets.meter import MeterType
+        win = self.make()
+        group = win.sidebar.items["group-gpu"]
+        self.ticker.tick_now()
+        win.sidebar.toggle_group("group-gpu")
+        meters = self.meters(group)
+        self.assertEqual([m.meter_type for m in meters], [MeterType.GRAPH] * 2)
+        intel = win.sidebar.items["gpu-demo"].page.sidebar_summary()
+        self.assertEqual(meters[0].graph.series, intel.series)        # the device's own line
+        # Each device has its chart: the group draws none of its own.
+        self.assertFalse(group.has_meter and group.meter.get_visible())
+        self.settings.set("sidebar-meter-type", "progress-bar")
+        self.assertEqual([m.meter_type for m in self.meters(group)],
+                         [MeterType.PROGRESS_BAR] * 2)
+        self.assertFalse(group.has_meter and group.meter.get_visible())
+
+    def test_without_device_bars_a_groups_graph_has_every_device(self):
+        win = self.make()
+        sidebar = win.sidebar
+        self.settings.set("sidebar-collapsed-meters", False)
+        self.ticker.tick_now()
+        sidebar.toggle_group("group-gpu")
+        group = sidebar.items["group-gpu"]
+        self.assertTrue(group.meter.get_visible())
+        graph = group.meter.graph
+        self.assertEqual(len(graph.series), 2)                        # both GPUs, not the first
+        colors = [sidebar.items[d].entry_color for d in ("gpu-demo", "gpu-demo-amd")]
+        self.assertEqual(graph.series_entries, colors)                # each in its entry's color
+        self.settings.set("sidebar-meter-type", "progress-bar")      # no single percentage
+        self.assertFalse(group.meter.get_visible())
 
     def test_a_collapsed_group_shows_a_bar_per_device(self):
         win = self.make()
@@ -198,7 +233,7 @@ class WindowGroupsTest(unittest.TestCase):
         self.assertTrue(group.member_bars.get_visible())
         first = win.sidebar.items["gpu-demo"].entry_color
         self.assertIn(f"entry-color-{first}", bars[0].get_css_classes())
-        self.assertIn("Demo Intel Graphics", bars[0].get_tooltip_text())
+        self.assertIn("Demo Intel Graphics", self.meters(group)[0].get_tooltip_text())
         self.settings.set("sidebar-collapsed-meters", False)     # the preference
         self.assertFalse(group.member_bars.get_visible())
         self.settings.set("sidebar-collapsed-meters", True)
@@ -244,7 +279,7 @@ class WindowGroupsTest(unittest.TestCase):
         self.ticker.tick_now()
         sidebar.toggle_group("group-gpu")
         row = sidebar.items["group-gpu"].member_bars.get_first_child()
-        name, bar = row.get_first_child(), row.get_last_child()
+        name, bar = row.get_first_child(), row.get_last_child().progress
         self.assertEqual(name.get_label(), "Demo Intel Graphics")     # the device's own name
         self.assertTrue(name.get_visible())
         sidebar.row_actions("group-gpu").change_action_state(

@@ -115,6 +115,13 @@ class ReadmeTest(unittest.TestCase):
         self.assertIn("SECURITY.md", text)
         self.assertIn("Claude", text)
 
+    def test_the_security_policy_supports_this_release(self):
+        from proccoli import __version__
+        major, minor = __version__.split(".")[:2]
+        text = self.read("SECURITY.md")
+        self.assertIn(f"| {major}.{minor}.x (latest) | ✅ |", text)
+        self.assertNotIn("extension", text)          # nothing Proccoli no longer ships
+
     def test_the_metainfo_screenshots_are_the_readmes(self):
         meta = self.read("data", "io.github.mamadingleberry.Proccoli.metainfo.xml")
         images = re.findall(r"<image>[^<]*/(docs/screenshots/[^<]+)</image>", meta)

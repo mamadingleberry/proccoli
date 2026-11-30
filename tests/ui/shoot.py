@@ -82,6 +82,9 @@ SCENES = {
     **{f"preferences-{page}": (1024, 768, "demo", {}, f"preferences:{page}")
        for page in ("appearance", "sidebar", "tables", "recording", "devices", "system")},
     "dialog-about": (1024, 768, "demo", {}, "about"),
+    "dialog-export": (1024, 768, "demo", {}, "export:all"),
+    "dialog-about-details": (1024, 768, "demo", {}, "about:Details"),
+    "dialog-about-acknowledgements": (1024, 768, "demo", {}, "about:Acknowledgements"),
     # Lightweight Mode's Preferences: the notice, padlocks on fixed settings.
     "lightweight-preferences": (1024, 768, "overview", {"_lightweight": True}, "preferences"),
     "palette-tango-light": (1024, 768, "gpu", {"palette": "tango", "color-scheme": "light",
@@ -217,12 +220,41 @@ def shoot(app: Adw.Application, name: str, scene, outdir: str, real: bool = Fals
         from proccoli.ui.dialogs.about import about_dialog
         from proccoli.ui.dialogs.preferences import PreferencesDialog
         kind, _, prefs_page = sidebar_open.partition(":")
-        dialog = (PreferencesDialog(settings, ctx.devices.monitors(DeviceKind.GPU), ctx.theme)
-                  if kind == "preferences" else about_dialog())
-        if prefs_page:
+        if kind == "preferences":
+            dialog = PreferencesDialog(settings, ctx.devices.monitors(DeviceKind.GPU), ctx.theme)
+        elif kind == "export":      # made-up sizes: demo mode saves no history
+            from proccoli.core.history_export import Estimate, ExportScope
+            from proccoli.ui.export import ExportDialog
+            dialog = ExportDialog(lambda scope, db: Estimate(
+                {"session": 3_600, "hour": 3_600, "day": 86_400, "week": 20_160}.get(
+                    scope.value, 31_000) * 12, (91_000_000 if db else 0) + 4_100_000, 3),
+                lambda choice: None)
+            if prefs_page == "all":
+                dialog.scope_row.set_selected(list(ExportScope).index(ExportScope.ALL))
+        else:                       # as the app builds it, with notes and details
+            from proccoli import __version__
+            from proccoli.ui import about_text
+            from proccoli.ui.dialogs.about import about_facts
+            from pathlib import Path
+            notes = about_text.read_release_notes(__version__, about_text.metainfo_candidates(
+                Path(HERE).parents[1] / "src" / "proccoli"))
+            dialog = about_dialog(about_text.debug_info(about_facts("Full", "your own")), notes)
+        if prefs_page and kind == "preferences":
             dialog.set_visible_page(dialog.pages[prefs_page])
         dialog.present(win)
         pump(0.8)
+        if prefs_page and kind == "about":          # open one of its pages
+            def widgets(w):
+                child = w.get_first_child()
+                while child is not None:
+                    yield child
+                    yield from widgets(child)
+                    child = child.get_next_sibling()
+            row = next(w for w in widgets(dialog) if isinstance(w, Adw.ActionRow)
+                       and w.get_title().replace("_", "") == prefs_page)
+            # Its rows push their page through the navigation.push action.
+            row.activate_action(row.get_action_name(), row.get_action_target_value())
+            pump(1.0)
     shown = dialog if sidebar_open not in (True, False) else None
     # Headless Broadway produces about one frame per second (no browser is
     # connected), and list views re-bind their rows only during a frame's
@@ -272,6 +304,9 @@ def main() -> int:
     if real:
         results += [shoot(app, name, scene, outdir, real=True)
                     for name, scene in REAL_SCENES.items() if not only or name in only]
+    import terminal_shot                  # proccoli --watch, drawn without a terminal
+    results += [terminal_shot.shoot(name, outdir) for name in terminal_shot.SCENES
+                if not only or name in only]
     print(f"screenshots in {outdir}")
     return 0 if all(results) else 1
 

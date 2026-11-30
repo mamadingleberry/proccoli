@@ -39,7 +39,7 @@ ENTRY_GRAPH_TYPES = [("default", "Default"), ("graph", "Graph"), ("progress-bar"
 class PreferencesDialog(Adw.PreferencesDialog, RowBuilders, AppearanceRows, HistoryRows, SystemRows):
     def __init__(self, settings, gpu_controllers: Sequence = (), theme=None,
                  log_file=None, launcher=None, sidebar=None, history=None,
-                 export=None, restart=None, windows=None, extension_source=None,
+                 export=None, restart=None,
                  background=None) -> None:
         """``theme`` (ui.theme.Theme) only picks light or dark swatches;
         ``log_file`` (a Path) enables *Open Log Folder*, which
@@ -47,8 +47,6 @@ class PreferencesDialog(Adw.PreferencesDialog, RowBuilders, AppearanceRows, Hist
         ``history`` (core.history_store.HistoryStore) enables the size used
         and *Delete History…*, ``export()`` the *Export…* button,
         ``restart()`` *Restart Now* after Lightweight Mode changes,
-        ``windows`` (core.windows.WindowSwitcher) the *Window Switching*
-        row, which installs the extension from ``extension_source``.
         ``background`` (core.background.BackgroundService) the *Record in
         the Background* and *Start at Boot* switches."""
         super().__init__(title="Preferences", search_enabled=True)
@@ -62,8 +60,6 @@ class PreferencesDialog(Adw.PreferencesDialog, RowBuilders, AppearanceRows, Hist
         self._machine_notices: dict = {}  # page -> its machine settings notice
         self.delete_alert = None
         self.restart = restart
-        self.windows = windows
-        self.extension_source = extension_source
         self.launcher = launcher
         # ui.sidebar.StackSidebar: per-entry pages (none in tests that skip it).
         self.sidebar = sidebar
@@ -214,7 +210,6 @@ class PreferencesDialog(Adw.PreferencesDialog, RowBuilders, AppearanceRows, Hist
                                            "Offers to unlock memory properties, detailed GPU "
                                            "statistics and other users' drive I/O; each page "
                                            "also has its own button"),
-            "window-switching": when(self.windows is not None, self._window_switching_row),
             "log-level": lambda g: combo(g, "log-level", "Log Level", LOG_LEVELS),
             "log-max-size": lambda g: spin(g, "log-max-size", "Maximum Log Size (KiB)",
                                            64, 65536).set_subtitle(
@@ -358,8 +353,6 @@ class PreferencesDialog(Adw.PreferencesDialog, RowBuilders, AppearanceRows, Hist
         return sub
 
     # -- Lightweight Mode --------------------------------------------------
-
-    # -- Window Switching ---------------------------------------------------
 
     # -- History ---------------------------------------------------------
 

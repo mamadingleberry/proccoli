@@ -1,6 +1,5 @@
-"""Preferences' System rows: Lightweight Mode (and the restart it needs),
-window switching through the GNOME Shell extension, and each GPU's
-detailed statistics."""
+"""Preferences' System rows: Lightweight Mode (and the restart it needs)
+and each GPU's detailed statistics."""
 
 from __future__ import annotations
 
@@ -9,7 +8,7 @@ from ...core.profile import profile_of
 
 
 class SystemRows:
-    """Lightweight Mode, window switching and GPU rows (a part of ``PreferencesDialog``)."""
+    """Lightweight Mode and GPU rows (a part of ``PreferencesDialog``)."""
 
     def _lightweight_rows(self, group) -> None:
         """The switch shows the mode Proccoli runs in now (also when it was
@@ -47,46 +46,6 @@ class SystemRows:
         if pending:
             self.restart_row.set_subtitle(
                 "Lightweight Mode turns " + ("off" if running else "on") + " at the next start")
-
-    def _window_switching_row(self, group) -> None:
-        row = Adw.ActionRow(title="Proccoli Window Switching")
-        button = Gtk.Button(valign=Gtk.Align.CENTER)
-        button.add_css_class("suggested-action")
-        self.connections.connect(button, "clicked", lambda *_: self._on_window_switching())
-        row.add_suffix(button)
-        self._add(group, row)
-        self.switching_row, self.switching_button = row, button
-        self.show_window_switching()
-
-    def show_window_switching(self) -> None:
-        from ...core.windows import ExtensionState
-        state = self.windows.extension_state()
-        texts = {
-            ExtensionState.ENABLED: "On: Switch To works for every app with a window",
-            ExtensionState.DISABLED: "Installed, but turned off",
-            ExtensionState.NEEDS_LOGIN: "Installed: log out and back in to start it",
-            ExtensionState.NOT_INSTALLED: "Not installed: Switch To works only for apps "
-                                          "that can be asked to show their window",
-            ExtensionState.UNAVAILABLE: "Needs GNOME Shell (this desktop isn't GNOME)",
-        }
-        self.switching_row.set_subtitle(texts[state])
-        label = {ExtensionState.DISABLED: "Turn On"}.get(state)
-        if state == ExtensionState.NOT_INSTALLED and self.extension_source is not None:
-            label = "Install"
-        self.switching_button.set_visible(label is not None)
-        if label:
-            self.switching_button.set_label(label)
-        self.switching_state = state
-
-    def _on_window_switching(self) -> None:
-        from ...core.windows import ExtensionState
-        if self.switching_state == ExtensionState.DISABLED:
-            ok = self.windows.enable()
-        else:
-            ok = self.windows.install(self.extension_source)
-        if not ok:
-            self.add_toast(Adw.Toast(title="Couldn't set up window switching", timeout=4))
-        self.show_window_switching()
 
     def _gpu_rows(self, group) -> None:
         for controller in self.gpu_controllers:

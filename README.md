@@ -14,19 +14,32 @@ Ubuntu, and adds detailed statistics for Intel, AMD and NVIDIA graphics.
 
 ## At a glance
 
-- **Every device on one page:** live charts for the processor, memory,
-  each graphics card, drive, network connection and battery.
+- **Every device on one page:** live charts, in sections, for the
+  processor, memory, each graphics card, drive, network and battery.
 - **Apps and processes:** who's using the processor, memory, drives and
   graphics; end, pause or reprioritise them.
 - **Graphics in detail:** engines, clocks, power, memory and per-app use
   on Intel, AMD and NVIDIA.
-- **A history that keeps recording:** a small background recorder keeps
-  every reading, so graphs show the last minutes, hours or days, even
-  from before you opened the window.
+- **A history that keeps recording:** graphs show the last minutes,
+  hours or days, even from before you opened the window; times nothing
+  was recording are shaded, never drawn as zero.
 - **Light on your machine:** Lightweight Mode and an icons-only sidebar
   for small screens and old computers.
 - **Yours to style:** light and dark, 25 styles and 21 color palettes,
   five of them safe for color blindness.
+
+## How it fits together
+
+Two programs: **`proccoli`** records in the background and keeps the
+history; **`proccoli-gui`** is the window. A server needs only the first.
+
+```mermaid
+flowchart LR
+    HW["Your devices"] --> R["proccoli<br/>the recorder"] --> H[("Its history")]
+    R -- "live readings" --> W["proccoli-gui<br/>the window"]
+    H --> W
+    R --> T["proccoli --watch"]
+```
 
 ## Requirements
 
@@ -48,14 +61,14 @@ From the project folder, at the release you want:
 
 ```sh
 sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-4.0 gir1.2-adw-1
-git checkout v0.10.0
+git checkout v1.0.0
 packaging/build-deb.sh
-sudo apt install ./dist/proccoli_0.10.0_all.deb ./dist/proccoli-gui_0.10.0_all.deb
+sudo apt install ./dist/proccoli_1.0.0_all.deb ./dist/proccoli-gui_1.0.0_all.deb
 ```
 
-Or download both packages and `proccoli_0.10.0_SHA256SUMS` from the
+Or download both packages and `proccoli_1.0.0_SHA256SUMS` from the
 [release page](https://github.com/mamadingleberry/proccoli/releases), check
-them with `sha256sum -c proccoli_0.10.0_SHA256SUMS`, and install them with
+them with `sha256sum -c proccoli_1.0.0_SHA256SUMS`, and install them with
 `sudo apt install` the same way.
 
 Proccoli then appears in your app grid. To try it without installing, run
@@ -93,8 +106,14 @@ show the sidebar as icons only (F9 hides it).
 
 ![The icons-only sidebar](docs/screenshots/wide-sidebar-icons.png)
 
+**Watch from a terminal.** `proccoli --watch` shows the readings,
+processes and logs in a terminal, over SSH too.
+
+![proccoli --watch in a terminal](docs/screenshots/watch-overview.png)
+
 **Get the numbers out.** *Export Statistics* (the logo's menu) saves
-every reading since Proccoli started as CSV files, one per device.
+this session, the last hour, day or week, or everything saved as CSV
+files, one per device.
 
 **Make it yours.** Preferences → Appearance: a style and a color palette.
 
@@ -115,7 +134,7 @@ and says why each time.
   [troubleshooting](docs/USER-GUIDE.md#troubleshooting).
 - **A problem or an idea:**
   [open an issue](https://github.com/mamadingleberry/proccoli/issues).
-- **A security problem:** see [SECURITY.md](SECURITY.md).
+- **Security problems:** [SECURITY.md](SECURITY.md); **contributing:** [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Disclaimer
 

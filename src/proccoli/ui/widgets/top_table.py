@@ -16,6 +16,7 @@ from typing import Callable, Optional, Sequence
 
 from gi.repository import Gtk, Pango
 
+from ..cursor import clickable
 from .app_icon import set_app_icon
 
 NAME_CHARS = 18
@@ -33,6 +34,7 @@ def _value_label(chars: int) -> Gtk.Label:
 class TopRow(Gtk.ListBoxRow):
     def __init__(self, icons: bool = True) -> None:
         super().__init__(activatable=True)
+        clickable(self)                   # opens Apps or Processes
         box = Gtk.Box(spacing=10, margin_top=6, margin_bottom=6, margin_start=10, margin_end=10)
         self.rank_label = Gtk.Label(width_chars=2, xalign=1)
         self.rank_label.add_css_class("dim-label")

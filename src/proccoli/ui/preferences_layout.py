@@ -55,7 +55,6 @@ SPECIAL: dict[str, tuple[str, ...]] = {
     "history-size": (),          # Size on Disk, Delete History…
     "export": (),                # Export…
     "gpu-sources": ("gpu-details-disabled",),            # a switch per GPU
-    "window-switching": (),      # the GNOME Shell extension
     "log-file": (),              # Open Folder
 }
 
@@ -122,11 +121,6 @@ PAGES: tuple[Page, ...] = (
         Group("memory-use", "Memory Use", ("lightweight",)),
         Group("readings", "Readings", ("update-interval",)),
         Group("administrator", "Administrator Rights", ("auth-at-launch",)),
-        Group("window-switching", "Window Switching", ("window-switching",),
-              "GNOME lets an app bring only its own windows to the front. "
-              "A small GNOME Shell extension lets Apps → Switch To bring "
-              "any app's window forward. It can only list windows and "
-              "activate one"),
         Group("diagnostics", "Diagnostics", ("log-level", "log-max-size",
                                              "log-performance-interval", "log-file"),
               "A small log of Proccoli's messages and performance, for reporting problems"),

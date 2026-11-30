@@ -26,7 +26,9 @@ class MeterType(str, Enum):
 class Meter(Gtk.Stack):
     def __init__(self, meter_type: MeterType = MeterType.GRAPH,
                  max_value: Optional[float] = 100.0) -> None:
-        super().__init__(transition_type=Gtk.StackTransitionType.CROSSFADE)
+        # As tall as what it shows: a slim bar mustn't keep the graph's height.
+        super().__init__(transition_type=Gtk.StackTransitionType.CROSSFADE,
+                         vhomogeneous=False, interpolate_size=True)
         self.progress = Gtk.ProgressBar(valign=Gtk.Align.CENTER)
         self.progress.add_css_class("slim")
         self.graph = SidebarGraph(max_value)
@@ -46,8 +48,12 @@ class Meter(Gtk.Stack):
         f = 0.0 if fraction is None else min(max(fraction, 0.0), 1.0)
         self.progress.set_fraction(f)
 
-    def set_series(self, series: Sequence[Series]) -> None:
-        self.graph.set_series(list(series))
+    def set_series(self, series: Sequence[Series],
+                   entries: Optional[Sequence[Optional[int]]] = None) -> None:
+        """``entries``: a sidebar entry's color per line (a group's graph,
+        a line per device), drawn unshaded so the lines stay apart."""
+        self.graph.set_series(list(series), entries=entries)
+        self.graph.set_fill(len(series) < 2 or not entries)
 
     def set_show_axes(self, show: bool) -> None:
         """Axes need room: the chart grows by a label row when they're on."""

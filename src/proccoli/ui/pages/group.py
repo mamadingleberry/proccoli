@@ -11,6 +11,7 @@ there is one, and the first device's chart.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Callable, Optional, Sequence
 
 from ...core.units import Base
@@ -18,6 +19,22 @@ from ..page import ResourcePage, SidebarSummary
 from ..sections import TOTALS, SectionSpec, total_text
 from ..sidebar_groups import GroupSpec, count_text
 from .overview import OverviewPage
+
+
+@dataclass
+class MemberMeter:
+    """One device's chart under its collapsed group."""
+    page_id: str
+    summary: SidebarSummary
+    fraction: Optional[float]     # its bar (None: no percentage, no bar)
+    color: Optional[int]          # its sidebar entry's color
+    text: str                     # hover text
+    name: str                     # shown above it
+
+    def shows(self, graph: bool) -> bool:
+        """Whether it has something to draw: a graph needs a line, a bar a
+        percentage."""
+        return bool(self.summary.series) if graph else self.fraction is not None
 
 
 def meter_fraction(summary) -> Optional[float]:
@@ -71,28 +88,40 @@ class GroupPage(OverviewPage):
         self.summary_changed()
 
     def sidebar_summary(self) -> Optional[SidebarSummary]:
-        """The total (where there is one) and the first device's chart."""
-        first = next((s for s in (p.sidebar_summary() for p in self.members)
-                      if s is not None), None)
-        return SidebarSummary(usage=None, usage_text=self.total,
-                              series=list(first.series) if first else [],
-                              max_value=first.max_value if first else 100.0)
+        """The total (where there is one) and a graph with every device's
+        main line, each in its device's color: the whole group, never one
+        device standing for it. No usage: a group has no one percentage."""
+        series, entries, scales, unit = [], [], set(), ""
+        for page in self.members:
+            summary = page.sidebar_summary()
+            if summary is None or not summary.series:
+                continue
+            series.append(summary.series[0])
+            entries.append(self.member_colors.get(page.page_id))
+            scales.add(summary.max_value)
+            unit = unit or summary.max_unit
+        # One fixed scale when the devices share it (percentages); else
+        # scaled to the data.
+        max_value = scales.pop() if len(scales) == 1 else None
+        return SidebarSummary(usage=None, usage_text=self.total, series=series,
+                              series_entries=entries, max_value=max_value,
+                              max_unit=unit if max_value is not None else "")
 
-    def member_meters(self) -> list[tuple[str, float, Optional[int], str, str]]:
-        """``(page ID, fraction, color index, hover text, name)`` for each
-        device with a percentage: a collapsed group's bars. The name is the
-        device's own (its description: "Demo Intel Graphics"), since every
-        device of a kind has the same title ("GPU")."""
+    def member_meters(self) -> list[MemberMeter]:
+        """Each device's chart for a collapsed group, in the group's order.
+        The name is the device's own (its description: "Demo Intel
+        Graphics"), since every device of a kind has the same title
+        ("GPU")."""
         out = []
         for page in self.members:
             summary = page.sidebar_summary()
-            fraction = meter_fraction(summary)
-            if fraction is None:
+            if summary is None:
                 continue
-            text = summary.text() if summary is not None else ""
-            out.append((page.page_id, fraction, self.member_colors.get(page.page_id),
-                        f"{page.title}: {page.description}\n{text}".strip(),
-                        page.description or page.title))
+            out.append(MemberMeter(
+                page_id=page.page_id, summary=summary, fraction=meter_fraction(summary),
+                color=self.member_colors.get(page.page_id),
+                text=f"{page.title}: {page.description}\n{summary.text()}".strip(),
+                name=page.description or page.title))
         return out
 
     def _forget_members(self) -> None:

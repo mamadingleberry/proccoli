@@ -99,7 +99,8 @@ if [ "$UNINSTALL" = yes ]; then
               "$D$SHARE/polkit-1/actions/$APP_ID.policy" \
               "$D$SHARE/icons/hicolor/scalable/apps/$APP_ID.svg" \
               "$D$SHARE"/icons/hicolor/*/apps/"$APP_ID"*.png \
-              "$D$SHARE"/icons/hicolor/symbolic/apps/"$APP_ID"-*-symbolic.svg
+              "$D$SHARE"/icons/hicolor/symbolic/apps/"$APP_ID"-*-symbolic.svg \
+              "$D$SHARE/man/man1/$NAME-gui.1"
         rm -rf "$D$SHARE"/gnome-shell/extensions/proccoli-windows@*
     fi
     if has metrics; then
@@ -117,7 +118,8 @@ if [ "$UNINSTALL" = yes ]; then
               "$D$USERUNITDIR/proccoli.service" \
               "$D$USERPRESETDIR/90-proccoli.preset" "$D$DBUSSERVICE" \
               "$D$SYSTEMUNITDIR/proccoli-system.service" "$D$DBUSPOLICY" \
-              "$D$SHARE/glib-2.0/schemas/$APP_ID.gschema.xml"
+              "$D$SHARE/glib-2.0/schemas/$APP_ID.gschema.xml" \
+              "$D$SHARE/man/man1/$NAME.1"
     fi
     [ -d "$D$APPDIR" ] && find "$D$APPDIR" -depth -type d -empty -delete 2>/dev/null || true
     refresh_caches
@@ -142,6 +144,7 @@ if has metrics; then
     fi
     rm -f "$D$PREFIX/bin/$NAME-metrics" "$D$USERUNITDIR/proccoli-metrics.service"
     launcher "$NAME" proccoli.metrics
+    install -Dm 644 "data/man/$NAME.1" "$D$SHARE/man/man1/$NAME.1"
     install -d "$D$USERUNITDIR"
     sed -e "s|@BINDIR@|$PREFIX/bin|g" -e "s|@APP_ID@|$APP_ID|g" data/proccoli.service \
         > "$D$USERUNITDIR/proccoli.service"
@@ -174,6 +177,7 @@ fi
 if has gui; then
     install_python gui
     launcher "$NAME-gui" proccoli.app
+    install -Dm 644 "data/man/$NAME-gui.1" "$D$SHARE/man/man1/$NAME-gui.1"
     # The privileged helper, where the polkit policy expects it.
     install -Dm 755 src/proccoli/helper/proccoli_helper.py "$D$LIBEXECDIR/proccoli-helper"
     install -Dm 644 "data/$APP_ID.desktop"       "$D$SHARE/applications/$APP_ID.desktop"
@@ -185,11 +189,9 @@ if has gui; then
     ( cd data/icons && find hicolor -type f ) | while read -r f; do
         install -Dm 644 "data/icons/$f" "$D$SHARE/icons/$f"
     done
-    # The GNOME Shell extension for Switch To (off until the user turns it
-    # on in Preferences → General → Window Switching).
-    ( cd data && find gnome-shell -type f ) | while read -r f; do
-        install -Dm 644 "data/$f" "$D$SHARE/$f"
-    done
+    # The GNOME Shell extension Proccoli used for Switch To, no longer
+    # shipped: an install over an older one removes it.
+    rm -rf "$D$SHARE"/gnome-shell/extensions/proccoli-windows@*
 fi
 
 refresh_caches

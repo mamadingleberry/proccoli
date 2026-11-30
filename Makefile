@@ -6,7 +6,7 @@ PYTHON ?= python3
 PREFIX ?= /usr/local
 DESTDIR ?=
 
-.PHONY: all run demo worklog worklog-text test test-verbose ui-test ui-test-verbose check screenshots install uninstall deb icons clean
+.PHONY: all run demo worklog worklog-text test test-verbose ui-test ui-test-verbose check screenshots install uninstall deb icons man clean
 
 all:
 	@true
@@ -45,10 +45,13 @@ ui-test-verbose:
 # Everything, quietly: what to run before saying a change is done.
 check: ui-test
 
-# The README's screenshots, from the made-up demo devices only (never this
-# machine's own hardware or processes): shoot every scene, keep six.
+# The README's and the user guide's screenshots, from the made-up demo
+# devices only (never this machine's own hardware or processes): shoot
+# every scene, keep these.
 README_SHOTS = wide-overview demo-gpu-details offline-dark demo-gpu-processes \
-	wide-sidebar-icons palette-solarized-dark
+	wide-sidebar-icons palette-solarized-dark watch-overview \
+	dialog-preferences demo-amd-details lightweight-overview sidebar-group-collapsed \
+	dialog-export dialog-about-details watch-processes
 
 screenshots:
 	tests/run-headless.sh $(PYTHON) tests/ui/shoot.py tests/ui/out
@@ -63,6 +66,9 @@ uninstall:
 
 deb:
 	packaging/build-deb.sh
+
+man:
+	$(PYTHON) packaging/make-man.py
 
 icons:
 	$(PYTHON) packaging/make-logo.py

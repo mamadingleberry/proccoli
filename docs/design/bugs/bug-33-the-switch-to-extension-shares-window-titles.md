@@ -4,6 +4,8 @@ Plan: [plan/bugs/bug-33-the-switch-to-extension-shares-window-titles.md](../../p
 
 *Fixed in v0.10.0.*
 
+*The extension was later removed with Switch To ([Feature 61](../features/feature-61-remove-switch-to.md)).*
+
 **Cause:** `Gio.DBusExportedObject.wrapJSObject` methods `List` and
 `Activate`, reachable by every program on the session bus, and `List`
 returned `win.get_title()`.

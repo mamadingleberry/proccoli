@@ -130,7 +130,9 @@ Follow `software-project`'s release steps. The version is written in:
 - `data/io.github.mamadingleberry.Proccoli.metainfo.xml` (a new
   `<release>` with the description);
 - `README.md` and `docs/USER-GUIDE.md` (the `.deb` names;
-  `tests/test_meta.py` checks them).
+  `tests/test_meta.py` checks them);
+- `SECURITY.md` (the supported `X.Y.x` series, on a minor or major
+  release; `tests/test_meta.py` checks it).
 
 Before tagging: `make check`, then `make screenshots` (it also refreshes
 the README's images). Build with `packaging/build-deb.sh` from the clean,

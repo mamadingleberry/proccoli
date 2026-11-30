@@ -31,6 +31,46 @@ Drives and network connections come and go as you plug them in or
 remove them. If Proccoli can't read a device, its entry stays in the
 sidebar and its page says what went wrong, with *Try Again*.
 
+## How it fits together
+
+Proccoli is two programs, in two packages:
+
+- **`proccoli`, the recorder** (package `proccoli`): reads your devices a
+  few times a second, keeps the history, and sends the readings to any
+  window that's open. It has no window of its own and needs no screen.
+  It runs in the background while you're logged in (or from boot, if you
+  choose), started by itself.
+- **`proccoli-gui`, the window** (package `proccoli-gui`): shows what the
+  recorder reads, the history, and the apps and processes. It starts the
+  recorder if it isn't running.
+
+```mermaid
+flowchart LR
+    subgraph computer["Your computer"]
+        HW["Devices<br/>processor, memory, drives,<br/>network, graphics, battery"]
+        subgraph rec["proccoli (background)"]
+            R["the recorder"]
+        end
+        H[("history.sqlite3<br/>~/.local/state/proccoli")]
+        W["proccoli-gui<br/>the window"]
+        T["proccoli --watch<br/>a terminal, or over SSH"]
+        A["the administrator helper<br/>only when you say yes"]
+        E["Export Statistics<br/>CSV files in a folder you pick"]
+    end
+    HW -- "read" --> R
+    R -- "writes" --> H
+    R -- "live readings" --> W
+    R -- "live readings" --> T
+    H -- "earlier readings" --> W
+    W -. "password asked first" .-> A
+    W --> E
+```
+
+Nothing in it leaves your computer. On a server, install only the
+`proccoli` package and use `proccoli --watch`. To record for every user
+of a machine, one recorder can record for the whole machine instead
+(*Recording for the whole machine*, below).
+
 ## Requirements
 
 - **A recent Linux desktop:** Ubuntu 24.04 or newer, or Debian 13 or
@@ -73,14 +113,14 @@ From the project folder:
 
 ```sh
 packaging/build-deb.sh
-sudo apt install ./dist/proccoli_0.10.0_all.deb ./dist/proccoli-gui_0.10.0_all.deb
+sudo apt install ./dist/proccoli_1.0.0_all.deb ./dist/proccoli-gui_1.0.0_all.deb
 ```
 
 Proccoli then appears in your app grid; from a terminal, the window is
-`proccoli-gui`. The build also writes `dist/proccoli_0.10.0_SHA256SUMS`.
+`proccoli-gui`. The build also writes `dist/proccoli_1.0.0_SHA256SUMS`.
 Packages downloaded from the
 [release page](https://github.com/mamadingleberry/proccoli/releases) come
-with it too: check them with `sha256sum -c proccoli_0.10.0_SHA256SUMS`
+with it too: check them with `sha256sum -c proccoli_1.0.0_SHA256SUMS`
 before installing them, since installing runs their scripts as
 administrator. Installing over an older Proccoli keeps your history and
 settings. Before 0.5.0 the recorder was called `proccoli-metrics` and
@@ -95,7 +135,7 @@ On a machine without a screen, install only `proccoli` (build the
 packages there, or build them elsewhere and copy the file over):
 
 ```sh
-sudo apt install ./dist/proccoli_0.10.0_all.deb
+sudo apt install ./dist/proccoli_1.0.0_all.deb
 proccoli --start-at-boot                 # optional: record from boot
 proccoli --status                        # is it recording?
 ```
@@ -107,14 +147,14 @@ later shows everything recorded so far.
 
 Build again and install both packages it names at the end. A build
 that isn't a tagged release gets a version of its own, such as
-`0.10.0+dev.20261129T0900.1a2b3c4`, so apt replaces both packages
+`1.0.0+dev.20261129T0900.1a2b3c4`, so apt replaces both packages
 without `--reinstall`:
 
 ```sh
 packaging/build-deb.sh
 # then the line it prints, for example:
-sudo apt install ./dist/proccoli_0.10.0+dev.20261129T0900.1a2b3c4_all.deb \
-     ./dist/proccoli-gui_0.10.0+dev.20261129T0900.1a2b3c4_all.deb
+sudo apt install ./dist/proccoli_1.0.0+dev.20261129T0900.1a2b3c4_all.deb \
+     ./dist/proccoli-gui_1.0.0+dev.20261129T0900.1a2b3c4_all.deb
 ```
 
 Always install both from the same build: the window won't start with an
@@ -166,11 +206,16 @@ and activity.
     a card per device side by side; Network and Drives also show their
     total (download and upload, reads and writes) on the group's entry.
     Click the arrow on a group to hide or show its devices; Proccoli
-    remembers. A group with its devices hidden shows a slim bar per
-    device that has a usage percentage (not network connections), in its
-    color, with the device's name above it. Right-click a group (or open
-    it in Preferences → Sidebar) to turn its bars or the names off;
-    *Show Devices on Collapsed Groups* turns the bars off for every group.
+    remembers. A group with its devices hidden shows each device's own
+    chart, in its color and with its name above it, drawn the way
+    *Graph Type* says: a small graph each, or a slim bar each (a bar only
+    for devices with a usage percentage, so not network connections).
+    Right-click a group (or open it in Preferences → Sidebar) to turn
+    these or the names off; *Show Devices on Collapsed Groups* turns them
+    off for every group. With them off, a collapsed group's graph has a
+    line for each of its devices.
+
+    ![A collapsed GPUs group with a chart per GPU](screenshots/sidebar-group-collapsed.png)
     A device moves only within its group; a group moves with its devices.
     To list a kind's devices on their own instead, turn its switch off in
     Preferences → Sidebar → *Groups*: the group's entry and page go, and
@@ -180,17 +225,11 @@ and activity.
   - Right-click a row for *Information*, *End*, *Kill*, *Halt* and
     *Continue*. Processes also has *Options*, for priority and which
     processor cores the process may use.
-  - On Apps, *Switch To* brings the app's window to the front. GNOME lets
-    an app bring only its own windows forward, so for apps that can't be
-    asked to show themselves (Firefox, VS Code and many others) Proccoli
-    needs its small GNOME Shell extension: Preferences → System →
-    *Window Switching* → *Install* (or *Turn On* if Proccoli was installed
-    as a package). After installing, log out and back in once. The
-    extension can only list windows and bring one to the front, answers
-    only Proccoli, and never shares window titles. Proccoli replaces an
-    older copy of it by itself; log out and back in once to use the new one. On an X11
-    session, installing `wmctrl` works too.
   - Click a column header to sort by it, and type Ctrl+F to search.
+- **Clicking:** the pointer turns into a hand over anything that opens
+  something when clicked: the Overview's and a group's cards, the busiest
+  apps and processes, the sidebar's entries, a chart's legend, *Detailed
+  Statistics*.
 - **Charts:** hover over a chart on a page or the Overview to see each
   line's value at that moment, and how long ago it was. With *Show Graph
   Axes* on, every chart has a value scale on its left: percentages, and
@@ -250,17 +289,29 @@ and activity.
   --start-at-boot` or `--no-start-at-boot` turns recording from boot on
   or off.
 - **Exporting statistics:** the logo → *Export Statistics…* (or
-  Preferences → *Recording* → *Export…*) saves every reading
-  since Proccoli started to a folder you choose. Proccoli makes a new
-  folder there (`proccoli-statistics-20261124T101530Z`), so nothing is
-  overwritten. It holds one CSV file per device, which opens in any
+  Preferences → *Recording* → *Export…*) asks *What to Export*: *This
+  Session* (since Proccoli started; the default), the *Last Hour*, *Last
+  Day* or *Last Week*, or *All Saved History*. It shows about how big
+  that will be before you pick a folder, and says so if the folder's disk
+  hasn't room. Proccoli makes a new folder there
+  (`proccoli-statistics-20261124T101530Z`), so nothing is overwritten;
+  the toast shows its progress, and *Cancel* stops it and removes the
+  folder. It holds a CSV file per device, which opens in any
   spreadsheet: the first column is the time in UTC (for example
   `2026-11-24T05:05:15.244Z`) and the others name the reading and its
   unit (`usage_percent`, `temperature_celsius`, `read_bytes_per_second`,
-  `used_bytes`). If Proccoli has been running longer than it keeps every
-  reading (a day, by default), the earlier part is in a
-  `…-minutes.csv` file with each minute's average, minimum and maximum.
-  `export.json` lists the files, devices and units. It also says what
+  `used_bytes`). Proccoli keeps every reading for a day (by default),
+  then minutes for 30 days, then hours: older parts of the range are in
+  `…-minutes.csv` and `…-hours.csv` files with each minute's or hour's
+  average, minimum and maximum, and no time is in two files. With *All
+  Saved History* you can also turn on *Include the History Database*
+  for a copy of the database file itself (`history.sqlite3`), to query
+  with your own tools.
+
+  ![Export Statistics: what to export, and about how big it is](screenshots/dialog-export.png)
+  `export.json` lists the range, the times Proccoli was running in it
+  (gaps between them are times it wasn't), the files, devices and
+  units. It also says what
   each device is (its description and the details its page lists under
   *Properties*, such as the model, driver or capacity, and anything that
   changed while it was recorded) and which computer, operating system,
@@ -294,6 +345,8 @@ and activity.
   Range*) as soon as you change it. A chart with one line has no legend;
   its value is under its title. The GPU page's *Detailed Statistics* property says
   what Proccoli found for that card, or why there's nothing more.
+
+  ![An AMD GPU's Details tab](screenshots/demo-amd-details.png)
 - **Built-in AMD graphics:** such a GPU uses the computer's own memory.
   The *Overview* tab shows it as *Graphics Memory*: the part set aside
   for graphics plus the shared memory the GPU is using, and the *Video
@@ -320,6 +373,8 @@ and activity.
 computer without a screen. It comes with the recorder, so it works
 where only `proccoli` is installed. It has three tabs:
 
+![proccoli --watch: each device with a bar and its readings](screenshots/watch-overview.png)
+
 - **Overview:** each device with its readings, as the sidebar shows
   them, and a bar: a thin line from 0 to the reading between two marks
   (`│━━━━━━        │  37 %`). A network connection has its two speeds and no bar. If the
@@ -329,6 +384,8 @@ where only `proccoli` is installed. It has three tabs:
   and user (and GPU use, where the recorder reads it). You can sort it
   and filter it by name; to end a process, use the window. It reads the
   processes only while this tab is showing.
+
+  ![proccoli --watch, the Processes tab](screenshots/watch-processes.png)
 - **Logs:** what the recorder and the window log
   (`~/.local/state/proccoli/proccoli.log` and `proccoli-gui.log`), from
   the moment `--watch` started. Each line says which program wrote it.
@@ -351,6 +408,36 @@ When the output goes to a pipe or a file, or with `--plain`, it prints a
 line per update instead, the way older versions did. It uses no colors,
 so it looks the same in any terminal, and it's light enough for a small
 computer such as a Raspberry Pi: about 30 MB of memory.
+
+### Command line
+
+Both programs list their options with `--help`, and have a man page
+(`man proccoli`, `man proccoli-gui`).
+
+**`proccoli`**, the recorder. Without options it records in the
+foreground until stopped (usually systemd runs it for you):
+
+| Option | What it does |
+|---|---|
+| `--watch` | The readings, processes and logs in the terminal (above) |
+| `--plain` | With `--watch`: a line per update instead |
+| `--log-lines N` | With `--watch`: keep the last N log lines (1000 by default) |
+| `--status` | Who's recording, since when, and how big the history is |
+| `--once` | Read every device once, print it, and write nothing: a quick check that Proccoli can read your hardware |
+| `--start-at-boot` | Record from boot, not only while you're logged in |
+| `--no-start-at-boot` | Record only while you're logged in (the default) |
+| `--system` | Record for the whole machine; the system service runs this (see *Recording for the whole machine*) |
+| `--debug` | Write debugging detail to the terminal |
+| `--version` | Its version |
+
+**`proccoli-gui`**, the window:
+
+| Option | What it does |
+|---|---|
+| `--demo` | Made-up devices and activity instead of your own |
+| `--lightweight` | Lightweight Mode for this run (see *Lightweight mode*) |
+| `--debug` | Write debugging detail to the terminal |
+| `--version` | Its version |
 
 ### Keyboard shortcuts
 
@@ -392,7 +479,20 @@ activity, ask for it every time. These features need Proccoli to
 be **installed**: a copy run straight from the project folder leaves them
 off, because its files can be changed without administrator rights.
 
+## Graphics support
+
+What each kind of graphics card shows, and what it needs:
+
+| Graphics | Usage, speed, memory on its page | *Details* and *Processes* tabs | Needs |
+|---|---|---|---|
+| **Intel** | Yes, without a password | Engines, frequency, power, memory bandwidth, interrupts; each app's use | `intel-gpu-tools`; your password on most systems (kept for a few minutes) |
+| **AMD** (`amdgpu` driver) | Yes | Engines, clocks, power, temperatures, memory; on processors with built-in graphics, the processor's side too | Nothing extra, no password |
+| **AMD** (older `radeon` driver) | Yes | No *Details* tab | – |
+| **NVIDIA** | Yes | What NVIDIA's tools report, laid out the same way | NVIDIA's driver with `nvidia-smi` (and on X11 `nvidia-settings`), no password |
+
 ## Preferences
+
+![Preferences, Appearance](screenshots/dialog-preferences.png)
 
 Open with F2 (or Ctrl+,) or from the main menu.
 
@@ -449,8 +549,6 @@ Six pages, chosen at the bottom; the search button finds any setting.
     Speed*, whose fastest choices went too fast; a choice you made there
     carries over).
   - *Administrator Rights:* whether to offer them at start-up.
-  - *Window Switching:* whether the extension that lets *Switch To*
-    reach every app is on, with a button to install or turn it on.
   - *Diagnostics:* the log's detail level and size, with a button to
     open its folder.
 
@@ -458,8 +556,10 @@ Six pages, chosen at the bottom; the search button finds any setting.
 
 For older machines, or to leave Proccoli running all day: Preferences →
 System → *Memory Use* → *Lightweight Mode*, then *Restart Now* (or start
-it once with `proccoli --lightweight`). Proccoli then uses less than half
+it once with `proccoli-gui --lightweight`). Proccoli then uses less than half
 the memory and processor time of the full window:
+
+![The Overview in Lightweight Mode](screenshots/lightweight-overview.png)
 
 - pages are built when you open them, and let go a minute after you leave;
 - the Overview lists every device's readings with a small chart of its
@@ -481,6 +581,25 @@ the mode off. Preferences says so at the top of each page that has some,
 and shows them greyed out with a padlock (point at it for why); its
 *Lightweight Mode* switch shows the mode Proccoli is running in; flip it
 and *Restart Now* to change.
+
+## Accessibility
+
+- **Color blindness:** five chart palettes stay distinguishable with
+  each kind of color blindness (*Okabe–Ito*, *Tol Bright*, *Tol
+  Vibrant*, *Tol Muted*, *Viridis*; Preferences → *Appearance*). Color is
+  never the only sign: every line has its name in the legend and the
+  hover box, every bar its percentage, and times with no data are
+  shaded with stripes.
+- **Contrast:** the *High Contrast Light* and *High Contrast Dark*
+  styles (Preferences → *Appearance*).
+- **Keyboard:** every page, menu and dialog works from the keyboard;
+  the shortcuts are listed above, and in the app with Ctrl+?.
+- **Screen readers:** charts, bars and buttons have names a screen
+  reader reads, and each sidebar entry says its current reading.
+- **Text size:** Proccoli's text, the charts' labels included, follows
+  GNOME's *Large Text* setting.
+- **The pointer** turns into a hand over everything that opens
+  something when clicked.
 
 ## Files Proccoli keeps
 
@@ -515,6 +634,26 @@ and *Restart Now* to change.
   with times in UTC (for example `2026-11-23T21:41:25.154Z`). It's capped
   at 1 MiB by default, plus one older file. Set the level or size, or turn
   it off, in Preferences → System → *Diagnostics*.
+
+## Privacy
+
+- **Nothing leaves your computer.** Proccoli makes no network
+  connections: no updates check, no statistics sent, no account.
+- **What it records:** your devices' readings (usage, speeds,
+  temperatures, power, memory) and what each device is (its model and
+  details). Not which apps or processes ran, not window titles, not
+  file names.
+- **Where, and for how long:** in `history.sqlite3`, readable only by
+  you, for as long as *Files Proccoli keeps* above says, never past its
+  size limit; Preferences → *Recording* turns it off or deletes it.
+  The machine recorder keeps its history in `/var/lib/proccoli/`,
+  readable only by root and the `proccoli` group.
+- **Logs** stay in `~/.local/state/proccoli/`, readable only by you.
+- **Exports** never include your computer's name, and include network
+  cards' hardware addresses only if you turn that on.
+- **The About dialog's *Troubleshooting* text**, for a bug report, says
+  which versions and graphics you have, never your name, your
+  computer's name or your home folder.
 
 ## Recording for the whole machine
 
@@ -554,6 +693,14 @@ sudo adduser YOUR-NAME proccoli      # for each person who should see it; log in
 
 ## Troubleshooting
 
+- **Reporting a problem:** the logo → *About Proccoli* → *Troubleshooting*
+  has the versions of Proccoli and its libraries, your system and session,
+  and which recorder the window follows, ready to copy or save into a
+  report (*Report an Issue* opens the project's issues). It names nothing
+  about you or your machine. *What's New* there lists this version's
+  changes.
+
+  ![About Proccoli's Details: what Proccoli does, with links to the user guide, the releases and the security policy](screenshots/dialog-about-details.png)
 - **"Proccoli Needs Reinstalling" or "Proccoli Couldn't Start":** the
   window says what went wrong. *Needs Reinstalling* means `proccoli` and
   `proccoli-gui` are from different builds: install both from the same

@@ -39,25 +39,6 @@ class AppInfo:
     description: str = ""
 
 
-# Apps whose org.freedesktop.Application.Activate opens a new window rather
-# than showing the one they have.
-NEW_WINDOW_ON_ACTIVATE = frozenset({
-    "org.gnome.Terminal", "org.gnome.Console", "org.gnome.Ptyxis",
-    "com.raggesilver.BlackBox", "org.gnome.Nautilus",
-})
-
-
-def activation_token(launch_context, info=None) -> str:
-    """The token that lets GNOME raise another app's window (from the
-    window's ``Gdk.AppLaunchContext``), or "" without one."""
-    if launch_context is None:
-        return ""
-    try:
-        return launch_context.get_startup_notify_id(info, []) or ""
-    except (TypeError, AttributeError):
-        return ""
-
-
 def restart_command(argv0: str, interpreter: str,
                     runnable: bool) -> tuple[str, list[str]]:
     """How to start Proccoli again, as ``(program, argv)`` for ``execv``.
@@ -269,7 +250,7 @@ class SessionBus:
 
 
 class AppLauncher(SessionBus):
-    """Desktop files: what an app is, and how to bring it to the front."""
+    """Desktop files: what an app is."""
 
     @staticmethod
     def _desktop_info(app_id: str):
@@ -294,84 +275,13 @@ class AppLauncher(SessionBus):
         return AppInfo(info.get_display_name() or info.get_name() or app_id,
                        info.get_icon(), info.get_description() or "")
 
-    def app_switch_method(self, app_id: str) -> Optional[str]:
-        """How Proccoli can bring an app's window to the front, if at all
-        (GNOME on Wayland lets an app raise only itself, so the app is asked
-        to): "dbus" for D-Bus-activatable apps (org.freedesktop.Application
-        .Activate), "launch" for apps with a single main window (relaunching
-        shows it), None otherwise (relaunching would open another window)."""
-        info = self._desktop_info(app_id)
-        if info is None:
-            return None
-        if info.get_boolean("DBusActivatable"):
-            return "dbus"
-        if info.get_boolean("SingleMainWindow"):
-            return "launch"
-        # A running GApplication owns its app ID on the bus even when its
-        # .desktop file doesn't say so; terminals open a new
-        # window on Activate, so they're left out.
-        if app_id not in NEW_WINDOW_ON_ACTIVATE and self.bus_name_owned(app_id):
-            return "dbus"
-        return None
 
-    def activate_app(self, app_id: str, launch_context=None) -> bool:
-        """Ask the app to show its window (see ``app_switch_method``).
-        ``launch_context`` (``Gdk.AppLaunchContext``) gives the activation
-        token that lets GNOME bring it to the front."""
-        method = self.app_switch_method(app_id)
-        if method == "dbus":
-            from gi.repository import Gio, GLib
-            data = {}
-            token = activation_token(launch_context, self._desktop_info(app_id))
-            if token:
-                data = {"activation-token": GLib.Variant("s", token),
-                        "desktop-startup-id": GLib.Variant("s", token)}
-            path = "/" + app_id.replace(".", "/").replace("-", "_")
-            Gio.bus_get_sync(Gio.BusType.SESSION, None).call(
-                app_id, path, "org.freedesktop.Application", "Activate",
-                GLib.Variant("(a{sv})", (data,)), None, Gio.DBusCallFlags.NONE, 5000,
-                None, None, None)
-            return True
-        if method == "launch":
-            return bool(self._desktop_info(app_id).launch([], launch_context))
-        return False
+OLD_EXTENSION_UUID = "proccoli-windows@mamadingleberry.github.io"
 
 
-class ShellIntegration(SessionBus):
-    """The session bus, GNOME Shell's windows and extensions, and wmctrl on X11."""
-
-
-
-    def shell_windows(self) -> Optional[list[tuple]]:
-        """Every window, from Proccoli's Shell extension, or None when it
-        isn't running: ``(id, pid, app id, title, last used)``."""
-        from .windows import EXTENSION_INTERFACE, EXTENSION_PATH, LIST_SIGNATURE
-        reply = self._session_call("org.gnome.Shell", EXTENSION_PATH, EXTENSION_INTERFACE,
-                                   "List", None, LIST_SIGNATURE)
-        return None if reply is None else [tuple(row) for row in reply[0]]
-
-    def shell_activate_window(self, window_id: int) -> bool:
-        from gi.repository import GLib
-        from .windows import EXTENSION_INTERFACE, EXTENSION_PATH
-        reply = self._session_call("org.gnome.Shell", EXTENSION_PATH, EXTENSION_INTERFACE,
-                                   "Activate", GLib.Variant("(t)", (window_id,)), "(b)")
-        return bool(reply and reply[0])
-
-    def shell_extension_info(self, uuid: str) -> Optional[dict]:
-        """GNOME Shell's view of an extension: ``{}`` if it doesn't know
-        it, None if this isn't GNOME Shell."""
-        from gi.repository import GLib
-        reply = self._session_call("org.gnome.Shell", "/org/gnome/Shell",
-                                   "org.gnome.Shell.Extensions", "GetExtensionInfo",
-                                   GLib.Variant("(s)", (uuid,)), "(a{sv})")
-        return None if reply is None else dict(reply[0])
-
-    def enable_shell_extension(self, uuid: str) -> bool:
-        from gi.repository import GLib
-        reply = self._session_call("org.gnome.Shell", "/org/gnome/Shell",
-                                   "org.gnome.Shell.Extensions", "EnableExtension",
-                                   GLib.Variant("(s)", (uuid,)), "(b)", timeout_ms=5000)
-        return bool(reply and reply[0])
+class OldExtension(SessionBus):
+    """Proccoli's GNOME Shell extension (*Switch To*), no longer shipped: a
+    copy in the person's own extensions folder is removed."""
 
     @staticmethod
     def _user_extensions_dir():
@@ -382,76 +292,37 @@ class ShellIntegration(SessionBus):
     def user_extension_installed(self, uuid: str) -> bool:
         return (self._user_extensions_dir() / uuid / "metadata.json").is_file()
 
-    def user_extension_version(self, uuid: str):
-        """The ``version`` of the person's own copy of extension ``uuid``,
-        or None without one (or an unreadable one)."""
-        import json
-        try:
-            with open(self._user_extensions_dir() / uuid / "metadata.json",
-                      encoding="utf-8") as f:
-                return int(json.load(f).get("version", 0))
-        except (OSError, ValueError, TypeError, AttributeError):
-            return None
-
     def remove_user_extension(self, uuid: str) -> bool:
-        """Remove the person's own copy of extension ``uuid``."""
+        """Uninstall the person's own copy of extension ``uuid``: through
+        GNOME Shell (which also drops it from the enabled list), or, when
+        the Shell can't be reached, by removing its folder."""
+        from gi.repository import GLib
+        reply = self._session_call("org.gnome.Shell", "/org/gnome/Shell",
+                                   "org.gnome.Shell.Extensions", "UninstallExtension",
+                                   GLib.Variant("(s)", (uuid,)), "(b)")
+        if reply and reply[0]:
+            return True
         try:
             shutil.rmtree(self._user_extensions_dir() / uuid)
         except OSError:
             return False
         return True
 
-    def install_user_extension(self, uuid: str, source) -> bool:
-        """Copy an extension folder into the user's extensions."""
-        target = self._user_extensions_dir() / uuid
+
+class Disks:
+    """Free space where files are about to be written."""
+
+    def free_bytes(self, path) -> Optional[int]:
+        """Bytes free for this user on ``path``'s file system; None if
+        it can't be told."""
         try:
-            shutil.copytree(source, target, dirs_exist_ok=True)
+            return shutil.disk_usage(str(path)).free
         except OSError:
-            return False
-        return True
-
-    def enable_extension_at_login(self, uuid: str) -> bool:
-        """Add ``uuid`` to GNOME Shell's enabled extensions, so a newly
-        copied extension starts on at the next log-in (what
-        ``gnome-extensions enable`` does for one the Shell hasn't loaded)."""
-        from gi.repository import Gio
-        source = Gio.SettingsSchemaSource.get_default()
-        if source is None or source.lookup("org.gnome.shell", True) is None:
-            return False
-        shell = Gio.Settings.new("org.gnome.shell")
-        enabled = list(shell.get_strv("enabled-extensions"))
-        if uuid not in enabled:
-            shell.set_strv("enabled-extensions", enabled + [uuid])
-        return True
-
-    def session_type(self) -> str:
-        return os.environ.get("XDG_SESSION_TYPE", "")
-
-    def wmctrl_list(self) -> str:
-        """``wmctrl -l -p`` (X11), or "" without wmctrl."""
-        exe = self.which("wmctrl")
-        if exe is None:
-            return ""
-        import subprocess
-        try:
-            return subprocess.run([exe, "-l", "-p"], capture_output=True, text=True,
-                                  timeout=2).stdout
-        except (OSError, subprocess.SubprocessError):
-            return ""
-
-    def wmctrl_activate(self, window_id: int) -> bool:
-        exe = self.which("wmctrl")
-        if exe is None:
-            return False
-        import subprocess
-        try:
-            return subprocess.run([exe, "-i", "-a", hex(window_id)], timeout=2).returncode == 0
-        except (OSError, subprocess.SubprocessError):
-            return False
+            return None
 
 
-
-class System(Programs, Locks, ProcessControl, ChildProcesses, AppLauncher, ShellIntegration):
+class System(Programs, Locks, ProcessControl, ChildProcesses, AppLauncher, OldExtension,
+             Disks):
     """Every OS service in one object, the one the composition root hands
     out. Each part is its own class above, so a part can be read, tested
     and replaced on its own; callers (and ``FakeSystem``) see one flat

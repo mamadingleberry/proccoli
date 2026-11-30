@@ -1,0 +1,64 @@
+.TH PROCCOLI 1 "" "Proccoli" "User Commands"
+.SH NAME
+proccoli \- record Proccoli's history in the background
+.SH SYNOPSIS
+\fBproccoli\fR [\fIOPTIONS\fR]
+.SH DESCRIPTION
+proccoli is Proccoli's recorder. It reads the processor, memory, drives, network and graphics a few times a second, keeps their history, and sends the readings to the Proccoli window (proccoli\-gui) over D\-Bus. It needs no display.
+.PP
+It normally runs as a systemd user service while you're logged in, started by itself; with \-\-system, one recorder can record for the whole machine instead. Run by hand without options, it records in the foreground until stopped.
+.SH OPTIONS
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Show the options and exit.
+.TP
+\fB\-\-version\fR
+Show the version and exit.
+.TP
+\fB\-\-once\fR
+Read every device once, print it, and write nothing.
+.TP
+\fB\-\-status\fR
+Say who's recording, since when, and how big the history is.
+.TP
+\fB\-\-watch\fR
+Show the readings, processes and logs in the terminal (q quits).
+.TP
+\fB\-\-start\-at\-boot\fR
+Record from boot, not only while you're logged in (turns on lingering for your account).
+.TP
+\fB\-\-no\-start\-at\-boot\fR
+Record only while you're logged in.
+.TP
+\fB\-\-system\fR
+Record for the whole machine (the system unit runs this): settings from /etc/proccoli/recorder.conf, the history in /var/lib/proccoli, readings on the system bus.
+.TP
+\fB\-\-plain\fR
+With \-\-watch: print a line per update instead (also when the output isn't a terminal).
+.TP
+\fB\-\-log\-lines\fR \fIN\fR
+With \-\-watch: keep the last N log lines (default 1000, 10 to 100000).
+.TP
+\fB\-\-debug\fR
+Log debugging to stderr.
+.SH FILES
+.TP
+\fI~/.local/state/proccoli/history.sqlite3\fR
+The history: every reading for a day, minutes for 30 days, hours after that.
+.TP
+\fI~/.local/state/proccoli/proccoli.log\fR
+The recorder's log.
+.TP
+\fI/var/lib/proccoli/history.sqlite3\fR
+The history, with \-\-system.
+.TP
+\fI/etc/proccoli/recorder.conf\fR
+The machine recorder's settings.
+.SH SEE ALSO
+\fBproccoli\-gui\fR(1), \fBsystemctl\fR(1)
+.PP
+.na
+.nh
+The user guide:
+.br
+https://github.com/mamadingleberry/proccoli/blob/main/docs/USER\-GUIDE.md

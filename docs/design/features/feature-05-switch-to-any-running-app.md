@@ -5,6 +5,8 @@ Plan: [plan/features/feature-05-switch-to-any-running-app.md](../../plan/feature
 
 *Built in v0.3.0 (PLAN.md has the steps). As built:*
 
+*Removed later by [Feature 61](feature-61-remove-switch-to.md).*
+
 - `data/gnome-shell/extensions/proccoli-windows@mamadingleberry.github.io/`
   (installed to `share/gnome-shell/extensions/`, off until turned on):
   an ES-module extension for GNOME Shell 45–50 that exports

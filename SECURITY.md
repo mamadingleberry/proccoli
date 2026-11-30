@@ -7,7 +7,7 @@ fixes.
 
 | Version | Supported |
 |---|---|
-| 0.4.x (latest) | ✅ |
+| 1.0.x (latest) | ✅ |
 | older | ❌ |
 
 ## Reporting a vulnerability
@@ -41,11 +41,17 @@ matter most:
   memory module details and process I/O counters, and relays
   `intel_gpu_top`. Any way to make it do something else, or to act on a
   process other than the one asked for, is a vulnerability.
-- **The GNOME Shell extension** (`proccoli-windows@mamadingleberry.github.io`),
-  which lists windows and brings one to the front over D-Bus.
+- **The recorders' D-Bus interface** (`io.github.mamadingleberry.Proccoli.Metrics`):
+  on the session bus for your own recorder, and on the system bus for
+  the machine recorder (`proccoli-system.service`), where only the
+  `proccoli` group may listen and only root may ask for details. Any
+  way for another user to read or change what it sends is a
+  vulnerability.
 - **Files Proccoli keeps** in `~/.local/state/proccoli/` (the history
   database and the diagnostics log), which should be readable only by
-  you, and the folders *Export Statistics* writes.
+  you; the machine recorder's history in `/var/lib/proccoli/`, readable
+  only by root and the `proccoli` group; and the folders *Export
+  Statistics* writes.
 
 Problems in GTK, libadwaita, polkit, `intel_gpu_top` or NVIDIA's tools
 themselves belong with those projects, though a note here is welcome if

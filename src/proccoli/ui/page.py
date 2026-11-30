@@ -54,6 +54,9 @@ class SidebarSummary:
     # The sidebar's area chart: one percentage, or several series sharing
     # an automatic scale (network: receive and send).
     series: list[Series] = field(default_factory=list)
+    # The sidebar entry color of each series, where it isn't the entry's
+    # own (a group's graph: each device's line in its device's color).
+    series_entries: list[Optional[int]] = field(default_factory=list)
     # Graph meter scale: 100 for percentages, None to scale to the data
     # (network speeds, which have no percentage and no progress bar).
     max_value: Optional[float] = 100.0

@@ -411,6 +411,23 @@ class MeterTest(unittest.TestCase):
         m.set_fraction(None)
         self.assertEqual(m.progress.get_fraction(), 0.0)
 
+    def test_a_bar_is_as_slim_as_a_bar(self):
+        m = Meter("progress-bar")
+        bar = m.progress.measure(Gtk.Orientation.VERTICAL, 200)[1]
+        self.assertEqual(m.measure(Gtk.Orientation.VERTICAL, 200)[1], bar)   # not the graph's height
+        m.set_meter_type("graph")
+        self.assertGreater(m.measure(Gtk.Orientation.VERTICAL, 200)[1], bar)
+
+    def test_lines_in_entry_colors_are_unshaded(self):
+        m = Meter()
+        h = flat_history(40.0)
+        m.set_series([h.series("v"), h.series("v")], entries=[0, 3])
+        self.assertEqual(m.graph.series_entries, [0, 3])
+        self.assertFalse(m.graph.fill)                          # two lines: no shading
+        self.assertNotEqual(m.graph.color_for(0), m.graph.color_for(1))
+        m.set_series([h.series("v")])
+        self.assertTrue(m.graph.fill)
+
     def test_area_chart_spans_the_row_and_has_no_grid(self):
         m = Meter()
         h = flat_history(40.0)

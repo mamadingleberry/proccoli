@@ -228,6 +228,9 @@ class Graph(Gtk.DrawingArea):
         # Palette slot of the first series; 1 skips the accent color (for a
         # graph that sits next to another, like Write next to Read).
         self.color_offset = 0
+        # A sidebar entry's color per series (a group's graph: a line per
+        # device, each in its device's color); None where there's none.
+        self.series_entries: list[Optional[int]] = []
         # Many lines in one graph (the per-CPU chart): no fill, which
         # would muddy them; a distinct color each (entry_colors makes as
         # many as needed); lines the legend switched off.
@@ -304,13 +307,17 @@ class Graph(Gtk.DrawingArea):
 
     def set_series(self, series: Sequence[Series],
                    colors: Optional[Sequence[Optional[RGB]]] = None,
-                   color_offset: int = 0) -> None:
+                   color_offset: int = 0,
+                   entries: Optional[Sequence[Optional[int]]] = None) -> None:
+        """``entries``: the sidebar entry whose color each series is drawn
+        in (see ``series_entries``)."""
         if any(s is None for s in series):
             # A line its history doesn't have: skip it rather than
             # fail in every draw.
             log.warning("graph given a missing series; skipped")
             series = [s for s in series if s is not None]
         self.series = list(series)
+        self.series_entries = list(entries) if entries else []
         self.colors = list(colors) if colors else []
         self.color_offset = color_offset
         self.queue_draw()
@@ -403,6 +410,8 @@ class Graph(Gtk.DrawingArea):
     def color_for(self, index: int) -> RGB:
         if index < len(self.colors) and self.colors[index] is not None:
             return self.colors[index]
+        if index < len(self.series_entries) and self.series_entries[index] is not None:
+            return entry_rgb(self.series_entries[index], 0, self)
         if self.entry_index is not None:
             return entry_rgb(self.entry_index, index, self)
         if self.distinct:

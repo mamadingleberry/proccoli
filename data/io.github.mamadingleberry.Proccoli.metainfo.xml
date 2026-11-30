@@ -24,7 +24,7 @@
   </description>
   <launchable type="desktop-id">io.github.mamadingleberry.Proccoli.desktop</launchable>
   <developer id="io.github.mamadingleberry">
-    <name>The Proccoli contributors</name>
+    <name>mamadingleberry</name>
   </developer>
   <url type="homepage">https://github.com/mamadingleberry/proccoli</url>
   <screenshots>
@@ -54,6 +54,17 @@
     <control>keyboard</control>
   </supports>
   <releases>
+    <release version="1.0.0" date="2026-11-29">
+      <description>
+        <p>Proccoli 1.0: export any part of the history, man pages, and a complete user guide.</p>
+        <ul>
+          <li>Export Statistics exports this session, the last hour, day or week, or all saved history, says how big it will be first, and can be cancelled</li>
+          <li>About Proccoli says what Proccoli does now, with this version's changes and what a bug report needs; the pointer turns into a hand over everything you can click</li>
+          <li>Man pages, and a user guide with a picture of how Proccoli fits together, every command-line option, privacy, accessibility and graphics support</li>
+          <li>Switch To and its GNOME Shell extension are gone; a collapsed sidebar group shows a chart per device</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.10.0" date="2026-11-29">
       <description>
         <p>A recorder for the whole machine, security fixes, and a new logo.</p>

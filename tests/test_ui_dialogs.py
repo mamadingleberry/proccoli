@@ -137,12 +137,17 @@ class ProcessOptionsTest(unittest.TestCase):
         self.assertFalse(d.apply_button.get_sensitive())
 
 
+class FakeHistoryDb:
+    def oldest_any(self):
+        return 1795400000000
+
+
 class FakeHistory:
     """What the dialog and the export use of a HistoryStore."""
 
     def __init__(self, size=0, session=1795470085154, path=None):
         self.size, self.deleted, self.commits = size, 0, 0
-        self.session, self.path, self.db = session, path, object()
+        self.session, self.path, self.db = session, path, FakeHistoryDb()
         self.wall_clock = lambda: 1795470095.154
 
     def size_on_disk(self):
@@ -280,28 +285,10 @@ class PreferencesTest(unittest.TestCase):
         self.assertEqual(store.deleted, 1)
         self.assertEqual(dialog.size_row.get_subtitle(), "Empty")
 
-    def test_window_switching_row(self):
-        # the extension's state, Install from a checkout, Turn On.
-        from proccoli.core.windows import WindowSwitcher
-        system = FakeSystem()
-        system.extension_info = {}
-        dialog = PreferencesDialog(self.settings, windows=WindowSwitcher(system),
-                                   extension_source="/src/ext")
-        self.assertIn("Not installed", dialog.switching_row.get_subtitle())
-        self.assertEqual(dialog.switching_button.get_label(), "Install")
-        dialog.switching_button.emit("clicked")
-        self.assertEqual(system.installed_from, "/src/ext")
-        self.assertIn("log out", dialog.switching_row.get_subtitle())
-        self.assertFalse(dialog.switching_button.get_visible())
-        system.extension_info = {"state": 2.0, "enabled": False}
-        dialog.show_window_switching()
-        self.assertEqual(dialog.switching_button.get_label(), "Turn On")
-        dialog.switching_button.emit("clicked")
-        self.assertTrue(dialog.switching_row.get_subtitle().startswith("On"))
-        self.assertFalse(dialog.switching_button.get_visible())
-        none = PreferencesDialog(self.settings, windows=WindowSwitcher(FakeSystem()))
-        self.assertIn("GNOME Shell", none.switching_row.get_subtitle())
-        self.assertFalse(hasattr(PreferencesDialog(self.settings), "switching_row"))
+    def test_no_window_switching(self):
+        # Switch To is gone, and its Preferences group with it.
+        self.assertNotIn("window-switching", self.dialog.groups)
+        self.assertFalse(hasattr(self.dialog, "switching_row"))
 
     def test_combos_and_spin(self):
         rows = self.dialog.rows
@@ -366,7 +353,7 @@ class PreferencesTest(unittest.TestCase):
 
     def test_groups_without_their_service_are_hidden(self):
         groups = self.dialog.groups
-        for gid in ("status", "exports", "background", "window-switching"):
+        for gid in ("status", "exports", "background"):
             self.assertFalse(groups[gid].get_visible(), gid)
         self.assertTrue(groups["history"].get_visible())
         self.assertTrue(groups["entries"].get_visible())            # keeps its note
@@ -911,10 +898,70 @@ class ExportFlowTest(unittest.TestCase):
         self.window.toast_overlay = Adw.ToastOverlay()
         self.chosen, self.runs, self.opened = [], [], []
         self.store = FakeHistory(path="/nowhere/history.sqlite3")
+        from proccoli.core.history_export import Estimate, ExportScope
+        from proccoli.ui.export import ExportChoice
+        self.asked, self.free = [], None
+        self.choice = ExportChoice(ExportScope.SESSION)
         self.export = StatisticsExport(self.store, "9.9",
                                        choose_folder=lambda w, cb: self.chosen.append(cb),
                                        run=lambda work, done: self.runs.append((work, done)),
-                                       launcher=self.opened.append)
+                                       launcher=self.opened.append,
+                                       ask=self.ask,
+                                       estimate=lambda *a, **k: Estimate(10, 5_000_000, 1),
+                                       free_bytes=lambda path: self.free)
+
+    def ask(self, window, estimate_for, callback):
+        self.asked.append(estimate_for)
+        callback(self.choice)
+
+    def test_asks_what_to_export_first(self):
+        from proccoli.core.history_export import ExportScope
+        self.choice = None                                       # closed the dialog
+        self.export.start(self.window)
+        self.assertEqual(self.chosen, [])
+        # The dialog's estimate covers the scope it shows.
+        self.choice = None
+        estimate = self.asked[0]
+        self.assertEqual(estimate(ExportScope.ALL, False).rows, 10)
+
+    def test_a_range_with_the_database(self):
+        from pathlib import Path
+        from unittest import mock
+        from proccoli.core.history_export import ExportScope
+        from proccoli.ui.export import ExportChoice
+        self.choice = ExportChoice(ExportScope.ALL, include_database=True)
+        self.export.start(self.window)
+        self.chosen[0](Path("/tmp/out"))
+        with mock.patch("proccoli.ui.export.export_range") as export_range:
+            self.runs[0][0]()
+        args, kwargs = export_range.call_args
+        self.assertEqual(args[2:4], (1795400000000, 1795470095154))   # oldest saved to now
+        self.assertEqual(kwargs["scope"], ExportScope.ALL)
+        self.assertTrue(kwargs["include_database"])
+
+    def test_not_enough_free_space(self):
+        from pathlib import Path
+        self.free = 1_000_000
+        self.export.start(self.window)
+        self.chosen[0](Path("/tmp/out"))
+        self.assertEqual(self.runs, [])
+        self.assertEqual(self.export.toast.get_title(),
+                         "Not enough free space: the export needs about 5.0 MB, "
+                         "and 1.0 MB is free")
+
+    def test_cancel_stops_the_export(self):
+        from pathlib import Path
+        from proccoli.core.history_export import ExportCancelled
+        self.export.start(self.window)
+        self.chosen[0](Path("/tmp/out"))
+        toast = self.export.toast
+        self.assertEqual(toast.get_button_label(), "Cancel")
+        toast.emit("button-clicked")
+        self.assertTrue(self.export.cancel.is_set())
+        self.runs[0][1](ExportCancelled())
+        self.assertFalse(self.export.busy)
+        self.assertEqual(self.export.toast.get_title(), "Export cancelled")
+
 
     def test_cancelled(self):
         self.export.start(self.window)
@@ -926,7 +973,7 @@ class ExportFlowTest(unittest.TestCase):
         from proccoli.core.history_export import ExportResult
         self.export.start(self.window)
         self.chosen[0](Path("/tmp/out"))
-        self.assertEqual(self.store.commits, 1)                  # buffered rows go too
+        self.assertEqual(self.store.commits, 2)    # buffered rows: in the estimate, and in it
         self.assertTrue(self.export.busy)
         self.assertEqual(self.export.toast.get_title(), "Exporting statistics…")
         self.export.start(self.window)                           # one at a time
@@ -954,7 +1001,6 @@ class ExportFlowTest(unittest.TestCase):
         self.assertEqual(self.export.toast.get_title(), "Nothing has been recorded yet")
         self.assertEqual(len(self.runs), 1)
 
-
     def test_the_export_says_what_the_machine_and_devices_are(self):
         from pathlib import Path
         from unittest import mock
@@ -964,11 +1010,11 @@ class ExportFlowTest(unittest.TestCase):
                                   choose_folder=lambda w, cb: cb(Path("/tmp/out")),
                                   run=lambda work, done: self.runs.append(work),
                                   describe=lambda: ({"kernel": "6.8"}, {"cpu": {}}),
-                                  settings=settings)
+                                  settings=settings, ask=self.ask)
         export.start(self.window)
-        with mock.patch("proccoli.ui.export.export_session") as export_session:
+        with mock.patch("proccoli.ui.export.export_range") as export_range:
             self.runs[0]()
-        kwargs = export_session.call_args.kwargs
+        kwargs = export_range.call_args.kwargs
         self.assertEqual(kwargs["machine"], {"kernel": "6.8"})
         self.assertEqual(kwargs["current"], {"cpu": {}})
         self.assertTrue(kwargs["include_addresses"])
@@ -1172,6 +1218,31 @@ class PrivilegedUiTest(unittest.TestCase):
         self.assertTrue(page2.banner.get_revealed())
         self.assertIsNone(memory_authenticator(None))
 
+
+
+@unittest.skipUnless(HAVE_DISPLAY, "no display")
+class ExportDialogTest(unittest.TestCase):
+    def test_the_range_its_estimate_and_the_database_switch(self):
+        from proccoli.core.history_export import Estimate, ExportScope
+        from proccoli.ui.export import ExportDialog
+        asked, chosen = [], []
+
+        def estimate_for(scope, database):
+            asked.append((scope, database))
+            return Estimate(1200, 3_400_000 if database else 400_000, 2)
+
+        dialog = ExportDialog(estimate_for, chosen.append)
+        self.assertEqual(dialog.scope, ExportScope.SESSION)          # as before
+        self.assertFalse(dialog.database_row.get_visible())          # only for everything
+        self.assertEqual(dialog.estimate_label.get_label(),
+                         "About 400.0 kB of CSV files · 1,200 rows · 2 runs")
+        dialog.scope_row.set_selected(list(ExportScope).index(ExportScope.ALL))
+        self.assertTrue(dialog.database_row.get_visible())
+        dialog.database_row.set_active(True)
+        self.assertEqual(asked[-1], (ExportScope.ALL, True))
+        self.assertTrue(dialog.estimate_label.get_label().startswith("About 3.4 MB"))
+        dialog.export_button.emit("clicked")
+        self.assertEqual((chosen[0].scope, chosen[0].include_database), (ExportScope.ALL, True))
 
 if __name__ == "__main__":
     unittest.main()

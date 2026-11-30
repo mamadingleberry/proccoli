@@ -25,8 +25,8 @@ class HistoryRows:
 
     def _export_row(self, group) -> None:
         row = Adw.ActionRow(title="Export Statistics",
-                            subtitle="This session's readings as CSV files, with what "
-                                     "each device is")
+                            subtitle="Readings from this session or the saved history "
+                                     "as CSV files, with what each device is")
         button = Gtk.Button(label="Export…", valign=Gtk.Align.CENTER)
         self.connections.connect(button, "clicked", lambda *_: self.export())
         row.add_suffix(button)

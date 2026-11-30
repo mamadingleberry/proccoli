@@ -15,7 +15,6 @@ from .core import pciids
 from .core.applog import PerformanceLog
 from .core.privileged import PrivilegedHelper, helper_argv, helper_protocol, optional_helper
 from .core.profile import Profile, profile_of
-from .core.windows import WindowSwitcher
 from .core.sysroot import SysRoot
 from .core.system import System
 from .core.ticker import Ticker
@@ -48,7 +47,6 @@ class AppContext:
     theme: object = None        # ui.theme.Theme; the window makes one if None
     perf_log: object = None     # core.applog.PerformanceLog
     profile: Profile = field(default_factory=Profile.full)   # lightweight mode
-    windows: object = None      # core.windows.WindowSwitcher (Switch To)
 
     def start(self) -> None:
         if self.devices is not None:
@@ -128,8 +126,7 @@ def build_context(settings, *, demo: bool = False, system: Optional[System] = No
                       actions=actions, grouper=grouper,
                       app_icons=(AppIconLookup(icon_root, grouper) if profile.app_icons
                                  else None),
-                      helper=helper, demo=demo, perf_log=perf_log, profile=profile,
-                      windows=WindowSwitcher(system))
+                      helper=helper, demo=demo, perf_log=perf_log, profile=profile)
 
 
 @dataclass

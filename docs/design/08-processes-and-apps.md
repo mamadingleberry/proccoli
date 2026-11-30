@@ -124,20 +124,13 @@ classDiagram
     selection on the same rows, i.e. the same processes, not positions
     (checked while investigating: right-click firefox, the table re-sorts
     by processor for 6 s, the selection is still firefox).
-- **Switch To** (Apps, top of the menu): GNOME on Wayland lets an app raise
-  only its own window, so Proccoli asks the app to show itself
-  (`System.activate_app`): D-Bus-activatable apps (most GNOME apps) get
-  `org.freedesktop.Application.Activate`; apps declaring
-  `SingleMainWindow=true` are relaunched, which shows their window. Others
-  (e.g. Firefox, VS Code) would open a second window if relaunched. Since
-  Feature 5 ([Feature 5's design](features/feature-05-switch-to-any-running-app.md)) `core.windows.WindowSwitcher` decides: Proccoli's GNOME
-  Shell extension first (any app with a window; it answers only the
-  Proccoli window and never shares titles: [Bug 33](bugs/bug-33-the-switch-to-extension-shares-window-titles.md)), then asking the app
-  (now with an activation token, and also for running GApplications that
-  own their app ID on the bus), then `wmctrl` in an X11 session. The item
-  is offered for every single real app; one nothing can reach gets a
-  toast with *Set Up…* (Preferences). Not for System Processes or a
-  multi-row selection.
+- **No Switch To:** Apps and Processes don't bring windows forward
+  ([Feature 61](features/feature-61-remove-switch-to.md) removed
+  [Feature 5](features/feature-05-switch-to-any-running-app.md)'s *Switch
+  To*, its GNOME Shell extension and its Preferences group). The window
+  uninstalls a copy of the extension left in the person's own extensions
+  folder (`System.remove_user_extension`, through GNOME Shell's
+  `UninstallExtension`).
 - **Actions:** `ProcessActions` acts directly first (the user's own
   processes). Only what was denied with EPERM goes to the helper, which asks
   for authentication once. Messages name the app ("Ended Firefox"), not the

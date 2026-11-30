@@ -101,6 +101,7 @@ make ui-test    # all tests on a private headless Broadway display; quiet
 make check      # everything, quietly: run before saying a change is done
 make test-verbose / make ui-test-verbose   # every test by name (people, not the agent)
 make screenshots  # the UI scenes into tests/ui/out (visual changes, releases)
+make man         # data/man/*.1 from the programs' options (after changing one)
 make worklog     # the work-log report: the plugin's work_log_report.py (make worklog-text)
 ```
 

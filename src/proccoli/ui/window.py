@@ -428,8 +428,7 @@ class MainWindow(Adw.ApplicationWindow):
 
         def apps() -> ResourcePage:
             return AppsPage(self.processes, self.settings, self.ctx.grouper,
-                            self.ctx.actions, self.ctx.system,
-                            getattr(self.ctx, "windows", None))
+                            self.ctx.actions)
 
         def processes() -> ResourcePage:
             return ProcessesPage(self.processes, self.settings, self.ctx.actions,

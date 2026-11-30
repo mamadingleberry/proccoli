@@ -2,6 +2,8 @@
 
 Plan: [plan/features/feature-07-export-statistics-for-the-session-or.md](../../plan/features/feature-07-export-statistics-for-the-session-or.md)
 
+*✅ Built; in v1.0.0.*
+
 
 *[PLAN.md, Feature 7](../../plan/features/feature-07-export-statistics-for-the-session-or.md).* *Export Statistics…* (v0.3.0) writes only the running
 session. The database holds more: detail for `history-detail-hours`,
@@ -21,8 +23,19 @@ flowchart LR
     W -. "Cancel (threading.Event between hour chunks)" .-> X["folder removed"]
 ```
 
-- `scope_range(scope, now, session_start, oldest)` gives `(start, end)`;
-  `HistoryDb.oldest(table, level)` per level gives the split points.
+- `scope_range(scope, now, session_start, oldest)` gives `(start, end)`
+  (`oldest`: `HistoryDb.oldest_any()`); `level_ranges` splits it per
+  device at `HistoryDb.oldest(table, level)` of the finer levels.
+- *Include the History Database* (*All Saved History* only) copies the
+  file with SQLite's online backup (`HistoryDb.backup_to`), consistent
+  while the recorder writes.
+
+### Decision
+
+| Option | For | Against |
+|---|---|---|
+| **CSV files in a folder** (chosen) | Opens in any spreadsheet; as before | Many files for many devices |
+| A `.zip` as well | One file to send | A second format to keep; the user didn't want it |
 - `estimate()` counts rows per level in one query and multiplies by an
   average CSV row width per device. A free-space check through `System`
   warns before a large export.

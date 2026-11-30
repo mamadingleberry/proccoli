@@ -345,10 +345,6 @@ class TablePage(ResourcePage):
             not self.search_bar.get_search_mode()))
         group.add_action(search)
         self.action_group = group
-        for name, callback in self.extra_actions():
-            a = Gio.SimpleAction.new(name, None)
-            a.connect("activate", lambda *_, cb=callback: cb())
-            group.add_action(a)
         self.insert_action_group("table", group)
         menu_key = Gtk.EventControllerKey()
         menu_key.connect("key-pressed", self._on_menu_key)
@@ -373,31 +369,13 @@ class TablePage(ResourcePage):
         if self.options_button is not None:
             self.options_button.set_sensitive(one)
             self.options_action.set_enabled(one)
-        self.update_extra_actions(selected)
 
     # -- context menu ---------------------------------------------------
 
-    def extra_actions(self) -> list:
-        """``[(name, callback)]`` added to the ``table`` actions (subclasses)."""
-        return []
-
-    def update_extra_actions(self, selected: list) -> None:
-        """Enable or disable the extra actions for the selection (subclasses)."""
-
-    def extra_menu_items(self, selected: list) -> list:
-        """``[(label, "table.<action>")]`` at the top of the context menu."""
-        return []
-
     def context_menu(self) -> Gio.Menu:
-        """Right-click menu for the selected rows: extra items (Apps:
-        Switch To), Information, Options, then End, Kill, Halt, Continue."""
-        selected = self.selected()
+        """Right-click menu for the selected rows: Information, Options,
+        then End, Kill, Halt, Continue."""
         menu = Gio.Menu()
-        top = Gio.Menu()
-        for label, action in self.extra_menu_items(selected):
-            top.append(label, action)
-        if top.get_n_items():
-            menu.append_section(None, top)
         dialogs = Gio.Menu()
         dialogs.append("Information", "table.info")
         if self.HAS_OPTIONS:

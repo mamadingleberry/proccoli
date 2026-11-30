@@ -99,17 +99,15 @@ class AppIconTest(unittest.TestCase):
 
 @unittest.skipUnless(HAVE_DISPLAY, "no display")
 class ContextMenuTest(unittest.TestCase):
-    """right-click menus; Switch To on Apps."""
+    """right-click menus."""
 
-    def apps_page(self, switchable=None):
+    def apps_page(self):
         _, settings, self.monitor = setup_procs(self)
         icon = Gio.ThemedIcon.new("utilities-terminal-symbolic")
         grouper = AppGrouper(lambda i: AppInfo("Terminal", icon)
                              if i == "org.gnome.Terminal" else None)
         self.system = FakeSystem()
-        self.system.switchable = switchable or {}
-        return AppsPage(self.monitor, settings, grouper, ProcessActions(self.system),
-                        self.system)
+        return AppsPage(self.monitor, settings, grouper, ProcessActions(self.system))
 
     def labels(self, menu):
         return [menu.get_item_link(s, "section").get_item_attribute_value(i, "label")
@@ -122,42 +120,13 @@ class ContextMenuTest(unittest.TestCase):
         page.select_position(pos)
         return pos
 
-    def test_switch_to_a_dbus_app(self):
-        page = self.apps_page({"org.gnome.Terminal": "dbus"})
+    def test_an_apps_menu_has_no_switch_to(self):
+        page = self.apps_page()
         self.assertIsNone(page.popup_context_menu(page.view))      # nothing selected
         self.select(page, "org.gnome.Terminal")
         self.assertEqual(self.labels(page.context_menu()),
-                         ["Switch To", "Information", "End App", "Kill App", "Halt App",
-                          "Continue App"])
-        page.action_group.activate_action("switch-to", None)
-        self.assertEqual(self.system.activated, ["org.gnome.Terminal"])
-
-    def test_unreachable_apps_offer_window_switching(self):
-        # Switch To is there for every app; one Proccoli can't reach
-        # says how to set up window switching instead.
-        page = self.apps_page({})                                    # e.g. Firefox
-        self.select(page, "org.gnome.Terminal")
-        self.assertIn("Switch To", self.labels(page.context_menu()))
-        page.switch_to()
-        self.assertEqual(self.system.activated, [])
-        self.assertIn("window switching", page.last_message)
-
-    def test_the_extension_raises_any_app(self):
-        page = self.apps_page({})
-        key = "org.gnome.Terminal"
-        pids = next(a for a in page.items().values() if a.id == key).pids
-        self.system.windows = [(41, pids[0], key, "Terminal", 7)]
-        self.select(page, key)
-        page.switch_to()
-        self.assertEqual(self.system.raised, [41])
-        self.assertEqual(self.system.activated, [])
-
-    def test_system_processes_and_multiple_rows_cant_switch(self):
-        page = self.apps_page({"org.gnome.Terminal": "dbus", "system": "dbus"})
-        self.select(page, "system")
-        self.assertNotIn("Switch To", self.labels(page.context_menu()))
-        page.selection.select_all()
-        self.assertNotIn("Switch To", self.labels(page.context_menu()))
+                         ["Information", "End App", "Kill App", "Halt App", "Continue App"])
+        self.assertIsNone(page.action_group.lookup_action("switch-to"))
 
     def test_right_click_selects_the_row_and_keeps_a_selection(self):
         page = self.apps_page()

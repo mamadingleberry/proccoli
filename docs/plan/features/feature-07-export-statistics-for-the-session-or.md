@@ -2,6 +2,8 @@
 
 Design note: [design/features/feature-07-export-any-part-of-the-history.md](../../design/features/feature-07-export-any-part-of-the-history.md)
 
+*✅ Built; in v1.0.0.* Picked for 1.0.0 in [Investigation 4](../investigations/investigation-04-what-s-unfinished-and-what-the-docs-lack-before-1-0-0.md).
+
 **Goal:** *Export Statistics…* lets the user choose what to export: **this
 session** (since Proccoli started, what it does now) or **the saved
 history** (everything in the database, across every run), plus a few
@@ -60,11 +62,25 @@ hour, day or week, or all saved history, each level in its own file with
 no time appearing twice, shows how big it will be first, and can be
 cancelled.
 
-**Open questions for the user:**
-1. Are the in-between ranges (last hour, day, week) worth having, or just
-   *This Session* and *All Saved History*?
-2. One CSV per device and level (simple, opens in any spreadsheet), or
-   also an option to write everything into a single `.zip`?
-3. For *All Saved History*, should the export also be able to include the
-   database file itself (`history.sqlite3`, the most compact and complete
-   copy), for people who'd rather query it with their own tools?
+**Decided with the user (2026-11-29):** all five ranges; CSV files in a
+folder (no `.zip`); the database itself as an option for *All Saved
+History*, off by default.
+
+## As built
+
+| Step | Create / change | Test |
+|---|---|---|
+| F7.1 | `core/history_export.py`: `ExportScope`, `scope_range`, `export_range` (`export_session` calls it), `level_ranges` (hours, minutes, detail; each from where the finer one begins), `sessions_in` and `export.json`'s `scope`, `range`, `sessions`; `ExportCancelled` (checked between devices and hour chunks; the folder removed); `HistoryDb.oldest_any`, `count_between` | `tests/test_history_export_range.py`: `ScopeRangeTest`; `test_all_saved_history_has_each_level_once`; `test_the_last_hour_is_detail_only`; `test_cancelling_removes_the_folder`; the session tests in `tests/test_history_store.py` unchanged |
+| F7.2 | `estimate()` (rows per level, about 26 bytes a row and 6 a value, the database's size when included); `System.free_bytes` (`Disks`), checked after the folder is picked | `EstimateTest`; `test_not_enough_free_space`; `DisksTest` |
+| F7.3 | `ui/export.py`: `ExportDialog` (*What to Export*, *Include the History Database* for *All Saved History*, the estimate, *Export…*), then the folder picker; the toast's *Cancel*; `HistoryDb.backup_to` for the copy | `ExportDialogTest`; `test_asks_what_to_export_first`; `test_a_range_with_the_database`; `test_cancel_stops_the_export`; `test_the_database_itself_when_asked`; scene `dialog-export` |
+| F7.4 | The user guide's *Exporting statistics*, README, Preferences → *Recording*'s text | `tests/test_docs.py` |
+
+## Found while doing it
+
+- The estimate runs on the main thread: one `count(*)` per device and
+  level over the time key, fast even for the 512 MiB cap.
+- The window exports the history it reads. With the machine recorder,
+  the person's own history from before it is read for graphs but not
+  exported.
+
+**Cost:** 6.2 min; 40 model calls; 35,653 output tokens, 61,776 new input tokens, 7,922,215 cached input tokens re-read; ~$2.79 at API prices.
