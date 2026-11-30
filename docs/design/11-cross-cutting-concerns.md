@@ -162,7 +162,7 @@ sequenceDiagram
   patent grant.
   - **Consequence:** Resources is **GPL-3.0-or-later**, so **no code, UI
     files, CSS or assets are copied from it**. Its UX is re-implemented from
-    scratch, using only the observable behaviour documented in [§2.1](02-what-resources-does-and-what-proccoli.md).
+    scratch, using only the observable behaviour documented in [§2.1](02-prior-art.md).
   - intel_gpu_top_gui code is ours, so it can be reused under 0BSD.
   - Third-party code with attribution or copyleft terms can't be vendored in.
     Depend on it as a system package instead.
@@ -178,11 +178,10 @@ administrator password:
 
 | Program | Started by | Polkit action | Prompt |
 |---|---|---|---|
-| `proccoli-helper signal/renice/affinity` | End/Kill/Halt/Continue, Process Options on another user's process | `….signal`, `….renice`, `….affinity` | `auth_admin_keep` |
+| `proccoli-helper signal/renice/affinity` | End/Kill/Halt/Continue, Process Options on another user's process | `….signal`, `….renice`, `….affinity` | `auth_admin` every time |
 | `proccoli-helper dmidecode` | Memory → Authenticate (only when udev lacks the modules) | `….dmidecode` | `auth_admin_keep` |
-| `proccoli-helper processes` | Processes → drive activity of other users' processes | `….processes` | `auth_admin_keep` |
+| `proccoli-helper processes` | Processes → drive activity of other users' processes | `….processes` | `auth_admin` every time |
 | `proccoli-helper gpu-top MS cardN` → `intel_gpu_top -J -s MS -d drm:/dev/dri/cardN` | GPU → Show Detailed Statistics, or `gpu-elevate` | `….gpu-top` | `auth_admin_keep` |
-| `intel_gpu_top …` directly (fallback: helper older than protocol 3) | as above | `….intel-gpu-top` | `auth_admin` every time |
 
 **Threat model.** The user is an administrator and trusts Proccoli. The
 attacker is other code running as the same user, such as a malicious
@@ -207,7 +206,7 @@ the user didn't choose.
 
 **Reviewed and acceptable as they are:**
 
-- *Retained authorization:* `auth_admin_keep` on the helper actions.
+- *Retained authorization:* `auth_admin_keep` only on `dmidecode` and `gpu-top` (read-only, fixed arguments); every action on a process asks each time ([DESIGN_SECURITY.md](DESIGN_SECURITY.md)).
   polkit keeps the authorization for "the same action identifier and
   subject", and pkexec's subject is the process that ran it, i.e.
   Proccoli. pkexec's manual asks that programs whose authorization is kept

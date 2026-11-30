@@ -18,3 +18,17 @@
 | D-Bus | `Gio.DBusProxy` to NetworkManager (Wi-Fi name, connection type) and UPower (battery) | No extra packages; `gir1.2-nm` is not installed by default. |
 | Hotplug | Periodic rescans (every few seconds) for drives and network interfaces | GUdev's introspection data isn't installed by default; it can replace the rescans later. |
 | Privilege | `pkexec` + polkit policy + one helper script (`proccoli-helper`) | Same model as Resources. |
+
+## Platforms
+
+From `platforms` in [project-engineer.yml](../project-engineer.yml).
+Proccoli is Python with no compiled parts, so it runs wherever its
+libraries do; what's listed is what's promised.
+
+| Platform | Status | Why |
+|---|---|---|
+| Ubuntu 24.04 and newer, x86_64 | Tested | The floor (GTK 4.14, libadwaita 1.5, GLib 2.80, PyGObject 3.48), on the maintainer's machine; the CI runs `make check` there |
+| Debian 13 and newer, x86_64 | Expected to work | Newer GTK, libadwaita and Python than the floor; the `.deb` packages install as on Ubuntu |
+| Any recent Linux with GTK 4.10+, libadwaita 1.5+, Python 3.10+ | Expected to work | Run from the checkout (`make run`) or installed by hand; not packaged |
+| ARM (aarch64, a Raspberry Pi) | Out, for now | Nothing stops it, but no one has tested it and the GPU readers assume a PC's cards; waiting for input in [DESIGN.md](../DESIGN.md) (*Features that Require Human Input*) |
+| Other operating systems (BSD, macOS, Windows) | Out | Every reading comes from Linux's `/proc` and `/sys` |

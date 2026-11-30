@@ -43,11 +43,21 @@ class ContextTest(unittest.TestCase):
         self.assertIsNone(ctx.perf_log)
 
     def test_demo_reads_nothing_real(self):
-        ctx = make_context(self, demo=True)
-        self.assertNotEqual(str(ctx.app_icons.sysroot.root), str(ctx.sysroot.root))
-        self.assertIsNone(ctx.processes)
+        from proccoli.context import build_context
+        from proccoli.devices.demo_machine import DemoRoot
+        ctx = build_context(Settings.for_tests(), demo=True)
+        self.assertIsInstance(ctx.sysroot, DemoRoot)          # a made-up computer
+        self.assertIs(ctx.app_icons.sysroot, ctx.sysroot)
+        self.assertIs(ctx.processes.sysroot, ctx.sysroot)
+        self.assertIsNone(ctx.helper)                           # nothing as root
         self.assertEqual([d.kind for d in ctx.devices.discoverers],
-                         [DeviceKind.DEMO, DeviceKind.GPU])
+                         [DeviceKind.CPU, DeviceKind.MEMORY, DeviceKind.DRIVE,
+                          DeviceKind.NETWORK, DeviceKind.BATTERY, DeviceKind.DEMO,
+                          DeviceKind.GPU])
+        with self.assertRaises(PermissionError):                # a made-up PID may be real
+            ctx.system.kill(4410, 15)
+        with self.assertRaises(PermissionError):
+            ctx.system.set_priority(4410, 5)
 
     def test_helper_needs_pkexec_and_a_command(self):
         self.assertIsNone(make_context(self).helper)

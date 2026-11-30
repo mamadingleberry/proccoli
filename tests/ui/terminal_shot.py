@@ -25,9 +25,9 @@ from proccoli.watch.state import ProcessRow, WatchState  # noqa: E402
 COLUMNS, ROWS = 92, 26
 FONT = "Monospace 11"
 PAD = 16
-BACKGROUND = (0.11, 0.12, 0.15)
-FOREGROUND = (0.88, 0.89, 0.91)
-DIM = (0.55, 0.57, 0.62)
+# A terminal's colors, light and dark: (background, text, dim text).
+COLORS = {"dark": ((0.11, 0.12, 0.15), (0.88, 0.89, 0.91), (0.55, 0.57, 0.62)),
+          "light": ((0.98, 0.98, 0.97), (0.13, 0.14, 0.16), (0.42, 0.44, 0.48))}
 
 DEVICES = [
     {"id": "cpu", "name": "Processor", "description": "Demo 8-Core Processor"},
@@ -62,11 +62,26 @@ PROCESSES = [
 ]
 
 
+LOGS = [
+    ("proccoli", "2026-11-30T09:12:04.118Z INFO proccoli.metrics: recording 10 devices"),
+    ("proccoli", "2026-11-30T09:12:04.402Z INFO proccoli.core.history_store: "
+                 "history: writing ~/.local/state/proccoli/history.sqlite3"),
+    ("proccoli-gui", "2026-11-30T09:14:31.877Z INFO proccoli.app: started Proccoli 1.0.0"),
+    ("proccoli-gui", "2026-11-30T09:14:32.010Z INFO proccoli.ui.window: following "
+                     "your own recorder"),
+    ("systemd", "Nov 30 09:12:03 Started proccoli.service - Proccoli's recorder."),
+    ("proccoli", "2026-11-30T10:00:00.004Z INFO proccoli.core.history_store: "
+                 "summarized 60 minutes"),
+]
+
+
 def watch_state(tab: str) -> WatchState:
     state = WatchState()
     state.set_devices(DEVICES)
     state.set_readings(READINGS)
     state.set_processes(PROCESSES)
+    state.add_log_lines(LOGS)
+    state.journal = True
     state.tab = tab
     return state
 
@@ -84,7 +99,7 @@ def _layout(cr) -> Pango.Layout:
     return layout
 
 
-def draw(lines, path: str, columns: int = COLUMNS) -> tuple[int, int]:
+def draw(lines, path: str, columns: int = COLUMNS, style: str = "dark") -> tuple[int, int]:
     """``render``'s lines as a PNG, each style as a terminal shows it;
     returns its size."""
     probe = cairo.ImageSurface(cairo.FORMAT_ARGB32, 1, 1)
@@ -96,6 +111,7 @@ def draw(lines, path: str, columns: int = COLUMNS) -> tuple[int, int]:
                                  line_h * len(lines) + 2 * PAD)
     cr = cairo.Context(surface)
     layout = _layout(cr)
+    BACKGROUND, FOREGROUND, DIM = COLORS[style]
     cr.set_source_rgb(*BACKGROUND)
     cr.paint()
     cell = text_w / columns
@@ -124,13 +140,21 @@ def draw(lines, path: str, columns: int = COLUMNS) -> tuple[int, int]:
     return surface.get_width(), surface.get_height()
 
 
-SCENES = {"watch-overview": "overview", "watch-processes": "processes"}
+# A scene per tab, each in a light and a dark terminal.
+TABS = {"watch-overview": "overview", "watch-processes": "processes", "watch-logs": "logs"}
+SCENES = {f"{name}-{style}": (tab, style) for name, tab in TABS.items()
+          for style in ("light", "dark")}
+
+
+def doc_names() -> list[str]:
+    return list(SCENES)
 
 
 def shoot(name: str, outdir: str) -> bool:
-    lines = render(watch_state(SCENES[name]), COLUMNS, ROWS)
+    tab, style = SCENES[name]
+    lines = render(watch_state(tab), COLUMNS, ROWS)
     path = os.path.join(outdir, f"{name}.png")
-    draw(lines, path)
+    draw(lines, path, style=style)
     print(f"ok   {name} ({COLUMNS}×{ROWS} characters)")
     return True
 

@@ -2,7 +2,7 @@
 reading ``proccoli`` takes, for the window (and ``--watch``).
 
 On the session bus as the app ID plus ``.Metrics`` (``BUS_NAME``), or,
-for the machine recorder (``proccoli run --system``), on the system bus,
+for the machine recorder (``proccoli --system``), on the system bus,
 where a D-Bus policy lets only the ``proccoli`` user own the name and the
 ``proccoli`` group talk to it:
 
@@ -18,7 +18,10 @@ where a D-Bus policy lets only the ``proccoli`` user own the name and the
 - ``DeviceAdded(s device)``, ``DeviceRemoved(s id)`` (signals);
 - ``Status() → s``: version, update interval, history state;
 - ``Flush()``: write out the buffered readings now, so a window that is
-  about to refill its graphs from the history finds the last seconds.
+  about to refill its graphs from the history finds the last seconds;
+- ``Retry(s id) → b``: try a device that failed again;
+- ``AttachDetail(s id, h stream) → b``: a detail source the window started after
+  the password (a Unix file descriptor; root only on the system bus).
 
 Payloads are JSON strings: one exact round trip for ``None``, nested
 dataclasses and lists, which plain ``a{sv}`` can't carry (it has no

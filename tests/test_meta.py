@@ -8,6 +8,23 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 import proccoli  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
+SCREENSHOTS = os.path.join(ROOT, "docs", "screenshots")
+
+
+def guide_files() -> list[str]:
+    """The user guide: its index and every topic page, relative to ROOT."""
+    pages = sorted(f for f in os.listdir(os.path.join(ROOT, "docs", "user-guide"))
+                   if f.endswith(".md"))
+    return [os.path.join("docs", "USER-GUIDE.md")] + \
+        [os.path.join("docs", "user-guide", f) for f in pages]
+
+
+def read_guide() -> str:
+    out = []
+    for rel in guide_files():
+        with open(os.path.join(ROOT, rel), encoding="utf-8") as fh:
+            out.append(fh.read())
+    return "\n".join(out)
 
 
 class MetaTest(unittest.TestCase):
@@ -35,9 +52,7 @@ class MetaTest(unittest.TestCase):
         self.assertEqual(sums, {proccoli.__version__})
 
     def test_the_user_guide_installs_this_version(self):
-        guide = os.path.join(ROOT, "docs", "USER-GUIDE.md")
-        with open(guide, encoding="utf-8") as fh:
-            text = fh.read()
+        text = read_guide()
         versions = set(re.findall(r"proccoli_(\d+\.\d+\.\d+)_all\.deb", text))
         self.assertEqual(versions, {proccoli.__version__})
         # ... and the checksums file published with them.
@@ -102,14 +117,42 @@ class ReadmeTest(unittest.TestCase):
         self.check_links("README.md")
 
     def test_user_guide_links_resolve(self):
-        self.check_links("docs", "USER-GUIDE.md")
+        for rel in guide_files():
+            self.check_links(*rel.split(os.sep))
+
+    def test_every_picture_comes_in_light_and_dark(self):
+        """The README and the guide show each picture in a light and a dark
+        style, side by side; every picture make screenshots keeps is used,
+        and docs/screenshots holds nothing else."""
+        texts = {"README.md": self.read("README.md")}
+        texts.update({rel: self.read(*rel.split(os.sep)) for rel in guide_files()})
+        used = set()
+        for rel, text in texts.items():
+            for line in text.splitlines():
+                names = re.findall(r"screenshots/([\w.-]+)\.png", line)
+                used.update(names)
+                for name in names:
+                    with self.subTest(file=rel, picture=name):
+                        self.assertRegex(name, r"-(light|dark)$")
+                        twin = re.sub(r"-(light|dark)$",
+                                      lambda m: "-dark" if m.group(1) == "light" else "-light",
+                                      name)
+                        self.assertIn(f"screenshots/{twin}.png", line)   # on the same row
+        sys.path.insert(0, os.path.join(ROOT, "tests", "ui"))
+        import importlib
+        shoot = importlib.import_module("shoot")
+        kept = set(shoot.doc_names())
+        self.assertEqual(sorted(kept - used), [], "kept but never shown")
+        self.assertEqual(sorted(used - kept), [], "shown but never shot")
+        on_disk = {f[:-4] for f in os.listdir(SCREENSHOTS) if f.endswith(".png")}
+        self.assertEqual(sorted(on_disk - kept), [], "stale pictures in docs/screenshots")
 
     def test_readme_is_short(self):
         self.assertLess(len(self.read("README.md").splitlines()), 150)
 
     def test_readme_has_the_parts_readers_look_for(self):
         headings = re.findall(r"^## (.+)$", self.read("README.md"), re.M)
-        for part in ("Requirements", "Install", "Help", "Disclaimer", "License"):
+        for part in ("Requirements", "Install", "Help", "Not affiliated", "License"):
             self.assertIn(part, headings)
         text = self.read("README.md")
         self.assertIn("SECURITY.md", text)
@@ -119,7 +162,7 @@ class ReadmeTest(unittest.TestCase):
         from proccoli import __version__
         major, minor = __version__.split(".")[:2]
         text = self.read("SECURITY.md")
-        self.assertIn(f"| {major}.{minor}.x (latest) | ✅ |", text)
+        self.assertIn(f"| {major}.{minor}.x (newest: {__version__}) | Yes |", text)
         self.assertNotIn("extension", text)          # nothing Proccoli no longer ships
 
     def test_the_metainfo_screenshots_are_the_readmes(self):

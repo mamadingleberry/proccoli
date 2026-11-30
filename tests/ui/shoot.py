@@ -105,6 +105,95 @@ SCENES = {
     "palette-nord-dark-prefs": (1024, 768, "demo", {"palette": "nord", "color-scheme": "dark"},
                                 "preferences"),
 }
+# The documentation's scenes. Each is shot twice, in a light and a dark
+# style (``<name>-light``, ``<name>-dark``), with a color-blind-safe
+# palette, so the README and the user guide show every pair; a scene may
+# set its own pair with "_light" and "_dark" overrides.
+DOC_PALETTE = "okabe-ito"
+DOC_STYLES = {"light": {"color-scheme": "light"}, "dark": {"color-scheme": "dark"}}
+LIGHTWEIGHT = {"_lightweight": True}
+DOC_SCENES = {
+    # the Overview and the sidebar
+    "overview": (1024, 768, "overview", {}, False),
+    "overview-busiest": (1024, 768, "overview", {"_scroll": "end"}, False),
+    "sidebar-icons": (1024, 768, "cpu", {"sidebar-style": "icons"}, False),
+    "sidebar-progress-bars": (1024, 768, "memory", {"sidebar-meter-type": "progress-bar"},
+                              False),
+    "sidebar-group-collapsed": (1024, 768, "group-gpu",
+                                {"sidebar-collapsed-groups": ["group-gpu", "group-drive",
+                                                              "group-network"]}, False),
+    "narrow-sidebar-open": (700, 600, "cpu", {}, True),
+    "portrait": (480, 768, "overview", {}, False),
+    # each kind of device
+    "processor": (1024, 768, "cpu", {}, False),
+    "processor-each-core": (1024, 768, "cpu", {"show-logical-cpus": True}, False),
+    "memory": (1024, 768, "memory", {}, False),
+    "drive": (1024, 768, "drive-nvme0n1", {}, False),
+    "drives-group": (1024, 768, "group-drive", {}, False),
+    "network": (1024, 768, "net-wlp2s0", {}, False),
+    "battery": (1024, 768, "battery", {}, False),
+    "gpu": (1024, 768, "gpu", {"gpu-view": "overview"}, False),
+    "gpu-intel-details": (1024, 768, "gpu", {"gpu-view": "details"}, False),
+    "gpu-amd-details": (1024, 768, "gpu", {"gpu-view": "details", "_pick": "last"}, False),
+    "gpu-processes": (1024, 768, "gpu", {"gpu-view": "processes"}, False),
+    "gpus-group": (1024, 768, "group-gpu", {}, False),
+    # apps and processes
+    "apps": (1024, 768, "apps", {}, False),
+    "processes": (1024, 768, "processes", {}, False),
+    "app-information": (1024, 768, "apps", {}, "app-info:firefox"),
+    "process-information": (1024, 768, "processes", {}, "process-info:9120"),
+    "process-options": (1024, 768, "processes", {}, "process-options:9120"),
+    # graphs and history
+    "toolbar": (1024, 768, "cpu", {"show-graph-grids": True}, False),
+    "custom-range": (1024, 768, "memory", {"graph-time-range": "custom",
+                                           "graph-time-range-custom": 3 * 86400,
+                                           "show-graph-grids": True}, False),
+    "no-data-striped": (1024, 768, "cpu", {"_offline": True, "no-data-style": "striped"},
+                        False),
+    "no-data-labelled": (1024, 768, "cpu", {"_offline": True, "no-data-style": "labelled"},
+                         False),
+    "export": (1024, 768, "overview", {}, "export:all"),
+    # Preferences, each page
+    **{f"preferences-{page}": (1024, 768, "overview", {}, f"preferences:{page}")
+       for page in ("appearance", "sidebar", "tables", "recording", "devices", "system")},
+    # Lightweight Mode beside the full window
+    "lightweight-overview": (1024, 768, "overview", LIGHTWEIGHT, False),
+    "lightweight-processor": (1024, 768, "cpu", LIGHTWEIGHT, False),
+    "lightweight-gpu": (1024, 768, "gpu", {**LIGHTWEIGHT, "gpu-view": "details"}, False),
+    "lightweight-preferences": (1024, 768, "overview", LIGHTWEIGHT, "preferences:system"),
+    # styles and palettes for accessibility
+    "style-high-contrast": (1024, 768, "cpu", {
+        "show-logical-cpus": True, "palette": "tol-bright",
+        "_light": {"color-scheme": "high-contrast-light"},
+        "_dark": {"color-scheme": "high-contrast-dark"}}, False),
+    "palette-tol-vibrant": (1024, 768, "gpu", {"gpu-view": "details",
+                                               "palette": "tol-vibrant"}, False),
+    "palette-viridis": (1024, 768, "cpu", {"show-logical-cpus": True, "palette": "viridis"},
+                        False),
+    # help
+    "shortcuts": (1024, 768, "overview", {}, "shortcuts"),
+    "about": (1024, 768, "overview", {}, "about"),
+    "about-troubleshooting": (1024, 768, "overview", {}, "about:Troubleshooting"),
+}
+
+
+def doc_scene_variants() -> dict:
+    """``<name>-light`` and ``<name>-dark`` for every documentation scene."""
+    out = {}
+    for name, (w, h, page, overrides, dialog) in DOC_SCENES.items():
+        for style, scheme in DOC_STYLES.items():
+            o = {k: v for k, v in overrides.items() if k not in ("_light", "_dark")}
+            o = {"palette": DOC_PALETTE, **scheme, **o, **overrides.get(f"_{style}", {})}
+            if o.get("_lightweight"):
+                # Lightweight Mode uses the desktop's own style: a dark
+                # desktop for the dark picture.
+                o["_desktop_dark"] = style == "dark"
+            out[f"{name}-{style}"] = (w, h, page, o, dialog)
+    return out
+
+
+SCENES.update(doc_scene_variants())
+
 REAL_SCENES = {
     f"real-{page}": (1024, 768, page, {"show-logical-cpus": page == "cpu",
                                        "auth-at-launch": False}, False)
@@ -186,6 +275,7 @@ def shoot(app: Adw.Application, name: str, scene, outdir: str, real: bool = Fals
     pick_last = overrides.pop("_pick", None) == "last"     # e.g. a second GPU
     offline = overrides.pop("_offline", False)             # an earlier run, then a gap
     lightweight = overrides.pop("_lightweight", False)     # Lightweight Mode's profile
+    desktop_dark = overrides.pop("_desktop_dark", False)   # the desktop's own style is dark
     if offline:
         overrides.setdefault("graph-time-range", "2-minutes")
     settings = Settings.for_tests({"graph-time-range": "30-seconds", **overrides})
@@ -195,6 +285,8 @@ def shoot(app: Adw.Application, name: str, scene, outdir: str, real: bool = Fals
     # minus the privileged helper (nothing here should prompt).
     ctx = build_context(settings, demo=not real, helper_command=None)
     ctx.theme = Theme(settings, Adw.StyleManager.get_default())   # as Application does
+    if desktop_dark:
+        Adw.StyleManager.get_default().set_color_scheme(Adw.ColorScheme.FORCE_DARK)
     theme_css = ThemeCss(ctx.theme)
     ctx.start()
     ticker = ctx.ticker
@@ -205,7 +297,9 @@ def shoot(app: Adw.Application, name: str, scene, outdir: str, real: bool = Fals
         ticker.set_interval(250)
     win = MainWindow(app, ctx)
     win.set_default_size(width, height)
-    matches = [i for i in win.sidebar.order() if i.startswith(page)]
+    order = win.sidebar.order()
+    matches = [page] if page in order and not pick_last else \
+        [i for i in order if i.startswith(page)]
     win.select_page(matches[-1] if pick_last else matches[0])
     win.present()
     ticker.start()
@@ -222,6 +316,23 @@ def shoot(app: Adw.Application, name: str, scene, outdir: str, real: bool = Fals
         kind, _, prefs_page = sidebar_open.partition(":")
         if kind == "preferences":
             dialog = PreferencesDialog(settings, ctx.devices.monitors(DeviceKind.GPU), ctx.theme)
+        elif kind == "app-info":
+            from proccoli.ui.dialogs.info import AppInfoDialog
+            dialog = AppInfoDialog(ctx.processes, settings, ctx.grouper, prefs_page)
+            prefs_page = ""
+        elif kind == "process-info":
+            from proccoli.ui.dialogs.info import ProcessInfoDialog
+            dialog = ProcessInfoDialog(ctx.processes, settings, int(prefs_page))
+            prefs_page = ""
+        elif kind == "process-options":
+            from proccoli.ui.dialogs.process_options import ProcessOptionsDialog
+            process = ctx.processes.processes[int(prefs_page)]
+            dialog = ProcessOptionsDialog(process, ctx.system, ctx.actions, settings,
+                                          ctx.processes.cpu_count())
+            prefs_page = ""
+        elif kind == "shortcuts":
+            from proccoli.ui.dialogs.about import shortcuts_dialog
+            dialog = shortcuts_dialog()
         elif kind == "export":      # made-up sizes: demo mode saves no history
             from proccoli.core.history_export import Estimate, ExportScope
             from proccoli.ui.export import ExportDialog
@@ -241,7 +352,11 @@ def shoot(app: Adw.Application, name: str, scene, outdir: str, real: bool = Fals
             dialog = about_dialog(about_text.debug_info(about_facts("Full", "your own")), notes)
         if prefs_page and kind == "preferences":
             dialog.set_visible_page(dialog.pages[prefs_page])
-        dialog.present(win)
+        if isinstance(dialog, Gtk.Window):     # the shortcuts window before libadwaita 1.8
+            dialog.set_transient_for(win)
+            dialog.present()
+        else:
+            dialog.present(win)
         pump(0.8)
         if prefs_page and kind == "about":          # open one of its pages
             def widgets(w):
@@ -281,11 +396,22 @@ def shoot(app: Adw.Application, name: str, scene, outdir: str, real: bool = Fals
     win.destroy()
     theme_css.shutdown()
     ctx.theme.shutdown()
+    if desktop_dark:
+        Adw.StyleManager.get_default().set_color_scheme(Adw.ColorScheme.DEFAULT)
     print(f"{'ok  ' if ok else 'FAIL'} {name} ({size})", flush=True)
     return ok
 
 
+def doc_names() -> list[str]:
+    """Every image the documentation uses (without .png)."""
+    import terminal_shot
+    return sorted(doc_scene_variants()) + sorted(terminal_shot.doc_names())
+
+
 def main() -> int:
+    if "--doc-names" in sys.argv:
+        print("\n".join(doc_names()))
+        return 0
     args = [a for a in sys.argv[1:] if a != "--real"]
     real = "--real" in sys.argv
     outdir = args[0] if args else os.path.join(HERE, "out")

@@ -46,17 +46,14 @@ ui-test-verbose:
 check: ui-test
 
 # The README's and the user guide's screenshots, from the made-up demo
-# devices only (never this machine's own hardware or processes): shoot
-# every scene, keep these.
-README_SHOTS = wide-overview demo-gpu-details offline-dark demo-gpu-processes \
-	wide-sidebar-icons palette-solarized-dark watch-overview \
-	dialog-preferences demo-amd-details lightweight-overview sidebar-group-collapsed \
-	dialog-export dialog-about-details watch-processes
-
+# computer only (never this machine's own hardware or processes): shoot
+# every scene, then keep the documentation's, each in light and dark
+# (tests/test_meta.py says if docs/screenshots holds any other).
 screenshots:
 	tests/run-headless.sh $(PYTHON) tests/ui/shoot.py tests/ui/out
 	mkdir -p docs/screenshots
-	for shot in $(README_SHOTS); do cp tests/ui/out/$$shot.png docs/screenshots/; done
+	for shot in $$($(PYTHON) tests/ui/shoot.py --doc-names); do \
+		cp tests/ui/out/$$shot.png docs/screenshots/; done
 
 install:
 	PREFIX="$(PREFIX)" DESTDIR="$(DESTDIR)" packaging/install.sh

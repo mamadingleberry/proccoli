@@ -7,8 +7,8 @@ is the only writer (the window reads, and takes over when it stops). It
 follows the saved preferences live (dconf tells it of changes), never
 asks for a password, and never imports Gtk.
 
-    proccoli run (what the unit runs)
-    proccoli run --system   the machine recorder (proccoli-system.service):
+    proccoli            (what the unit runs)
+    proccoli --system   the machine recorder (proccoli-system.service):
                      settings from /etc/proccoli/recorder.conf, the history
                      in /var/lib/proccoli, readings on the system bus
     proccoli --once read every device once, print it, write nothing

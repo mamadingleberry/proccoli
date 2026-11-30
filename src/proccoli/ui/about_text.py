@@ -22,12 +22,15 @@ ISSUES = f"{HOMEPAGE}/issues"
 DEVELOPER = "mamadingleberry"
 DEVELOPER_URL = "https://github.com/mamadingleberry"
 
+# Said word for word wherever Proccoli describes itself (the README, the guide, here).
+AI_DISCLOSURE = """Proccoli was written with Claude (an AI assistant by Anthropic) in Claude Code, and is reviewed by its maintainer."""
+
 COMMENTS = (
     "A system monitor for GNOME: processor, memory, graphics cards, drives, network "
     "and batteries, with the apps and processes using them. A recorder keeps the history "
     "in the background, for you or for the whole machine. Detailed statistics for Intel, "
     "NVIDIA and AMD graphics; a terminal view, proccoli --watch, for machines without a "
-    "screen.")
+    "screen.\n\n" + AI_DISCLOSURE)
 
 LINKS = (
     ("User Guide", f"{HOMEPAGE}/blob/main/docs/USER-GUIDE.md"),

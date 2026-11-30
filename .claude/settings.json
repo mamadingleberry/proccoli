@@ -16,5 +16,8 @@
         "repo": "mamadingleberry/mamadingleberry-claude-skills"
       }
     }
+  },
+  "env": {
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "200000"
   }
 }

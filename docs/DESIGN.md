@@ -12,10 +12,14 @@ own file under `design/` (a long section is split by subsection:
 the plan. Read this page, then only the sections a change touches.
 
 **Start here:** [DESIGN_UML.md](design/DESIGN_UML.md) (the programs,
-packages and main classes) and [DESIGN_DB.md](design/DESIGN_DB.md) (the
-history database). Both are always kept current: a change that alters a
-program, package, main class, table or retention rule updates them in the
-same change.
+packages and main classes), [DESIGN_DB.md](design/DESIGN_DB.md) (the
+history database and the other files kept),
+[DESIGN_SYSTEM.md](design/DESIGN_SYSTEM.md) (colors, styles, palettes,
+the logo and UI wording), [DESIGN_API.md](design/DESIGN_API.md) (the
+command lines, the D-Bus interface, the helper and the export files) and
+[DESIGN_SECURITY.md](design/DESIGN_SECURITY.md) (rights, trust boundaries
+and threats). All five are kept current: a change that alters what one
+shows updates it in the same change.
 
 Diagrams use [Mermaid](https://mermaid.js.org/), which GitHub renders.
 
@@ -24,7 +28,7 @@ Diagrams use [Mermaid](https://mermaid.js.org/), which GitHub renders.
 ## Contents
 
 - [1. Goals and non-goals](design/01-goals-and-non-goals.md)
-- [2. What Resources does, and what Proccoli changes](design/02-what-resources-does-and-what-proccoli.md)
+- [2. Prior art: what Resources does, and what Proccoli changes](design/02-prior-art.md)
 - [3. Technology decisions](design/03-technology-decisions.md)
 - [4. Architecture overview](design/04-architecture-overview.md)
 - [5. Core layer](design/05-core-layer.md)
@@ -107,6 +111,11 @@ Each feature's design note, which links its plan side (steps, status). ✅ built
 - ✅ [Feature 63: The user docs for 1.0.0](design/features/feature-63-the-user-docs-for-1-0-0.md)
 - ✅ [Feature 64: A picture of proccoli --watch](design/features/feature-64-a-picture-of-proccoli-watch.md)
 - ✅ [Feature 65: Man pages](design/features/feature-65-man-pages.md)
+- ✅ [Feature 66: Demo mode shows every page](design/features/feature-66-demo-mode-shows-every-page.md)
+- ✅ [Feature 67: Every screenshot in light and dark, with color-blind palettes](design/features/feature-67-every-screenshot-in-light-and-dark.md)
+- ✅ [Feature 68: The user guide in topic pages, showing everything](design/features/feature-68-the-user-guide-in-topic-pages.md)
+- ✖ [Feature 69: A shared app library: mamadingleberry-app (cancelled: moved to mamadingleberry-app)](design/features/feature-69-a-shared-app-library.md)
+- ✅ [Feature 70: Proccoli on the software-engineering 1.11.0 standards](design/features/feature-70-the-software-engineering-1-11-0-standards.md)
 - 💡 [Feature 43: A versioned readings protocol](design/features/feature-43-a-versioned-readings-protocol.md)
 - 💡 [Feature 44: One recorder client for every reader](design/features/feature-44-one-recorder-client-for-every-reader.md)
 - 💡 [Feature 45: A package per program](design/features/feature-45-a-package-per-program.md)
@@ -121,9 +130,14 @@ Each feature's design note, which links its plan side (steps, status). ✅ built
 
 ### Features that Require Human Input
 
-NOTE: Keep this subsection but move Features to a proper index after human input has been given to clarify the feature.
+Features asked for that can't be planned until the user answers a
+question about them. Each bullet says what was asked and what's still to
+decide; once it's settled, it moves to *Features' design notes* with a
+number.
 
-- ARM support, primarily Raspberry Pi device and OS specs.
+- ARM support, primarily Raspberry Pi device and OS specs: which boards
+  and operating systems, and whether they're tested or expected to work.
+- *Default: nothing else is waiting for input.*
 
 ## Bugs' design notes
 
@@ -169,7 +183,11 @@ Each bug's cause and fix design, which links its plan side. ✅ fixed, 💡 not 
 
 ### Bugs that Require Human Input
 
-NOTE: Keep this subsection but move Bugs to a proper index after human input has been given to clarify the bug.
+Bugs reported that can't be fixed until the user answers a question
+about them (is it a bug, which behavior is right). Once it's settled, it
+moves to *Bugs' design notes* with a number.
+
+- *Default: nothing is waiting for input.*
 
 ## Investigations' notes
 
@@ -183,4 +201,8 @@ Each investigation's notes (sources, findings, options, answer), which link its 
 
 ### Investigations that Require Human Input
 
-NOTE: Keep this subsection but move Investigations to a proper index after human input has been given to clarify them.
+Questions to look into that can't start until the user says what they
+want answered. Once it's settled, it moves to *Investigations' notes*
+with a number.
+
+- *Default: nothing is waiting for input.*

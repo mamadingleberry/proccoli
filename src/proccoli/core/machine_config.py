@@ -12,7 +12,7 @@ key file, and each window shows them read-only::
 A missing file, key or section gives the defaults; a value that isn't
 allowed is logged and replaced by its default.
 
-The machine recorder (``proccoli run --system``) runs as the ``proccoli``
+The machine recorder (``proccoli --system``) runs as the ``proccoli``
 system user and writes ``/var/lib/proccoli/history.sqlite3``, which the
 ``proccoli`` group may read. ``machine_profile`` pins these settings for
 the recorder and for a window that follows it, so Preferences shows them

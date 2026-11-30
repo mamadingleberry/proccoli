@@ -342,17 +342,20 @@ class FakeStreamReader:
 
 def make_context(test: unittest.TestCase, *, demo: bool = False, sysroot=None,
                  system=None, settings=None, pci=None, helper_command=None,
-                 gpu_registry=None, remote=False):
+                 gpu_registry=None, remote=False, demo_computer=False):
     """An AppContext built by the real composition root, with fakes: test
-    settings, a FakeSystem, a fixture SysRoot and no NetworkManager."""
+    settings, a FakeSystem, a fixture SysRoot and no NetworkManager. With
+    ``demo``, only the demo GPUs and device unless ``demo_computer``
+    (then the made-up computer replaces the fixture and the fake system)."""
     from proccoli.context import build_context
     from proccoli.core import pciids
     from proccoli.core.settings import Settings
 
+    computer = demo and demo_computer
     ctx = build_context(
-        settings or Settings.for_tests(), demo=demo,
-        system=system or FakeSystem(),
-        sysroot=sysroot or SysRoot(LAPTOP),
+        settings or Settings.for_tests(), demo=demo, demo_computer=computer,
+        system=system or (None if computer else FakeSystem()),
+        sysroot=sysroot or (None if computer else SysRoot(LAPTOP)),
         pci=pci or pciids.load(os.path.join(FIXTURES, "pci", "pci.ids")),
         helper_command=helper_command, connection_name=None, gpu_registry=gpu_registry,
         remote=remote)

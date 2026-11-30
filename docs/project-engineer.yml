@@ -1,0 +1,205 @@
+# Settings for the project-engineer skill (the software-engineering plugin).
+# It reads this file before every change. Fill in what applies; leave "" or
+# [] for what doesn't exist yet. `project_config.py check` says what's missing.
+
+project: "Proccoli"  # the project's name, as people see it
+mode: full  # prototype: only the software-prototype skill;
+                       # full: software-project and every rule below
+mode_chosen: "2026-11-29: Proccoli is released and installed by others (full mode, as its own skill says)"  # when, and your words: "2026-11-29: try the idea first"
+
+commands:
+  run: "make run (make demo: a made-up computer)"  # start it from a checkout
+  test: "make test"  # the fast tests, while working: QUIET (one line when all pass)
+  test_verbose: "make test-verbose"  # the same tests, verbose: for people, never for the agent
+  check: "make check"  # everything, before saying a change is done: QUIET too
+  screenshots: "make screenshots"  # refresh screenshots (visual changes), if any
+  build: "packaging/build-deb.sh"  # build what a release ships
+
+process:               # software-design's *Design before code*
+  design_first: true   # true: a Feature's or Bug's design note (and plan) exist before
+                       # its code; work_log.py won't start or finish one without them
+
+session:               # software-design's *Compacting the conversation*
+  compact_window: 200000   # Claude Code's auto-compact window in tokens ("auto", or at
+                       # least 100000): written to .claude/settings.json's env as
+                       # CLAUDE_CODE_AUTO_COMPACT_WINDOW, so compaction runs by itself
+  compact_reminder_every: 3   # suggest /compact (with a focus) after this many finished
+                       # Features, Bugs or Investigations in a session; 0: never
+plugin:                # project-engineer's *When the plugin isn't enabled*
+  check_installed: true  # notice when the skills are used but the plugin isn't enabled
+                       # here, and ask the user to install it
+  install_scope: project # the scope to suggest: project (.claude/settings.json, checked
+                       # by `check`) or user (every project; not checked here)
+
+settings:              # how the agent keeps this file current (project-engineer,
+                       # *Keeping these settings current*)
+  confirm_updates: true  # true: propose each update and write it once the user confirms;
+                       # false: write factual updates (commands, seams, docs, version files...)
+                       # and report them. The user's own decisions are always asked.
+
+license:               # software-project's *SECURITY.md and LICENSE*: the user's choice;
+  spdx: 0BSD  # an SPDX id (0BSD, MIT, Apache-2.0, GPL-3.0-only...) or proprietary;
+                       # TBD until decided (asked every request)
+  holder: "mamadingleberry"  # the copyright holder, as it may be published (a public account,
+                       # an organization), never a private person's details unasked
+
+security:
+  contact: "GitHub private vulnerability reporting (the repository's Security tab)"  # how to report a vulnerability privately: "GitHub private reporting",
+                       # "GitHub: <public account>", a security alias; never a personal email
+
+work_log:              # software-design's *The work log*: where it's kept, and git
+  path: ""             # "" = docs/work-log.csv in this repository (the default). Or a file
+                       # elsewhere (~ and ${VARS} expanded: a mounted team share), or
+                       # s3://bucket/key, gs://bucket/name, az://account/container/blob
+  git: commit  # in the repository: commit (public with the code) or ignore
+                       # (.gitignore keeps it out); asked of the user
+
+ai_disclosure:         # software-project's *Saying Claude was used*: drafted by the agent
+                       # from the repository (Claude co-author lines, the work log's
+                       # Models), confirmed by the user, kept current by the agent
+  text: "Proccoli was written with Claude (an AI assistant by Anthropic) in Claude Code, and is reviewed by its maintainer."  # e.g. "This project was written with Claude (an AI assistant by
+                       # Anthropic) in Claude Code, and reviewed by its maintainer."
+  places:  # every file that shows it word for word: README.md, docs/USER-GUIDE.md,
+    - README.md
+    - docs/USER-GUIDE.md
+    - src/proccoli/ui/about_text.py
+                       # PROTOTYPE.md; the release check finds it missing
+
+git:                   # what the agent may do with git on its own (true or false);
+  commit: false        # true: commit finished, tested work without being asked
+                       # (never on the default branch); false: only when asked
+  push: false          # true: push its own branch after committing; false: only
+                       # when asked. Never a force-push or a tag without asking.
+
+platforms:             # software-project's *Platforms*. Each: a list, or "TBD" until the
+                       # user decides (then Claude asks again with every request)
+  os: ["Ubuntu 24.04+", "Debian 13+", "Any recent Linux with GTK 4.10+, libadwaita 1.5+, Python 3.10+"]  # e.g. ["Ubuntu 24.04+", "Fedora 41+", "macOS 14+", "Windows 11"]
+  arch: [x86_64]  # x86_64, aarch64 (64-bit ARMv8+), armv7l (32-bit ARMv7),
+                       # riscv64, ppc64le, s390x, i686; or "any" (no native code)
+  tested: ["Ubuntu 24.04 x86_64"]  # where the tests run, e.g. ["Ubuntu 24.04 x86_64", "macOS 14 aarch64"]
+packaging:             # software-packaging: what the project ships to install (the
+                       # user's decision, proposed from platforms.os); [] for nothing
+  formats: [deb]  # deb, rpm, arch, flatpak, snap, appimage, tarball, homebrew, dmg,
+                       # macos-pkg, msix, msi, winget, zip, pypi, npm, crates, go, container
+  maintainer: "mamadingleberry <maintainers@example.invalid>"  # a role and a project address, never a personal email
+                       # ("Example maintainers <maintainers@example.invalid>")
+forge:                 # software-project's *The repository's forge*: how the GitHub or
+                       # GitLab repository is set up. check_forge.py compares it with the
+                       # live repository (read-only); --apply only after the user agrees
+  host: github  # github, gitlab or none; proposed from git's origin
+  ci:
+    enabled: true      # commands.check on every push, pull request and v* tag
+    check_name: check  # the CI job whose result merging waits for
+  code_scanning: default # GitHub: CodeQL's default setup (default), a codeql.yml
+                       # (advanced), or none. GitLab: the SAST template
+  secret_scanning: true  # GitLab: the Secret-Detection template
+  push_protection: true  # refuse pushes that carry a secret
+  dependency_updates: security # security (alerts and fix PRs), all (version PRs too:
+                       # dependabot.yml or renovate.json), or none
+  private_vulnerability_reporting: true # GitHub's private reports (security.contact)
+  branch:              # the default branch's rules (a ruleset on GitHub)
+    protect_default: true  # no force-push, no deletion
+    require_ci: false  # merging needs ci.check_name to pass (off: it would refuse direct
+                       # pushes to main, how releases are made today; the user decides)
+    require_review: false  # an approving review (true for a team)
+    linear_history: false
+  merge:
+    delete_branch_on_merge: true
+    methods: [squash, merge] # squash, merge, rebase
+  templates:
+    issues: true       # bug and feature forms
+    pull_request: true # with project-engineer's checklist
+  watch_checks: true   # after every push, tag and release Claude makes, wait for that
+                       # commit's checks (watch_checks.py) and report them
+  watch_timeout: 1800  # seconds; then report what's still running
+platform_floor: "Ubuntu 24.04: Python 3.10+, GTK 4.14 (4.10+), libadwaita 1.5+, GLib 2.80, PyGObject 3.48"  # the oldest library and runtime versions supported (Python 3.12...)
+spelling: "American English (\"color\")"  # e.g. American English ("color")
+
+seams:                 # where the outside world is reached, so tests can fake it
+  composition_root: "src/proccoli/context.py: build_context() (the window) and build_metrics_context() (the recorder)"  # where services are created and wired together
+  files: "SysRoot (src/proccoli/core/sysroot.py): every /proc and /sys read; tests use tests/fixtures/ trees, the demo its DemoRoot"  # how file reads go through one class, and the test fixtures
+  system: "System (src/proccoli/core/system.py): processes, D-Bus, programs, disks, app launching; FakeSystem in tests/helpers.py"  # processes, network, clocks, launching...: the class and its fake
+  settings: "Settings (src/proccoli/core/settings.py); tests use Settings.for_tests()"  # the settings class, and how tests make one
+
+layers: "UI -> Domain -> Core, never back; the recorder (proccoli) never imports the GUI (packaging/split.py)"  # e.g. "UI -> Domain -> Core, never back"
+display_free:  # modules that hold logic outside the UI
+  - src/proccoli/ui/layout.py
+  - src/proccoli/ui/navigation.py
+  - src/proccoli/ui/sidebar_style.py
+  - src/proccoli/ui/about_text.py
+  - src/proccoli/processes/top.py
+  - src/proccoli/core/history_export.py
+extension_points: "A GPU backend: its own gpu/<vendor>/ package, registered in gpu/registry.py; a device kind: a Discoverer in devices/ and a page in ui/pages/"  # how a new backend, plugin or device type is added
+compatibility: "Newer GTK, libadwaita and GLib APIs through src/proccoli/ui/compat.py or a hasattr check, with a fallback"  # how newer library APIs are checked, with a fallback
+
+tests:
+  helpers: "tests/helpers.py: FakeRoot, FakeSystem, FakeStreamReader, FakeStyleManager, make_context"  # test helpers and fakes
+  ui: "tests/run-headless.sh: a private Broadway display (make ui-test, make check)"  # how UI smoke tests run (e.g. a headless display)
+  static: "tests/test_static.py"  # the test that enforces these rules, if any
+
+docs:
+  user_guide: "docs/USER-GUIDE.md (an index of docs/user-guide/)"  # e.g. docs/USER-GUIDE.md (or README.md for a small project)
+  standing_sections:  # docs/design/NN-goals-and-non-goals.md, -technology-decisions,
+    - docs/design/01-goals-and-non-goals.md
+    - docs/design/02-prior-art.md
+    - docs/design/03-technology-decisions.md
+    - docs/design/04-architecture-overview.md
+    - docs/design/10-runtime-flow.md
+    - docs/design/11-cross-cutting-concerns.md
+    - docs/design/12-open-decisions.md
+                       # -architecture-overview, -runtime-flow, -cross-cutting-concerns,
+                       # -open-decisions (software-design, Documentation layout)
+  overviews:  # docs/design/DESIGN_UML.md, DESIGN_DB.md, and DESIGN_SYSTEM.md,
+    - docs/design/DESIGN_UML.md
+    - docs/design/DESIGN_DB.md
+    - docs/design/DESIGN_SYSTEM.md
+    - docs/design/DESIGN_API.md
+    - docs/design/DESIGN_SECURITY.md
+                       # DESIGN_API.md, DESIGN_SECURITY.md where they apply
+  screenshots: "docs/screenshots"  # e.g. docs/screenshots (none without a window)
+  docs_test: "tests/test_docs.py"  # the test that checks links and indexes, if any
+  input_default: "Default: nothing is waiting for input." # the italic last bullet
+                       # of DESIGN.md's *Require Human Input* sections; "" for none
+
+privacy:               # software-project's *Privacy*
+  allow:  # words check_privacy.py may find: the owner's public account,
+    - mamadingleberry
+    - mamadingleberry-claude-skills
+    - mamadingleberry-app
+                       # a sibling repository that's a real dependency
+
+app:                   # application-design's files; "" or [] for what it doesn't have
+  id: "io.github.mamadingleberry.Proccoli"  # reverse-DNS application ID, e.g. io.github.<user>.<App>
+  logo: "packaging/make-logo.py (make icons)"  # the generator, e.g. packaging/make-logo.py
+  desktop: "data/io.github.mamadingleberry.Proccoli.desktop"  # data/<APP_ID>.desktop
+  metainfo: "data/io.github.mamadingleberry.Proccoli.metainfo.xml"  # data/<APP_ID>.metainfo.xml
+  settings_schema: "data/io.github.mamadingleberry.Proccoli.gschema.xml"  # data/<APP_ID>.gschema.xml
+  services:  # systemd units, presets, config files
+    - data/proccoli.service
+    - data/proccoli.preset
+    - data/proccoli-system.service
+    - data/recorder.conf
+  policy: "data/io.github.mamadingleberry.Proccoli.policy"  # data/<APP_ID>.policy (polkit), for a privileged helper
+  dbus:  # D-Bus activation and system-bus policy files
+    - data/dbus-metrics.service.in
+    - data/dbus-system.conf.in
+
+version:               # software-project's *The version scheme* and *Where a version is written*
+  scheme: semver  # semver (the default), calver, pep440, sequential, or custom:
+  pattern: ""          # custom only: one regular expression a version must match
+  files:  # where the version IS the value: pyproject.toml, package.json,
+    - src/proccoli/__init__.py
+    - data/io.github.mamadingleberry.Proccoli.metainfo.xml
+                       # plugin.json, src/<app>/__init__.py, debian/changelog, the
+                       # metainfo... A kind check_release.py doesn't know:
+                       #   - path: VERSION.txt
+                       #     pattern: 'app (\S+)'
+  mentions:  # docs and text that name the current version: README.md
+    - path: README.md
+      pattern: 'proccoli_([0-9.]+)_all\.deb'
+    - path: docs/user-guide/getting-started.md
+      pattern: 'proccoli_([0-9.]+)_all\.deb'
+    - path: SECURITY.md
+      pattern: 'newest: ([0-9.]+)\)'
+                       # install commands, download links, badges, CHANGELOG.md
+  artifacts: "dist/proccoli_X.Y.Z_all.deb, dist/proccoli-gui_X.Y.Z_all.deb, dist/proccoli_X.Y.Z_SHA256SUMS"  # what the build writes, for the release to attach

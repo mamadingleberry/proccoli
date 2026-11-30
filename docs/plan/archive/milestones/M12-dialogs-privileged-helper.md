@@ -4,7 +4,7 @@
 
 | # | Create | Test |
 |---|---|---|
-| 12.1 | `ui/dialogs/process_info.py`: `ProcessInfoDialog` (`Adw.Dialog`; Usage and Properties groups as in [DESIGN §2.1](../../../design/02-what-resources-does-and-what-proccoli.md); live while open) | Smoke |
+| 12.1 | `ui/dialogs/process_info.py`: `ProcessInfoDialog` (`Adw.Dialog`; Usage and Properties groups as in [DESIGN §2.1](../../../design/02-prior-art.md); live while open) | Smoke |
 | 12.2 | `ui/dialogs/app_info.py`: `AppInfoDialog` | Smoke |
 | 12.3 | `helper/proccoli_helper.py`: subcommands `processes` (streams JSON per interval), `kill`, `stop`, `cont`, `renice`, `affinity`, `dmidecode`. Strict argument validation; no shell. | Unit: argument validation rejects bad pids and signals; the `processes` output parses |
 | 12.4 | `data/…policy`: polkit actions, one per helper subcommand, `auth_admin_keep` | `xmllint` in `make test` |

@@ -30,19 +30,35 @@
   <screenshots>
     <screenshot type="default">
       <caption>The Overview: a live chart for each device, with the busiest apps</caption>
-      <image>https://raw.githubusercontent.com/mamadingleberry/proccoli/main/docs/screenshots/wide-overview.png</image>
+      <image>https://raw.githubusercontent.com/mamadingleberry/proccoli/main/docs/screenshots/overview-light.png</image>
+    </screenshot>
+    <screenshot environment="gnome:dark">
+      <caption>The Overview: a live chart for each device, with the busiest apps</caption>
+      <image>https://raw.githubusercontent.com/mamadingleberry/proccoli/main/docs/screenshots/overview-dark.png</image>
     </screenshot>
     <screenshot>
       <caption>A GPU's detailed statistics</caption>
-      <image>https://raw.githubusercontent.com/mamadingleberry/proccoli/main/docs/screenshots/demo-gpu-details.png</image>
+      <image>https://raw.githubusercontent.com/mamadingleberry/proccoli/main/docs/screenshots/gpu-intel-details-light.png</image>
+    </screenshot>
+    <screenshot environment="gnome:dark">
+      <caption>A GPU's detailed statistics</caption>
+      <image>https://raw.githubusercontent.com/mamadingleberry/proccoli/main/docs/screenshots/gpu-intel-details-dark.png</image>
     </screenshot>
     <screenshot>
-      <caption>Graphs filled from the history, with the time Proccoli wasn't running shaded</caption>
-      <image>https://raw.githubusercontent.com/mamadingleberry/proccoli/main/docs/screenshots/offline-dark.png</image>
+      <caption>Every process, with its processor, memory and graphics use</caption>
+      <image>https://raw.githubusercontent.com/mamadingleberry/proccoli/main/docs/screenshots/processes-light.png</image>
+    </screenshot>
+    <screenshot environment="gnome:dark">
+      <caption>Every process, with its processor, memory and graphics use</caption>
+      <image>https://raw.githubusercontent.com/mamadingleberry/proccoli/main/docs/screenshots/processes-dark.png</image>
     </screenshot>
     <screenshot>
-      <caption>The icons-only sidebar</caption>
-      <image>https://raw.githubusercontent.com/mamadingleberry/proccoli/main/docs/screenshots/wide-sidebar-icons.png</image>
+      <caption>Graphs filled from the history, with the time Proccoli wasn't running striped</caption>
+      <image>https://raw.githubusercontent.com/mamadingleberry/proccoli/main/docs/screenshots/no-data-striped-light.png</image>
+    </screenshot>
+    <screenshot environment="gnome:dark">
+      <caption>Graphs filled from the history, with the time Proccoli wasn't running striped</caption>
+      <image>https://raw.githubusercontent.com/mamadingleberry/proccoli/main/docs/screenshots/no-data-striped-dark.png</image>
     </screenshot>
   </screenshots>
   <content_rating type="oars-1.1"/>

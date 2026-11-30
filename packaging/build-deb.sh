@@ -11,6 +11,11 @@ cd "$(dirname "$0")/.."
 # The tagged release is __version__; any other build gets its own version
 # (0.6.0+dev.<time>.<commit>), so apt replaces both packages together.
 VERSION=$(python3 packaging/deb_version.py)
+# Reproducible: the same commit builds the same bytes. Every file's time
+# is the commit's (dpkg-deb also reads SOURCE_DATE_EPOCH), and every file
+# is owned by root (--root-owner-group).
+SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH:-$(git log -1 --format=%ct 2>/dev/null || echo 0)}
+export SOURCE_DATE_EPOCH
 BUILD=build/deb
 MAINTAINER="mamadingleberry <maintainers@example.invalid>"
 # The single package before the split: these take its files over.
@@ -55,6 +60,7 @@ control() {                     # control DIR PACKAGE SECTION DEPENDS RECOMMENDS
 
 build() {                       # build DIR PACKAGE
     out="dist/${2}_${VERSION}_all.deb"
+    find "$1" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
     dpkg-deb --root-owner-group --build "$1" "$out" >/dev/null
     echo "Built $out"
 }

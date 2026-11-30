@@ -98,8 +98,9 @@ classDiagram
   symbolic, it takes the text color: white in the dark style, dark in the
   light style. The GPU's vendor *Processes* tab shows icons the same way:
   it knows only PIDs, so `AppIconLookup(sysroot, grouper).icon_for_pid`
-  reads `/proc/<pid>/cgroup` (cached per PID; in `--demo` an empty root,
-  since the demo's PIDs are made up). It reaches the view as
+  reads `/proc/<pid>/cgroup` (cached per PID; in `--demo` the made-up
+  computer's, whose processes are the demo GPUs' clients:
+  [Feature 66](features/feature-66-demo-mode-shows-every-page.md)). It reaches the view as
   `DetailServices.app_icon`, which the page factory builds from the
   context. `ui/widgets/app_icon.set_app_icon` does the puzzle-piece
   fallback for all three tables.

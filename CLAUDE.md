@@ -11,7 +11,8 @@ A GTK 4 / libadwaita system monitor for the Linux desktop, in Python
 Code change, docs-only change, a question answered, or a turn cut short
 by a new message: **every** response ends with the three parts in the
 `software-design` skill's *The end of every response* (its template is
-the only copy): **Summary**, **Test report**, **Next**. A Stop hook
+the only copy): **Summary**, **Test report**, **Next**, then a selection prompt
+(AskUserQuestion) for any decision left to the user. A Stop hook
 (the software-engineering plugin's `response_ending.py`) sends a response
 back once when a part is missing.
 
@@ -28,6 +29,8 @@ back once when a part is missing.
 ## Every change
 
 **Mode: full.** Before any change, load the `proccoli-engineer` skill.
+Proccoli's settings for the plugin (commands, platforms, git, forge,
+version files, the AI statement) are in `docs/project-engineer.yml`.
 
 **Before making any change, load the `proccoli-engineer` skill**
 (`.claude/skills/proccoli-engineer/SKILL.md`), which loads
@@ -95,7 +98,7 @@ In short, with each change:
 
 ```sh
 make run        # from the checkout (PYTHONPATH=src python3 -m proccoli)
-make demo       # made-up devices
+make demo       # a made-up computer: every page, nothing real
 make test       # tests that need no display; quiet: one line, or the failures
 make ui-test    # all tests on a private headless Broadway display; quiet
 make check      # everything, quietly: run before saying a change is done
@@ -111,6 +114,6 @@ just to shorten them: a full run's output is ~36 000 tokens.
 
 ## Platform floor
 
-Ubuntu 24.04 / Debian 13: Python 3.10+, GTK 4.10+, libadwaita 1.5+ (Ubuntu
+x86_64; Ubuntu 24.04 (tested) / Debian 13 / any recent Linux: Python 3.10+, GTK 4.10+, libadwaita 1.5+ (Ubuntu
 24.04 ships GTK 4.14, libadwaita 1.5, GLib 2.80, PyGObject 3.48). Any newer
 GTK, libadwaita or GLib API must be feature-checked with a fallback.

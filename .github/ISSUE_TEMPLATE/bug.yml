@@ -1,0 +1,25 @@
+name: Bug
+description: Something doesn't work as the user guide says
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: {label: What happened, description: And what you expected instead}
+    validations: {required: true}
+  - type: textarea
+    id: steps
+    attributes: {label: Steps to reproduce}
+    validations: {required: true}
+  - type: textarea
+    id: troubleshooting
+    attributes:
+      label: Troubleshooting details
+      description: The logo → About Proccoli → Troubleshooting → Copy. It has the versions, your system and session, and names nothing about you.
+      render: text
+    validations: {required: true}
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log
+      description: Anything relevant from ~/.local/state/proccoli/proccoli-gui.log or proccoli.log (Preferences → System → Diagnostics → Open Folder)
+      render: text

@@ -99,7 +99,8 @@ class DocsTest(unittest.TestCase):
         self.assertEqual(unlisted_files(DOCS), [])
 
     def test_both_indexes_exist(self):
-        self.assertEqual(set(indexes(DOCS)), {"plan", "design"})
+        # The plan, the design, and the user guide's topic pages.
+        self.assertEqual(set(indexes(DOCS)), {"plan", "design", "user-guide"})
 
     def test_indexes_stay_small(self):
         for index in indexes(DOCS).values():

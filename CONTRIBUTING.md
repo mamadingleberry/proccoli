@@ -8,13 +8,16 @@ Python, with no build step: system packages only.
 ```sh
 sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-4.0 gir1.2-adw-1
 make run        # the window, from the checkout
-make demo       # made-up devices, nothing read from your machine
+make demo       # a made-up computer: every page, nothing read from your machine
 make test       # the tests that need no display: one line when all pass
 make check      # every test, on a private headless display
 ```
 
 Run `make check` before sending a change; it must pass. Visual changes
-also get `make screenshots` (the scenes land in `tests/ui/out/`).
+also get `make screenshots` (the scenes land in `tests/ui/out/`). The
+documentation's pictures come in pairs, light and dark, with a palette
+made for color blindness; a new feature gets its scene in
+`tests/ui/shoot.py` and its pair in the user guide.
 
 ## Where things are
 

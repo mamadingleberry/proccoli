@@ -69,7 +69,7 @@ def build_context(settings, *, demo: bool = False, system: Optional[System] = No
                   helper_command: object = _DEFAULT,
                   connection_name: object = _DEFAULT,
                   gpu_registry=None, remote: object = False,
-                  machine: bool = False) -> AppContext:
+                  machine: bool = False, demo_computer: bool = True) -> AppContext:
     """Wire up the app. Every argument defaults to the real system; pass
     fakes to test. The profile (full or lightweight) comes with
     ``settings`` (``core.profile.ProfileSettings``). ``helper_command=None`` disables privileged actions;
@@ -79,7 +79,17 @@ def build_context(settings, *, demo: bool = False, system: Optional[System] = No
     does and sends every reading (``devices.remote.RemoteDeviceManager``):
     True for the session bus, or a ``Gio.DBusConnection`` (tests). Off
     for ``--demo`` (made-up devices) and by default (tests). ``machine``:
-    follow the machine recorder, on the system bus."""
+    follow the machine recorder, on the system bus. ``demo_computer``:
+    with ``demo``, the made-up computer's processor, memory, drives,
+    network, battery and processes too (off: only the demo GPUs and device,
+    for tests about those)."""
+    if demo and demo_computer:
+        # A made-up computer: its own /proc and /sys, users and apps, and
+        # no action ever reaches a real process.
+        from .devices.demo_machine import DemoRoot, demo_system
+        system = system or demo_system()
+        sysroot = sysroot or DemoRoot()
+        helper_command = None
     system = system or System()
     sysroot = sysroot or SysRoot("/")
     profile = profile_of(settings)
@@ -104,10 +114,15 @@ def build_context(settings, *, demo: bool = False, system: Optional[System] = No
         processes = ProcessMonitor(sysroot, settings, system,
                                    gpu_controllers=lambda: devices.monitors(DeviceKind.GPU))
     elif demo:
-        from .devices.demo import DEMO_ROOT, DemoDiscoverer, DemoGpuDiscoverer
+        from .devices.demo import DemoDiscoverer, DemoGpuDiscoverer
+        for discoverer in demo_discoverers(system, pci) if demo_computer else []:
+            devices.register(discoverer)
         devices.register(DemoDiscoverer())
         devices.register(DemoGpuDiscoverer(system))
-        processes = None           # demo mode must not read the real system
+        # The made-up computer's processes (sysroot is its DemoRoot).
+        processes = (ProcessMonitor(sysroot, settings, system,
+                                    gpu_controllers=lambda: devices.monitors(DeviceKind.GPU))
+                     if demo_computer else None)
     else:
         for discoverer in standard_discoverers(system, pci, connection_name, gpu_registry, helper):
             devices.register(discoverer)
@@ -115,8 +130,9 @@ def build_context(settings, *, demo: bool = False, system: Optional[System] = No
                                    gpu_controllers=lambda: devices.monitors(DeviceKind.GPU))
 
     grouper = AppGrouper(system.desktop_app)
-    # The demo's GPU clients have made-up PIDs: never look them up for real.
-    icon_root = SysRoot(DEMO_ROOT) if demo else sysroot
+    # In demo mode, sysroot is the made-up computer: its PIDs are the
+    # demo GPUs' clients too.
+    icon_root = sysroot
     # Before anything else connects to the ticker, so it times whole ticks.
     perf_log = PerformanceLog(sysroot, system.clk_tck(), ticker, settings)
     # Start times identify processes for the root helper.
@@ -171,6 +187,19 @@ def build_metrics_context(settings, *, system: Optional[System] = None,
         devices.register(discoverer)
     return MetricsContext(settings=settings, ticker=ticker, system=system, sysroot=sysroot,
                           devices=devices, profile=profile_of(settings))
+
+
+def demo_discoverers(system: System, pci: pciids.PciIds) -> list:
+    """The real readers, for the made-up computer's processor, memory,
+    drives, network and battery (its GPUs are the demo's own)."""
+    from .devices.battery import BatteryDiscoverer
+    from .devices.cpu import CpuDiscoverer
+    from .devices.drive import DriveDiscoverer
+    from .devices.memory import MemoryDiscoverer
+    from .devices.network import NetworkDiscoverer
+    names = {"wlp2s0": "Home Wi-Fi", "enp3s0": "Wired Connection"}
+    return [CpuDiscoverer(system.machine()), MemoryDiscoverer(), DriveDiscoverer(),
+            NetworkDiscoverer(pci, names.get, None), BatteryDiscoverer()]
 
 
 def standard_discoverers(system: System, pci: pciids.PciIds,

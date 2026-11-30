@@ -403,6 +403,23 @@ class DebTest(unittest.TestCase):
         return subprocess.run(["dpkg-deb", "-f", self.debs[name], key], capture_output=True,
                               text=True).stdout.strip()
 
+    def test_the_same_commit_builds_the_same_bytes(self):
+        import hashlib
+        first = {n: hashlib.sha256(open(p, "rb").read()).hexdigest() for n, p in self.debs.items()}
+        r = subprocess.run([os.path.join(ROOT, "packaging", "build-deb.sh")],
+                           capture_output=True, text=True,
+                           env={**os.environ, "PROCCOLI_DEB_VERSION": __version__})
+        self.assertEqual(r.returncode, 0, r.stderr)
+        again = {n: hashlib.sha256(open(p, "rb").read()).hexdigest() for n, p in self.debs.items()}
+        self.assertEqual(first, again)
+
+    def test_every_file_belongs_to_root(self):
+        for name in self.debs:
+            out = subprocess.run(["dpkg-deb", "-c", self.debs[name]], capture_output=True,
+                                 text=True).stdout
+            owners = {line.split()[1] for line in out.splitlines()}
+            self.assertEqual(owners, {"root/root"}, name)
+
     def control_script(self, name, script):
         """A maintainer script (``postinst``, ``prerm``) of the ``name`` deb."""
         import io

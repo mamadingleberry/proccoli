@@ -10,7 +10,9 @@ which apps are using them, and what happened while you weren't looking.
 It looks and works like **Resources**, the system monitor that ships with
 Ubuntu, and adds detailed statistics for Intel, AMD and NVIDIA graphics.
 
-![The Overview: a live chart for each device, with the busiest apps](docs/screenshots/wide-overview.png)
+> Proccoli was written with Claude (an AI assistant by Anthropic) in Claude Code, and is reviewed by its maintainer.
+
+<img src="docs/screenshots/overview-light.png" width="49%" alt="The Overview: a live chart for each device (light)"> <img src="docs/screenshots/overview-dark.png" width="49%" alt="The Overview: a live chart for each device (dark)">
 
 ## At a glance
 
@@ -43,9 +45,10 @@ flowchart LR
 
 ## Requirements
 
-- **Operating system:** Ubuntu 24.04 or newer, or Debian 13 or newer
-  (GTK 4.10+, libadwaita 1.5+, Python 3.10+), on Wayland or X11.
-- **Processor:** any that runs those; nothing is compiled.
+- **Operating systems:** Ubuntu 24.04 or newer, Debian 13 or newer, or any
+  recent Linux with GTK 4.10+, libadwaita 1.5+ and Python 3.10+; Wayland or X11.
+- **Architectures:** x86_64, tested on Ubuntu 24.04. Nothing is compiled,
+  so others with those libraries are expected to work.
 - **Memory:** about 120 MiB for the window and 35 MiB for the background
   recorder; less in Lightweight Mode.
 - **Disk:** a few MiB for Proccoli; its history is capped at 512 MiB by
@@ -72,9 +75,9 @@ them with `sha256sum -c proccoli_1.0.0_SHA256SUMS`, and install them with
 `sudo apt install` the same way.
 
 Proccoli then appears in your app grid. To try it without installing, run
-`PYTHONPATH=src python3 -m proccoli --demo` (made-up devices and
-activity). Updating, installing only the recorder on a server, and
-uninstalling are in the [user guide](docs/USER-GUIDE.md#installing).
+`PYTHONPATH=src python3 -m proccoli --demo`: a made-up computer, every
+page, nothing of yours. Updating, a server with only the recorder, and
+uninstalling are in the [user guide](docs/user-guide/getting-started.md#installing).
 
 ## What you can do with it
 
@@ -86,38 +89,38 @@ open *Apps* and sort by *Processor* or *Memory*.
 *Details* tab breaks its work down by engine, clock, power and memory;
 *Processes* shows which apps are using it.
 
-![A GPU's Details tab](docs/screenshots/demo-gpu-details.png)
+<img src="docs/screenshots/gpu-intel-details-light.png" width="49%" alt="A GPU's Details tab (light)"> <img src="docs/screenshots/gpu-intel-details-dark.png" width="49%" alt="A GPU's Details tab (dark)">
 
 **See what happened while you were away.** Set the *Time Range* to an
 hour, a day or your own range: the graphs fill from the history. Time
 Proccoli wasn't running is shaded, and hovering says how long.
 
-![Graphs with a shaded stretch while Proccoli wasn't running](docs/screenshots/offline-dark.png)
+<img src="docs/screenshots/no-data-striped-light.png" width="49%" alt="Graphs with a striped stretch while Proccoli wasn't running (light)"> <img src="docs/screenshots/no-data-striped-dark.png" width="49%" alt="Graphs with a striped stretch while Proccoli wasn't running (dark)">
 
 **Deal with a stuck process.** Right-click it in *Apps* or *Processes* to
 end, kill, pause or continue it, or to change its priority (some need
 your password).
 
-![A GPU's Processes tab](docs/screenshots/demo-gpu-processes.png)
+<img src="docs/screenshots/processes-light.png" width="49%" alt="The Processes page (light)"> <img src="docs/screenshots/processes-dark.png" width="49%" alt="The Processes page (dark)">
 
 **Keep it small.** Turn on Lightweight Mode (Preferences → System →
-*Memory Use*), or
-show the sidebar as icons only (F9 hides it).
+*Memory Use*): less than half the memory, with the charts on the
+Overview. Or show the sidebar as icons only (F9 hides it).
 
-![The icons-only sidebar](docs/screenshots/wide-sidebar-icons.png)
+<img src="docs/screenshots/lightweight-overview-light.png" width="49%" alt="The Overview in Lightweight Mode (light)"> <img src="docs/screenshots/lightweight-overview-dark.png" width="49%" alt="The Overview in Lightweight Mode (dark)">
 
 **Watch from a terminal.** `proccoli --watch` shows the readings,
 processes and logs in a terminal, over SSH too.
 
-![proccoli --watch in a terminal](docs/screenshots/watch-overview.png)
+<img src="docs/screenshots/watch-overview-light.png" width="49%" alt="proccoli --watch in a terminal (light)"> <img src="docs/screenshots/watch-overview-dark.png" width="49%" alt="proccoli --watch in a terminal (dark)">
 
 **Get the numbers out.** *Export Statistics* (the logo's menu) saves
 this session, the last hour, day or week, or everything saved as CSV
 files, one per device.
 
-**Make it yours.** Preferences → Appearance: a style and a color palette.
+**Make it yours.** 25 styles and 21 palettes, five safe for color blindness.
 
-![A dark style with its own palette](docs/screenshots/palette-solarized-dark.png)
+<img src="docs/screenshots/style-high-contrast-light.png" width="49%" alt="The high-contrast styles with a color-blind palette (light)"> <img src="docs/screenshots/style-high-contrast-dark.png" width="49%" alt="The high-contrast styles with a color-blind palette (dark)">
 
 ## Privacy and safety
 
@@ -131,18 +134,15 @@ and says why each time.
 
 - **The [user guide](docs/USER-GUIDE.md):** every page, preference,
   keyboard shortcut and file, and
-  [troubleshooting](docs/USER-GUIDE.md#troubleshooting).
+  [troubleshooting](docs/user-guide/troubleshooting.md).
 - **A problem or an idea:**
   [open an issue](https://github.com/mamadingleberry/proccoli/issues).
 - **Security problems:** [SECURITY.md](SECURITY.md); **contributing:** [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Disclaimer
+## Not affiliated
 
-This application was created with the help of
-[Claude](https://claude.com/claude-code), an AI assistant made by
-Anthropic, and is reviewed by its maintainer. It is an independent
-project and is not affiliated with or endorsed by Intel, AMD, NVIDIA,
-GNOME or the authors of Resources.
+Proccoli is an independent project, not affiliated with or endorsed by
+Intel, AMD, NVIDIA, GNOME or the authors of Resources.
 
 ## License
 

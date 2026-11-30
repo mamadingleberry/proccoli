@@ -20,6 +20,14 @@ practice is. This skill says *where* it lives in Proccoli, and where
 Proccoli is stricter. A change isn't finished until every section below
 is done and the tests pass.
 
+**Settings:** `docs/project-engineer.yml` holds Proccoli's answers to the
+plugin's questions (mode, commands, platforms, git, forge, version files,
+the AI statement, the privacy allow list); the plugin's scripts read it.
+This skill says the same things in Proccoli's words and adds what the
+file can't; where the two disagree, fix whichever is wrong in the same
+change. **Design first** is on: `work_log.py` won't mark work started or
+done before its design note exists.
+
 **A prototype** follows `software-prototype` instead, on a
 `prototype/<name>` branch in `prototypes/<name>/`; `tests/test_static.py`
 and the docs tests don't look there. Graduating it brings it under this
@@ -75,6 +83,18 @@ skill.
   `make screenshots` and look at the scenes that changed (a scene that
   reports FAIL may be the headless display's blank-frame race: run it
   again before suspecting the change).
+- **Documentation pictures** (the README's and the user guide's) are
+  `DOC_SCENES` in `tests/ui/shoot.py` (the terminal's in
+  `tests/ui/terminal_shot.py`): every one is shot in a light and a dark
+  style with a color-blind-safe palette (`DOC_PALETTE`, Okabe–Ito; the
+  accessibility examples use the other four), from the demo's made-up
+  computer, and shown as a Light | Dark pair. A user-visible feature gets
+  its scene and its pair in the guide; `test_every_picture_comes_in_light_and_dark`
+  (`tests/test_meta.py`) checks pairs, use and stale files.
+- **The plugin's checks** run as tests (`tests/test_standards.py`:
+  `check_release.py`, `check_readme.py`, `check_privacy.py`), and skip
+  where the plugin isn't installed (the CI). Run `check_forge.py` when
+  the forge settings change.
 - While working, `make test` (no display, seconds); before finishing,
   `make check` (everything, on the headless display), and report the
   real results. Both print one line when all pass, and only the failures
@@ -88,9 +108,12 @@ open only the files the change needs.
 - **Features, bugs and releases:** documented and indexed only as
   `software-design` *Tracking work* says.
 - Update the test counts in PLAN.md's *Current state*.
-- **docs/DESIGN.md** and **docs/design/**: update
-  `design/DESIGN_UML.md` and `design/DESIGN_DB.md` when what they show
-  changes; the package layout (§4.1), `AppContext` and seams (§4.2),
+- **docs/DESIGN.md** and **docs/design/**: update the five overviews on
+  its *Start here* line when what they show changes:
+  `design/DESIGN_UML.md`, `DESIGN_DB.md`, `DESIGN_SYSTEM.md` (colors,
+  palettes, styles, the logo, UI wording), `DESIGN_API.md` (both command
+  lines, the D-Bus interface, the helper, the export files) and
+  `DESIGN_SECURITY.md` (rights, trust boundaries, threats); the package layout (§4.1), `AppContext` and seams (§4.2),
   settings keys (§11), and any section whose behaviour changed. Mermaid
   diagrams stay in line with the code; note the Feature or Bug that
   introduced a behaviour there (never a milestone), never in the code.
@@ -99,19 +122,29 @@ open only the files the change needs.
   window split, pluggable GPU details, customisation, the Web UI and
   network monitoring to come), `design/03-technology-decisions.md`,
   `design/04-architecture-overview.md`, `design/10-runtime-flow.md`,
-  `design/12-open-decisions.md`, and `design/02-*.md` when Proccoli's
-  differences from Resources change.
+  `design/12-open-decisions.md`, and `design/02-prior-art.md` when
+  Proccoli's differences from Resources change. Platforms (in
+  `03-technology-decisions.md`, *Platforms*): x86_64; tested on Ubuntu
+  24.04, expected to work on Debian 13 and any recent Linux with the
+  libraries.
 - `tests/test_docs.py` checks that links resolve, every file is reachable
   from its index, each index stays under 32 KB, and `DESIGN_DB.md` names
   every table the code creates.
-- **README.md** is the short page (the layout in `software-project`):
-  what Proccoli is, requirements, install, common tasks with screenshots,
-  help. **docs/USER-GUIDE.md** is the full user guide: what users see and
-  do, keyboard shortcuts, preferences, files Proccoli keeps,
-  troubleshooting. A user-visible change goes in the guide, and in the
-  README only if it changes one of its tasks. Neither has milestones,
-  class names or design references. `make screenshots` refreshes the
-  README's images from the demo devices.
+- **README.md** is the short page (the layout in `software-project`'s
+  README template; `check_readme.py` checks the order): what Proccoli
+  is, the AI statement as a blockquote, requirements (with the
+  architectures), install, common tasks with screenshots, privacy, help,
+  *Not affiliated*, license. The AI statement (`ai_disclosure.text`) is
+  word for word in the README, at the top of the guide and in
+  `ui/about_text.py` (`AI_DISCLOSURE`). **docs/USER-GUIDE.md** is the user guide's index; its topic
+  pages are in `docs/user-guide/` (getting started, the window, devices,
+  apps and processes, charts and history, preferences, Lightweight Mode,
+  the terminal, accessibility, files and privacy, troubleshooting): what
+  users see and do. A user-visible change goes in its topic page (a new
+  topic gets a page and a line in the index), and in the README only if
+  it changes one of its tasks. Neither has milestones, class names or
+  design references. `make screenshots` refreshes every documentation
+  picture from the demo.
 - Write as `VOICE.md` says, for the readers in `AUDIENCE.md`. Spell it
   "color" (American) in code, UI text and docs alike.
 
@@ -131,14 +164,20 @@ Follow `software-project`'s release steps. The version is written in:
   `<release>` with the description);
 - `README.md` and `docs/USER-GUIDE.md` (the `.deb` names;
   `tests/test_meta.py` checks them);
-- `SECURITY.md` (the supported `X.Y.x` series, on a minor or major
-  release; `tests/test_meta.py` checks it).
+- `SECURITY.md` (`X.Y.x (newest: X.Y.Z)`; `tests/test_meta.py` and
+  `check_release.py` check it).
+
+These are `version.files` and `version.mentions` in
+`docs/project-engineer.yml`. A release file is titled `# vX.Y.Z` and
+its status line is `*Released YYYY-MM-DD as tag vX.Y.Z.*`.
 
 Before tagging: `make check`, then `make screenshots` (it also refreshes
 the README's images). Build with `packaging/build-deb.sh` from the clean,
 tagged tree; it writes `dist/proccoli_X.Y.Z_all.deb`,
 `dist/proccoli-gui_X.Y.Z_all.deb` and `dist/proccoli_X.Y.Z_SHA256SUMS`,
-which the GitHub release attaches, all three (people install these as
+which the GitHub release attaches, all three. The build is reproducible
+(every file root's, every time the commit's: `SOURCE_DATE_EPOCH`), so the
+same commit gives the same checksums (people install these as
 root: the checksums let them check). Sign the tag (`git tag -s`) when
 the maintainer has a signing key set up (`git config user.signingkey`);
 otherwise `git tag -a`, and say so.
@@ -157,5 +196,7 @@ otherwise `git tag -a`, and say so.
       match the code
 - [ ] docs/USER-GUIDE.md (and README.md if a task changed): user-visible changes described
 - [ ] Light refactoring done where the change touched messy code
+- [ ] After a push or tag: `watch_checks.py` on that commit, and its
+      result reported
 - [ ] The response ends with `software-design`'s summary, test report and
-      next steps
+      next steps, then a selection prompt for any decision left to the user

@@ -38,8 +38,9 @@ class ManPageTest(unittest.TestCase):
                     self.assertIn(option.replace("-", "\\-"), pages[f"{program}.1"])
 
     def test_every_option_is_in_the_user_guide(self):
-        with open(os.path.join(ROOT, "docs", "USER-GUIDE.md"), encoding="utf-8") as f:
-            guide = f.read()
+        sys.path.insert(0, os.path.dirname(__file__))
+        from test_meta import read_guide
+        guide = read_guide()
         for program, parser in make_man.parsers().items():
             for option in options(parser):
                 with self.subTest(program=program, option=option):

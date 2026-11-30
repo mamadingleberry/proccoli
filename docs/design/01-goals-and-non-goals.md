@@ -56,6 +56,11 @@
   that aren't on PCI, hardware named from the devicetree, a frequency
   per CPU cluster ([Feature 50](features/feature-50-arm-and-other-non-pci-hardware.md),
   with stable device IDs, [Feature 49](features/feature-49-stable-device-identity.md)).
+- **A shared app library:** what isn't about monitoring (colors and
+  styles, charts and sections, logging, settings, the test and screenshot
+  harness, packaging, and the standards behind them) moves into
+  `mamadingleberry-app`, for the maintainer's other GNOME apps too
+  (planned in that library, its Feature 1; [Feature 69](features/feature-69-a-shared-app-library.md) moved there).
 
 **Non-goals (for now)**
 

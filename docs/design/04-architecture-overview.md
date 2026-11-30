@@ -46,12 +46,18 @@ that ship with a detail backend (`DetailBackend.create_views()` and the
 Intel backend's `views.py`, `clients.py`, the NVIDIA `views.py`). They're
 imported lazily, so the domain stays testable without a display.
 
+**Views of the whole:** [DESIGN_UML.md](DESIGN_UML.md) (programs,
+packages, classes), [DESIGN_DB.md](DESIGN_DB.md) (the history and other
+files), [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) (colors, styles, the logo),
+[DESIGN_API.md](DESIGN_API.md) (the interfaces others script against) and
+[DESIGN_SECURITY.md](DESIGN_SECURITY.md) (rights and threats).
+
 ## 4.1 Package layout
 
 ```
 proccoli/
 ├── README.md  CLAUDE.md  VOICE.md  AUDIENCE.md  SECURITY.md  LICENSE  Makefile
-├── docs/       DESIGN.md  PLAN.md (indexes)  design/ (DESIGN_UML.md, DESIGN_DB.md, sections, features/, bugs/)
+├── docs/       DESIGN.md  PLAN.md (indexes)  design/ (the DESIGN_*.md overviews, sections, features/, bugs/)
 │               plan/ (features/, bugs/, releases/, archive/milestones/)
 ├── .claude/skills/proccoli-engineer/      # how to change Proccoli; uses the software-engineering
 │                                          # plugin's skills (../mamadingleberry-claude-skills)
@@ -72,9 +78,9 @@ proccoli/
 │   │               machine_info.py                                       # Feature 14's design
 │   │               history_lock.py  background.py                        # Feature 13's design
 │   │               profile.py                                            # Feature 1's design
-│   │               windows.py                                            # Feature 5's design
 │   ├── devices/    base.py  source.py  manager.py  cpu.py  memory.py  drive.py  network.py  nm.py
 │   │               battery.py  demo.py  snapshot_codec.py (Feature 19's design)
+│   │               demo_machine.py (--demo's made-up computer: DemoRoot, demo_system; Feature 66)
 │   ├── gpu/        info.py  backend.py  registry.py  detect.py  controller.py  fdinfo.py
 │   │               generic_drm.py
 │   │               intel_gpu_top/  backend.py  history.py  views.py  labels.py  clients.py
@@ -149,7 +155,7 @@ classDiagram
     }
     class build_context {
         <<function>>
-        settings, demo, system?, sysroot?, pci?, ticker?, helper_command?, connection_name?, gpu_registry?
+        settings, demo, demo_computer, system?, sysroot?, pci?, ticker?, helper_command?, connection_name?, gpu_registry?
     }
     class Application {
         +context_factory(settings, demo) AppContext
@@ -175,6 +181,12 @@ classDiagram
   - `Application(context_factory=...)`: the whole graph.
   - `Theme(settings, style_manager)`: the look ([§9.3](09.3-appearance.md)). `Application` builds
     it with `Adw.StyleManager.get_default()`; tests pass a fake.
+- **Demo mode** uses the same seams: `build_context(demo=True)` gives the
+  real readers a made-up computer, `DemoRoot` (a `SysRoot` computed in
+  memory from a clock) and `demo_system()` (a `System` with made-up users
+  and apps that refuses every process action), and no helper, so every
+  page works and nothing real is read or touched
+  ([Feature 66](features/feature-66-demo-mode-shows-every-page.md)).
 - **Tests** build the real graph with fakes: `tests/helpers.make_context()`
   passes `FakeSystem`, a fixture `SysRoot`, test settings, the test `pci.ids`,
   no helper and no NetworkManager.
