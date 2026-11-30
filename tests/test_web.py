@@ -20,7 +20,7 @@ from helpers import FakeSystem  # noqa: E402
 
 from proccoli.web import access, api  # noqa: E402
 from proccoli.web.opener import NO_SYSTEMCTL, SOCKET_UNIT, BrowserView  # noqa: E402
-from proccoli.web.run import activated_fd, soup_available  # noqa: E402
+from proccoli.web.run import activated_fd, show_url, soup_available  # noqa: E402
 
 HAVE_SOUP = soup_available()
 ROOT = Path(__file__).resolve().parent.parent
@@ -205,6 +205,44 @@ class OpenerTest(unittest.TestCase):
         system = FakeSystem()
         self.view(system).open(self.results.append)
         self.assertEqual((self.results, system.runs, self.opened), ([NO_SYSTEMCTL], [], []))
+
+
+class UrlTest(unittest.TestCase):
+    """``proccoli --url`` starts the browser view, so the address it
+    prints opens, and says why when it can't."""
+
+    def setUp(self):
+        self.env = {"XDG_STATE_HOME": str(temp_dir(self))}
+
+    def address(self, port=8737):
+        return f"http://127.0.0.1:{port}/#" + access.read_or_create_token(
+            access.token_path(self.env))
+
+    def test_url_starts_the_browser_view(self):
+        system = FakeSystem(programs={"systemctl": "/usr/bin/systemctl"})
+        url, why = show_url(8737, system, self.env)
+        self.assertEqual(system.runs, [["systemctl", "--user", "start", SOCKET_UNIT]])
+        self.assertEqual((url, why), (self.address(), None))
+
+    def test_still_gives_the_address_and_says_why_when_it_cant_start(self):
+        system = FakeSystem(programs={"systemctl": "/usr/bin/systemctl"})
+        system.run_results.append((5, "", "Unit proccoli-web.socket not found.\n"))
+        url, why = show_url(8737, system, self.env)
+        self.assertEqual(url, self.address())
+        self.assertIn("not found", why)
+        self.assertIn("proccoli --web", why)
+
+    def test_without_systemctl(self):
+        system = FakeSystem()
+        url, why = show_url(8737, system, self.env)
+        self.assertEqual((url, system.runs), (self.address(), []))
+        self.assertIn(NO_SYSTEMCTL, why)
+
+    def test_another_port_isnt_started_and_says_how_to_serve_it(self):
+        system = FakeSystem(programs={"systemctl": "/usr/bin/systemctl"})
+        url, why = show_url(9000, system, self.env)
+        self.assertEqual((url, system.runs), (self.address(9000), []))
+        self.assertIn("proccoli --web --port 9000", why)
 
 
 class PageFilesTest(unittest.TestCase):

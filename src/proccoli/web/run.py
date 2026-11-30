@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Callable, Mapping, Optional
 
 from .access import DEFAULT_PORT, page_url, read_or_create_token, token_path
+from .opener import start_socket
 
 log = logging.getLogger(__name__)
 
@@ -62,9 +63,20 @@ def soup_available() -> bool:
     return True
 
 
-def show_url(port: int, env: Mapping[str, str] = os.environ) -> str:
-    """``--url``: the page's address, with the token (made if needed)."""
-    return page_url(port, read_or_create_token(token_path(env)))
+def show_url(port: int, system, env: Mapping[str, str] = os.environ) -> tuple[str, Optional[str]]:
+    """``--url``: the page's address, with the token (made if needed),
+    after starting the browser view so the address opens; and, when it
+    couldn't be started, why and what to run instead (else None). Only
+    the default port has a socket to start: another is served by
+    ``--web --port``."""
+    url = page_url(port, read_or_create_token(token_path(env)))
+    if port != DEFAULT_PORT:
+        return url, (f"The browser view starts by itself only on port {DEFAULT_PORT}. "
+                     f"To open this address, run proccoli --web --port {port}.")
+    why = start_socket(system)
+    if why is not None:
+        return url, f"{why} To open the address, run proccoli --web."
+    return url, None
 
 
 def connect_recorder(server):

@@ -44,8 +44,8 @@ flowchart LR
 | `web/access.py` | The sign-in code (`web-token`, `0600`), the page's address, and `Gate`: every request's `Host`, `Origin`, method and cookie checks, the cookie an HMAC of the code |
 | `web/api.py` | The JSON and SSE bodies: devices, history in 120 averages, the busiest processes; display-free |
 | `web/server.py` | `WebServer`: libsoup routes, security headers, the open SSE streams, processes read only while asked for, the idle exit |
-| `web/run.py` | `proccoli --web` and `--url`: a socket from systemd or a port of its own, the recorder through `WatchClient`, the main loop |
-| `web/opener.py` | `BrowserView`, the window's *Open in Browser*: start the socket, then open the address |
+| `web/run.py` | `proccoli --web` and `--url`: a socket from systemd or a port of its own, the recorder through `WatchClient`, the main loop; `--url` starts the socket first (`start_socket`) |
+| `web/opener.py` | Starting the socket: `BrowserView`, the window's *Open in Browser* (start it, then open the address), and `start_socket`, the same start waited for (`--url`) |
 | `web/static/` | `index.html`, `app.js`, `chart.js`, `style.css` |
 
 Interfaces: [DESIGN_API.md §7](../DESIGN_API.md); threats T22–T25:

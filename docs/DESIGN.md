@@ -196,6 +196,7 @@ Each bug's cause and fix design, which links its plan side. ✅ fixed, 💡 not 
 - ✅ [Bug 42: Eleven built Features are still open in the work log](design/bugs/bug-42-eleven-built-features-are-still-open-in-the.md)
 - ✅ [Bug 43: An export's database copy is readable by other users](design/bugs/bug-43-an-exports-database-copy-is-readable-by-other.md)
 - ✅ [Bug 44: A test run replaces the release's packages](design/bugs/bug-44-a-test-run-replaces-the-releases-packages.md)
+- ✅ [Bug 45: proccoli --url prints an address that doesn't open](design/bugs/bug-45-proccoli-url-prints-an-address-that-doesnt-open.md)
 
 ### Bugs that Require Human Input
 

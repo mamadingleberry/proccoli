@@ -12,8 +12,10 @@ same readings and history.
 - **From the window:** the main menu (the Proccoli logo) → *Open in
   Browser*. Proccoli starts the browser view and opens it in your
   default browser.
-- **From a terminal:** `proccoli --url` prints the page's address; open
-  it in any browser on this computer. `proccoli --web` runs the browser
+- **From a terminal:** `proccoli --url` starts the browser view and
+  prints the page's address; open it in any browser on this computer.
+  If it can't start the view, it still prints the address and says why;
+  `proccoli --web` then serves it instead. `proccoli --web` runs the browser
   view in the terminal instead, until Ctrl+C, and prints the address too.
 
 The address carries a sign-in code after its `#`, so only you can open
@@ -66,6 +68,6 @@ told apart with color blindness.
   `sudo apt install gir1.2-soup-3.0` (GNOME desktops already have it).
 - **Port 8737 is taken:** `proccoli --web --port N` uses another port
   between 1024 and 65535 (and `proccoli --url --port N` prints its
-  address).
+  address, which opens while that `proccoli --web` runs).
 
 More in [Troubleshooting](troubleshooting.md).

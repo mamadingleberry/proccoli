@@ -68,7 +68,7 @@ def build_parser() -> argparse.ArgumentParser:
                       help="show the readings in a browser on this computer "
                            "(serves 127.0.0.1 only; Ctrl+C stops)")
     what.add_argument("--url", action="store_true",
-                      help="print the address that opens the browser view")
+                      help="start the browser view and print its address")
     what.add_argument("--start-at-boot", action="store_true",
                       help="record from boot, not only while you're logged in "
                            "(turns on lingering for your account)")
@@ -372,8 +372,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         # Like --watch: none of the recorder's own parts are loaded.
         port = args.port or DEFAULT_PORT
         if args.url:
+            from .core.system import System
             from .web.run import show_url
-            print(show_url(port))
+            url, why = show_url(port, System())
+            print(url)
+            if why is not None:
+                print(why, file=sys.stderr)
+                return 1
             return 0
         from .web.run import run_web
         return run_web(port, print_line=lambda line: print(line, flush=True))
