@@ -162,8 +162,8 @@ DOC_SCENES = {
        for page in ("appearance", "sidebar", "tables", "recording", "devices", "system")},
     # Lightweight Mode beside the full window
     "lightweight-overview": (1024, 768, "overview", LIGHTWEIGHT, False),
-    "lightweight-processor": (1024, 768, "cpu", LIGHTWEIGHT, False),
-    "lightweight-gpu": (1024, 768, "gpu", {**LIGHTWEIGHT, "gpu-view": "details"}, False),
+    "lightweight-processes": (1024, 768, "processes", {**LIGHTWEIGHT, "sidebar-style": "full"},
+                              False),
     "lightweight-preferences": (1024, 768, "overview", LIGHTWEIGHT, "preferences:system"),
     # styles and palettes for accessibility
     "style-high-contrast": (1024, 768, "cpu", {

@@ -5,14 +5,16 @@ how, as a ``Profile`` chosen once at startup.
 memory low while still showing every device's usage and the process list:
 
 - **What isn't built** (flags the composition root and the window read):
-  pages are built on first visit and dropped ``page_drop_s`` after leaving
-  them (``lazy_pages``), the Overview is a list of cards with the small
+  only the Overview, Apps and Processes can be opened (``pages``): each
+  device keeps an unbuilt entry that feeds its Overview card, with no row
+  in the sidebar; pages are built on first visit and dropped
+  ``page_drop_s`` after leaving them (``lazy_pages``), the Overview is a list of cards with the small
   sidebar-style chart (``overview_chart``) and the five busiest
   apps and processes without icons, no graph toolbar (its settings are
   pinned anyway), no app or process icons anywhere, GPU
   detail sources aren't started, pci.ids is looked up on demand instead
-  of parsed whole, and no theme CSS provider. The sidebar is pinned to
-  icons only (or hidden), so its meters are never built.
+  of parsed whole, and no theme CSS provider. The sidebar's graphs are
+  pinned to progress bars, the cheapest meter.
 - **What's pinned** (``pins``): preferences that cost memory or drawing
   take a fixed value while the mode is on, whatever the user chose; the
   choice is kept and comes back when the mode is off. ``ProfileSettings``
@@ -28,7 +30,7 @@ The profile applies at the next start (``lightweight`` setting or
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, Callable, Mapping
+from typing import Any, Callable, Mapping, Optional
 
 from .settings import Settings
 from .ticker import CUSTOM, CUSTOM_KEY, TIME_RANGES_S
@@ -67,13 +69,20 @@ def _column_pin(column: str) -> Callable[[Any], Any]:
     return lambda _value: False
 
 
+# The pages Lightweight Mode keeps: every device's readings are on the
+# Overview, so their own pages would repeat it.
+LIGHTWEIGHT_PAGES = frozenset({"overview", "apps", "processes"})
+
 LIGHTWEIGHT_PINS: Mapping[str, Callable[[Any], Any]] = {
     "graph-time-range": _at_most_one_minute,     # short histories
     CUSTOM_KEY: lambda seconds: min(seconds, 60),
     "show-graph-axes": lambda _v: False,
     "show-graph-grids": lambda _v: False,
     "show-logical-cpus": lambda _v: False,        # no per-CPU chart and legend
-    "sidebar-style": lambda _v: "icons",          # the Overview has the charts
+    # The sidebar keeps the user's style; its only graph is a progress bar
+    # (no history to draw), whatever each entry chose.
+    "sidebar-meter-type": lambda _v: "progress-bar",
+    "sidebar-graph-types": lambda _v: {},
     "color-scheme": lambda _v: "system",          # no tinted styles
     "palette": lambda _v: "system",
     "log-level": _at_most_warnings,
@@ -88,6 +97,9 @@ LIGHTWEIGHT_PINS: Mapping[str, Callable[[Any], Any]] = {
 @dataclass(frozen=True)
 class Profile:
     name: str = "full"
+    # The page kinds (``PageKind`` values) that can be opened; None: every
+    # kind. Other pages stay as entries for the Overview, without a row.
+    pages: Optional[frozenset] = None
     lazy_pages: bool = False          # build pages on first visit, drop them later
     page_drop_s: int = 60             # seconds after leaving a lazy page
     # The Overview cards' chart: "full" (with axes, fitted to the page) or
@@ -119,7 +131,7 @@ class Profile:
 
     @classmethod
     def lightweight(cls) -> "Profile":
-        return cls(name="lightweight", lazy_pages=True, overview_chart="small",
+        return cls(name="lightweight", pages=LIGHTWEIGHT_PAGES, lazy_pages=True, overview_chart="small",
                    overview_tables=True, overview_top_count=5, extra_graphs=False,
                    graph_toolbar=False,
                    app_icons=False,
@@ -139,6 +151,11 @@ class Profile:
     @property
     def is_lightweight(self) -> bool:
         return self.name == "lightweight"
+
+    def opens(self, kind) -> bool:
+        """True when a page of ``kind`` (a ``PageKind`` or its value) can
+        be opened under this profile."""
+        return self.pages is None or str(getattr(kind, "value", kind)) in self.pages
 
 
 RENDERER_ENV = "GSK_RENDERER"

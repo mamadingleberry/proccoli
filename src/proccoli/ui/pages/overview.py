@@ -68,15 +68,20 @@ class OverviewCard(Gtk.Box):
 
     def __init__(self, page: ResourcePage, color: Optional[int],
                  charts: Optional[ChartSettings], chart: Optional[str] = CHART_FULL,
-                 on_update: Optional[Callable[["OverviewCard"], None]] = None) -> None:
+                 on_update: Optional[Callable[["OverviewCard"], None]] = None,
+                 opens: bool = True) -> None:
         """``chart``: ``CHART_FULL``, ``CHART_SMALL`` (Lightweight Mode) or
         None (name and readings only). ``on_update(card)`` runs after each
-        update (the page's section totals)."""
+        update (the page's section totals). ``opens``: clicking the card
+        opens its page (not in Lightweight Mode, which has no device
+        pages), so it gets the hand cursor."""
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=8,
                          width_request=CARD_MIN_WIDTH)
         self.add_css_class("card")
         self.add_css_class("overview-card")
-        clickable(self)                   # opens its page
+        self.opens = opens
+        if opens:
+            clickable(self)               # opens its page
         for side in ("top", "bottom", "start", "end"):
             getattr(self, f"set_margin_{side}")(0)
         inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8,
@@ -422,7 +427,8 @@ class OverviewPage(FittingPage):
                 card = self.cards.get(page.page_id)
                 if card is None:
                     card = self.cards[page.page_id] = OverviewCard(
-                        page, color, self.charts, self.chart_kind, self._card_updated)
+                        page, color, self.charts, self.chart_kind, self._card_updated,
+                        opens=self.profile.opens(page.kind))
                 else:
                     card.set_page(page, color)
                 old = self.sections.get(self.section_of.get(page.page_id, ""))
@@ -566,7 +572,9 @@ class OverviewPage(FittingPage):
         return again
 
     def _on_activated(self, _flow, child: Gtk.FlowBoxChild) -> None:
-        self.navigate(child.get_child().page_id)
+        card = child.get_child()
+        if getattr(card, "opens", True):
+            self.navigate(card.page_id)
 
     def shutdown(self) -> None:
         for card in self.cards.values():

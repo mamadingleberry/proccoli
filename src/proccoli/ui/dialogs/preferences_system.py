@@ -16,9 +16,10 @@ class SystemRows:
         next start, which *Restart to Apply* says and offers."""
         running = profile_of(self.settings).is_lightweight
         row = Adw.SwitchRow(title="Lightweight Mode", active=running,
-                            subtitle="As little memory as possible: pages are built when you "
-                                     "open them, the Overview is a list, and charts, icons and "
-                                     "GPU details are kept to a minimum")
+                            subtitle="As little memory as possible: only the Overview, Apps "
+                                     "and Processes, with every device's readings on the "
+                                     "Overview, and charts, icons and GPU details kept to a "
+                                     "minimum")
         self.connections.connect(row, "notify::active", lambda r, _p: self._choose_lightweight(r.get_active()))
         self._add(group, row)
         self.rows["lightweight"] = row

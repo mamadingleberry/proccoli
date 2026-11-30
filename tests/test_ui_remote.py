@@ -133,11 +133,15 @@ class RemoteWindowTest(unittest.TestCase):
     def test_lightweight_pages_that_replace_placeholders_are_built(self):
         # The window opens before the collector's devices arrive, so the
         # Processor and Memory start as placeholders; visiting them must
-        # build the real pages, not leave the stand-ins.
+        # build the real pages, not leave the stand-ins. Lightweight Mode
+        # itself doesn't open device pages: this is its lazy building with
+        # every page openable.
+        import dataclasses
         from proccoli.core.profile import Profile, profile_settings
         from proccoli.ui.pages.memory import MemoryPage
         from proccoli.ui.window import MainWindow
-        settings = profile_settings(self.settings, Profile.lightweight())
+        profile = dataclasses.replace(Profile.lightweight(), pages=None)
+        settings = profile_settings(self.settings, profile)
         ctx = make_context(self, settings=settings, sysroot=SysRoot(LAPTOP),
                            remote=self.bus.connect(self))
         ctx.devices.auto_start = False

@@ -21,6 +21,7 @@ from .sidebar_fields import (GRAPH_TYPES_SETTING, Field, graph_type_for, hidden,
                              set_graph_type, visible)
 from .cursor import clickable
 from .sidebar_style import compact_tooltip
+from ..core.profile import profile_of
 from ..core.units import format_axis_label
 from .chart_settings import ChartKind, ChartSettings
 from .page import ResourcePage, SidebarSummary
@@ -337,6 +338,9 @@ class StackSidebar(Gtk.ScrolledWindow, SidebarArrangement, SidebarRowMenu):
         self._hidden_fields: dict[str, list[str]] = {}
         self._collapsed: set[str] = set()
         self.colors: dict[str, int] = {}      # page ID -> entry color index
+        # Pages the running profile can't open (Lightweight Mode's devices)
+        # keep an entry, for the Overview's cards, but no visible row.
+        self.opens = profile_of(settings).opens
         self.compact = False                  # icons only (sidebar_style.py)
         self._install_actions()
 

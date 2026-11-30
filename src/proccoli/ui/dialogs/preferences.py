@@ -222,7 +222,7 @@ class PreferencesDialog(Adw.PreferencesDialog, RowBuilders, AppearanceRows, Hist
 
     def _sidebar_mode_row(self, group) -> Adw.ComboRow:
         """*Style*: the same modes as the main menu's *Sidebar* section
-        (*Full*, *Icons Only*, *Hidden*; no *Full* in Lightweight Mode),
+        (*Full*, *Icons Only*, *Hidden*; no *Full* while the style is pinned),
         set the same way (``sidebar_style.choose``), and following F9 and
         the menu."""
         full_allowed = not is_pinned(self.settings, STYLE_SETTING)

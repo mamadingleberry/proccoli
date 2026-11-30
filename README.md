@@ -104,8 +104,8 @@ your password).
 <img src="docs/screenshots/processes-light.png" alt="The Processes page">
 
 **Keep it small.** Turn on Lightweight Mode (Preferences → System →
-*Memory Use*): less than half the memory, with the charts on the
-Overview. Or show the sidebar as icons only (F9 hides it).
+*Memory Use*): less than half the memory, with three pages: the
+Overview, with every device's readings, Apps and Processes. Or show the sidebar as icons only (F9 hides it).
 
 <img src="docs/screenshots/lightweight-overview-light.png" alt="The Overview in Lightweight Mode">
 

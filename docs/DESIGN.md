@@ -129,7 +129,7 @@ Each feature's design note, which links its plan side (steps, status). ✅ built
 - 💡 [Feature 52: One process sampler for every front end](design/features/feature-52-one-process-sampler-for-every-front-end.md)
 - 💡 [Feature 53: A history per machine, with schema migrations](design/features/feature-53-a-history-per-machine-with-schema-migrations.md)
 - 💡 [Feature 71: The user guide to the new guide and screenshot standards](design/features/feature-71-the-user-guide-to-the-new-guide-and.md)
-- 💡 [Feature 74: Lightweight Mode shows only Overview, Apps and Processes](design/features/feature-74-lightweight-mode-shows-only-overview-apps-and-processes.md)
+- ✅ [Feature 74: Lightweight Mode shows only Overview, Apps and Processes](design/features/feature-74-lightweight-mode-shows-only-overview-apps-and-processes.md)
 
 ### Features that Require Human Input
 

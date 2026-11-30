@@ -49,7 +49,7 @@ def primary_menu(goto: Optional[Gio.Menu] = None,
     """The main menu, opened from the logo. First *About Proccoli*,
     then ``goto``: the *Go To* submenu, filled by the window as
     panes come and go. Then the *Sidebar* section: ``modes``, by default
-    *Full*, *Icons Only* and *Hidden* (no *Full* in Lightweight Mode), and with ``toolbar`` *Show Toolbar*."""
+    *Full*, *Icons Only* and *Hidden* (no *Full* while the style is pinned), and with ``toolbar`` *Show Toolbar*."""
     menu = Gio.Menu()
     about = Gio.Menu()
     # The actions live on the application (proccoli.app.Application).
@@ -301,7 +301,11 @@ class MainWindow(Adw.ApplicationWindow):
             self._place_toolbar()
 
     def select_page(self, page_id: Optional[str]) -> bool:
+        """Show ``page_id``; False when there's no such page or the running
+        profile can't open it (Lightweight Mode's devices)."""
         if not page_id or page_id not in self.containers:
+            return False
+        if not self.profile.opens(self.containers[page_id].page.kind):
             return False
         self.stack.set_visible_child_name(page_id)
         self.sidebar.select(page_id)
@@ -528,7 +532,8 @@ class MainWindow(Adw.ApplicationWindow):
         # a group's devices are indented beneath it
         self.navigation.set_entries([(i, ("\u2003" if i in group_of else "") + items[i].page.title,
                                       items[i].page.description)
-                                     for i in self.sidebar.display_order()])
+                                     for i in self.sidebar.display_order()
+                                     if self.profile.opens(items[i].page.kind)])
 
     def _on_close_request(self, *_a) -> bool:
         save_window_state(self, self.settings)

@@ -71,8 +71,8 @@ def mode_of(shown: bool, style) -> Mode:
 
 
 def menu_modes(full_allowed: bool = True) -> tuple[Mode, ...]:
-    """The modes the main menu offers. Lightweight Mode pins the style to
-    icons only, so *Full* isn't one of them then."""
+    """The modes the main menu offers. When the style is pinned to icons
+    only, *Full* isn't one of them."""
     return tuple(Mode) if full_allowed else (Mode.ICONS, Mode.HIDDEN)
 
 

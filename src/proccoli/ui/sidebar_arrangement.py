@@ -55,12 +55,13 @@ class SidebarArrangement:
             self._apply_groups(self.group_of())
 
     def _apply_groups(self, group_of: dict) -> None:
-        """Indent each group's devices, and hide those of collapsed groups."""
+        """Indent each group's devices, and hide those of collapsed groups
+        and the pages the running profile can't open."""
         collapsed = self.collapsed_groups()
         hidden = groups.hidden_children(group_of, collapsed)
         for page_id, item in self.items.items():
             item.set_nested(page_id in group_of)
-            item.set_visible(page_id not in hidden)
+            item.set_visible(page_id not in hidden and self.opens(item.page.kind))
             if item.page.is_group:
                 item.set_expanded(page_id not in collapsed)
 

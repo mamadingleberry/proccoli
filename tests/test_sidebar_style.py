@@ -48,8 +48,8 @@ class ModeTest(unittest.TestCase):
         self.assertEqual(choose("hidden", "icons"), (False, SidebarStyle.ICONS))
         self.assertEqual(choose("hidden", "full"), (False, SidebarStyle.FULL))
 
-    def test_lightweight_offers_no_full(self):
-        """the style is pinned to icons only."""
+    def test_a_pinned_style_offers_no_full(self):
+        """the machine's settings pin the style to icons only."""
         self.assertEqual(menu_modes(), (Mode.FULL, Mode.ICONS, Mode.HIDDEN))
         self.assertEqual(menu_modes(False), (Mode.ICONS, Mode.HIDDEN))
         self.assertEqual(choose("full", "icons", full_allowed=False), (True, SidebarStyle.ICONS))

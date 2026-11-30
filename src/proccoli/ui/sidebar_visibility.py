@@ -14,8 +14,8 @@ action made here. The main menu offers three modes instead
 stateful ``win.sidebar-mode`` action, also made here. The style (full or
 icons only, ``sidebar-style``) reaches the window through the injected
 ``on_style`` callback, which narrows the sidebar (``sidebar_style.py``).
-In Lightweight Mode the style is pinned to icons only: the menu
-has no *Full*, and a request for it shows icons only.
+When the style is pinned to icons only (the machine's settings can fix
+it), the menu has no *Full*, and a request for it shows icons only.
 
 ``SidebarVisibility`` keeps ``Adw.OverlaySplitView.show-sidebar`` in line
 with the user's choice (``sidebar-shown``) on wide windows. On a narrow

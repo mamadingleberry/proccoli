@@ -56,20 +56,35 @@ class PinnedSettingsTest(unittest.TestCase):
         self.assertFalse(self.s.get("show-graph-axes"))
         self.assertEqual(self.s.get("log-level"), "warning")
         self.assertEqual(self.s.get("palette"), "system")
-        # icons only (or hidden); the meter type is the user's again.
-        self.assertEqual(self.s.get("sidebar-style"), "icons")
-        self.assertFalse(is_pinned(self.s, "sidebar-meter-type"))
+        # The sidebar's style is the user's; its graphs are progress bars.
+        self.assertFalse(is_pinned(self.s, "sidebar-style"))
+        self.assertEqual(self.s.get("sidebar-meter-type"), "progress-bar")
+        self.assertEqual(self.s.get("sidebar-graph-types"), {})
         self.assertTrue(is_pinned(self.s, "show-graph-axes"))
         self.assertFalse(is_pinned(self.s, "base"))
         self.assertFalse(is_pinned(self.base, "show-graph-axes"))
         self.assertTrue(profile_of(self.s).is_lightweight)
         self.assertFalse(profile_of(self.base).is_lightweight)
 
-    def test_a_full_sidebar_comes_back_when_the_mode_is_off(self):
+    def test_a_full_sidebar_stays_and_its_graphs_come_back_when_the_mode_is_off(self):
         self.base.set("sidebar-style", "full")
-        self.assertEqual(self.s.get("sidebar-style"), "icons")
-        self.assertEqual(profile_settings(self.base, Profile.full()).get("sidebar-style"),
-                         "full")
+        self.base.set("sidebar-meter-type", "graph")
+        self.base.set("sidebar-graph-types", {"cpu": "graph"})
+        self.assertEqual(self.s.get("sidebar-style"), "full")
+        self.assertEqual(self.s.get("sidebar-meter-type"), "progress-bar")
+        self.assertEqual(self.s.get("sidebar-graph-types"), {})
+        full = profile_settings(self.base, Profile.full())
+        self.assertEqual(full.get("sidebar-meter-type"), "graph")
+        self.assertEqual(full.get("sidebar-graph-types"), {"cpu": "graph"})
+
+    def test_lightweight_mode_opens_only_overview_apps_and_processes(self):
+        from proccoli.ui.page import PageKind
+        light = Profile.lightweight()
+        opened = {kind for kind in PageKind if light.opens(kind)}
+        self.assertEqual(opened, {PageKind.OVERVIEW, PageKind.APPS, PageKind.PROCESSES})
+        self.assertTrue(light.opens("apps"))                # a kind's value works too
+        self.assertTrue(all(Profile.full().opens(kind) for kind in PageKind))
+        self.assertTrue(all(Profile.metrics().opens(kind) for kind in PageKind))
 
     def test_shorter_and_quieter_choices_stay(self):
         self.base.set("graph-time-range", "30-seconds")

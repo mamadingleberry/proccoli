@@ -1,9 +1,10 @@
-"""Lightweight Mode in the window: pages built on first visit and
-dropped after, the Overview as a list with small charts and an icons-only
-sidebar, one graph per page, Preferences, and the app's
---lightweight."""
+"""Lightweight Mode in the window: only the Overview, Apps and Processes
+open, pages built on first visit and dropped after, the Overview as a list
+with small charts, a sidebar of progress bars in any style, one graph per
+page, Preferences, and the app's --lightweight."""
 
 import argparse
+import dataclasses
 import os
 import sys
 import unittest
@@ -21,6 +22,7 @@ from gi.repository import Adw, Gio, Gtk  # noqa: E402
 
 from proccoli.core.profile import Profile, profile_settings  # noqa: E402
 from proccoli.core.settings import Settings  # noqa: E402
+from proccoli.ui.navigation import menu_targets  # noqa: E402
 
 HAVE_DISPLAY = os.environ.get("PROCCOLI_UI_TESTS") == "1" and Gtk.init_check()
 
@@ -51,6 +53,13 @@ def light_settings(**overrides):
     return profile_settings(Settings.for_tests(overrides), Profile.lightweight())
 
 
+def every_page_light_settings(**overrides):
+    """Lightweight Mode with every page openable: for what the mode does to
+    a device page, should one be built (the demo has only device pages)."""
+    profile = dataclasses.replace(Profile.lightweight(), pages=None)
+    return profile_settings(Settings.for_tests(overrides), profile)
+
+
 @unittest.skipUnless(HAVE_DISPLAY, "no display")
 class LightweightWindowTest(unittest.TestCase):
     @classmethod
@@ -72,7 +81,7 @@ class LightweightWindowTest(unittest.TestCase):
     def test_pages_are_built_on_visit_and_dropped_after(self):
         from proccoli.ui.lazy import StubPage
         from proccoli.ui.pages.demo import DemoPage
-        win = self.window(light_settings())
+        win = self.window(every_page_light_settings())
         timers = []
         win.lazy.schedule = lambda seconds, cb: timers.append((seconds, cb))
         self.assertIsInstance(win.page("demo"), StubPage)
@@ -86,11 +95,43 @@ class LightweightWindowTest(unittest.TestCase):
         self.assertIsInstance(win.page("demo"), StubPage)          # dropped
         self.assertIn("demo", win.sidebar.colors)                  # entry and color stay
 
-    def test_overview_small_charts_and_icons_only_sidebar(self):
-        """the trend is on the Overview, the sidebar is icons only."""
+    def test_only_overview_apps_and_processes_open(self):
+        """device pages keep an entry for the Overview, with no row, and
+        don't open: not from the sidebar, a card, Go To or back."""
+        from proccoli.ui.lazy import StubPage
+        win = self.window(light_settings())
+        self.assertIsInstance(win.page("demo"), StubPage)
+        self.assertFalse(win.sidebar.items["demo"].get_visible())
+        self.assertTrue(win.sidebar.items["overview"].get_visible())
+        self.assertIn("demo", win.overview.cards)
+        self.assertFalse(win.select_page("demo"))
+        self.assertEqual(win.visible_page_id(), "overview")
+        self.assertIsInstance(win.page("demo"), StubPage)            # never built
+        card = win.overview.cards["demo"]
+        self.assertFalse(card.opens)
+        self.assertIsNone(card.get_cursor())                         # no hand
+        win.overview._on_activated(None, card.get_parent())
+        self.assertEqual(win.visible_page_id(), "overview")
+        targets = [t for _label, t in menu_targets(win.navigation.goto_menu)]
+        self.assertIn("overview", targets)
+        self.assertNotIn("demo", targets)
+
+    def test_full_window_cards_open_their_pages(self):
+        win = self.window(Settings.for_tests())
+        card = win.overview.cards["demo"]
+        self.assertTrue(card.opens)
+        self.assertIsNotNone(card.get_cursor())
+        win.overview._on_activated(None, card.get_parent())
+        self.assertEqual(win.visible_page_id(), "demo")
+
+    def test_overview_small_charts_and_a_full_sidebar_of_progress_bars(self):
+        """the trend is on the Overview; the sidebar keeps the user's Full,
+        with progress bars whatever each entry chose."""
+        from proccoli.ui.widgets.meter import MeterType
         from proccoli.ui.chart_settings import ChartKind
         from proccoli.ui.widgets.graph import GraphStyle
-        win = self.window(light_settings(**{"sidebar-style": "full"}))
+        win = self.window(light_settings(**{"sidebar-style": "full",
+                                            "sidebar-graph-types": {"demo": "graph"}}))
         cards = win.overview.cards
         self.assertTrue(cards)
         for card in cards.values():
@@ -101,22 +142,23 @@ class LightweightWindowTest(unittest.TestCase):
         self.assertTrue(card.graph.get_visible())
         self.assertEqual(card.graph.entry_index, win.sidebar.colors["demo"])
         self.assertNotEqual(card.usage_label.get_label(), "")
-        self.assertTrue(win.sidebar.compact)                     # the user's Full is pinned
-        self.assertFalse(any(item.has_meter for item in win.sidebar.items.values()))
+        self.assertFalse(win.sidebar.compact)                    # the user's Full
+        self.assertTrue(all(MeterType(item.meter_type) == MeterType.PROGRESS_BAR
+                            for item in win.sidebar.items.values()))
         self.assertIsNone(win.overview.tops)                     # demo: no process monitor
 
-    def test_sidebar_menu_offers_icons_only_and_hidden(self):
+    def test_sidebar_menu_offers_every_style(self):
         from proccoli.ui.sidebar_style import MODE_ACTION
         from gi.repository import GLib
-        win = self.window(light_settings())
+        win = self.window(light_settings(**{"sidebar-style": "icons"}))
         labels = menu_labels(win.menu_model)
-        self.assertIn("Icons Only", labels)
-        self.assertIn("Hidden", labels)
-        self.assertNotIn("Full", labels)
+        for label in ("Full", "Icons Only", "Hidden"):
+            self.assertIn(label, labels)
         action = win.lookup_action(MODE_ACTION)
-        action.change_state(GLib.Variant.new_string("full"))     # a stale target
+        action.change_state(GLib.Variant.new_string("full"))
+        self.assertFalse(win.sidebar.compact)
+        action.change_state(GLib.Variant.new_string("icons"))
         self.assertTrue(win.sidebar.compact)
-        self.assertEqual(action.get_state().get_string(), "icons")
         action.change_state(GLib.Variant.new_string("hidden"))
         self.assertFalse(win.split_view.get_show_sidebar())
         win.sidebar_visibility.toggle()                          # F9 brings back icons
@@ -124,7 +166,7 @@ class LightweightWindowTest(unittest.TestCase):
         self.assertTrue(win.sidebar.compact)
 
     def test_one_graph_per_page_without_axes(self):
-        win = self.window(light_settings())
+        win = self.window(every_page_light_settings())
         win.select_page("demo")
         page = win.page("demo")
         self.assertEqual(len(page.graphs), 1)
@@ -158,17 +200,18 @@ class LightweightPreferencesTest(unittest.TestCase):
         dialog.restart_button.emit("clicked")
         self.assertEqual(restarts, [1])
 
-    def test_sidebar_style_leaves_out_full_but_still_hides(self):
+    def test_sidebar_style_offers_every_mode_and_graph_type_is_fixed(self):
         from proccoli.ui.dialogs.preferences import PreferencesDialog
         settings = light_settings(lightweight=True)
         dialog = PreferencesDialog(settings, restart=lambda: None)
         row = dialog.rows["sidebar-style"]
         model = row.get_model()
         self.assertEqual([model.get_string(i) for i in range(model.get_n_items())],
-                         ["Icons Only", "Hidden"])            # as the main menu offers
-        self.assertTrue(row.get_sensitive())                  # Hidden still works
-        row.set_selected(1)
+                         ["Full", "Icons Only", "Hidden"])    # as the main menu offers
+        self.assertTrue(row.get_sensitive())
+        row.set_selected(2)
         self.assertFalse(settings.get("sidebar-shown"))
+        self.assertFalse(dialog.rows["sidebar-meter-type"].get_sensitive())   # progress bars
 
     def test_fixed_settings_have_a_padlock_and_pages_a_notice(self):
         from gi.repository import Adw, Gtk

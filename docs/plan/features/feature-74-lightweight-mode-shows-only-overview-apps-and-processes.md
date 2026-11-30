@@ -2,7 +2,7 @@
 
 Design note: [design/features/feature-74-lightweight-mode-shows-only-overview-apps-and-processes.md](../../design/features/feature-74-lightweight-mode-shows-only-overview-apps-and-processes.md)
 
-*Open.*
+*✅ Built; in Unreleased.*
 
 **Asked for (2026-11-30):** "i need a new feature logged for making lightweight mode only have Overview, Apps, and Processes panes"
 
@@ -27,4 +27,9 @@ Design note: [design/features/feature-74-lightweight-mode-shows-only-overview-ap
 
 ## Found while doing it
 
-- *Default: nothing yet.*
+- The Overview's cards come from the sidebar's entries, so the device pages stay registered (as unbuilt stubs) with their rows hidden, rather than not being added.
+- F74.3 needed no code: unpinning `sidebar-style` brought *Full* back to the menu and Preferences, and the new pins gray out *Graph Type* with its padlock.
+- Overview, Apps and Processes have no sidebar meter, so with only those rows showing the progress-bar pin has nothing to draw today; it keeps any future meter cheap.
+- The scenes `lightweight-processor` and `lightweight-gpu` became `lightweight-processes` (with the *Full* sidebar).
+- `make screenshots` crashed in the headless display after two scenes (a segmentation fault in `win.present()`); the three Lightweight scenes were shot on their own and passed.
+- The regression tests for lazily built pages (`test_ui_lightweight`, `test_ui_remote`) now use Lightweight Mode with every page openable, since the mode itself no longer opens device pages.
