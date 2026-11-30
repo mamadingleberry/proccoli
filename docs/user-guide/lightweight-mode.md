@@ -26,7 +26,7 @@ is still there; what changes is how much is drawn and kept at once.
 
 Your own choices for all of these are kept and come back when you turn
 the mode off. Preferences says so at the top of each page that has some,
-and shows them greyed out with a padlock (point at it for why); its
+and shows them grayed out with a padlock (point at it for why); its
 *Lightweight Mode* switch shows the mode Proccoli is running in; flip it
 and *Restart Now* to change.
 

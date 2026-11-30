@@ -1,4 +1,4 @@
-"""The optional start-up authentication dialog."""
+"""The optional startup authentication dialog."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from ..elevation import ElevationOffer, ElevationRunner
 class LaunchAuthDialog(Adw.AlertDialog):
     """Lists what administrator rights would unlock, one switch each.
     *Authenticate* runs the chosen offers one after another; *Not Now*
-    does nothing. Either way "Don't ask at start-up" can turn it off."""
+    does nothing. Either way "Don't ask at startup" can turn it off."""
 
     def __init__(self, offers: Sequence[ElevationOffer], settings,
                  finished: Optional[Callable[[dict[str, bool]], None]] = None) -> None:
@@ -36,7 +36,7 @@ class LaunchAuthDialog(Adw.AlertDialog):
             self.switches[offer.id] = row
             group.add(row)
         box.append(group)
-        self.dont_ask = Gtk.CheckButton(label="Don't ask at start-up",
+        self.dont_ask = Gtk.CheckButton(label="Don't ask at startup",
                                         active=not settings.get("auth-at-launch"))
         box.append(self.dont_ask)
         self.set_extra_child(box)

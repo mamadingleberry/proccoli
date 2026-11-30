@@ -92,11 +92,11 @@ Range*).
 - *Memory Use:* *Lightweight Mode* ([Lightweight Mode](lightweight-mode.md)).
 - *Readings:* *Update Interval* (how often Proccoli takes readings: every
   1, 2, 3, 5 or 10 seconds; 1 by default).
-- *Administrator Rights:* whether to offer them at start-up
+- *Administrator Rights:* whether to offer them at startup
   ([Administrator rights](devices.md#administrator-rights)).
 - *Diagnostics:* the log's detail level and size, with a button to open
   its folder.
 
 With the [machine recorder](files-and-privacy.md#recording-for-the-whole-machine),
 the settings it fixes (its update interval and history limits) show
-greyed out with a padlock.
+grayed out with a padlock.

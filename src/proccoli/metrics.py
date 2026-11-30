@@ -27,11 +27,12 @@ import argparse
 import json
 import logging
 import os
+import sqlite3
 import signal
 import sys
 import time
 from pathlib import Path
-from typing import Callable, Optional, Sequence
+from typing import Callable, Mapping, Optional, Sequence
 
 from . import COLLECTOR, WINDOW, __version__
 from .watch.state import DEFAULT_LOG_LINES, MAX_LOG_LINES, MIN_LOG_LINES
@@ -149,6 +150,16 @@ def read_once(context, sleep: Callable[[float], None] = time.sleep,
 # -- --status ---------------------------------------------------------------------------
 
 
+def status_path(args, env: Mapping[str, str], home: Optional[Path] = None) -> Path:
+    """The history ``--status`` reports on: with ``--system``, the
+    machine recorder's."""
+    if args.system:
+        from .core.machine_config import machine_history_path
+        return machine_history_path(env)
+    from .core.history_store import history_path
+    return history_path(env, home)
+
+
 def status(history_path: Path, system, now_s: Optional[float] = None) -> tuple[int, str]:
     """``(exit code, text)``: 0 when something is recording."""
     from .core.history_db import HistoryDb, files_size
@@ -162,7 +173,12 @@ def status(history_path: Path, system, now_s: Optional[float] = None) -> tuple[i
     if not history_path.exists():
         lines.append("Nothing recorded yet.")
         return (0 if recording else 1), "\n".join(lines)
-    db = HistoryDb(history_path, readonly=True)
+    try:
+        db = HistoryDb(history_path, readonly=True)
+    except (OSError, sqlite3.Error):
+        # The machine's history is readable by the proccoli group only.
+        lines.append("Can't read it: only root and members of the proccoli group can.")
+        return 1, "\n".join(lines)
     try:
         writer = json.loads(db.meta("writer") or "null")
         sessions = db.sessions()
@@ -335,7 +351,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     from .core.history_store import history_path
     from .core.system import System
     if args.status:
-        code, text = status(history_path(), System())
+        code, text = status(status_path(args, os.environ), System())
         print(text)
         return code
     if args.start_at_boot or args.no_start_at_boot:

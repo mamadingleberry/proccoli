@@ -77,7 +77,7 @@ class SidebarSummary:
 
     def has_chart(self) -> bool:
         """A chart is worth drawing once some series holds a reading; a
-        device with none yet says "No data" instead of an empty frame."""
+        device with none yet says "No Data" instead of an empty frame."""
         return any(s is not None and s.has_values() for s in self.series)
 
 

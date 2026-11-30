@@ -51,19 +51,22 @@ and `#2c2c2c` (dark). Colors are listed in series order after the accent.
 | Light | Contrast | Dark | Contrast | Job |
 |---|---|---|---|---|
 | desktop accent (`#3584e4`) | 3.4 | desktop accent (`#3584e4`) | 3.7 | 1st series, accent |
-| `#eb6834` | 2.9 | `#d95926` | 3.6 | 2nd series |
-| `#1baf7a` | 2.5 | `#199e70` | 4.1 | 3rd series |
-| `#eda100` | 2.0 | `#c98500` | 4.5 | 4th series |
-| `#e87ba4` | 2.4 | `#d55181` | 3.5 | 5th series |
-| `#008300` | 4.5 | `#0ca30c` | 4.2 | 6th series |
-| `#6250d6` (dropped beside a blue accent) | 5.2 | `#9085e9` | 4.5 | 7th series |
-| `#e34948` | 3.6 | `#e66767` | 4.3 | last series |
+| `#cd5025` | 4.0 | `#db562e` | 3.6 | 2nd series |
+| `#189e6e` | 3.1 | `#239b62` | 3.9 | 3rd series |
+| `#ba7e00` | 3.1 | `#cb8707` | 4.7 | 4th series |
+| `#e25c93` | 3.1 | `#d75087` | 3.6 | 5th series |
+| `#007800` | 5.1 | `#51ce3e` | 6.8 | 6th series |
+| `#6250d6` (dropped beside a blue accent) | 5.2 | `#ad9eff` | 6.1 | 7th series |
+| `#e34948` | 3.6 | `#fe8280` | 5.8 | last series |
 
 Color blindness (Machado et al. 2009, full severity, CIE76 delta E
-between any two series, with the Adwaita blue accent): light at least 11
-for protanopia, deuteranopia and tritanopia; dark drops to 4 (protanopia:
-`#3584e4` against `#9085e9`; deuteranopia: `#d95926` against `#0ca30c`).
-Adjacent series stay 13 or more apart in both.
+between any two series, with the Adwaita blue accent): at least
+11 in light and 13 in dark, with typical vision and with protanopia,
+deuteranopia or tritanopia (closest: `#189e6e` and `#e25c93` in light, `#239b62`
+and `#d75087` in dark, both with deuteranopia). Adjacent series stay
+17 or more apart. `tests/test_palette.py` checks both rules: every
+System line at 3:1 or more on its plot background, and every two series
+at least 10 apart (also in the five color-blind palettes).
 
 ### Okabe–Ito (Color-Blind Safe)
 
@@ -195,7 +198,7 @@ Proccoli's own, in `ui/widgets/` ([Widgets](09.1-widgets.md)):
 | `Meter` | graph or slim progress bar (crossfade between them) |
 | `Legend` items | shown; hidden (dimmed, toggled by click; right-click shows only that one) |
 | `Section` | a titled block of related graphs; compact |
-| `ChartCard`, `ChartGrid` | the Overview's and GPU Details' cards; *No data* when empty |
+| `ChartCard`, `ChartGrid` | the Overview's and GPU Details' cards; *No Data* when empty |
 | `TopTable` | rows with an app icon or the missing-app piece; *Waiting for data…* when empty |
 | Sidebar entries | full; icons only (name, description and usage in the tooltip); colored progress bar per entry (`.entry-color-<i>`) |
 
@@ -216,7 +219,7 @@ libadwaita drops these too.
 | American spelling | "color", "gray" |
 | An ellipsis when a button opens a dialog | *Export…*, *Delete History…* |
 | A question for a confirming dialog's heading | *Record from Boot?* |
-| Say what happened and what to do next; empty states say why | *Waiting for data…*, *No devices yet* |
+| Say what happened and what to do next; empty states say why | *Waiting for data…*, *No Devices Yet* |
 | The app's names for things, italic in docs | *Lightweight Mode*, *Icons Only*, *No Data* |
 
 `VOICE.md` holds placeholders so far; these rules are what the code does.

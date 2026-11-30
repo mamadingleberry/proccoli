@@ -6,7 +6,7 @@ One toolbar per window; the window moves it into the page shown
 so items that do nothing there are hidden, and so is the bar when none
 is left. Each item changes its setting directly and follows it, so
 Preferences, the toolbar and the graphs stay in step; a setting fixed by
-Lightweight Mode shows its value greyed out.
+Lightweight Mode shows its value grayed out.
 
 Each item is a cell: its title above its control (a menu showing the
 current choice, or a ``Gtk.Switch`` for a toggle: no text, it slides

@@ -61,7 +61,7 @@ banner above the pages says so, with *Try Again*.
 
 It has no window, so it never asks for a password itself: for Intel GPU
 *Details*, which need one, Proccoli's window asks when you click
-*Authenticate* on the GPU page (or at start-up), starts `intel_gpu_top`
+*Authenticate* on the GPU page (or at startup), starts `intel_gpu_top`
 and hands it to the recorder, which records its readings from then on,
 even after the window closes, until you log out or change its update
 interval. It uses about 35 MiB of memory and around 1 % of one processor

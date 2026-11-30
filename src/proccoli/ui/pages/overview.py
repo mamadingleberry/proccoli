@@ -84,7 +84,11 @@ class OverviewCard(Gtk.Box):
                         margin_start=CARD_PADDING, margin_end=CARD_PADDING)
         header = Gtk.Box(spacing=8)
         self.icon = Gtk.Image()
-        self.title_label = Gtk.Label(xalign=0, hexpand=True,
+        # The grid sets a card's width, never its text: ellipsized labels
+        # ask for one character, so a long name or a wide font can't push
+        # a card onto a line of its own (its section lays cards out by
+        # their natural widths).
+        self.title_label = Gtk.Label(xalign=0, hexpand=True, max_width_chars=1,
                                      ellipsize=Pango.EllipsizeMode.END)
         self.title_label.add_css_class("heading")
         self.usage_label = Gtk.Label(xalign=1)
@@ -92,12 +96,13 @@ class OverviewCard(Gtk.Box):
         header.append(self.icon)
         header.append(self.title_label)
         header.append(self.usage_label)
-        self.detail_label = Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END)
+        self.detail_label = Gtk.Label(xalign=0, max_width_chars=1,
+                                      ellipsize=Pango.EllipsizeMode.END)
         self.detail_label.add_css_class("caption")
         self.detail_label.add_css_class("dim-label")
         # Current readings: temperature, GPU memory used / total.
-        self.facts_label = Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END,
-                                     visible=False)
+        self.facts_label = Gtk.Label(xalign=0, max_width_chars=1,
+                                     ellipsize=Pango.EllipsizeMode.END, visible=False)
         self.facts_label.add_css_class("caption")
         self.facts_label.add_css_class("numeric")
         self.graph: Optional[Graph] = None
@@ -108,7 +113,7 @@ class OverviewCard(Gtk.Box):
             height = METER_HEIGHT if small else CARD_START_CHART   # the page fits full ones
             self.graph = SidebarGraph() if small else PaneGraph()
             self.graph.set_content_height(height)
-            self.empty_label = Gtk.Label(label="No data", vexpand=not small,
+            self.empty_label = Gtk.Label(label="No Data", vexpand=not small,
                                          height_request=height)
             self.empty_label.add_css_class("dim-label")
         inner.append(header)
@@ -183,7 +188,7 @@ class OverviewCard(Gtk.Box):
         self.graph.set_content_height(METER_HEIGHT_WITH_AXES if show else METER_HEIGHT)
 
     def set_chart_height(self, height: int) -> None:
-        """The page's grid decides; "No data" takes the
+        """The page's grid decides; "No Data" takes the
         same space, so cards stay alike. Small charts keep their height."""
         if self.chart == CHART_FULL and needs_update(self.graph.get_content_height(), height):
             self.graph.set_content_height(height)
@@ -362,7 +367,7 @@ class OverviewPage(FittingPage):
         self.grid.set_valign(Gtk.Align.START)
         self.chart_kind = self.profile.overview_chart
         self.box.append(self.grid)
-        self.empty = Gtk.Label(label="No devices yet", vexpand=True)
+        self.empty = Gtk.Label(label="No Devices Yet", vexpand=True)
         self.empty.add_css_class("dim-label")
         self.box.append(self.empty)
         self.charts = ChartSettings(settings) if settings is not None else None

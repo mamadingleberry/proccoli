@@ -1,5 +1,7 @@
 """core.palette and the Theme's colors."""
 
+import itertools
+import math
 import os
 import re
 import sys
@@ -15,6 +17,57 @@ from proccoli.core.settings import Settings  # noqa: E402
 
 ADWAITA_BLUE = hex_to_rgb("#3584e4")
 UBUNTU_ORANGE = hex_to_rgb("#e95420")
+
+# Machado, Oliveira and Fernandes (2009), full severity, on linear RGB.
+COLOR_BLINDNESS = {
+    "protanopia": ((0.152286, 1.052583, -0.204868), (0.114503, 0.786281, 0.099216),
+                   (-0.003882, -0.048116, 1.051998)),
+    "deuteranopia": ((0.367322, 0.860646, -0.227968), (0.280085, 0.672501, 0.047413),
+                     (-0.011820, 0.042940, 0.968881)),
+    "tritanopia": ((1.255528, -0.076749, -0.178779), (-0.078411, 0.930809, 0.147602),
+                   (0.004733, 0.691367, 0.303900)),
+}
+# What a graph line is drawn on: Adwaita's view color with the plot's
+# faint foreground tint, in the light and the dark style.
+LIGHT_SURFACE, DARK_SURFACE = "#f3f3f3", "#2c2c2c"
+
+
+def _linear(c):
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def _lab(rgb_linear):
+    r, g, b = rgb_linear
+    x = (0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047
+    y = 0.2126 * r + 0.7152 * g + 0.0722 * b
+    z = (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883
+
+    def f(v):
+        return v ** (1 / 3) if v > 0.008856 else 7.787 * v + 16 / 116
+    return 116 * f(y) - 16, 500 * (f(x) - f(y)), 200 * (f(y) - f(z))
+
+
+def seen_as(hex_color, vision=None):
+    """CIELAB of a color as seen with ``vision`` (None: typical)."""
+    rgb = [_linear(c) for c in hex_to_rgb(hex_color)]
+    if vision:
+        rgb = [min(max(sum(m * c for m, c in zip(row, rgb)), 0.0), 1.0)
+               for row in COLOR_BLINDNESS[vision]]
+    return _lab(rgb)
+
+
+def closest_pair(colors):
+    """``(ΔE, vision, a, b)``: the two colors hardest to tell apart, with
+    typical vision or any of the three color blindnesses."""
+    return min((math.dist(seen_as(a, v), seen_as(b, v)), v, a, b)
+               for v in (None, *COLOR_BLINDNESS)
+               for a, b in itertools.combinations(colors, 2))
+
+
+def contrast(a, b):
+    la, lb = sorted((relative_luminance(hex_to_rgb(a)), relative_luminance(hex_to_rgb(b))))
+    return (lb + 0.05) / (la + 0.05)
+
 
 
 class PaletteDataTest(unittest.TestCase):
@@ -57,6 +110,26 @@ class PaletteDataTest(unittest.TestCase):
             for h in p.dark:
                 self.assertGreater(relative_luminance(hex_to_rgb(h)), 0.04, (p.id, h))
 
+    def test_color_blind_palettes_stay_apart_for_color_blind_eyes(self):
+        # What the palettes promise in their names, and System, the
+        # default, with the usual blue accent first: every two colors at
+        # least ΔE 10 apart with protanopia, deuteranopia or tritanopia.
+        for p in PALETTES:
+            if p.id != "system" and "Color-Blind Safe" not in p.name:
+                continue
+            for colors in (p.light, p.dark):
+                if p.follows_accent:
+                    colors = ("#3584e4",) + colors
+                worst = closest_pair(colors)
+                self.assertGreaterEqual(worst[0], 10, (p.id, *worst))
+
+    def test_system_lines_stand_out_on_their_surface(self):
+        # Graph lines need 3:1 against what they're drawn on.
+        system = palette_by_id("system")
+        for colors, surface in ((system.light, LIGHT_SURFACE), (system.dark, DARK_SURFACE)):
+            for h in colors:
+                self.assertGreaterEqual(contrast(h, surface), 3.0, (h, surface))
+
     def test_terminal_palettes_start_blue(self):
         for p in PALETTES[1:]:
             r, g, b = hex_to_rgb(p.light[0])
@@ -84,7 +157,7 @@ class SeriesColorsTest(unittest.TestCase):
         system = palette_by_id("system")
         colors = series_colors(system, False, UBUNTU_ORANGE)
         self.assertEqual(colors[0], UBUNTU_ORANGE)
-        self.assertNotIn(hex_to_rgb("#eb6834"), colors)      # orange step dropped
+        self.assertNotIn(hex_to_rgb("#cd5025"), colors)      # orange step dropped
         self.assertEqual(accent_of(system, True, ADWAITA_BLUE), ADWAITA_BLUE)
 
     def test_terminal_palettes_ignore_the_accent(self):
@@ -96,11 +169,11 @@ class SeriesColorsTest(unittest.TestCase):
     def test_palette_without(self):
         light = palette_by_id("system").light
         kept = palette_without(UBUNTU_ORANGE, light)
-        self.assertNotIn(hex_to_rgb("#eb6834"), kept)
-        self.assertIn(hex_to_rgb("#1baf7a"), kept)
+        self.assertNotIn(hex_to_rgb("#cd5025"), kept)
+        self.assertIn(hex_to_rgb("#189e6e"), kept)
         kept = palette_without(ADWAITA_BLUE, light)
         self.assertNotIn(hex_to_rgb("#6250d6"), kept)        # blue-purple dropped
-        self.assertIn(hex_to_rgb("#eb6834"), kept)
+        self.assertIn(hex_to_rgb("#cd5025"), kept)
         self.assertTrue(palette_without((0.5, 0.5, 0.5), ["#808080"], 1.0))  # never empty
 
 

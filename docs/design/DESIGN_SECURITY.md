@@ -25,7 +25,7 @@ Two reviews found and fixed the issues below:
 | The machine's history | `/var/lib/proccoli/` (Feature [25](features/feature-25-a-recorder-for-the-whole-machine.md)) | root and the `proccoli` group: files `0640`, folder `0750`, `UMask=0027` |
 | Live readings | the `io.github.mamadingleberry.Proccoli.Metrics` D-Bus interface | the person (session bus); the `proccoli` group and root (system bus) |
 | Every process's I/O counters, memory module details | helper `processes`, `dmidecode` | the person, after a password |
-| Exported statistics | a folder the person picks (*Export Statistics*) | as the folder allows |
+| Exported statistics | a folder the person picks (*Export Statistics*) | That person: files `0600`, folder `0700` ([Bug 37](bugs/bug-37-exports-are-readable-by-other-users.md)) |
 | The person's screen | markup in labels and dialogs | not something other users should control |
 
 ## Who could attack, and how
@@ -121,6 +121,7 @@ under `tests/`.
 | T18 | I | The *Switch To* extension gave every program the window titles (N1) | Removed; a left-over copy is uninstalled ([Bug 33](bugs/bug-33-the-switch-to-extension-shares-window-titles.md)) | `test_system.py` `test_the_window_removes_a_left_over_copy` |
 | T19 | T | Malware changes a `.deb` or script before root installs it (S6) | `SHA256SUMS` with every release; signed tags when a key is set ([Feature 58](features/feature-58-hardening-and-verifiable-releases.md)) | `test_packaging.py` `test_checksums_for_every_package` |
 | T20 | R | Who did what as root | polkit and pkexec log each authorisation to the journal; Proccoli adds nothing | none (outside Proccoli) |
+| T21 | I | Exported statistics readable by everyone on the machine | Files `0600`, the new folder `0700` whatever the umask ([Bug 37](bugs/bug-37-exports-are-readable-by-other-users.md)) | `test_history_store.py` `test_an_export_is_readable_only_by_you` |
 
 ## Accepted risks
 

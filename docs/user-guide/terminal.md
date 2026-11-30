@@ -68,7 +68,7 @@ foreground until stopped (usually systemd runs it for you):
 | `--watch` | The readings, processes and logs in the terminal (above) |
 | `--plain` | With `--watch`: a line per update instead |
 | `--log-lines N` | With `--watch`: keep the last N log lines (1000 by default) |
-| `--status` | Who's recording, since when, and how big the history is |
+| `--status` | Who's recording, since when, and how big the history is (with `--system`, the whole machine's history) |
 | `--once` | Read every device once, print it, and write nothing: a quick check that Proccoli can read your hardware |
 | `--start-at-boot` | Record from boot, not only while you're logged in |
 | `--no-start-at-boot` | Record only while you're logged in (the default) |

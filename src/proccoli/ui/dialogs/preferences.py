@@ -89,7 +89,7 @@ class PreferencesDialog(Adw.PreferencesDialog, RowBuilders, AppearanceRows, Hist
             self.background.refresh(self._show_background)
 
         # Lightweight Mode fixes some preferences while it's on, and the
-        # machine recorder's settings fix its own: each one greyed out with
+        # machine recorder's settings fix its own: each one grayed out with
         # a padlock before its title (the padlock's tooltip says why), and a
         # notice at the top of every page that has one.
         for key, row in self.rows.items():
@@ -206,7 +206,7 @@ class PreferencesDialog(Adw.PreferencesDialog, RowBuilders, AppearanceRows, Hist
                                                "How often Proccoli takes readings. Shorter "
                                                "intervals use more processor time"),
             "auth-at-launch": lambda g: sw(g, "auth-at-launch",
-                                           "Ask for Administrator Rights at Start-Up",
+                                           "Ask for Administrator Rights at Startup",
                                            "Offers to unlock memory properties, detailed GPU "
                                            "statistics and other users' drive I/O; each page "
                                            "also has its own button"),

@@ -524,7 +524,7 @@ class SidebarPreferencesTest(unittest.TestCase):
 
 @unittest.skipUnless(HAVE_DISPLAY, "no display")
 class LaunchAuthTest(unittest.TestCase):
-    """an optional prompt at start-up; every button stays."""
+    """an optional prompt at startup; every button stays."""
 
     @classmethod
     def setUpClass(cls):
@@ -603,7 +603,7 @@ class LaunchAuthTest(unittest.TestCase):
 
 @unittest.skipUnless(HAVE_DISPLAY, "no display")
 class RecordFromBootTest(unittest.TestCase):
-    """Asked once, after start-up, whether to record from boot."""
+    """Asked once, after startup, whether to record from boot."""
 
     def setUp(self):
         from proccoli.core.background import BackgroundService
@@ -693,7 +693,7 @@ class AboutTest(unittest.TestCase):
 
 
 class StartErrorTextTest(unittest.TestCase):
-    """What the start-up error window says."""
+    """What the startup error window says."""
 
     def test_a_missing_settings_key_means_reinstall_both(self):
         from proccoli.ui.start_error import explain
@@ -1079,7 +1079,7 @@ class ExportFlowTest(unittest.TestCase):
         combo.set_selected(0)
         self.assertFalse(row.get_visible())
 
-    def test_custom_time_range_is_greyed_out_in_lightweight_mode(self):
+    def test_custom_time_range_is_grayed_out_in_lightweight_mode(self):
         from proccoli.core.profile import Profile, profile_settings
         from proccoli.ui.dialogs.preferences import PreferencesDialog
         settings = profile_settings(Settings.for_tests(), Profile.lightweight())

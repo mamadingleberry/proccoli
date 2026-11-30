@@ -45,8 +45,10 @@ class Palette:
 
 PALETTES: tuple[Palette, ...] = (
     Palette("system", "System",
-            ("#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"),
-            ("#d95926", "#199e70", "#c98500", "#d55181", "#0ca30c", "#9085e9", "#e66767"),
+            # At least 3:1 on their surface, and apart for color-blind
+            # eyes even after a blue accent.
+            ("#cd5025", "#189e6e", "#ba7e00", "#e25c93", "#007800", "#6250d6", "#e34948"),
+            ("#db562e", "#239b62", "#cb8707", "#d75087", "#51ce3e", "#ad9eff", "#fe8280"),
             follows_accent=True),
     # Color-blind safe.
     Palette("okabe-ito", "Okabe–Ito (Color-Blind Safe)",

@@ -1,5 +1,5 @@
 """Building blocks of the Preferences pages: a page, a group, and rows for a
-switch, a choice or a number, each bound to its setting (and greyed out
+switch, a choice or a number, each bound to its setting (and grayed out
 with a padlock while Lightweight Mode fixes it)."""
 
 from __future__ import annotations
@@ -35,7 +35,7 @@ def fixed_notice(machine: bool = False) -> Adw.PreferencesGroup:
                                      "/etc/proccoli/recorder.conf")
     else:
         row = Adw.ActionRow(title="Some settings are fixed in Lightweight Mode",
-                            subtitle="They're greyed out with a padlock, and your own choices "
+                            subtitle="They're grayed out with a padlock, and your own choices "
                                      "come back when it's off (System → Memory Use)")
     row.add_prefix(Gtk.Image(icon_name=FIXED_ICON))
     group.add(row)

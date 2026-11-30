@@ -51,7 +51,7 @@ class SystemRows:
         for controller in self.gpu_controllers:
             self.gpu_rows[controller.gpu.pci_slot] = self._gpu_row(group, controller)
         if not self.gpu_controllers:
-            self._add(group, Adw.ActionRow(title="No GPUs found"))
+            self._add(group, Adw.ActionRow(title="No GPUs Found"))
 
     def _gpu_row(self, group, controller) -> Adw.ActionRow:
         """A GPU's detailed-statistics switch, or a note that it has none."""

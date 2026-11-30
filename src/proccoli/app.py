@@ -249,7 +249,7 @@ class Application(Adw.Application):
         self.exporter.start(self.get_active_window())
 
     def restart(self) -> None:
-        """*Restart Now* (Lightweight Mode applies at start-up): quit as
+        """*Restart Now* (Lightweight Mode applies at startup): quit as
         usual (history written out), then ``main`` starts Proccoli again."""
         self.restart_requested = True
         self.quit()
@@ -293,7 +293,7 @@ class Application(Adw.Application):
                 self._show_start_error(exc)
                 return
         elif not isinstance(win, MainWindow):
-            win.present()                            # the start-up error, again
+            win.present()                            # the startup error, again
             return
         else:
             win.show_overview()                     # launched again: same rule
@@ -314,7 +314,7 @@ class Application(Adw.Application):
     def offer_record_from_boot(self, window, background=None) -> None:
         """Once: ask whether the recorder should also run from boot, when it
         would help (``core.background.should_offer_linger``). Not while
-        another dialog is up (the start-up authentication): then next time."""
+        another dialog is up (the startup authentication): then next time."""
         if self.ctx.settings.get("linger-offered"):
             return
         background = background or self._background_service()

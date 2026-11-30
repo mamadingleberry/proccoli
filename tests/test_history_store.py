@@ -1060,6 +1060,16 @@ class DeviceInfoExportTest(StoreCase):
         self.store.commit()
         self.assertEqual(len(self.store.db.device_info("d_net", 0, 2**62)), 2)
 
+    def test_an_export_is_readable_only_by_you(self):
+        # The history is private; what's exported from it is too.
+        self.make(DescribedDevice())
+        self.tick(12)
+        self.store.commit()
+        result, _ = self.export()
+        self.assertEqual(stat.S_IMODE(result.folder.stat().st_mode), 0o700)
+        for name in result.files:
+            self.assertEqual(stat.S_IMODE((result.folder / name).stat().st_mode), 0o600, name)
+
     def test_export_has_machine_device_details_and_changes(self):
         self.make(DescribedDevice())
         self.tick(12)

@@ -210,6 +210,28 @@ class CommandLineTest(unittest.TestCase):
         self.assertRegex(text, r"Size on disk: \d+(\.\d)? KiB")
         self.assertIn("Runs in the last day: 1", text)
 
+    def test_system_status_reports_the_machines_history(self):
+        home = Path("/home/someone")
+        env = {"STATE_DIRECTORY": "/var/lib/proccoli"}
+        own = metrics.status_path(metrics.parse_args(["--status"]), env, home)
+        machine = metrics.status_path(metrics.parse_args(["--system", "--status"]), env, home)
+        self.assertTrue(str(own).startswith(str(home)))
+        self.assertEqual(machine, Path("/var/lib/proccoli/history.sqlite3"))
+
+    def test_status_says_when_the_history_is_unreadable(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        path = Path(tmp.name) / "history.sqlite3"
+        HistoryDb(path).close()
+        path.chmod(0)
+        self.addCleanup(path.chmod, 0o600)
+        if os.access(path, os.R_OK):
+            self.skipTest("running as root: every file is readable")
+        code, text = metrics.status(path, FakeSystem())
+        self.assertEqual(code, 1)
+        self.assertIn("Can't read it", text)
+        self.assertIn("proccoli group", text)
+
     def test_status_suggests_recording_from_boot(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)

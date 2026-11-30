@@ -31,7 +31,7 @@
     `1-second` (default), `2-seconds`, `3-seconds`, `5-seconds` or
     `10-seconds` (`core.ticker.UPDATE_INTERVALS_MS`). It replaced
     `refresh-speed`, which stays in the schema only so `settings.migrate`
-    can carry an old choice over once at start-up (very slow → 5 s, slow →
+    can carry an old choice over once at startup (very slow → 5 s, slow →
     2 s, the rest → 1 s; then it's reset). Old nicks in
     `intel-gpu-top-interval` are migrated the same way, and
     `ticker.interval_for` reads either kind
@@ -41,7 +41,7 @@
   - `color-scheme`: the style: `system` (follow the desktop), `light`,
     `dark`, `sand`, `sky`, `twilight` or `midnight`
   - `palette`: one of the eight color palettes ([§9.3](09.3-appearance.md)), `system` by default
-  - `auth-at-launch`: offer to authenticate at start-up ([§9.4](09.4-optional-authentication-at-launch.md)), on by default
+  - `auth-at-launch`: offer to authenticate at startup ([§9.4](09.4-optional-authentication-at-launch.md)), on by default
   - `linger-offered` (Feature 22): the window has asked once whether to record
     from boot ([Feature 22's design](features/feature-22-recording-from-boot.md)); off by default
   - Where each setting appears in Preferences, or why it's set elsewhere:
@@ -229,7 +229,7 @@ the user didn't choose.
   other users' processes to this user. That's the purpose of those views,
   and it's behind the administrator password.
 - *`gpu-elevate`:* off by default. When on, a password prompt appears at
-  start-up without a click. That's the user's choice, and polkit's dialog
+  startup without a click. That's the user's choice, and polkit's dialog
   names the action.
 
 ```mermaid

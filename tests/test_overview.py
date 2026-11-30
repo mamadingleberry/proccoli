@@ -483,6 +483,21 @@ class CardFactsTest(unittest.TestCase):
         self.assertFalse(card.facts_label.get_visible())
         card.shutdown()
 
+    def test_long_text_doesnt_widen_a_card(self):
+        # A section's FlowBox lines its cards up by their natural widths:
+        # a card that asks for room for its whole description (wider
+        # fonts, a long model name) drops to a line of its own, and the
+        # grid no longer matches its plan. The text ellipsizes instead.
+        short = OverviewCard(FakePage("sda", "Disk"), 0, None)
+        long_page = FakePage("nvme0n1", "A Very Long Drive Title Indeed " * 3,
+                             facts=["Temperature 39 °C"] * 6)
+        long_page.description = "A model name far longer than any card is wide " * 3
+        long = OverviewCard(long_page, 0, None)
+        widths = [c.measure(Gtk.Orientation.HORIZONTAL, -1)[1] for c in (short, long)]
+        self.assertEqual(widths[0], widths[1])
+        short.shutdown()
+        long.shutdown()
+
 
 if __name__ == "__main__":
     unittest.main()

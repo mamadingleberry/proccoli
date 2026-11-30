@@ -180,11 +180,11 @@ Each bug's cause and fix design, which links its plan side. ✅ fixed, 💡 not 
 - ✅ [Bug 33: The Switch To extension shows every program the session's window titles](design/bugs/bug-33-the-switch-to-extension-shares-window-titles.md)
 - ✅ [Bug 34: Other people's process names and devices' text are read as markup](design/bugs/bug-34-process-names-and-device-text-read-as-markup.md)
 - ✅ [Bug 35: A collapsed group's chart shows only its first device](design/bugs/bug-35-a-collapsed-group-s-chart-shows-only-its-first-device.md)
-- 💡 [Bug 36: The Overview's grid breaks with wider fonts](design/bugs/bug-36-the-overview-s-grid-breaks-with-wider-fonts.md)
-- 💡 [Bug 37: Exports are readable by other users](design/bugs/bug-37-exports-are-readable-by-other-users.md)
-- 💡 [Bug 38: `proccoli --system --status` reads your own history](design/bugs/bug-38-proccoli-system-status-reads-your-own-history.md)
-- 💡 [Bug 39: Some palette colors are too close or too faint](design/bugs/bug-39-palette-colors-too-close-or-too-faint.md)
-- 💡 [Bug 40: A few labels break the wording rules](design/bugs/bug-40-ui-wording-slips.md)
+- ✅ [Bug 36: The Overview's grid breaks with wider fonts](design/bugs/bug-36-the-overview-s-grid-breaks-with-wider-fonts.md)
+- ✅ [Bug 37: Exports are readable by other users](design/bugs/bug-37-exports-are-readable-by-other-users.md)
+- ✅ [Bug 38: `proccoli --system --status` reads your own history](design/bugs/bug-38-proccoli-system-status-reads-your-own-history.md)
+- ✅ [Bug 39: Some palette colors are too close or too faint](design/bugs/bug-39-palette-colors-too-close-or-too-faint.md)
+- ✅ [Bug 40: A few labels break the wording rules](design/bugs/bug-40-ui-wording-slips.md)
 
 ### Bugs that Require Human Input
 

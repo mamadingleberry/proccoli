@@ -212,7 +212,7 @@ class GraphToolbarTest(unittest.TestCase):
         self.assertEqual(bar.visible_items(), [])
         self.assertTrue(bar.get_visible())
 
-    def test_pinned_settings_show_greyed_out(self):
+    def test_pinned_settings_show_grayed_out(self):
         settings = profile_settings(Settings.for_tests({"show-graph-grids": True}),
                                     Profile.lightweight())
         bar = self.make(settings)

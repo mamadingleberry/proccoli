@@ -168,10 +168,10 @@ need administrator rights:
 - drive activity of other users' processes;
 - memory module details, on systems that don't report them otherwise.
 
-At start-up Proccoli offers to unlock these, and you can say *Not Now*.
+At startup Proccoli offers to unlock these, and you can say *Not Now*.
 Each page also keeps its own button, and the main menu has *Show All
-Details…*. To stop the offer at start-up, turn off Preferences → *System*
-→ *Ask for Administrator Rights at Start-Up*.
+Details…*. To stop the offer at startup, turn off Preferences → *System*
+→ *Ask for Administrator Rights at Startup*.
 
 When you agree, your system asks for your password, and Proccoli runs a
 small helper as administrator. The helper does only these specific jobs

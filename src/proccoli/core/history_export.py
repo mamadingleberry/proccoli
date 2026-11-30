@@ -172,19 +172,25 @@ def file_stem(device_id: str) -> str:
     return re.sub(r"[^A-Za-z0-9._-]+", "-", device_id).strip(".") or "device"
 
 
+EXPORT_FILE_MODE = 0o600          # what's exported is as private as the history
+
+
 def folder_name(now_s: float) -> str:
     stamp = iso_utc(now_s)[:19].replace("-", "").replace(":", "")
     return f"{APP_NAME.lower()}-statistics-{stamp}Z"
 
 
 def new_folder(parent: Path, now_s: float) -> Path:
-    """A folder that doesn't exist yet (``… (2)`` if it does)."""
+    """A folder that doesn't exist yet (``… (2)`` if it does), readable
+    only by you, like the history it comes from."""
     base = parent / folder_name(now_s)
     path, n = base, 1
     while path.exists():
         n += 1
         path = base.with_name(f"{base.name} ({n})")
-    path.mkdir(parents=True)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.mkdir(mode=0o700)
+    path.chmod(0o700)                   # whatever the umask
     return path
 
 
@@ -362,7 +368,7 @@ def _write_level(db: HistoryDb, tbl: str, level: str, path: Path, cols, scales,
                  start_ms: int, end_ms: int,
                  cancel: Optional[threading.Event] = None) -> int:
     count = 0
-    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, EXPORT_FILE_MODE)
     with os.fdopen(fd, "w", encoding="utf-8", newline="") as f:
         f.write(_csv_line(["time_utc"] + cols))
         t = start_ms
@@ -380,6 +386,6 @@ def _write_level(db: HistoryDb, tbl: str, level: str, path: Path, cols, scales,
 
 
 def _write(path: Path, text: str) -> None:
-    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, EXPORT_FILE_MODE)
     with os.fdopen(fd, "w", encoding="utf-8") as f:
         f.write(text)

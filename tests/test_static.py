@@ -210,7 +210,7 @@ class IconsTest(unittest.TestCase):
         self.assertEqual(used - self.available(), set())
 
     def test_our_symbolic_icons_are_solid(self):
-        """Filled shapes in the recolorable symbolic grey: no outlines."""
+        """Filled shapes in the recolorable symbolic gray: no outlines."""
         import xml.etree.ElementTree as ET
         folder = os.path.join(ROOT, "data", "icons", "hicolor", "symbolic", "apps")
         names = os.listdir(folder)
@@ -310,6 +310,35 @@ class UserTextTest(unittest.TestCase):
                     for word in self.FORBIDDEN:
                         self.assertNotIn(word, node.value, f"{rel}: {node.value!r}")
 
+
+    # British spellings, and the American word each one should be.
+    BRITISH = {"colour": "color", "behaviour": "behavior", "favourite": "favorite",
+               "start-up": "startup", "licence": "license", "grey": "gray"}
+
+    def test_american_spelling(self):
+        for rel, text in modules():
+            for word, american in self.BRITISH.items():
+                for m in re.finditer(rf"\b{re.escape(word)}", text, re.IGNORECASE):
+                    line = text.count("\n", 0, m.start()) + 1
+                    self.fail(f"{rel}:{line}: {m.group(0)!r}: spell it {american!r}")
+
+    def test_empty_states_are_title_case(self):
+        # A short "No ..." label or row title is a heading: GNOME's HIG
+        # gives headings title case ("No Data", "No GPUs Found").
+        small = {"a", "an", "and", "as", "at", "by", "for", "in", "of", "on", "or", "the", "to"}
+        for rel, text in modules():
+            for node in ast.walk(ast.parse(text)):
+                if not isinstance(node, ast.keyword) or node.arg not in ("label", "title"):
+                    continue
+                value = node.value
+                if not (isinstance(value, ast.Constant) and isinstance(value.value, str)):
+                    continue
+                words = value.value.split()
+                if words[:1] != ["No"] or len(words) > 4 or value.value.endswith("."):
+                    continue
+                for w in words[1:]:
+                    self.assertTrue(w in small or w[:1].isupper() or not w[:1].isalpha(),
+                                    f"{rel}: {value.value!r}")
 
 class InstallSplitTest(unittest.TestCase):
     """proccoli installs without the GUI, so nothing on

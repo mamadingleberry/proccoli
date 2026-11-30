@@ -1,5 +1,5 @@
 """Lightweight mode: what Proccoli builds and
-how, as a ``Profile`` chosen once at start-up.
+how, as a ``Profile`` chosen once at startup.
 
 ``Profile.full()`` is Proccoli as usual; ``Profile.lightweight()`` keeps
 memory low while still showing every device's usage and the process list:
@@ -19,7 +19,7 @@ memory low while still showing every device's usage and the process list:
   is the settings everything reads: the same store, with pinned keys
   answered by the profile (also in change notifications), so pages,
   graphs, the theme and the log follow without knowing about the mode.
-  Preferences greys pinned rows out.
+  Preferences grays pinned rows out.
 
 The profile applies at the next start (``lightweight`` setting or
 ``--lightweight``); Preferences offers *Restart Now*.

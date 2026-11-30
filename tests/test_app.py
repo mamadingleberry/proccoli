@@ -36,7 +36,7 @@ class SigintTest(unittest.TestCase):
 
     def test_installs_on_this_system(self):
         # Not mocked: the real GLib here must take the handler (this crashed
-        # at start-up on Ubuntu 24.04 before signal_adder existed).
+        # at startup on Ubuntu 24.04 before signal_adder existed).
         ids = []
         real = app.signal_adder
 

@@ -50,7 +50,7 @@
   machine recorder keeps its history in `/var/lib/proccoli/`, readable
   only by root and the `proccoli` group.
 - **Logs** stay in `~/.local/state/proccoli/`, readable only by you.
-- **Exports** never include your computer's name, and include network
+- **Exports** are readable only by you, never include your computer's name, and include network
   cards' hardware addresses only if you turn that on.
 - **The About dialog's *Troubleshooting* text**, for a bug report, says
   which versions and graphics you have, never your name, your computer's
@@ -80,7 +80,7 @@ sudo adduser YOUR-NAME proccoli      # for each person who should see it; log in
   size (`history-max-size`, MiB) and how long every reading is kept
   (`history-detail-hours`). Restart it after a change:
   `sudo systemctl restart proccoli-system.service`. In the window,
-  Preferences shows these greyed out with a padlock.
+  Preferences shows these grayed out with a padlock.
 - **Files:** the history is `/var/lib/proccoli/history.sqlite3`,
   readable by the `proccoli` group only, and its log
   `/var/lib/proccoli/proccoli.log` (`journalctl -u proccoli-system` shows

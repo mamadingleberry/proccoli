@@ -2,8 +2,8 @@
 
 Plan: [plan/bugs/bug-36-the-overview-s-grid-breaks-with-wider-fonts.md](../../plan/bugs/bug-36-the-overview-s-grid-breaks-with-wider-fonts.md)
 
-*Open.*
+*Fixed; in Unreleased.*
 
-**Cause in the code (to confirm):** `plan_sections` (`ui/layout.py`) compares `section_card_width(...)` with `min_width` as a float, while the FlowBox floors each cell (and some by one more); `OverviewPage.plan_for` passes the cards' measured minimum as `min_width`.
+**Cause in the code:** `OverviewCard`'s ellipsized labels (title, description, facts) report their whole text as their natural width, and the section's non-homogeneous FlowBox breaks lines by natural widths, so one long description pushes a card onto its own line. (`plan_sections`' rounding, first suspected, is fine.)
 
-**Fix (to design):** compare the floored cell width, less the FlowBox's extra pixel, with the minimum, so a plan never asks for a column its cards can't fill; a test in `tests/test_layout.py` with a minimum one pixel over the floored width, and the two Overview tests under DejaVu.
+**Fix:** the three labels get `max_width_chars=1`: they ask for one character and ellipsize in whatever width the grid gives the card. A card's natural width no longer depends on its text or the font.

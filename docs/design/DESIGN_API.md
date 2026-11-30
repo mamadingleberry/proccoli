@@ -53,7 +53,7 @@ records: [§10 Runtime flow](10-runtime-flow.md),
 |---|---|---|---|---|
 | (none) | | Records: writes the history, serves D-Bus on the session bus | Log on stderr and in `~/.local/state/proccoli/proccoli.log` | 0 on a signal; 3 when another recorder already serves the readings |
 | `--once` | action | Two samples an update interval apart, prints them, writes nothing | `<id> (<name>)` then `  <reading>: <value> <unit>` lines, sorted | 0 |
-| `--status` | action | Who holds `history.lock`, since when, size, oldest run, runs in the last day | `History:`, `Recording:` / `Not recording:`, `Size on disk:`, `Oldest recording:`, `Runs in the last day:` lines | 0 recording, 1 not |
+| `--status` | action | Who holds `history.lock`, since when, size, oldest run, runs in the last day; with `--system`, the machine's history ([Bug 38](bugs/bug-38-proccoli-system-status-reads-your-own-history.md)), or a line saying only root and the `proccoli` group can read it | `History:`, `Recording:` / `Not recording:`, `Size on disk:`, `Oldest recording:`, `Runs in the last day:` lines | 0 recording, 1 not |
 | `--watch` | action | The live view in the terminal, from the running recorder over D-Bus ([Feature 40](features/feature-40-a-terminal-watch-view.md), [§10](10-runtime-flow.md)) | Full screen; `q` quits | 0 |
 | `--start-at-boot` | action | Turns on lingering (`loginctl`) | One line saying what it did | 0, or 1 when it couldn't ([Feature 22](features/feature-22-recording-from-boot.md)) |
 | `--no-start-at-boot` | action | Turns lingering off | One line | 0 or 1 |
@@ -192,7 +192,8 @@ it to the installed file.
 [Feature 14](features/feature-14-exported-statistics-describe-their-devices.md).
 Scopes: `session`, `hour`, `day`, `week`, `all`. It writes a new folder
 `proccoli-statistics-YYYYMMDDTHHMMSSZ` (` (2)` … if it exists), never
-over existing files; cancelling removes it.
+over existing files; cancelling removes it. The folder is `0700` and its
+files `0600`, like the history they come from ([Bug 37](bugs/bug-37-exports-are-readable-by-other-users.md)).
 
 | File | Contents |
 |---|---|
