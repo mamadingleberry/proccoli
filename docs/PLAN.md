@@ -84,6 +84,7 @@ Designed but not built. Each ships in the next release once it's built.
 - 💡 [Feature 52: One process sampler for every front end](plan/features/feature-52-one-process-sampler-for-every-front-end.md): refactor, medium; a GObject-free `ProcessSampler` the window, `--watch` and the Web GUI wrap
 - 💡 [Feature 53: A history per machine, with schema migrations](plan/features/feature-53-a-history-per-machine-with-schema-migrations.md): refactor, medium; the machine recorded in each history; numbered, tested migrations
 - 💡 [Feature 71: The user guide to the new guide and screenshot standards](plan/features/feature-71-the-user-guide-to-the-new-guide-and.md): the UI paths for screenshot refreshes; the chapters in the standard's order
+- 💡 [Feature 74: Lightweight Mode shows only Overview, Apps and Processes](plan/features/feature-74-lightweight-mode-shows-only-overview-apps-and-processes.md): the device pages go in Lightweight Mode; the Overview keeps every reading
 
 Needs your input: [Feature 73: Datadog-like monitoring in the Web GUI](plan/features/feature-73-datadog-like-monitoring-in-the-web-gui.md).
 
