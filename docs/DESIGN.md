@@ -74,7 +74,7 @@ Each feature's design note, which links its plan side (steps, status). ✅ built
 - ✅ [Feature 13: Record the history in the background](design/features/feature-13-record-the-history-in-the-background.md)
 - ✅ [Feature 14: Exported statistics describe their devices](design/features/feature-14-exported-statistics-describe-their-devices.md)
 - ✅ [Feature 15: Separate installs: `proccoli` and `proccoli-gui`](design/features/feature-15-separate-installs-proccoli-and-proccoli-gui.md)
-- 💡 [Feature 16: A Web GUI, hosted locally (brainstorm)](design/features/feature-16-a-web-gui-hosted-locally.md)
+- ✅ [Feature 16: A Web GUI, hosted locally (brainstorm)](design/features/feature-16-a-web-gui-hosted-locally.md)
 - 💡 [Feature 17: The Web GUI for machines on the local network (brainstorm)](design/features/feature-17-the-web-gui-for-machines-on.md)
 - ✅ [Feature 18: Overview pages for groups of devices](design/features/feature-18-overview-pages-for-groups-of-devices.md)
 - ✅ [Feature 19: The window reads nothing: `proccoli` serves every reading](design/features/feature-19-the-window-reads-nothing-proccoli-serves.md)

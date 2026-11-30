@@ -25,6 +25,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "..", "src", "proccoli")
 
 GUI_DIRS = ("ui/", "helper/")
+# Files that aren't Python but install beside it: the browser view's page.
+DATA_DIRS = ("web/static/",)
 GUI_FILES = frozenset({"app.py", "__main__.py"})
 # View modules beside their domain code (the GPU tabs).
 GUI_IN_DOMAIN = frozenset({"gpu/intel_gpu_top/views.py", "gpu/intel_gpu_top/clients.py",
@@ -40,13 +42,15 @@ def part(rel: str) -> str:
 
 
 def sources(src: str = SRC) -> list[str]:
-    """Every ``.py`` file under ``src``, relative, sorted (no caches)."""
+    """Every ``.py`` file under ``src``, and every file in ``DATA_DIRS``,
+    relative, sorted (no caches)."""
     out = []
     for dirpath, dirs, files in os.walk(src):
         dirs[:] = sorted(d for d in dirs if d != "__pycache__")
         for name in files:
-            if name.endswith(".py"):
-                out.append(os.path.relpath(os.path.join(dirpath, name), src).replace(os.sep, "/"))
+            rel = os.path.relpath(os.path.join(dirpath, name), src).replace(os.sep, "/")
+            if name.endswith(".py") or rel.startswith(DATA_DIRS):
+                out.append(rel)
     return sorted(out)
 
 

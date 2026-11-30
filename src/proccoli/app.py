@@ -60,6 +60,7 @@ class Application(Adw.Application):
                 ("shortcuts", lambda *_: self.show_shortcuts()),
                 ("about", lambda *_: self.show_about()),
                 ("export-statistics", lambda *_: self.export_statistics()),
+                ("open-in-browser", lambda *_: self.open_in_browser()),
                 ("restart", lambda *_: self.restart())):
             action = Gio.SimpleAction.new(name, None)
             action.connect("activate", callback)
@@ -247,6 +248,21 @@ class Application(Adw.Application):
                                              settings=self.ctx.settings,
                                              free_bytes=self.ctx.system.free_bytes)
         self.exporter.start(self.get_active_window())
+
+    def open_in_browser(self, view=None) -> None:
+        """Main menu → *Open in Browser*: the browser view on this
+        computer, started on demand; a toast says when it can't start."""
+        from .web.opener import BrowserView
+        window = self.get_active_window()
+
+        def open_uri(url: str) -> None:
+            Gtk.UriLauncher.new(url).launch(window, None, None)
+
+        def done(message: Optional[str]) -> None:
+            overlay = getattr(window, "toast_overlay", None)
+            if message is not None and overlay is not None:
+                overlay.add_toast(Adw.Toast.new(message))
+        (view or BrowserView(self.ctx.system, open_uri)).open(done)
 
     def restart(self) -> None:
         """*Restart Now* (Lightweight Mode applies at startup): quit as

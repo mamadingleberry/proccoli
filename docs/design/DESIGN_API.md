@@ -16,6 +16,8 @@ flowchart LR
     U -->|"CLI"| G["proccoli-gui<br/>(window)"]
     G -->|"D-Bus …Metrics"| R
     W["proccoli --watch"] -->|"D-Bus …Metrics"| R
+    B(["browser"]) -->|"HTTP 127.0.0.1:8737"| WEB["proccoli --web"]
+    WEB -->|"D-Bus …Metrics"| R
     G -->|"pkexec"| H["proccoli-helper<br/>(root)"]
     A(["administrator"]) -->|"recorder.conf"| R
     R --> DB[("history.sqlite3")]
@@ -55,10 +57,13 @@ records: [§10 Runtime flow](10-runtime-flow.md),
 | `--once` | action | Two samples an update interval apart, prints them, writes nothing | `<id> (<name>)` then `  <reading>: <value> <unit>` lines, sorted | 0 |
 | `--status` | action | Who holds `history.lock`, since when, size, oldest run, runs in the last day; with `--system`, the machine's history ([Bug 38](bugs/bug-38-proccoli-system-status-reads-your-own-history.md)), or a line saying only root and the `proccoli` group can read it | `History:`, `Recording:` / `Not recording:`, `Size on disk:`, `Oldest recording:`, `Runs in the last day:` lines | 0 recording, 1 not |
 | `--watch` | action | The live view in the terminal, from the running recorder over D-Bus ([Feature 40](features/feature-40-a-terminal-watch-view.md), [§10](10-runtime-flow.md)) | Full screen; `q` quits | 0 |
+| `--web` | action | The browser view: serves the page and its readings on `127.0.0.1` (§7); from its socket unit it leaves after 5 min idle ([Feature 16](features/feature-16-a-web-gui-hosted-locally.md)) | Run by hand: `Open http://127.0.0.1:PORT/#TOKEN (Ctrl+C stops)` | 0 on Ctrl+C or idle; 1 without libsoup 3 or when the port is taken |
+| `--url` | action | Prints the browser view's address, with its sign-in code; creates the code on first use | `http://127.0.0.1:PORT/#TOKEN` | 0 |
 | `--start-at-boot` | action | Turns on lingering (`loginctl`) | One line saying what it did | 0, or 1 when it couldn't ([Feature 22](features/feature-22-recording-from-boot.md)) |
 | `--no-start-at-boot` | action | Turns lingering off | One line | 0 or 1 |
 | `--system` | | The machine recorder: settings from `recorder.conf` (§6), history `$STATE_DIRECTORY` or `/var/lib/proccoli`, D-Bus on the system bus ([Feature 25](features/feature-25-a-recorder-for-the-whole-machine.md)) | Log in the state directory | as (none) |
 | `--plain` | | With `--watch`: one line per update; also chosen when stdin or stdout isn't a terminal | `N devices: …`, then `<ISO UTC>  <name> <reading> · …`, `added: <id>`, … | 0 (Ctrl+C) |
+| `--port N` | | With `--web` or `--url`: the port, 1024–65535, default 8737 | | 2 when out of range |
 | `--log-lines N` | | With `--watch`: log lines kept, default 1000, 10–100000 | | 2 when out of range |
 | `--debug` | | Debug logging on stderr | | |
 | `--version`, `-h` / `--help` | | | `proccoli X.Y.Z`, the usage | 0 |
@@ -234,3 +239,33 @@ on for the machine recorder. Unknown keys are ignored.
 **Breaking:** renaming or removing a key or section, removing an allowed
 value, narrowing a range, or changing a default's meaning (an
 administrator's file would silently fall back to defaults).
+
+## 7. The browser view's HTTP interface
+
+Served by `proccoli --web` (`src/proccoli/web/`) on `127.0.0.1`, port
+8737 by default, for the page it serves and nothing else
+([Feature 16](features/feature-16-a-web-gui-hosted-locally.md)). Every
+request passes `web/access.py`'s `Gate` first: `Host` must be
+`127.0.0.1:PORT` or `localhost:PORT`, an `Origin` (when sent) the same,
+and the method `GET` or `HEAD`; else 403 or 405. Every reply carries a
+`Content-Security-Policy` (`default-src 'none'`, scripts, styles and
+fetches from this origin only), `X-Frame-Options: DENY`, `nosniff` and
+`no-referrer`.
+
+| Path | Needs | Answer |
+|---|---|---|
+| `/` | | The page (`web/static/index.html`) |
+| `/static/<name>` | | One of the page's files by name (`app.js`, `chart.js`, `style.css`); anything else 404 |
+| `/api/session` | `X-Proccoli-Token: <the code>` | 204 with `Set-Cookie: proccoli=<HMAC of the code>; HttpOnly; SameSite=Strict; Path=/`; 401 otherwise |
+| `/api/devices` | the cookie | `{"running": bool, "devices": [the recorder's Devices() entries]}` |
+| `/api/history?range=5m\|1h\|24h\|7d` | the cookie | `{"start": ms, "step": ms, "devices": {id: {"name", "kind", "values": [percent or null, …]}}}`: 120 averages across the range (an unknown range is `1h`), from the history read-only |
+| `/api/processes` | the cookie | `{"processes": [{"pid", "name", "user", "cpu", "memory", "gpu"}, …]}`: the ten busiest by processor; read only while asked for |
+| `/api/live` | the cookie | `text/event-stream`: a `devices` event (as `/api/devices`), then a `readings` event per update (`{"time": ms, "devices": the recorder's Readings JSON}`) |
+
+The sign-in code is `$XDG_STATE_HOME/proccoli/web-token` (`0600`),
+created on first use; deleting it signs out every browser.
+
+**Breaking:** removing or renaming a path or a JSON key the page reads,
+or changing the default port (a bookmark or `--url` in a script would
+miss). The page and the server ship together, so the JSON may change
+with them; other readers should use D-Bus (§3).

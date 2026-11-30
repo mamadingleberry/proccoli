@@ -21,6 +21,10 @@ opens the project's issues). It names nothing about you or your machine.
   window says what went wrong. *Needs Reinstalling* means `proccoli` and
   `proccoli-gui` are from different builds: install both from the same
   build ([Updating](getting-started.md#updating)).
+- **The browser page says *Locked*:** it was opened without its
+  sign-in code (a bookmark, for example). Open it again from the main
+  menu → *Open in Browser*, or with the address `proccoli --url` prints
+  ([In a browser](browser.md)).
 - **No Details tab on an Intel GPU:** install `intel-gpu-tools`.
 - **No Details tab on an AMD GPU:** older AMD cards use the `radeon`
   driver, which doesn't publish these statistics; only cards using

@@ -26,6 +26,7 @@ Two reviews found and fixed the issues below:
 | Live readings | the `io.github.mamadingleberry.Proccoli.Metrics` D-Bus interface | the person (session bus); the `proccoli` group and root (system bus) |
 | Every process's I/O counters, memory module details | helper `processes`, `dmidecode` | the person, after a password |
 | Exported statistics | a folder the person picks (*Export Statistics*) | That person: files `0600`, folder `0700` ([Bug 37](bugs/bug-37-exports-are-readable-by-other-users.md)) |
+| The browser view | `proccoli --web` on `127.0.0.1:8737`; its sign-in code `~/.local/state/proccoli/web-token` (`0600`) | That person, through a browser holding the cookie the code buys ([Feature 16](features/feature-16-a-web-gui-hosted-locally.md)) |
 | The person's screen | markup in labels and dialogs | not something other users should control |
 
 ## Who could attack, and how
@@ -37,6 +38,8 @@ Two reviews found and fixed the issues below:
 | A member of the `proccoli` group | Group membership | Feed the machine recorder a forged or endless stream; flood `Retry` / `Subscribe` |
 | The `proccoli` user, compromised | A bug in the machine recorder first | Plant a view or trigger in the shared history that the window runs |
 | A USB device or a failing tool | Plugging it in | Text with markup or control characters in a model name or error |
+| A web page the person visits | Their browser | Read `127.0.0.1:8737` from its script (CSRF, DNS rebinding); frame the page |
+| Another local user, at the port | An account | Connect to `127.0.0.1:8737` and guess the code |
 | Whoever can write the build folder | Code as the person, before `sudo install.sh` | Change what root installs |
 
 ## What runs with which rights
@@ -45,6 +48,7 @@ Two reviews found and fixed the issues below:
 |---|---|---|---|
 | `proccoli-gui` | the person | the desktop | the person's; never `sudo`, setuid or capabilities |
 | `proccoli` (per-user recorder) | the person | `proccoli.service` (user unit) or D-Bus activation | the person's; never elevates (`gpu_elevate=False`) |
+| `proccoli --web` | the person | `proccoli-web.socket` (user unit, `127.0.0.1:8737`) on the first request, or by hand | the person's; reads only, never elevates; leaves after 5 min idle |
 | `proccoli --system` | the `proccoli` system user (`adduser --system`, no login) | `proccoli-system.service`, off until an administrator enables it | none: empty `CapabilityBoundingSet=`, `NoNewPrivileges`, `ProtectSystem=strict`, `ProtectHome`, `SystemCallFilter=@system-service`, `AF_UNIX AF_NETLINK` only, `MemoryMax=512M` |
 | [`proccoli-helper`](../../src/proccoli/helper/proccoli_helper.py) | root | `pkexec`, per the [polkit policy](../../data/io.github.mamadingleberry.Proccoli.policy) | `signal`, `renice`, `affinity`, `processes`: `auth_admin` every time; `dmidecode`, `gpu-top`: `auth_admin_keep` |
 | `intel_gpu_top` | root | only the helper's `gpu-top`, fixed arguments (no `-o`) | stopped when Proccoli stops reading |
@@ -58,7 +62,15 @@ flowchart LR
         REC["proccoli (per-user recorder)"]
         OTHER["any other program they run"]
         STATE[("~/.local/state/proccoli<br/>0700 / 0600")]
+        WEB["proccoli --web<br/>127.0.0.1:8737"]
     end
+    subgraph Browser["A browser on this computer"]
+        PAGE["Proccoli's page<br/>(cookie)"]
+        SITE["any other site's script"]
+    end
+    PAGE -- "GET, Host/Origin checked, cookie" --> WEB
+    SITE -. "refused: Origin, Host, no cookie" .-> WEB
+    WEB --> STATE
     subgraph SessionBus["Session D-Bus"]
         SM["…Proccoli.Metrics<br/>(the person's recorder)"]
     end
@@ -88,7 +100,9 @@ flowchart LR
 
 The person's own programs share one trust domain: any of them can
 already read their history and talk to their recorder, so the session
-bus has no caller checks. The boundaries that matter are **the person
+bus has no caller checks. A local TCP port is not inside that domain:
+other users and any web page's script can reach it, so the browser view
+checks every request (code, cookie, `Host`, `Origin`). The boundaries that matter are **the person
 → root** (pkexec), **another user → the person's window** (process
 names, the machine's history) and **a group member → the machine
 recorder** (the system bus).
@@ -122,6 +136,10 @@ under `tests/`.
 | T19 | T | Malware changes a `.deb` or script before root installs it (S6) | `SHA256SUMS` with every release; signed tags when a key is set ([Feature 58](features/feature-58-hardening-and-verifiable-releases.md)) | `test_packaging.py` `test_checksums_for_every_package` |
 | T20 | R | Who did what as root | polkit and pkexec log each authorisation to the journal; Proccoli adds nothing | none (outside Proccoli) |
 | T21 | I | Exported statistics readable by everyone on the machine | Files `0600`, the new folder `0700` whatever the umask ([Bug 37](bugs/bug-37-exports-are-readable-by-other-users.md)) | `test_history_store.py` `test_an_export_is_readable_only_by_you`, `test_history_export_range.py` `test_the_database_copy_is_readable_only_by_you` ([Bug 43](bugs/bug-43-an-exports-database-copy-is-readable-by-other.md)) |
+| T22 | I, S | Another user, or a web page's script, reads the browser view's readings and processes | `127.0.0.1` only; a random code (`0600`) in the URL's `#fragment` (never sent to a server or in a `Referer`) traded for an `HttpOnly`, `SameSite=Strict` cookie holding its HMAC, compared in constant time | `test_web.py` `test_the_page_is_open_and_the_readings_need_the_cookie`, `test_the_session_needs_the_token_not_the_cookie`, `test_the_cookie_is_not_the_token_and_stays_on_this_site`, `test_the_socket_listens_on_this_computer_only` |
+| T23 | S, T | DNS rebinding or cross-site requests reach the port; something writes through it | `Host` and `Origin` must name `127.0.0.1` or `localhost` at this port; `GET` and `HEAD` only; static files by name, no paths | `test_web.py` `test_only_this_computers_names`, `test_no_other_site_may_ask`, `test_only_reads`, `test_refusals` |
+| T24 | T, I | A device or process name runs script in the page, or the page is framed | Text set with `textContent`, never HTML; `Content-Security-Policy: default-src 'none'`, `frame-ancestors 'none'`, `X-Frame-Options: DENY`, `no-referrer` | `test_web.py` `test_the_page_with_its_protections`, `test_text_only_never_html` |
+| T25 | I | The sign-in code ends up in a log | Refusals give a reason without the code, a guess or the cookie | `test_web.py` `test_a_refusal_never_names_a_token_or_cookie` |
 
 ## Accepted risks
 

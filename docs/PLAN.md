@@ -34,25 +34,25 @@ the files a change needs.
 
 ## Current state
 
-Tests: 1556, all passing on the headless display (`make ui-test`; on
-GTK 4.14, 3 skip because they need a window taller than the 1024×768
-headless screen; [why](plan/archive/milestones/M53-runs-on-ubuntu-24-04.md)). A plain `make test` runs the 1178 that need no
-display and skips the rest, so it never opens windows on your desktop.
-
-**Platform floor:** Ubuntu 24.04 (Python 3.12, GTK 4.14, libadwaita 1.5,
-GLib 2.80, PyGObject 3.48) is tested on a real 24.04 machine since v0.2.0.
-Newer APIs go through `ui/compat.py` or a `hasattr` check, and
-`tests/test_static.py` enforces this for libadwaita.
+- **Version:** v1.3.0 (the newest release; Feature 16, a local Web GUI,
+  is built for the next).
+- **Tests:** 1593, all passing on the headless display (`make ui-test`;
+  on GTK 4.14, 3 skip because they need a window taller than the
+  1024×768 headless screen; [why](plan/archive/milestones/M53-runs-on-ubuntu-24-04.md)).
+  A plain `make test` runs the 1213 that need no display and skips the
+  rest, so it never opens windows on your desktop.
+- **Platforms:** x86_64; Ubuntu 24.04 (Python 3.12, GTK 4.14,
+  libadwaita 1.5, GLib 2.80, PyGObject 3.48) is tested on a real 24.04
+  machine since v0.2.0; Debian 13 and any recent Linux with the
+  libraries are expected to work. Newer APIs go through `ui/compat.py`
+  or a `hasattr` check, and `tests/test_static.py` enforces this for
+  libadwaita.
 
 **Tools:**
 - `tests/ui/shoot.py --real`: screenshots, including this machine's own
   devices and processes.
 - `tests/ui/perf.py`: Proccoli's own CPU use.
 - `tests/ui/dialog_memory.py`: whether a dialog gives its memory back (a real display).
-
-- **Version:** v1.3.0.
-- **Tests:** the counts `commands.check` reports.
-- **Platforms:** as `platforms` in `docs/project-engineer.yml` says.
 
 ## Open bugs
 
@@ -74,7 +74,6 @@ Answered: [1](plan/spikes/spike-01-security-root-sudo-and-privilege-escalation.m
 
 Designed but not built. Each ships in the next release once it's built.
 
-- 💡 [Feature 16: A Web GUI, hosted locally (brainstorm)](plan/features/feature-16-a-web-gui-hosted-locally.md): a browser dashboard of this machine, `proccoli --web`, local and read-only (settled; ready to build)
 - 💡 [Feature 17: The Web GUI for machines on the local network (brainstorm)](plan/features/feature-17-the-web-gui-for-machines-on.md): several machines read over SSH; the hub reachable from a phone with TLS (settled; ready after 16)
 - 💡 [Feature 43: A versioned readings protocol](plan/features/feature-43-a-versioned-readings-protocol.md): refactor, medium to large; the recorder's readings as a documented, versioned format any reader can use
 - 💡 [Feature 44: One recorder client for every reader](plan/features/feature-44-one-recorder-client-for-every-reader.md): refactor, medium; one GLib-only client of the recorder for the window, `--watch` and the web server, over D-Bus or SSH
@@ -100,7 +99,7 @@ Each release file has its description (also the tag message and the
 GitHub release notes), its Features and Bugs, and the archived milestones
 it shipped. Newest first.
 
-- 🚧 [Unreleased](plan/releases/unreleased.md): nothing yet
+- 🚧 [Unreleased](plan/releases/unreleased.md): Proccoli in a browser on this computer
 - ✅ [v1.3.0](plan/releases/v1.3.0.md) (2026-11-30): Lightweight Mode with only the Overview, Apps and Processes; an export's database copy only you can read
 - ✅ [v1.2.0](plan/releases/v1.2.0.md) (2026-11-30): one light picture of each thing in the README and the user guide; the work log agrees with the plan
 - ✅ [v1.1.0](plan/releases/v1.1.0.md) (2026-11-29): a demo with every page; every picture in light and dark; the user guide in topic pages; exports only you can read; palette, Overview and wording fixes

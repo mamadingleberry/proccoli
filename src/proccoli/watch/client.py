@@ -44,19 +44,24 @@ class WatchClient:
     - ``on_devices(list_of_device_dicts)``: the recorder appeared and
       said what it reads (``Monitor.describe``'s dicts);
     - ``on_readings(time_ms, {device_id: Reading})``: an update;
+    - ``on_raw(time_ms, json_text)``: the same update as the recorder
+      sent it, for a client that passes it on unread (the web view);
+      when it's the only one given, the update is never parsed;
     - ``on_added(device_dict)``, ``on_removed(device_id)``;
     - ``on_gone()``: no recorder on the bus (at start, or it stopped).
     """
 
     def __init__(self, connection: Gio.DBusConnection, *,
                  on_devices: Callable[[list], None] = lambda _d: None,
-                 on_readings: Callable[[int, dict], None] = lambda _t, _r: None,
+                 on_readings: Optional[Callable[[int, dict], None]] = None,
+                 on_raw: Optional[Callable[[int, str], None]] = None,
                  on_added: Callable[[dict], None] = lambda _d: None,
                  on_removed: Callable[[str], None] = lambda _i: None,
                  on_gone: Callable[[], None] = lambda: None) -> None:
         self.connection = connection
         self.on_devices = on_devices
         self.on_readings = on_readings
+        self.on_raw = on_raw
         self.on_added = on_added
         self.on_removed = on_removed
         self.on_gone = on_gone
@@ -114,10 +119,15 @@ class WatchClient:
 
     def _readings(self, _c, _sender, _path, _iface, _signal, params) -> None:
         time_ms, _mono, text = params.unpack()
+        if self.on_raw is not None:
+            self.on_raw(time_ms, text)
+        if self.on_readings is None and self.on_raw is not None:
+            return
         payload = json.loads(text)
         self.gpu_use = gpu_use(payload)
-        self.on_readings(time_ms, {device_id: Reading.from_json(data.get("snapshot"))
-                                   for device_id, data in payload.items()})
+        if self.on_readings is not None:
+            self.on_readings(time_ms, {device_id: Reading.from_json(data.get("snapshot"))
+                                       for device_id, data in payload.items()})
 
     def _added(self, _c, _sender, _path, _iface, _signal, params) -> None:
         self.on_added(json.loads(params.unpack()[0]))

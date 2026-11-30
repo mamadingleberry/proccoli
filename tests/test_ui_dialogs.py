@@ -692,6 +692,42 @@ class AboutTest(unittest.TestCase):
         self.assertEqual(app.get_accels_for_action("app.quit"), ["<Control>q"])
 
 
+@unittest.skipUnless(HAVE_DISPLAY, "no display")
+class OpenInBrowserTest(unittest.TestCase):
+    """Main menu → Open in Browser: the item, its action, and a toast
+    when the browser view can't start."""
+
+    def test_the_menu_item_and_its_action(self):
+        from proccoli.app import Application
+        from proccoli.ui.window import primary_menu
+        menu = primary_menu()
+        actions = [menu.get_item_link(i, "section").get_item_attribute_value(
+                       j, "action", None).get_string()
+                   for i in range(menu.get_n_items())
+                   if menu.get_item_link(i, "section") is not None
+                   for j in range(menu.get_item_link(i, "section").get_n_items())
+                   if menu.get_item_link(i, "section").get_item_attribute_value(
+                       j, "action", None) is not None]
+        self.assertIn("app.open-in-browser", actions)
+        app = Application(argparse.Namespace(demo=True, debug=False))
+        self.assertIsNotNone(app.lookup_action("open-in-browser"))
+
+    def test_a_failure_shows_a_toast(self):
+        from proccoli.app import Application
+        app = Application(argparse.Namespace(demo=True, debug=False))
+        toasts = []
+        window = type("W", (), {})()
+        window.toast_overlay = type("O", (), {"add_toast": lambda _s, t: toasts.append(t)})()
+        app.get_active_window = lambda: window
+
+        class View:
+            def open(self, done):
+                done("Proccoli couldn't start the browser view.")
+        app.open_in_browser(View())
+        self.assertEqual([t.get_title() for t in toasts],
+                         ["Proccoli couldn't start the browser view."])
+
+
 class StartErrorTextTest(unittest.TestCase):
     """What the startup error window says."""
 

@@ -1,0 +1,19 @@
+# Proccoli in a browser: started by proccoli-web.socket, serves the page
+# read-only and leaves after 5 minutes with no page open.
+[Unit]
+Description=Proccoli: show the readings in a browser on this computer
+Requires=proccoli-web.socket
+
+[Service]
+Type=exec
+Slice=app-@APP_ID@.slice
+ExecStart=@BINDIR@/proccoli --web
+Nice=10
+# Only reads (the readings, the history, the process table) and writes
+# its own sign-in token. The options below work in a user unit without
+# user namespaces, which some systems don't allow.
+NoNewPrivileges=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+LockPersonality=true
+RestrictRealtime=true
+SystemCallArchitectures=native

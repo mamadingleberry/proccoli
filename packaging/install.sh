@@ -116,6 +116,7 @@ if [ "$UNINSTALL" = yes ]; then
         fi
         rm -f "$D$PREFIX/bin/$NAME" \
               "$D$USERUNITDIR/proccoli.service" \
+              "$D$USERUNITDIR/proccoli-web.socket" "$D$USERUNITDIR/proccoli-web.service" \
               "$D$USERPRESETDIR/90-proccoli.preset" "$D$DBUSSERVICE" \
               "$D$SYSTEMUNITDIR/proccoli-system.service" "$D$DBUSPOLICY" \
               "$D$SHARE/glib-2.0/schemas/$APP_ID.gschema.xml" \
@@ -149,6 +150,13 @@ if has metrics; then
     sed -e "s|@BINDIR@|$PREFIX/bin|g" -e "s|@APP_ID@|$APP_ID|g" data/proccoli.service \
         > "$D$USERUNITDIR/proccoli.service"
     chmod 644 "$D$USERUNITDIR/proccoli.service"
+    # The browser view: a socket on 127.0.0.1 that starts it on the first
+    # request, off until the window's Open in Browser (or the user) starts it.
+    for unit in proccoli-web.socket proccoli-web.service; do
+        sed -e "s|@BINDIR@|$PREFIX/bin|g" -e "s|@APP_ID@|$APP_ID|g" "data/$unit" \
+            > "$D$USERUNITDIR/$unit"
+        chmod 644 "$D$USERUNITDIR/$unit"
+    done
     # Always on: enabled for every user, and started on demand
     # when a window asks for readings (D-Bus activation).
     install -Dm 644 data/proccoli.preset "$D$USERPRESETDIR/90-proccoli.preset"

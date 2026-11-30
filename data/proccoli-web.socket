@@ -1,0 +1,12 @@
+# Proccoli in a browser: listens on this computer only (127.0.0.1) and
+# starts proccoli-web.service on the first request. Off until Proccoli's
+# Open in Browser starts it (or `systemctl --user start proccoli-web.socket`).
+[Unit]
+Description=Proccoli: the browser view's address on this computer
+
+[Socket]
+ListenStream=127.0.0.1:8737
+NoDelay=true
+
+[Install]
+WantedBy=sockets.target

@@ -1,0 +1,138 @@
+"""``proccoli --web``: the program around the server.
+
+Started by systemd (``proccoli-web.socket``) on the first request, it
+serves the socket systemd hands it and leaves after a few minutes with
+no page open, so it costs nothing while nobody looks. Started by hand,
+it listens itself and runs until Ctrl+C. Either way it reads the
+recorder's readings over D-Bus, the history read-only, and the
+processes only while a page shows them.
+"""
+
+from __future__ import annotations
+
+import logging
+import os
+import signal
+from pathlib import Path
+from typing import Callable, Mapping, Optional
+
+from .access import DEFAULT_PORT, page_url, read_or_create_token, token_path
+
+log = logging.getLogger(__name__)
+
+IDLE_S = 5 * 60              # socket-activated: leave after this long unused
+SD_LISTEN_FDS_START = 3
+NO_SOUP = ("The web view needs libsoup 3, which isn't installed "
+           "(sudo apt install gir1.2-soup-3.0).")
+
+
+def activated_fd(env: Mapping[str, str], pid: int) -> Optional[int]:
+    """The listening socket systemd passed us, if it did."""
+    if env.get("LISTEN_PID") != str(pid):
+        return None
+    try:
+        count = int(env.get("LISTEN_FDS", "0"))
+    except ValueError:
+        return None
+    return SD_LISTEN_FDS_START if count >= 1 else None
+
+
+def history_opener(env: Mapping[str, str]) -> Callable[[], object]:
+    """Opens the history read-only: yours, or else the whole machine's;
+    None while there's neither."""
+    from ..core.history_db import HistoryDb
+    from ..core.history_store import history_path
+    from ..core.machine_config import machine_history_path
+
+    def open_history():
+        for path in (history_path(env), machine_history_path(env)):
+            if Path(path).exists():
+                return HistoryDb(path, readonly=True)
+        return None
+    return open_history
+
+
+def soup_available() -> bool:
+    import gi
+    try:
+        gi.require_version("Soup", "3.0")
+        from gi.repository import Soup  # noqa: F401
+    except (ValueError, ImportError):
+        return False
+    return True
+
+
+def show_url(port: int, env: Mapping[str, str] = os.environ) -> str:
+    """``--url``: the page's address, with the token (made if needed)."""
+    return page_url(port, read_or_create_token(token_path(env)))
+
+
+def connect_recorder(server):
+    """Feed ``server`` the recorder's devices and readings, as they
+    come, unread; the started client, or None when there's no session
+    bus (the history and processes still show, and the page says there's
+    no recorder)."""
+    from gi.repository import GLib
+
+    from ..metrics_bus import recorder_connection
+    from ..watch.client import WatchClient
+    try:
+        client = WatchClient(recorder_connection(), on_devices=server.set_devices,
+                             on_raw=server.readings, on_added=server.device_added,
+                             on_removed=server.device_removed, on_gone=server.recorder_gone)
+    except GLib.Error as exc:
+        log.warning("can't reach the recorder: %s", exc.message)
+        server.recorder_gone()
+        return None
+    client.start()
+    return client
+
+
+def run_web(port: int = DEFAULT_PORT, env: Mapping[str, str] = os.environ,
+            print_line: Callable[[str], None] = print) -> int:
+    if not soup_available():
+        print_line(NO_SOUP)
+        return 1
+    from gi.repository import Gio, GLib
+
+    from ..core.sysroot import SysRoot
+    from ..core.system import System
+    from ..core.ticker import update_interval_ms
+    from ..metrics import metrics_settings
+    from ..processes.monitor import ProcessMonitor
+    from .access import Gate
+    from .server import WebServer
+
+    loop = GLib.MainLoop()
+    token = read_or_create_token(token_path(env))
+    settings = metrics_settings()
+    fd = activated_fd(env, os.getpid())
+    server_port = port
+    if fd is not None:
+        sock = Gio.Socket.new_from_fd(fd)
+        server_port = sock.get_local_address().get_port()
+    server = WebServer(Gate(server_port, token), history=history_opener(env),
+                       processes=ProcessMonitor(SysRoot("/"), settings, System()),
+                       idle_s=IDLE_S if fd is not None else None, on_idle=loop.quit,
+                       process_interval_s=update_interval_ms(settings) / 1000)
+    try:
+        if fd is not None:
+            server.listen_socket(sock)
+        else:
+            server.listen(port)
+    except GLib.Error as exc:
+        print_line(f"Proccoli couldn't listen on 127.0.0.1:{port}: {exc.message}")
+        return 1
+    client = connect_recorder(server)
+    server.start()
+    if fd is None:
+        print_line(f"Open {page_url(server_port, token)} (Ctrl+C stops)")
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, sig, lambda: loop.quit() or False)
+    try:
+        loop.run()
+    finally:
+        if client is not None:
+            client.stop()
+        server.stop()
+    return 0

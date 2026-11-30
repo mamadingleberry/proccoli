@@ -33,7 +33,7 @@ live chart. Overview, Apps and Processes always stay at the top.
 - **The main menu:** the Proccoli logo in the top-left corner. Click it
   (or press F10) for *About Proccoli*, *Go To*, the sidebar's look,
   *Show Toolbar*, *Show All Details…*, *Export Statistics…*,
-  *Preferences* and *Keyboard Shortcuts*.
+  *Open in Browser* ([In a browser](browser.md)), *Preferences* and *Keyboard Shortcuts*.
 - **Its look:** the logo → *Sidebar*: *Full*, *Icons Only* (a slim strip
   of icons; hover over one to see its name and usage) or *Hidden*. F9
   hides it and shows it again as it was. Proccoli remembers your choice.

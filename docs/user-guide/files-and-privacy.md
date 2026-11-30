@@ -28,6 +28,10 @@
   process records and exits. If it stops for any reason other than
   `systemctl --user stop proccoli`, systemd starts it again within 10
   seconds.
+- **The browser view's sign-in code:** `~/.local/state/proccoli/web-token`,
+  readable only by you. Delete it to sign out every browser; Proccoli
+  makes a new one the next time. Its systemd user units are
+  `proccoli-web.socket` and `proccoli-web.service`.
 - **Diagnostics log:** the window's is
   `~/.local/state/proccoli/proccoli-gui.log` (`proccoli.log` before
   0.5.0, which is now the recorder's), readable only by you. By default
@@ -39,7 +43,10 @@
 ## Privacy
 
 - **Nothing leaves your computer.** Proccoli makes no network
-  connections: no updates check, no statistics sent, no account.
+  connections: no updates check, no statistics sent, no account. The
+  browser view ([In a browser](browser.md)) answers only on this
+  computer's own address, only to pages opened with its sign-in code,
+  and only while it's in use.
 - **What it records:** your devices' readings (usage, speeds,
   temperatures, power, memory) and what each device is (its model and
   details). Not which apps or processes ran, not window titles, not file

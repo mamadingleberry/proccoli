@@ -36,6 +36,7 @@ from typing import Callable, Mapping, Optional, Sequence
 
 from . import COLLECTOR, WINDOW, __version__
 from .watch.state import DEFAULT_LOG_LINES, MAX_LOG_LINES, MIN_LOG_LINES
+from .web.access import DEFAULT_PORT
 
 log = logging.getLogger("proccoli.metrics")
 
@@ -63,6 +64,11 @@ def build_parser() -> argparse.ArgumentParser:
                       help="say who's recording, since when, and how big the history is")
     what.add_argument("--watch", action="store_true",
                       help="show the readings, processes and logs in the terminal (q quits)")
+    what.add_argument("--web", action="store_true",
+                      help="show the readings in a browser on this computer "
+                           "(serves 127.0.0.1 only; Ctrl+C stops)")
+    what.add_argument("--url", action="store_true",
+                      help="print the address that opens the browser view")
     what.add_argument("--start-at-boot", action="store_true",
                       help="record from boot, not only while you're logged in "
                            "(turns on lingering for your account)")
@@ -78,8 +84,22 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--log-lines", type=log_lines, default=DEFAULT_LOG_LINES, metavar="N",
                         help=f"with --watch: keep the last N log lines (default "
                              f"{DEFAULT_LOG_LINES}, {MIN_LOG_LINES} to {MAX_LOG_LINES})")
+    parser.add_argument("--port", type=port_number, default=None, metavar="N",
+                        help=f"with --web or --url: the port on 127.0.0.1 "
+                             f"(default {DEFAULT_PORT})")
     parser.add_argument("--debug", action="store_true", help="log debugging to stderr")
     return parser
+
+
+def port_number(text: str) -> int:
+    """``--port``: a port a user may listen on."""
+    try:
+        n = int(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"not a whole number: {text!r}") from None
+    if not 1024 <= n <= 65535:
+        raise argparse.ArgumentTypeError(f"between 1024 and 65535, not {n}")
+    return n
 
 
 def log_lines(text: str) -> int:
@@ -348,6 +368,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             return 0
         except KeyboardInterrupt:
             return 0
+    if args.web or args.url:
+        # Like --watch: none of the recorder's own parts are loaded.
+        port = args.port or DEFAULT_PORT
+        if args.url:
+            from .web.run import show_url
+            print(show_url(port))
+            return 0
+        from .web.run import run_web
+        return run_web(port, print_line=lambda line: print(line, flush=True))
     from .core.history_store import history_path
     from .core.system import System
     if args.status:

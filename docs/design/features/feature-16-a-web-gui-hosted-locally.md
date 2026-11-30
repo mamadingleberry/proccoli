@@ -2,7 +2,7 @@
 
 Plan: [plan/features/feature-16-a-web-gui-hosted-locally.md](../../plan/features/feature-16-a-web-gui-hosted-locally.md)
 
-*Settled with the user (2026-11-28); ready to build.* Refined in three rounds first. A browser view of
+*✅ Built (2026-11-30); ships in the next release.* Settled with the user (2026-11-28). Refined in three rounds first. A browser view of
 this machine, as a fourth client of the recorder (after the window,
 `--watch` and the history): `proccoli --web`, started by systemd on the
 first request and gone when nobody's looking.
@@ -20,7 +20,7 @@ flowchart LR
     end
     MS -->|"Readings JSON, passed on as is"| WC
     DB --> RO
-    SRV -->|"/api/devices · /api/history<br/>/api/live (Server-Sent Events)"| B["Browser<br/>data/web/: HTML, JS modules, canvas<br/>(no CDN, no build step)"]
+    SRV -->|"/api/devices · /api/history<br/>/api/live (Server-Sent Events)"| B["Browser<br/>web/static/: HTML, JS modules, canvas<br/>(no CDN, no build step)"]
     GUI["Window: Open in Browser"] -.->|"http://127.0.0.1:PORT/#token"| B
 ```
 
@@ -36,3 +36,18 @@ flowchart LR
 | Processes | Shown on localhost | Only the same user can see them, as in the window; hidden by default on the network ([Feature 17](feature-17-the-web-gui-for-machines-on.md)) |
 | Look | A dashboard: summary tiles with big numbers, a large chart, the busiest processes | The user's answer ("something like pihole"): read at a glance, simpler than the window |
 | Scope for now | This machine, read-only | The user's answer ("only local for now"); other machines in Feature 17 |
+
+### How it's built
+
+| Module | Does |
+|---|---|
+| `web/access.py` | The sign-in code (`web-token`, `0600`), the page's address, and `Gate`: every request's `Host`, `Origin`, method and cookie checks, the cookie an HMAC of the code |
+| `web/api.py` | The JSON and SSE bodies: devices, history in 120 averages, the busiest processes; display-free |
+| `web/server.py` | `WebServer`: libsoup routes, security headers, the open SSE streams, processes read only while asked for, the idle exit |
+| `web/run.py` | `proccoli --web` and `--url`: a socket from systemd or a port of its own, the recorder through `WatchClient`, the main loop |
+| `web/opener.py` | `BrowserView`, the window's *Open in Browser*: start the socket, then open the address |
+| `web/static/` | `index.html`, `app.js`, `chart.js`, `style.css` |
+
+Interfaces: [DESIGN_API.md §7](../DESIGN_API.md); threats T22–T25:
+[DESIGN_SECURITY.md](../DESIGN_SECURITY.md); flow:
+[§10.5](../10-runtime-flow.md).

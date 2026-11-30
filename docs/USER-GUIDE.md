@@ -50,10 +50,12 @@ or batteries, they sit beneath a group entry for their kind (*GPUs*,
    side by side with the full window.
 8. **[In a terminal](user-guide/terminal.md):** `proccoli --watch` and
    every command-line option.
-9. **[Accessibility](user-guide/accessibility.md):** color-blind palettes,
+9. **[In a browser](user-guide/browser.md):** the browser view on this
+   computer, *Open in Browser*, and what it shows.
+10. **[Accessibility](user-guide/accessibility.md):** color-blind palettes,
    high contrast, keyboard shortcuts, screen readers.
-10. **[Files and privacy](user-guide/files-and-privacy.md):** what
+11. **[Files and privacy](user-guide/files-and-privacy.md):** what
     Proccoli keeps and where, what it never records, and recording for
     the whole machine.
-11. **[Troubleshooting](user-guide/troubleshooting.md):** reporting a
+12. **[Troubleshooting](user-guide/troubleshooting.md):** reporting a
     problem, and common ones.

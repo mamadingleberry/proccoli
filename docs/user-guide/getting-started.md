@@ -69,6 +69,8 @@ machine](files-and-privacy.md#recording-for-the-whole-machine)).
   - `dmidecode`: memory module details on systems that don't report them
     otherwise
   - NetworkManager: Wi-Fi network names
+  - `gir1.2-soup-3.0` (already on GNOME desktops): the browser view
+    ([In a browser](browser.md))
 
 ## Installing
 

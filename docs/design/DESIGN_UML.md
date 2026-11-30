@@ -11,7 +11,7 @@ devices, [§7](07-the-gpu-carve-out.md) GPU, [§9](09-ui-layer.md) UI,
 package, a class shown here, or a link between them updates this file
 in the same change.
 
-## Deployment: two programs, two packages, three clients of the recorder
+## Deployment: two programs, two packages, four clients of the recorder
 
 ```mermaid
 flowchart LR
@@ -31,6 +31,13 @@ flowchart LR
             LF["LogFollower"] --> WS
             JF["JournalFollower"] --> WS
         end
+        subgraph Web["proccoli --web (package proccoli)<br/>proccoli-web.socket on 127.0.0.1, exits when idle"]
+            WWC["WatchClient (raw JSON)"] --> WSrv["WebServer (libsoup) · Gate"]
+            WDB["HistoryDb (read-only)"] --> WSrv
+            WebPM["ProcessMonitor"] --> WSrv
+        end
+        WSrv -- "HTTP: page, /api/*, SSE" --> Browser["A browser on this computer"]
+        Svc -- "Readings, DeviceAdded/Removed" --> WWC
         Svc -- "Readings, DeviceAdded/Removed (signals)" --> RDM
         RDM -- "Devices(), Subscribe(), Flush(),<br/>AttachDetail(id, fd): a source started after the password" --> Svc
         Svc -- "Readings, DeviceAdded/Removed" --> WC
@@ -63,6 +70,11 @@ the same: the recorder's readings over D-Bus, the processes read itself
 own lines about the recorder's service from the journal; with
 `--plain` or into a pipe, a line per update instead
 ([Feature 40](features/feature-40-a-terminal-watch-view.md)).
+`proccoli --web` is the browser's: started by its socket on the first
+request, it passes the recorder's readings on to the page unread, reads
+the history file read-only and the processes itself, and leaves after 5
+minutes with nobody looking
+([Feature 16](features/feature-16-a-web-gui-hosted-locally.md)).
 
 ## Packages and layers
 
@@ -74,6 +86,7 @@ flowchart TB
     subgraph metrics["proccoli (no Gtk)"]
         rec["metrics.py · metrics_service.py"]
         watch["watch/ (proccoli --watch)"]
+        web["web/ (proccoli --web) · web/static/"]
         procs["processes/"]
         ctx["context.py (composition roots)"]
         dev["devices/ · gpu/"]
@@ -83,6 +96,8 @@ flowchart TB
     app --> ctx & dev & procs & core
     rec --> ctx --> dev --> core
     rec --> watch --> procs
+    rec --> web --> watch
+    web --> procs
     procs --> core
 ```
 

@@ -79,6 +79,7 @@ def primary_menu(goto: Optional[Gio.Menu] = None,
     section = Gio.Menu()
     section.append("Show All Details…", "win.authenticate")
     section.append("Export Statistics…", "app.export-statistics")
+    section.append("Open in Browser", "app.open-in-browser")
     section.append("Preferences", "app.preferences")
     section.append("Keyboard Shortcuts", "app.shortcuts")
     menu.append_section(None, section)

@@ -7,7 +7,7 @@ and the history, served by the machine itself, without GTK. Useful on a
 machine without a desktop (with `proccoli-metrics` from Feature 15), from a
 phone on the couch, or in a second monitor's browser tab.
 
-*Open; settled with the user (2026-11-28), ready to build.*
+*✅ Built (2026-11-30); ships in the next release.*
 
 **Status: a brainstorm, refined in three rounds (2026-11-28), then
 settled with the user's answers below.** The proposal below is ready to turn into steps once the
@@ -92,7 +92,9 @@ Cut to what's worth having on day one, in the order it's built:
 
 The diagram is in the [design note](../../design/features/feature-16-a-web-gui-hosted-locally.md).
 
-**Draft steps** (to settle once the questions are answered):
+**Steps** (all done 2026-11-30; the page's files are in
+`src/proccoli/web/static/` rather than `data/web/`, so the package's
+split ships them with the code):
 
 | Step | Create / change | Test |
 |---|---|---|
@@ -115,6 +117,13 @@ The diagram is in the [design note](../../design/features/feature-16-a-web-gui-h
 4. Is a Prometheus `/metrics` endpoint wanted, for Grafana and the like?
 
 **Cost (refinement rounds, 16 and 17 together):** 2.7 min; 11 model calls; 14,578 output tokens, 21,594 new input tokens, 2,287,044 cached input tokens re-read; ~$0.92 at API prices.
+
+**Built (2026-11-30):** found while checking it against a real
+recorder and fixed with a test each: the chart's canvas grew without end
+(its height followed the drawing buffer the chart sizes from it), and
+seven devices repeated a color (the palette now has seven). Left as they
+are: three drives all named "NVMe Drive" on their tiles (the recorder's
+names), and a network tile shows "–" as its big value (no usage percent).
 
 **Settled with the user (2026-11-28):**
 1. *Who first?* "a": you, in a browser on this machine. So

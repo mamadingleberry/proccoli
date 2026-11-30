@@ -125,3 +125,43 @@ sequenceDiagram
 - **No recorder:** the Overview says so and how to start it; the name is
   watched, so a recorder that starts later fills it in.
 - **A resize** (SIGWINCH) redraws at the new size.
+
+## 10.5 `proccoli --web`
+
+The browser's client of the recorder
+([Feature 16](features/feature-16-a-web-gui-hosted-locally.md)). One
+`GLib.MainLoop` drives it: libsoup's server, the `WatchClient` and a
+housekeeping timer.
+
+```mermaid
+sequenceDiagram
+    participant U as the user
+    participant W as the window (Open in Browser)
+    participant S as proccoli-web.socket
+    participant WS as WebServer (proccoli --web)
+    participant MS as MetricsService
+    participant B as the browser
+    U->>W: main menu → Open in Browser
+    W->>S: systemctl --user start proccoli-web.socket
+    W->>W: read (or create) web-token → http://127.0.0.1:8737/#code
+    W->>B: open the address
+    B->>S: GET / (the first request starts proccoli --web with the socket)
+    WS->>MS: Devices(), Subscribe() (WatchClient, raw JSON)
+    B->>WS: GET /api/session, X-Proccoli-Token: code
+    WS-->>B: 204, Set-Cookie (HttpOnly, SameSite=Strict)
+    B->>WS: /api/devices, /api/history?range=1h, /api/live
+    loop each update
+        MS-->>WS: Readings → an SSE readings event to each open page, unread
+    end
+    loop every 2 s, while the tab shows
+        B->>WS: /api/processes (ProcessMonitor held while asked for)
+    end
+    Note over WS: 5 min with no request and no open stream → leaves; the socket waits again
+```
+
+- **No recorder:** `/api/devices` says `running: false` and the page
+  says how to start it; the history and processes still show.
+- **No sign-in code** (a bookmark, another user): every `/api/` path
+  answers 401 and the page shows *Locked* with how to get the address.
+- **Run by hand** (`proccoli --web`): it listens itself, prints the
+  address and stays until Ctrl+C.

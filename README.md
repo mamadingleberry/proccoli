@@ -109,8 +109,9 @@ Overview, with every device's readings, Apps and Processes. Or show the sidebar 
 
 <img src="docs/screenshots/lightweight-overview-light.png" alt="The Overview in Lightweight Mode">
 
-**Watch from a terminal.** `proccoli --watch` shows the readings,
-processes and logs in a terminal, over SSH too.
+**Watch from a terminal or a browser.** `proccoli --watch` shows the
+readings, processes and logs in a terminal, over SSH too; *Open in Browser*
+(the logo's menu), in a tab ([In a browser](docs/user-guide/browser.md)).
 
 <img src="docs/screenshots/watch-overview-light.png" alt="proccoli --watch in a terminal">
 
@@ -125,16 +126,15 @@ files, one per device.
 ## Privacy and safety
 
 Everything stays on your computer: Proccoli sends nothing anywhere. Its
-history and log are private to your user (`~/.local/state/proccoli/`).
-It asks for your password only for actions that need an administrator,
-such as ending another user's process or Intel's detailed statistics,
-and says why each time.
+history and log are private to your user (`~/.local/state/proccoli/`);
+the browser view answers only on this computer, with a sign-in code. It
+asks for your password only for actions that need an administrator (such
+as ending another user's process) and says why each time.
 
 ## Help
 
 - **The [user guide](docs/USER-GUIDE.md):** every page, preference,
-  keyboard shortcut and file, and
-  [troubleshooting](docs/user-guide/troubleshooting.md).
+  shortcut and file, and [troubleshooting](docs/user-guide/troubleshooting.md).
 - **A problem or an idea:**
   [open an issue](https://github.com/mamadingleberry/proccoli/issues).
 - **Security problems:** [SECURITY.md](SECURITY.md); **contributing:** [CONTRIBUTING.md](CONTRIBUTING.md).

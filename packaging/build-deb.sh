@@ -70,7 +70,7 @@ M="$BUILD/metrics"
 stage "$M" metrics
 control "$M" proccoli utils \
     "python3 (>= 3.10), python3-gi, gir1.2-glib-2.0, adduser" \
-    "network-manager" \
+    "network-manager, gir1.2-soup-3.0" \
     "$COLLECTOR_TAKES_OVER" \
     "system resource history for Proccoli, without a display
  Reads every device Proccoli shows (processors, memory, GPUs, drives,

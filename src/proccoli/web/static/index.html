@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Proccoli</title>
+<link rel="stylesheet" href="/static/style.css">
+<script type="module" src="/static/app.js"></script>
+</head>
+<body>
+<header>
+  <h1>Proccoli</h1>
+  <span id="status" class="status">Connecting…</span>
+</header>
+<main>
+  <p id="message" class="message" hidden></p>
+  <section aria-label="Summary">
+    <div id="tiles" class="tiles"></div>
+  </section>
+  <section class="panel" aria-labelledby="chart-title">
+    <div class="panel-head">
+      <h2 id="chart-title">Usage</h2>
+      <div id="ranges" class="ranges" role="group" aria-label="Time range">
+        <button type="button" data-range="5m">5 Minutes</button>
+        <button type="button" data-range="1h" aria-pressed="true">1 Hour</button>
+        <button type="button" data-range="24h">24 Hours</button>
+        <button type="button" data-range="7d">7 Days</button>
+      </div>
+    </div>
+    <canvas id="chart" height="320" role="img" aria-label="Each device's usage over time"></canvas>
+    <ul id="legend" class="legend"></ul>
+  </section>
+  <section class="panel" aria-labelledby="processes-title">
+    <h2 id="processes-title">Busiest Processes</h2>
+    <table id="processes">
+      <thead><tr><th scope="col">Process</th><th scope="col">User</th>
+        <th scope="col" class="num">Processor</th><th scope="col" class="num">Memory</th>
+        <th scope="col" class="num">GPU</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+</main>
+</body>
+</html>
