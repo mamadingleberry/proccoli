@@ -152,7 +152,7 @@ run as root only through `pkexec`, one polkit action per subcommand
 `core/privileged.py`. Why and how it's kept small:
 [§11.1 Security](11-cross-cutting-concerns.md),
 [§8 Processes and Apps](08-processes-and-apps.md),
-[Investigation 1](investigations/investigation-01-security-root-sudo-and-privilege-escalation.md).
+[Spike 1](spikes/spike-01-security-root-sudo-and-privilege-escalation.md).
 
 | Command | Arguments | Output on stdout |
 |---|---|---|

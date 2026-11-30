@@ -1,6 +1,6 @@
-# Investigation 1: Security: root, sudo and privilege escalation
+# Spike 1: Security: root, sudo and privilege escalation
 
-Plan: [plan/investigations/investigation-01-security-root-sudo-and-privilege-escalation.md](../../plan/investigations/investigation-01-security-root-sudo-and-privilege-escalation.md)
+Plan: [plan/spikes/spike-01-security-root-sudo-and-privilege-escalation.md](../../plan/spikes/spike-01-security-root-sudo-and-privilege-escalation.md)
 
 *✅ Answered: fix the High and Medium findings (Bugs 30–32); the Low ones stay proposed.*
 
@@ -134,7 +134,7 @@ network (Feature 17).
   bus, in the policy and in the recorder).
 
 S5, S6 and S7 (Low) were done later, after
-[Investigation 2](investigation-02-security-a-second-review-beyond-root.md), in
+[Spike 2](spike-02-security-a-second-review-beyond-root.md), in
 [Feature 58](../features/feature-58-hardening-and-verifiable-releases.md). I1.5 (how polkit keys a
 kept authorisation) no longer decides anything: no action on processes
 is kept now.

@@ -1,10 +1,10 @@
-# Investigation 2: Security: a second review, beyond root
+# Spike 2: Security: a second review, beyond root
 
-Plan: [plan/investigations/investigation-02-security-a-second-review-beyond-root.md](../../plan/investigations/investigation-02-security-a-second-review-beyond-root.md)
+Plan: [plan/spikes/spike-02-security-a-second-review-beyond-root.md](../../plan/spikes/spike-02-security-a-second-review-beyond-root.md)
 
 *✅ Answered: fix every finding (Bugs 33–34, Feature 58).*
 
-[Investigation 1](investigation-01-security-root-sudo-and-privilege-escalation.md)
+[Spike 1](spike-01-security-root-sudo-and-privilege-escalation.md)
 looked at root and privilege escalation. This one looks at what other
 people, devices and programs can feed Proccoli.
 
@@ -29,7 +29,7 @@ people, devices and programs can feed Proccoli.
 - [SQLite: defense against untrusted database files](https://www.sqlite.org/security.html)
   (`PRAGMA trusted_schema`): authoritative.
 
-## Investigation 1, now
+## Spike 1, now
 
 | # | Finding | Now |
 |---|---|---|

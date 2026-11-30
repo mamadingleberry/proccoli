@@ -24,7 +24,7 @@ session:               # software-design's *Compacting the conversation*
                        # least 100000): written to .claude/settings.json's env as
                        # CLAUDE_CODE_AUTO_COMPACT_WINDOW, so compaction runs by itself
   compact_reminder_every: 3   # suggest /compact (with a focus) after this many finished
-                       # Features, Bugs or Investigations in a session; 0: never
+                       # Features, Bugs or Spikes in a session; 0: never
 plugin:                # project-engineer's *When the plugin isn't enabled*
   check_installed: true  # notice when the skills are used but the plugin isn't enabled
                        # here, and ask the user to install it

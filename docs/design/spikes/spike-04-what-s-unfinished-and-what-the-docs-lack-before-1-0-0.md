@@ -1,6 +1,6 @@
-# Investigation 4: What's unfinished, and what the docs lack, before 1.0.0
+# Spike 4: What's unfinished, and what the docs lack, before 1.0.0
 
-Plan: [plan/investigations/investigation-04-what-s-unfinished-and-what-the-docs-lack-before-1-0-0.md](../../plan/investigations/investigation-04-what-s-unfinished-and-what-the-docs-lack-before-1-0-0.md)
+Plan: [plan/spikes/spike-04-what-s-unfinished-and-what-the-docs-lack-before-1-0-0.md](../../plan/spikes/spike-04-what-s-unfinished-and-what-the-docs-lack-before-1-0-0.md)
 
 *✅ Done.*
 

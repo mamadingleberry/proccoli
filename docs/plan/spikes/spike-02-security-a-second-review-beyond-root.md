@@ -1,6 +1,6 @@
-# Investigation 2: Security: a second review, beyond root
+# Spike 2: Security: a second review, beyond root
 
-Design note: [design/investigations/investigation-02-security-a-second-review-beyond-root.md](../../design/investigations/investigation-02-security-a-second-review-beyond-root.md)
+Design note: [design/spikes/spike-02-security-a-second-review-beyond-root.md](../../design/spikes/spike-02-security-a-second-review-beyond-root.md)
 
 *✅ Answered: fix every finding (Bugs 33–34, Feature 58).*
 
@@ -8,7 +8,7 @@ Design note: [design/investigations/investigation-02-security-a-second-review-be
 reanalyze the code base for new ones?"
 
 **Unblocks:** which of the new findings to fix, and whether to schedule
-[Investigation 1](investigation-01-security-root-sudo-and-privilege-escalation.md)'s
+[Spike 1](spike-01-security-root-sudo-and-privilege-escalation.md)'s
 Low findings (S5–S7).
 
 ## Steps

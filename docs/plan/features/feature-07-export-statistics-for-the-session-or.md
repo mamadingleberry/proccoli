@@ -2,7 +2,7 @@
 
 Design note: [design/features/feature-07-export-any-part-of-the-history.md](../../design/features/feature-07-export-any-part-of-the-history.md)
 
-*✅ Built; in v1.0.0.* Picked for 1.0.0 in [Investigation 4](../investigations/investigation-04-what-s-unfinished-and-what-the-docs-lack-before-1-0-0.md).
+*✅ Built; in v1.0.0.* Picked for 1.0.0 in [Spike 4](../spikes/spike-04-what-s-unfinished-and-what-the-docs-lack-before-1-0-0.md).
 
 **Goal:** *Export Statistics…* lets the user choose what to export: **this
 session** (since Proccoli started, what it does now) or **the saved

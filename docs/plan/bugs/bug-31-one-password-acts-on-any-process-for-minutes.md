@@ -4,7 +4,7 @@ Design note: [design/bugs/bug-31-one-password-acts-on-any-process-for-minutes.md
 
 *Fixed in v0.10.0.*
 
-**Seen:** [Investigation 1](../investigations/investigation-01-security-root-sudo-and-privilege-escalation.md), findings S2 and S3. The user: "Fix the
+**Seen:** [Spike 1](../spikes/spike-01-security-root-sudo-and-privilege-escalation.md), findings S2 and S3. The user: "Fix the
 High and Medium ones".
 
 **Cause:** the `signal`, `renice` and `affinity` actions were

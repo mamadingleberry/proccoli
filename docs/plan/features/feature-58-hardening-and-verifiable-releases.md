@@ -5,8 +5,8 @@ Design note: [design/features/feature-58-hardening-and-verifiable-releases.md](.
 *✅ Built; in v0.10.0.*
 
 **Asked for (2026-11-29):** "do the medium and low hardening items",
-after [Investigation 2](../investigations/investigation-02-security-a-second-review-beyond-root.md) (N4–N6) and
-[Investigation 1](../investigations/investigation-01-security-root-sudo-and-privilege-escalation.md) (S5–S7). N1–N3 are Bugs 33 and 34.
+after [Spike 2](../spikes/spike-02-security-a-second-review-beyond-root.md) (N4–N6) and
+[Spike 1](../spikes/spike-01-security-root-sudo-and-privilege-escalation.md) (S5–S7). N1–N3 are Bugs 33 and 34.
 
 **Goal:** what's left of both reviews: an untrusted history file,
 kept authorisations, control characters, the machine unit's sandbox,

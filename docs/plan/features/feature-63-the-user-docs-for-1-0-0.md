@@ -2,7 +2,7 @@
 
 Design note: [design/features/feature-63-the-user-docs-for-1-0-0.md](../../design/features/feature-63-the-user-docs-for-1-0-0.md)
 
-*✅ Built; in v1.0.0.* Picked for 1.0.0 in [Investigation 4](../investigations/investigation-04-what-s-unfinished-and-what-the-docs-lack-before-1-0-0.md) (D1–D3, D6–D10).
+*✅ Built; in v1.0.0.* Picked for 1.0.0 in [Spike 4](../spikes/spike-04-what-s-unfinished-and-what-the-docs-lack-before-1-0-0.md) (D1–D3, D6–D10).
 
 **Goal:** the README, the user guide and `SECURITY.md` cover what a
 1.0.0 user needs: how the parts fit, pictures of what they'll see, every

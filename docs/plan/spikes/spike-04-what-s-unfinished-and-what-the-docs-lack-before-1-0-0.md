@@ -1,6 +1,6 @@
-# Investigation 4: What's unfinished, and what the docs lack, before 1.0.0
+# Spike 4: What's unfinished, and what the docs lack, before 1.0.0
 
-Design note: [design/investigations/investigation-04-what-s-unfinished-and-what-the-docs-lack-before-1-0-0.md](../../design/investigations/investigation-04-what-s-unfinished-and-what-the-docs-lack-before-1-0-0.md)
+Design note: [design/spikes/spike-04-what-s-unfinished-and-what-the-docs-lack-before-1-0-0.md](../../design/spikes/spike-04-what-s-unfinished-and-what-the-docs-lack-before-1-0-0.md)
 
 *✅ Done.* The user chose the 1.0.0 scope; see *Answer* in the design note.
 

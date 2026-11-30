@@ -4,7 +4,7 @@ Design note: [design/bugs/bug-32-a-group-member-can-exhaust-or-forge-gpu-details
 
 *Fixed in v0.10.0.*
 
-**Seen:** [Investigation 1](../investigations/investigation-01-security-root-sudo-and-privilege-escalation.md), finding S4. The user: "Fix the High and
+**Seen:** [Spike 1](../spikes/spike-01-security-root-sudo-and-privilege-escalation.md), finding S4. The user: "Fix the High and
 Medium ones".
 
 **Cause:** on the system bus any `proccoli` group member could call

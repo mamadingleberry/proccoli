@@ -10,9 +10,9 @@ boundaries are, and which test checks each mitigation.
 > one updates the others with it.
 
 Two reviews found and fixed the issues below:
-[Investigation 1](investigations/investigation-01-security-root-sudo-and-privilege-escalation.md)
+[Spike 1](spikes/spike-01-security-root-sudo-and-privilege-escalation.md)
 (root, sudo and privilege escalation: S1–S8) and
-[Investigation 2](investigations/investigation-02-security-a-second-review-beyond-root.md)
+[Spike 2](spikes/spike-02-security-a-second-review-beyond-root.md)
 (what other people, devices and programs feed Proccoli: N1–N6).
 
 ## Assets

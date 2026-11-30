@@ -4,7 +4,7 @@ Design note: [design/bugs/bug-30-a-proccoli-prompt-can-run-intel-gpu-top-as-root
 
 *Fixed in v0.10.0.*
 
-**Seen:** [Investigation 1](../investigations/investigation-01-security-root-sudo-and-privilege-escalation.md), finding S1. The user: "Fix the High and
+**Seen:** [Spike 1](../spikes/spike-01-security-root-sudo-and-privilege-escalation.md), finding S1. The user: "Fix the High and
 Medium ones".
 
 **Cause:** the polkit policy kept an action for `/usr/bin/intel_gpu_top`

@@ -1,6 +1,6 @@
-# Investigation 1: Security: root, sudo and privilege escalation
+# Spike 1: Security: root, sudo and privilege escalation
 
-Design note: [design/investigations/investigation-01-security-root-sudo-and-privilege-escalation.md](../../design/investigations/investigation-01-security-root-sudo-and-privilege-escalation.md)
+Design note: [design/spikes/spike-01-security-root-sudo-and-privilege-escalation.md](../../design/spikes/spike-01-security-root-sudo-and-privilege-escalation.md)
 
 *✅ Answered: fix the High and Medium findings (Bugs 30–32); the Low ones stay proposed.*
 

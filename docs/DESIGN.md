@@ -196,20 +196,20 @@ moves to *Bugs' design notes* with a number.
 
 - *Default: nothing is waiting for input.*
 
-## Investigations' notes
+## Spikes' notes
 
 **Data:** [work-log.csv](work-log.csv), as for features.
 
-Each investigation's notes (sources, findings, options, answer), which link its plan side. ✅ answered, 🚧 in progress, 💡 not yet, ✖ dropped.
+Each spike's notes (sources, findings, options, answer), which link its plan side. ✅ answered, 🚧 in progress, 💡 not yet, ✖ dropped.
 
-- ✅ [Investigation 1: Security: root, sudo and privilege escalation](design/investigations/investigation-01-security-root-sudo-and-privilege-escalation.md)
-- ✅ [Investigation 2: Security: a second review, beyond root](design/investigations/investigation-02-security-a-second-review-beyond-root.md)
-- ✅ [Investigation 4: What's unfinished, and what the docs lack, before 1.0.0](design/investigations/investigation-04-what-s-unfinished-and-what-the-docs-lack-before-1-0-0.md)
+- ✅ [Spike 1: Security: root, sudo and privilege escalation](design/spikes/spike-01-security-root-sudo-and-privilege-escalation.md)
+- ✅ [Spike 2: Security: a second review, beyond root](design/spikes/spike-02-security-a-second-review-beyond-root.md)
+- ✅ [Spike 4: What's unfinished, and what the docs lack, before 1.0.0](design/spikes/spike-04-what-s-unfinished-and-what-the-docs-lack-before-1-0-0.md)
 
-### Investigations that Require Human Input
+### Spikes that Require Human Input
 
 Questions to look into that can't start until the user says what they
-want answered. Once it's settled, it moves to *Investigations' notes*
+want answered. Once it's settled, it moves to *Spikes' notes*
 with a number.
 
 - *Default: nothing is waiting for input.*

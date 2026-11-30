@@ -4,7 +4,7 @@ Design note: [design/bugs/bug-34-process-names-and-device-text-read-as-markup.md
 
 *Fixed in v0.10.0.*
 
-**Seen:** [Investigation 2](../investigations/investigation-02-security-a-second-review-beyond-root.md), findings N2 and N3. The user: "do the medium and low hardening items".
+**Seen:** [Spike 2](../spikes/spike-02-security-a-second-review-beyond-root.md), findings N2 and N3. The user: "do the medium and low hardening items".
 
 **Cause:** libadwaita reads markup in a preferences group's title and
 description, a row's title and subtitle, and a status page's description

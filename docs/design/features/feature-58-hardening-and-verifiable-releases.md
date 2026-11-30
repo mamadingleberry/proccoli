@@ -4,8 +4,8 @@ Plan: [plan/features/feature-58-hardening-and-verifiable-releases.md](../../plan
 
 *✅ Built; in v0.10.0.*
 
-The remaining findings of [Investigation 1](../investigations/investigation-01-security-root-sudo-and-privilege-escalation.md) (S5–S7) and
-[Investigation 2](../investigations/investigation-02-security-a-second-review-beyond-root.md) (N4–N6), each closed where it starts:
+The remaining findings of [Spike 1](../spikes/spike-01-security-root-sudo-and-privilege-escalation.md) (S5–S7) and
+[Spike 2](../spikes/spike-02-security-a-second-review-beyond-root.md) (N4–N6), each closed where it starts:
 
 | Finding | Where | Now |
 |---|---|---|

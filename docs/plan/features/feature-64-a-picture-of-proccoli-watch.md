@@ -2,7 +2,7 @@
 
 Design note: [design/features/feature-64-a-picture-of-proccoli-watch.md](../../design/features/feature-64-a-picture-of-proccoli-watch.md)
 
-*✅ Built; in v1.0.0.* Picked for 1.0.0 in [Investigation 4](../investigations/investigation-04-what-s-unfinished-and-what-the-docs-lack-before-1-0-0.md) (D5).
+*✅ Built; in v1.0.0.* Picked for 1.0.0 in [Spike 4](../spikes/spike-04-what-s-unfinished-and-what-the-docs-lack-before-1-0-0.md) (D5).
 
 **Goal:** the README and the user guide show what `proccoli --watch`
 looks like, refreshed by `make screenshots` like every other picture.
