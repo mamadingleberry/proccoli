@@ -21,3 +21,12 @@ its GNOME Shell extension, its Preferences group, its code.
 | F61.5 | The user guide, design §8, notes on Feature 5 and Bug 33 | `tests/test_docs.py` |
 
 **Cost:** Features 61–62 and Investigation 4, done together: 13.9 min; 46 model calls; 39,155 output tokens, 75,654 new input tokens, 42,093,273 cached input tokens re-read; ~$9.81 at API prices (all three).
+
+## Found after the release
+
+- The extension's `extension.js` was the repository's only JavaScript, so
+  GitHub's CodeQL default setup (which still listed JavaScript/TypeScript)
+  failed on the 1.0.0 push: "CodeQL did not detect any code written in
+  languages supported". The Python analysis passed. Fixed in the
+  repository's settings (2026-11-30): code scanning now analyses Python
+  only (`gh api -X PATCH repos/mamadingleberry/proccoli/code-scanning/default-setup -f 'languages[]=python'`).
