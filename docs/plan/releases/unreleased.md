@@ -10,3 +10,7 @@ have.
 ## Features
 
 - [Feature 16: A Web GUI, hosted locally (brainstorm)](../features/feature-16-a-web-gui-hosted-locally.md)
+
+## Bugs fixed
+
+- [Bug 44: A test run replaces the release's packages](../bugs/bug-44-a-test-run-replaces-the-releases-packages.md)

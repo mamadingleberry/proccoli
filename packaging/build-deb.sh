@@ -16,7 +16,14 @@ VERSION=$(python3 packaging/deb_version.py)
 # is owned by root (--root-owner-group).
 SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH:-$(git log -1 --format=%ct 2>/dev/null || echo 0)}
 export SOURCE_DATE_EPOCH
-BUILD=build/deb
+# Where the packages go: dist/, or PROCCOLI_DEB_DIST (the tests use a
+# folder of their own, so a test run never replaces a release's packages).
+if [ -n "${PROCCOLI_DEB_DIST:-}" ]; then
+    DIST=$PROCCOLI_DEB_DIST BUILD=$PROCCOLI_DEB_DIST/stage
+else
+    DIST=dist BUILD=build/deb
+fi
+case $DIST in /*) SHOW=$DIST ;; *) SHOW=./$DIST ;; esac
 MAINTAINER="mamadingleberry <maintainers@example.invalid>"
 # The single package before the split: these take its files over.
 # Before 0.5.0 the collector was the proccoli-metrics package and its
@@ -28,14 +35,15 @@ Replaces: proccoli-metrics, proccoli-gui (<< 0.5.0)
 Breaks: proccoli-gui (<< 0.5.0)"
 
 rm -rf "$BUILD"
-mkdir -p "$BUILD" dist
+mkdir -p "$BUILD" "$DIST"
 
 stage() {                       # stage DIR PART...: install.sh into DIR
     dir=$1; shift
     flags=""
     for part in "$@"; do flags="$flags --$part"; done
+    case $dir in /*) dest=$dir ;; *) dest=$PWD/$dir ;; esac
     # shellcheck disable=SC2086
-    DESTDIR="$PWD/$dir" PREFIX=/usr packaging/install.sh $flags >/dev/null
+    DESTDIR="$dest" PREFIX=/usr packaging/install.sh $flags >/dev/null
 }
 
 control() {                     # control DIR PACKAGE SECTION DEPENDS RECOMMENDS EXTRA DESCRIPTION
@@ -59,7 +67,7 @@ control() {                     # control DIR PACKAGE SECTION DEPENDS RECOMMENDS
 }
 
 build() {                       # build DIR PACKAGE
-    out="dist/${2}_${VERSION}_all.deb"
+    out="$DIST/${2}_${VERSION}_all.deb"
     find "$1" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
     dpkg-deb --root-owner-group --build "$1" "$out" >/dev/null
     echo "Built $out"
@@ -151,8 +159,8 @@ build "$G" proccoli-gui
 
 # Checksums, published with the release, so people can check what they
 # install as root: sha256sum -c proccoli_X.Y.Z_SHA256SUMS
-( cd dist && sha256sum "proccoli_${VERSION}_all.deb" "proccoli-gui_${VERSION}_all.deb" \
+( cd "$DIST" && sha256sum "proccoli_${VERSION}_all.deb" "proccoli-gui_${VERSION}_all.deb" \
     > "proccoli_${VERSION}_SHA256SUMS" )
-echo "Checksums in dist/proccoli_${VERSION}_SHA256SUMS"
-echo "Install with:  sudo apt install ./dist/proccoli_${VERSION}_all.deb" \
-     "./dist/proccoli-gui_${VERSION}_all.deb"
+echo "Checksums in $DIST/proccoli_${VERSION}_SHA256SUMS"
+echo "Install with:  sudo apt install $SHOW/proccoli_${VERSION}_all.deb" \
+     "$SHOW/proccoli-gui_${VERSION}_all.deb"

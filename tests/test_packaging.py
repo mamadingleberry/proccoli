@@ -384,6 +384,15 @@ print(len(ctx.devices.monitors()), metrics.__file__)
         self.assertEqual(self.files(), set())
 
 
+def _files_in(folder: str) -> dict:
+    """Each file in ``folder`` with its size and time: what a build changes."""
+    if not os.path.isdir(folder):
+        return {}
+    return {name: (st.st_size, st.st_mtime_ns)
+            for name in os.listdir(folder)
+            for st in [os.stat(os.path.join(folder, name))]}
+
+
 @unittest.skipUnless(shutil.which("dpkg-deb"), "no dpkg-deb")
 class DebTest(unittest.TestCase):
     """Two packages: proccoli (the recorder, no GTK) and proccoli-gui (the
@@ -391,13 +400,22 @@ class DebTest(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        # the release's version, whatever state the checkout is in
+        # The release's version, whatever state the checkout is in, built
+        # into a folder of its own: dist/ may hold the release's packages.
+        cls.dist_before = _files_in(os.path.join(ROOT, "dist"))
+        cls.out = tempfile.mkdtemp(prefix="proccoli-deb-")
+        cls.addClassCleanup(shutil.rmtree, cls.out, ignore_errors=True)
+        cls.env = {**os.environ, "PROCCOLI_DEB_VERSION": __version__,
+                   "PROCCOLI_DEB_DIST": cls.out}
         r = subprocess.run([os.path.join(ROOT, "packaging", "build-deb.sh")],
-                           capture_output=True, text=True,
-                           env={**os.environ, "PROCCOLI_DEB_VERSION": __version__})
+                           capture_output=True, text=True, env=cls.env)
         assert r.returncode == 0, r.stderr
-        cls.debs = {name: os.path.join(ROOT, "dist", f"{name}_{__version__}_all.deb")
+        cls.debs = {name: os.path.join(cls.out, f"{name}_{__version__}_all.deb")
                     for name in ("proccoli", "proccoli-gui")}
+
+    def test_a_test_build_leaves_dist_alone(self):
+        self.assertEqual(_files_in(os.path.join(ROOT, "dist")), self.dist_before)
+        self.assertTrue(all(os.path.exists(p) for p in self.debs.values()))
 
     def field(self, name, key):
         return subprocess.run(["dpkg-deb", "-f", self.debs[name], key], capture_output=True,
@@ -407,8 +425,7 @@ class DebTest(unittest.TestCase):
         import hashlib
         first = {n: hashlib.sha256(open(p, "rb").read()).hexdigest() for n, p in self.debs.items()}
         r = subprocess.run([os.path.join(ROOT, "packaging", "build-deb.sh")],
-                           capture_output=True, text=True,
-                           env={**os.environ, "PROCCOLI_DEB_VERSION": __version__})
+                           capture_output=True, text=True, env=self.env)
         self.assertEqual(r.returncode, 0, r.stderr)
         again = {n: hashlib.sha256(open(p, "rb").read()).hexdigest() for n, p in self.debs.items()}
         self.assertEqual(first, again)
@@ -462,7 +479,7 @@ class DebTest(unittest.TestCase):
         self.assertEqual(shared, set())
 
     def test_two_packages_and_the_window_brings_the_recorder(self):
-        built = sorted(f for f in os.listdir(os.path.join(ROOT, "dist"))
+        built = sorted(f for f in os.listdir(self.out)
                        if f.endswith(f"_{__version__}_all.deb"))
         self.assertEqual(built, [f"proccoli-gui_{__version__}_all.deb",
                                  f"proccoli_{__version__}_all.deb"])
@@ -497,7 +514,7 @@ class DebTest(unittest.TestCase):
 
     def test_checksums_for_every_package(self):
         import hashlib
-        sums = os.path.join(ROOT, "dist", f"proccoli_{__version__}_SHA256SUMS")
+        sums = os.path.join(self.out, f"proccoli_{__version__}_SHA256SUMS")
         with open(sums, encoding="utf-8") as f:
             lines = dict(reversed(line.split()) for line in f if line.strip())
         for name, deb in self.debs.items():
