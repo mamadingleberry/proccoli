@@ -160,6 +160,12 @@ interfaces across layers) gets its own feature file, like
 
 ## 5. Releases: where the version lives
 
+**Offer a release; never cut one unasked.** Whenever
+`docs/plan/releases/unreleased.md` lists any Feature or Bug, the
+response's **Next** offers a release in a selection prompt: the version
+it would be (a Feature: minor; only Bugs: patch), and whether waiting is
+better (for example, nothing in the installed app changed).
+
 Follow `software-project`'s release steps. The version is written in:
 
 - `src/proccoli/__init__.py` (`__version__`; `packaging/build-deb.sh`
