@@ -61,6 +61,8 @@ and the docs, CI and repository settings those standards ask for.
 
 ## Found while doing it
 
+- The first CI run failed: the runner had no SVG image loader (`librsvg2-common`, now installed by the workflow), and its DejaVu fonts break the Overview's grid, [Bug 36](../bugs/bug-36-the-overview-s-grid-breaks-with-wider-fonts.md); CI stays red until that's fixed. The overviews' other findings are Bugs 37–40.
+
 - **Requiring CI before merging would refuse direct pushes to `main`**
   (a GitHub ruleset's required status check has no bypass), which is
   how every release so far was pushed. `forge.branch.require_ci` is off
