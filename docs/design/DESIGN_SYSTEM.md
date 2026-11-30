@@ -222,4 +222,4 @@ libadwaita drops these too.
 | Say what happened and what to do next; empty states say why | *Waiting for data…*, *No Devices Yet* |
 | The app's names for things, italic in docs | *Lightweight Mode*, *Icons Only*, *No Data* |
 
-`VOICE.md` holds placeholders so far; these rules are what the code does.
+The whole voice, with examples, is in [VOICE.md](../../VOICE.md); this table is its UI part.
