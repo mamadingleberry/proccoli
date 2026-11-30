@@ -70,6 +70,14 @@
     <control>keyboard</control>
   </supports>
   <releases>
+    <release version="1.4.1" date="2026-11-30">
+      <description>
+        <p>Proccoli 1.4.1: proccoli --url gives an address that opens.</p>
+        <ul>
+          <li>proccoli --url starts the browser view before printing its address</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.4.0" date="2026-11-30">
       <description>
         <p>Proccoli 1.4: Proccoli in a browser on this computer.</p>

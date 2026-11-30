@@ -20,7 +20,7 @@ from helpers import FakeSystem  # noqa: E402
 
 from proccoli.web import access, api  # noqa: E402
 from proccoli.web.opener import NO_SYSTEMCTL, SOCKET_UNIT, BrowserView  # noqa: E402
-from proccoli.web.run import activated_fd, show_url, soup_available  # noqa: E402
+from proccoli.web.run import activated_fd, print_url, show_url, soup_available  # noqa: E402
 
 HAVE_SOUP = soup_available()
 ROOT = Path(__file__).resolve().parent.parent
@@ -237,6 +237,16 @@ class UrlTest(unittest.TestCase):
         url, why = show_url(8737, system, self.env)
         self.assertEqual((url, system.runs), (self.address(), []))
         self.assertIn(NO_SYSTEMCTL, why)
+
+    def test_the_terminal_gets_the_address_and_the_reason_apart(self):
+        import io
+        out, err = io.StringIO(), io.StringIO()
+        self.assertEqual(print_url(8737, FakeSystem(), self.env, out, err), 1)
+        self.assertEqual(out.getvalue(), self.address() + "\n")
+        self.assertIn(NO_SYSTEMCTL, err.getvalue())
+        out = io.StringIO()
+        system = FakeSystem(programs={"systemctl": "/usr/bin/systemctl"})
+        self.assertEqual(print_url(8737, system, self.env, out, err), 0)
 
     def test_another_port_isnt_started_and_says_how_to_serve_it(self):
         system = FakeSystem(programs={"systemctl": "/usr/bin/systemctl"})

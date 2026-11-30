@@ -64,14 +64,14 @@ From the project folder, at the release you want:
 
 ```sh
 sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-4.0 gir1.2-adw-1
-git checkout v1.4.0
+git checkout v1.4.1
 packaging/build-deb.sh
-sudo apt install ./dist/proccoli_1.4.0_all.deb ./dist/proccoli-gui_1.4.0_all.deb
+sudo apt install ./dist/proccoli_1.4.1_all.deb ./dist/proccoli-gui_1.4.1_all.deb
 ```
 
-Or download both packages and `proccoli_1.4.0_SHA256SUMS` from the
+Or download both packages and `proccoli_1.4.1_SHA256SUMS` from the
 [release page](https://github.com/mamadingleberry/proccoli/releases), check
-them with `sha256sum -c proccoli_1.4.0_SHA256SUMS`, and install them with
+them with `sha256sum -c proccoli_1.4.1_SHA256SUMS`, and install them with
 `sudo apt install` the same way.
 
 Proccoli then appears in your app grid. To try it without installing, run

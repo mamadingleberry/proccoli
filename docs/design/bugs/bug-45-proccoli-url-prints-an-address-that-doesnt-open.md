@@ -2,7 +2,7 @@
 
 Plan: [plan/bugs/bug-45-proccoli-url-prints-an-address-that-doesnt-open.md](../../plan/bugs/bug-45-proccoli-url-prints-an-address-that-doesnt-open.md)
 
-*Fixed (2026-11-30); ships in the next release.*
+*Fixed in v1.4.1.*
 
 ### Cause
 

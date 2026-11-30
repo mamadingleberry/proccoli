@@ -372,14 +372,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         # Like --watch: none of the recorder's own parts are loaded.
         port = args.port or DEFAULT_PORT
         if args.url:
-            from .core.system import System
-            from .web.run import show_url
-            url, why = show_url(port, System())
-            print(url)
-            if why is not None:
-                print(why, file=sys.stderr)
-                return 1
-            return 0
+            from .web.run import print_url
+            return print_url(port)
         from .web.run import run_web
         return run_web(port, print_line=lambda line: print(line, flush=True))
     from .core.history_store import history_path

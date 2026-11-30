@@ -13,8 +13,9 @@ from __future__ import annotations
 import logging
 import os
 import signal
+import sys
 from pathlib import Path
-from typing import Callable, Mapping, Optional
+from typing import Callable, Mapping, Optional, TextIO
 
 from .access import DEFAULT_PORT, page_url, read_or_create_token, token_path
 from .opener import start_socket
@@ -77,6 +78,21 @@ def show_url(port: int, system, env: Mapping[str, str] = os.environ) -> tuple[st
     if why is not None:
         return url, f"{why} To open the address, run proccoli --web."
     return url, None
+
+
+def print_url(port: int, system=None, env: Mapping[str, str] = os.environ,
+              out: TextIO = sys.stdout, err: TextIO = sys.stderr) -> int:
+    """``--url`` in a terminal: the address on ``out``, and why it won't
+    open on ``err``; the exit code (1 when the view wasn't started)."""
+    if system is None:
+        from ..core.system import System
+        system = System()
+    url, why = show_url(port, system, env)
+    print(url, file=out)
+    if why is None:
+        return 0
+    print(why, file=err)
+    return 1
 
 
 def connect_recorder(server):
