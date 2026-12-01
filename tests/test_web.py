@@ -19,6 +19,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from helpers import FakeSystem  # noqa: E402
 
 from proccoli.web import access, api  # noqa: E402
+from proccoli.web.guide import Guide  # noqa: E402
 from proccoli.web.opener import NO_SYSTEMCTL, SOCKET_UNIT, BrowserView  # noqa: E402
 from proccoli.web.run import activated_fd, print_url, show_url, soup_available  # noqa: E402
 
@@ -206,6 +207,12 @@ class OpenerTest(unittest.TestCase):
         self.view(system).open(self.results.append)
         self.assertEqual((self.results, system.runs, self.opened), ([NO_SYSTEMCTL], [], []))
 
+    def test_help_opens_the_guide_without_the_token(self):
+        system = FakeSystem(programs={"systemctl": "/usr/bin/systemctl"})
+        self.view(system).open(self.results.append, guide=True)
+        self.assertEqual(system.runs, [["systemctl", "--user", "start", SOCKET_UNIT]])
+        self.assertEqual((self.results, self.opened), ([None], ["http://127.0.0.1:8737/guide/"]))
+
 
 class UrlTest(unittest.TestCase):
     """``proccoli --url`` starts the browser view, so the address it
@@ -263,7 +270,7 @@ class PageFilesTest(unittest.TestCase):
         return {p.name: p.read_text(encoding="utf-8") for p in STATIC.iterdir() if p.is_file()}
 
     def test_the_files(self):
-        self.assertEqual(sorted(self.files()), ["app.js", "chart.js", "index.html", "style.css"])
+        self.assertEqual(sorted(self.files()), ["app.js", "chart.js", "guide.css", "index.html", "style.css"])
 
     def test_nothing_from_another_site(self):
         for name, text in self.files().items():
@@ -331,7 +338,7 @@ class ServerTest(unittest.TestCase):
         self.monitor = FakeProcesses()
         self.server = WebServer(
             access.Gate(0, "tok"), history=lambda: None, processes=self.monitor,
-            now_ms=lambda: 1_000_000, monotonic=lambda: self.clock[0],
+            guide=Guide(ROOT / "docs", "1.4.1"), now_ms=lambda: 1_000_000, monotonic=lambda: self.clock[0],
             timeout_add=lambda s, f: self.timers.append(f) or len(self.timers),
             source_remove=lambda _id: None, idle_s=60, on_idle=lambda: self.idle.append(1))
         self.port = self.server.listen(0)
@@ -380,6 +387,39 @@ class ServerTest(unittest.TestCase):
         r, _ = self.get("/api/session", {"X-Proccoli-Token": "tok"})
         self.assertEqual(r.status, 204)
         return r.getheader("Set-Cookie").split(";")[0]
+
+    def test_the_guide_needs_no_sign_in_and_keeps_the_protections(self):
+        r, body = self.get("/guide/")
+        self.assertEqual(r.status, 200)
+        self.assertIn(b"<h1", body)
+        self.assertIn("default-src 'none'", r.getheader("Content-Security-Policy"))
+        self.assertNotIn(b"<script", body)
+        r, body = self.get("/guide/devices")
+        self.assertEqual(r.status, 200)
+        picture = re.search(rb'src="(/guide/screenshots/[^"]+)"', body).group(1).decode()
+        r, body = self.get(picture)
+        self.assertEqual((r.status, r.getheader("Content-Type")), (200, "image/png"))
+        self.assertTrue(body.startswith(b"\x89PNG"))
+        r, _ = self.get("/static/guide.css")
+        self.assertEqual(r.status, 200)
+
+    def test_the_guide_serves_only_its_own_files(self):
+        for path in ("/guide/nothing", "/guide/../README.md", "/guide/screenshots/../USER-GUIDE.md",
+                     "/guide/user-guide/getting-started.md", "/guide/screenshots/none.png"):
+            r, _ = self.get(path)
+            self.assertEqual(r.status, 404, path)
+        r, _ = self.get("/guide")
+        self.assertEqual((r.status, r.getheader("Location")), (301, "/guide/"))
+        r, _ = self.get("/guide/", {"Host": "evil.example:80"})
+        self.assertEqual(r.status, 403)
+        r, _ = self.get("/guide/", method="POST")
+        self.assertEqual(r.status, 405)
+
+    def test_without_the_guide_it_says_so(self):
+        self.server.guide = None
+        r, body = self.get("/guide/")
+        self.assertEqual(r.status, 404)
+        self.assertIn(b"isn't installed", body)
 
     def test_the_page_with_its_protections(self):
         r, body = self.get("/")

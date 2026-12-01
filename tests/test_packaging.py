@@ -133,7 +133,9 @@ class InstallTest(unittest.TestCase):
                 f"usr/share/icons/hicolor/symbolic/apps/{MEMORY_ICON}.svg",
                 f"usr/share/icons/hicolor/symbolic/apps/{OVERVIEW_ICON}.svg",
                 "usr/share/proccoli/proccoli/app.py",
-                "usr/share/proccoli/proccoli/gpu/intel_gpu_top/views.py"):
+                "usr/share/proccoli/proccoli/gpu/intel_gpu_top/views.py",
+                "usr/share/proccoli/guide/USER-GUIDE.md",
+                "usr/share/proccoli/guide/user-guide/getting-started.md"):
             self.assertIn(expected, files)
         self.assertFalse([f for f in files if "__pycache__" in f])
         self.assertTrue(os.access(os.path.join(self.dest, "usr/libexec/proccoli/proccoli-helper"),
@@ -237,7 +239,7 @@ class InstallTest(unittest.TestCase):
         self.assertIn(f"usr/share/glib-2.0/schemas/{APP_ID}.gschema.xml", metrics)
         self.assertIn("usr/lib/systemd/user/proccoli.service", metrics)
         self.assertFalse([f for f in metrics if "/proccoli/ui/" in f or f.endswith("app.py")
-                          or "polkit" in f or "applications" in f or "icons" in f])
+                          or "polkit" in f or "applications" in f or "/icons/" in f])
         self.assertIn("usr/bin/proccoli-gui", gui)
         self.assertIn("usr/libexec/proccoli/proccoli-helper", gui)
         self.assertIn("usr/share/proccoli/proccoli/ui/window.py", gui)
@@ -377,6 +379,22 @@ print(len(ctx.devices.monitors()), metrics.__file__)
             f.write("history-max-size = 1024\n")
         self.install(uninstall=True)
         self.assertEqual(self.files(), {"etc/proccoli/recorder.conf"})
+
+    def test_the_user_guide_goes_with_the_recorder_and_is_found_there(self):
+        self.install(parts=("metrics",))
+        appdir = os.path.join(self.dest, "usr/share/proccoli")
+        guide_files = {f for f in self.files() if "/proccoli/guide/" in f}
+        pictures = [f for f in guide_files if "/screenshots/" in f]
+        self.assertTrue(pictures)
+        shown = sum(1 for f in os.listdir(os.path.join(ROOT, "docs", "screenshots")))
+        self.assertLess(len(pictures), shown)          # only the ones the guide shows
+        from proccoli.web import guide
+        package = os.path.join(appdir, "proccoli")
+        found = guide.find(guide.candidates(package))
+        self.assertEqual(str(found), os.path.join(os.path.realpath(appdir), "guide"))
+        page = guide.Guide(found, "1").answer("/guide/devices").body.decode()
+        address = page.split('src="/guide/screenshots/', 1)[1].split('"', 1)[0]
+        self.assertIsNotNone(guide.Guide(found, "1").answer(f"/guide/screenshots/{address}"))
 
     def test_uninstall_removes_everything(self):
         self.install()

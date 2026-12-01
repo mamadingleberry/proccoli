@@ -116,6 +116,17 @@ def connect_recorder(server):
     return client
 
 
+def open_guide():
+    """The installed user guide (or a checkout's), or None without one."""
+    from .. import __version__
+    from . import guide
+    root = guide.find(guide.candidates(Path(__file__).resolve().parents[1]))
+    if root is None:
+        log.info("the user guide isn't installed")
+        return None
+    return guide.Guide(root, __version__)
+
+
 def run_web(port: int = DEFAULT_PORT, env: Mapping[str, str] = os.environ,
             print_line: Callable[[str], None] = print) -> int:
     if not soup_available():
@@ -139,7 +150,7 @@ def run_web(port: int = DEFAULT_PORT, env: Mapping[str, str] = os.environ,
     if fd is not None:
         sock = Gio.Socket.new_from_fd(fd)
         server_port = sock.get_local_address().get_port()
-    server = WebServer(Gate(server_port, token), history=history_opener(env),
+    server = WebServer(Gate(server_port, token), history=history_opener(env), guide=open_guide(),
                        processes=ProcessMonitor(SysRoot("/"), settings, System()),
                        idle_s=IDLE_S if fd is not None else None, on_idle=loop.quit,
                        process_interval_s=update_interval_ms(settings) / 1000)

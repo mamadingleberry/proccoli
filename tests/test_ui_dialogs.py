@@ -684,11 +684,12 @@ class AboutTest(unittest.TestCase):
             ok, key, mods = Gtk.accelerator_parse(accel)
             self.assertTrue(ok and key, accel)
 
-    def test_the_app_sets_f2_and_f1(self):
+    def test_the_app_sets_f2_f1_and_ctrl_question(self):
         from proccoli.app import Application
         app = Application(argparse.Namespace(demo=True, debug=False))
         self.assertEqual(app.get_accels_for_action("app.preferences"), ["F2", "<Control>comma"])
-        self.assertEqual(app.get_accels_for_action("app.shortcuts"), ["F1", "<Control>question"])
+        self.assertEqual(app.get_accels_for_action("app.help"), ["F1"])
+        self.assertEqual(app.get_accels_for_action("app.shortcuts"), ["<Control>question"])
         self.assertEqual(app.get_accels_for_action("app.quit"), ["<Control>q"])
 
 
@@ -709,8 +710,10 @@ class OpenInBrowserTest(unittest.TestCase):
                    if menu.get_item_link(i, "section").get_item_attribute_value(
                        j, "action", None) is not None]
         self.assertIn("app.open-in-browser", actions)
+        self.assertIn("app.help", actions)
         app = Application(argparse.Namespace(demo=True, debug=False))
         self.assertIsNotNone(app.lookup_action("open-in-browser"))
+        self.assertIsNotNone(app.lookup_action("help"))
 
     def test_a_failure_shows_a_toast(self):
         from proccoli.app import Application
@@ -720,12 +723,17 @@ class OpenInBrowserTest(unittest.TestCase):
         window.toast_overlay = type("O", (), {"add_toast": lambda _s, t: toasts.append(t)})()
         app.get_active_window = lambda: window
 
+        asked = []
+
         class View:
-            def open(self, done):
+            def open(self, done, guide=False):
+                asked.append(guide)
                 done("Proccoli couldn't start the browser view.")
         app.open_in_browser(View())
+        app.open_in_browser(View(), guide=True)
+        self.assertEqual(asked, [False, True])
         self.assertEqual([t.get_title() for t in toasts],
-                         ["Proccoli couldn't start the browser view."])
+                         ["Proccoli couldn't start the browser view."] * 2)
 
 
 class StartErrorTextTest(unittest.TestCase):

@@ -27,8 +27,8 @@ The *High Contrast Light* and *High Contrast Dark* styles (Preferences →
 
 ## Keyboard
 
-Every page, menu and dialog works from the keyboard. F1 (or Ctrl+?) shows
-the shortcuts:
+Every page, menu and dialog works from the keyboard. Ctrl+? shows the
+shortcuts, and F1 opens this guide:
 
 ![Keyboard Shortcuts](../screenshots/shortcuts-light.png)
 
@@ -40,7 +40,8 @@ the shortcuts:
 | Alt+Up / Alt+Down | Move the selected sidebar entry |
 | Ctrl+Shift+Left / Right | Move the focused toolbar button |
 | F2 (or Ctrl+,) | Preferences |
-| F1 (or Ctrl+?) | Keyboard shortcuts |
+| F1 | This user guide, in your browser |
+| Ctrl+? | Keyboard shortcuts |
 | Ctrl+Q | Quit |
 | Ctrl+F | Search Apps or Processes |
 | Ctrl+I | Information about the selected app or process |

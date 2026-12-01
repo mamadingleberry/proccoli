@@ -12,12 +12,14 @@ class ShortcutsTableTest(unittest.TestCase):
     def test_preferences_is_f2_and_keeps_ctrl_comma(self):
         self.assertEqual(shortcuts.accels_for("app.preferences"), ["F2", "<Control>comma"])
 
-    def test_keyboard_shortcuts_is_f1_and_keeps_ctrl_question(self):
-        self.assertEqual(shortcuts.accels_for("app.shortcuts"), ["F1", "<Control>question"])
+    def test_help_is_f1_as_in_every_gnome_app(self):
+        self.assertEqual(shortcuts.accels_for("app.help"), ["F1"])
+
+    def test_keyboard_shortcuts_is_ctrl_question(self):
+        self.assertEqual(shortcuts.accels_for("app.shortcuts"), ["<Control>question"])
 
     def test_the_single_keys_are_offered_first_so_menus_show_them(self):
         self.assertEqual(shortcuts.accels_for("app.preferences")[0], "F2")
-        self.assertEqual(shortcuts.accels_for("app.shortcuts")[0], "F1")
 
     def test_no_accelerator_is_given_to_two_actions(self):
         seen = {}
@@ -35,7 +37,8 @@ class ShortcutsTableTest(unittest.TestCase):
     def test_the_dialog_lists_every_accelerator_of_each_action(self):
         general = dict(shortcuts.SHORTCUTS[0][1])
         self.assertEqual(general["Preferences"], "F2 <Control>comma")
-        self.assertEqual(general["Keyboard Shortcuts"], "F1 <Control>question")
+        self.assertEqual(general["Keyboard Shortcuts"], "<Control>question")
+        self.assertEqual(general["Help"], "F1")
         self.assertEqual(general["Show or Hide the Sidebar"], "F9")
 
     def test_an_unknown_action_has_none(self):

@@ -82,6 +82,7 @@ def primary_menu(goto: Optional[Gio.Menu] = None,
     section.append("Open in Browser", "app.open-in-browser")
     section.append("Preferences", "app.preferences")
     section.append("Keyboard Shortcuts", "app.shortcuts")
+    section.append("Help", "app.help")
     menu.append_section(None, section)
     return menu
 

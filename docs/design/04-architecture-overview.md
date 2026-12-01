@@ -70,6 +70,7 @@ proccoli/
 │   ├── metrics_bus.py         # the recorder's bus name, object path and interface, for its clients
 │   ├── watch/      client.py  state.py  logs.py  journal.py  render.py  terminal.py   # proccoli --watch (Feature 40)
 │   ├── web/        access.py  api.py  opener.py  run.py  server.py  static/   # proccoli --web (Feature 16)
+│   │               guide.py  markdown.py    # the user guide at /guide/, the window's Help (Feature 75)
 │   ├── protocol/   messages.py  reader.py   # the documented readings messages (PROTOCOL.md, Feature 43)
 │   ├── client/     recorder.py  transports.py   # RecorderClient: every reader's link to the recorder (Feature 44)
 │   ├── core/       system.py  sysroot.py  settings.py  ticker.py  history.py  units.py

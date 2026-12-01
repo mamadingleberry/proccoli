@@ -28,6 +28,10 @@ The browser view starts on the first visit and stops by itself about 5
 minutes after the last page is closed, so it uses nothing while nobody
 looks.
 
+The browser view also shows this user guide, at
+`http://127.0.0.1:8737/guide/`: the window's *Help* (F1) opens it there.
+The guide needs no sign-in code; it shows nothing about your computer.
+
 ## What it shows
 
 <img src="../screenshots/browser-dashboard-light.png" alt="Proccoli in a browser: a tile per device, the usage chart over the last hour and the busiest processes">

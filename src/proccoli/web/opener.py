@@ -1,7 +1,8 @@
 """Starting the browser view: the window's *Open in Browser* starts its
 socket, then opens its address (with the sign-in token) in the default
-browser; ``proccoli --url`` starts it the same way before printing the
-address (``start_socket``).
+browser; *Help* does the same for the user guide, which needs no sign-in
+(``guide=True``); ``proccoli --url`` starts it the same way before
+printing the address (``start_socket``).
 
 Display-free: ``System`` runs ``systemctl`` and ``open_uri`` is the
 window's launcher, so tests fake both.
@@ -18,6 +19,11 @@ SOCKET_UNIT = "proccoli-web.socket"
 NO_SYSTEMCTL = "Proccoli couldn't start the browser view: systemctl isn't available."
 NOT_STARTED = "Proccoli couldn't start the browser view."
 START = ["systemctl", "--user", "start", SOCKET_UNIT]
+
+
+def guide_url(port: int) -> str:
+    """The user guide's address: no token, so none stays in the address bar."""
+    return f"http://127.0.0.1:{port}/guide/"
 
 
 def not_started(err: str) -> str:
@@ -46,9 +52,10 @@ class BrowserView:
     def url(self) -> str:
         return page_url(self.port, read_or_create_token(token_path(self.env)))
 
-    def open(self, done: Callable[[Optional[str]], None]) -> None:
-        """Start the socket, then open the page; ``done(None)`` when it
-        opened, ``done(message)`` with what went wrong otherwise."""
+    def open(self, done: Callable[[Optional[str]], None], guide: bool = False) -> None:
+        """Start the socket, then open the page (with ``guide``, the user
+        guide); ``done(None)`` when it opened, ``done(message)`` with what
+        went wrong otherwise."""
         if self.system.which("systemctl") is None:
             done(NO_SYSTEMCTL)
             return
@@ -58,7 +65,7 @@ class BrowserView:
                 done(not_started(err))
                 return
             try:
-                url = self.url()
+                url = guide_url(self.port) if guide else self.url()
             except OSError as exc:
                 done(f"Proccoli couldn't make the browser view's sign-in: {exc.strerror}")
                 return

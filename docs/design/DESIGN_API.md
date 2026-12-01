@@ -262,7 +262,10 @@ fetches from this origin only), `X-Frame-Options: DENY`, `nosniff` and
 | Path | Needs | Answer |
 |---|---|---|
 | `/` | | The page (`web/static/index.html`) |
-| `/static/<name>` | | One of the page's files by name (`app.js`, `chart.js`, `style.css`); anything else 404 |
+| `/static/<name>` | | One of the page's files by name (`app.js`, `chart.js`, `style.css`, `guide.css`); anything else 404 |
+| `/guide/` | | The user guide's index, as HTML made from `USER-GUIDE.md` (no script); `/guide` redirects here; 404 *The user guide isn't installed.* without it ([Feature 75](features/feature-75-the-user-guide-from-the-app.md)) |
+| `/guide/<page>` | | A topic page by name (`devices`, `browser`…: the files in `user-guide/`); anything else 404 |
+| `/guide/screenshots/<file>` | | A picture the guide shows, by name (`image/png`); anything else 404 |
 | `/api/session` | `X-Proccoli-Token: <the code>` | 204 with `Set-Cookie: proccoli=<HMAC of the code>; HttpOnly; SameSite=Strict; Path=/`; 401 otherwise |
 | `/api/devices` | the cookie | `{"running": bool, "devices": [the recorder's Devices() entries]}` |
 | `/api/history?range=5m\|1h\|24h\|7d` | the cookie | `{"start": ms, "step": ms, "devices": {id: {"name", "kind", "values": [percent or null, …]}}}`: 120 averages across the range (an unknown range is `1h`), from the history read-only |

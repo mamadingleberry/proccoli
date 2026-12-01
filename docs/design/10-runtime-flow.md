@@ -160,6 +160,10 @@ sequenceDiagram
     Note over WS: 5 min with no request and no open stream → leaves; the socket waits again
 ```
 
+- **Help** (F1, [Feature 75](features/feature-75-the-user-guide-from-the-app.md)):
+  the same start, then `http://127.0.0.1:8737/guide/` without the code;
+  the guide's pages are made from the installed Markdown when asked for,
+  and need no cookie.
 - **No recorder:** `/api/devices` says `running: false` and the page
   says how to start it; the history and processes still show.
 - **No sign-in code** (a bookmark, another user): every `/api/` path

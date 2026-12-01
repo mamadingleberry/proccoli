@@ -136,6 +136,7 @@ Each feature's design note, which links its plan side (steps, status). ✅ built
 - 💡 [Feature 71: The user guide to the new guide and screenshot standards](design/features/feature-71-the-user-guide-to-the-new-guide-and.md)
 - 💡 [Feature 73: Datadog-like monitoring in the Web GUI](design/features/feature-73-datadog-like-monitoring-in-the-web-gui.md)
 - ✅ [Feature 74: Lightweight Mode shows only Overview, Apps and Processes](design/features/feature-74-lightweight-mode-shows-only-overview-apps-and-processes.md)
+- ✅ [Feature 75: The user guide from the app](design/features/feature-75-the-user-guide-from-the-app.md)
 
 ### Features that Require Human Input
 

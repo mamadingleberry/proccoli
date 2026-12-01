@@ -2,8 +2,9 @@
 fills the Keyboard Shortcuts dialog, so the two never disagree.
 
 The first accelerator of an action is the one menus show; the others
-also work. Preferences and Keyboard Shortcuts have single keys (F2, F1)
-and keep GNOME's usual Ctrl+, and Ctrl+? as well.
+also work. Help is F1, as in every GNOME app; Preferences has a single
+key too (F2) and keeps GNOME's usual Ctrl+, as well; Keyboard Shortcuts
+is Ctrl+?.
 
 Pure data, unit-tested without a display.
 """
@@ -20,7 +21,8 @@ ACCELS: dict[str, tuple[str, ...]] = {
     "win.back": ("<Alt>Left",),
     "win.forward": ("<Alt>Right",),
     "app.preferences": ("F2", "<Control>comma"),
-    "app.shortcuts": ("F1", "<Control>question"),
+    "app.help": ("F1",),
+    "app.shortcuts": ("<Control>question",),
     "app.quit": ("<Control>q",),
 }
 
@@ -34,6 +36,7 @@ _GENERAL = [("Show or Hide the Sidebar", f"win.{SIDEBAR_ACTION}"),
             ("Back to the Previous Pane", "win.back"),
             ("Forward to the Next Pane", "win.forward"),
             ("Preferences", "app.preferences"),
+            ("Help", "app.help"),
             ("Keyboard Shortcuts", "app.shortcuts"),
             ("Quit", "app.quit")]
 

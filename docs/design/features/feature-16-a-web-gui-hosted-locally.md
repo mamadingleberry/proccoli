@@ -46,7 +46,8 @@ flowchart LR
 | `web/server.py` | `WebServer`: libsoup routes, security headers, the open SSE streams, processes read only while asked for, the idle exit |
 | `web/run.py` | `proccoli --web` and `--url`: a socket from systemd or a port of its own, the recorder through `WatchClient`, the main loop; `--url` starts the socket first (`start_socket`) |
 | `web/opener.py` | Starting the socket: `BrowserView`, the window's *Open in Browser* (start it, then open the address), and `start_socket`, the same start waited for (`--url`) |
-| `web/static/` | `index.html`, `app.js`, `chart.js`, `style.css` |
+| `web/static/` | `index.html`, `app.js`, `chart.js`, `style.css`; `guide.css` for the user guide |
+| `web/guide.py`, `web/markdown.py` | The user guide at `/guide/`, made from the installed Markdown ([Feature 75](feature-75-the-user-guide-from-the-app.md)) |
 
 Interfaces: [DESIGN_API.md §7](../DESIGN_API.md); threats T22–T25:
 [DESIGN_SECURITY.md](../DESIGN_SECURITY.md); flow:

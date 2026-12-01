@@ -58,6 +58,10 @@ python_files() {               # the Python files of one part, under src/proccol
     "$PYTHON" packaging/split.py "$1"
 }
 
+guide_files() {                # the user guide's pages and pictures, under docs/
+    "$PYTHON" packaging/guide_files.py
+}
+
 launcher() {                   # launcher NAME MODULE
     install -d "$D$PREFIX/bin"
     cat > "$D$PREFIX/bin/$1" <<LAUNCHER
@@ -109,6 +113,7 @@ if [ "$UNINSTALL" = yes ]; then
             systemctl --global disable proccoli.service 2>/dev/null || true
         fi
         uninstall_python metrics
+        rm -rf "$D$APPDIR/guide"
         # The machine recorder's settings, unless an administrator changed them.
         if cmp -s data/recorder.conf "$D$MACHINECONF"; then
             rm -f "$D$MACHINECONF"
@@ -135,6 +140,11 @@ fi
 
 if has metrics; then
     install_python metrics
+    # The user guide, which the browser view shows (the window's Help).
+    rm -rf "$D$APPDIR/guide"
+    guide_files | while read -r f; do
+        install -Dm 644 "docs/$f" "$D$APPDIR/guide/$f"
+    done
     # The settings schema: the collector follows the same preferences.
     install -Dm 644 "data/$APP_ID.gschema.xml" "$D$SHARE/glib-2.0/schemas/$APP_ID.gschema.xml"
     # The background collector and its systemd user unit, off

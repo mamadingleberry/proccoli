@@ -61,6 +61,7 @@ class Application(Adw.Application):
                 ("about", lambda *_: self.show_about()),
                 ("export-statistics", lambda *_: self.export_statistics()),
                 ("open-in-browser", lambda *_: self.open_in_browser()),
+                ("help", lambda *_: self.open_in_browser(guide=True)),
                 ("restart", lambda *_: self.restart())):
             action = Gio.SimpleAction.new(name, None)
             action.connect("activate", callback)
@@ -127,8 +128,11 @@ class Application(Adw.Application):
         self.ctx.start()
         if self.context_factory is None and not self.args.demo:
             self._remove_old_extension()
-        # Every reading, in the history database; never the demo's
-        # made-up ones.
+        self._open_history()
+
+    def _open_history(self) -> None:
+        """Every reading, in the history database; never the demo's
+        made-up ones. *Export Statistics…* is on only while there's one."""
         if not self.args.demo and self.ctx.devices is not None:
             from .core.history_lock import HistoryLock, lock_path
             from .core.history_store import HistoryStore, old_stats_dir
@@ -249,9 +253,10 @@ class Application(Adw.Application):
                                              free_bytes=self.ctx.system.free_bytes)
         self.exporter.start(self.get_active_window())
 
-    def open_in_browser(self, view=None) -> None:
+    def open_in_browser(self, view=None, guide: bool = False) -> None:
         """Main menu → *Open in Browser*: the browser view on this
-        computer, started on demand; a toast says when it can't start."""
+        computer, started on demand; with ``guide``, *Help* (F1): the user
+        guide in it. A toast says when it can't start."""
         from .web.opener import BrowserView
         window = self.get_active_window()
 
@@ -262,7 +267,7 @@ class Application(Adw.Application):
             overlay = getattr(window, "toast_overlay", None)
             if message is not None and overlay is not None:
                 overlay.add_toast(Adw.Toast.new(message))
-        (view or BrowserView(self.ctx.system, open_uri)).open(done)
+        (view or BrowserView(self.ctx.system, open_uri)).open(done, guide=guide)
 
     def restart(self) -> None:
         """*Restart Now* (Lightweight Mode applies at startup): quit as

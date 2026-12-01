@@ -49,11 +49,12 @@ class WebServer:
     """``history``: returns a read-only ``HistoryDb`` (or None when
     there's no history yet); ``processes``: a ``ProcessMonitor``
     (``acquire``, ``release``, ``refresh(now)``, ``processes``), or None
-    to show none; ``idle_s``: call ``on_idle`` after this long with no
-    request and no open page (None: never)."""
+    to show none; ``guide``: the user guide (``guide.Guide``), or None
+    when it isn't installed; ``idle_s``: call ``on_idle`` after this long
+    with no request and no open page (None: never)."""
 
     def __init__(self, gate: Gate, *, history: Callable[[], object],
-                 processes=None, static: Path = STATIC,
+                 processes=None, static: Path = STATIC, guide=None,
                  now_ms: Callable[[], int] = lambda: int(time.time() * 1000),
                  monotonic: Callable[[], float] = time.monotonic,
                  timeout_add: Callable = GLib.timeout_add_seconds,
@@ -64,6 +65,7 @@ class WebServer:
         self.gate = gate
         self.history = history
         self.processes = processes
+        self.guide = guide
         self.now_ms = now_ms
         self.monotonic = monotonic
         self.timeout_add = timeout_add
@@ -158,6 +160,8 @@ class WebServer:
             self._file(msg, "index.html")
         elif path.startswith("/static/"):
             self._file(msg, path[len("/static/"):])
+        elif path == "/guide" or path.startswith("/guide/"):
+            self._guide(msg, path)
         elif path == SESSION_PATH:
             out.replace("Set-Cookie", self.gate.set_cookie())
             self._reply(msg, 204)
@@ -187,6 +191,19 @@ class WebServer:
             return
         kind = TYPES.get(path.suffix) or mimetypes.guess_type(path.name)[0] or "text/plain"
         self._reply(msg, 200, kind, path.read_bytes())
+
+    def _guide(self, msg, path: str) -> None:
+        if path == "/guide":
+            msg.get_response_headers().replace("Location", "/guide/")
+            self._reply(msg, 301)
+            return
+        answer = self.guide.answer(path) if self.guide is not None else None
+        if answer is None:
+            body = b"Not found.\n" if self.guide is not None else \
+                b"The user guide isn't installed.\n"
+            self._reply(msg, 404, "text/plain; charset=utf-8", body)
+            return
+        self._reply(msg, 200, answer.content_type, answer.body)
 
     def _history(self, range_name: Optional[str]) -> bytes:
         # Opened for each request and closed after: a page asks now and
