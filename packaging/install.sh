@@ -145,6 +145,8 @@ if has metrics; then
     guide_files | while read -r f; do
         install -Dm 644 "docs/$f" "$D$APPDIR/guide/$f"
     done
+    # The README too, as one more page of the guide, so Help needs no network.
+    install -Dm 644 README.md "$D$APPDIR/guide/README.md"
     # The settings schema: the collector follows the same preferences.
     install -Dm 644 "data/$APP_ID.gschema.xml" "$D$SHARE/glib-2.0/schemas/$APP_ID.gschema.xml"
     # The background collector and its systemd user unit, off

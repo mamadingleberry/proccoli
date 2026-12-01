@@ -2,7 +2,7 @@
 
 Plan: [plan/bugs/bug-46-the-user-guides-readme-link-goes-to-github.md](../../plan/bugs/bug-46-the-user-guides-readme-link-goes-to-github.md)
 
-*Open.*
+*Fixed; in Unreleased.*
 
 ### Cause
 
@@ -31,4 +31,27 @@ rule; the plan's *Considerations* list what each needs.
 
 ### Decision
 
-*Not decided yet: the fix is its own change, when the user asks for it.*
+Option 1, chosen by the user (2026-12-01, *Fix Bug 46*).
+
+### The fix
+
+- **Installed:** `packaging/install.sh` copies `README.md` into
+  `/usr/share/proccoli/guide/` beside `USER-GUIDE.md`; uninstalling
+  removes it with the folder. Every picture the README shows is one the
+  guide shows already; `used_pictures` reads the README too, so a new
+  README-only picture is installed as well.
+- **Found:** `find_readme(root)`: `root/README.md` (installed), or
+  `root.parent/README.md` (a checkout, where `root` is `docs/`).
+- **Shown:** the page `readme` (`/guide/readme`). Its links are written
+  from the repository's top, so it renders with `here = ".."`
+  (`README_HERE`) relative to `docs/`; `_repo_path` turns any link into
+  a repository path (None when it leaves the repository, or is
+  absolute) and `_in_docs` into a `docs/`-relative one, so one rule
+  serves the guide's pages and the README: `docs/user-guide/x.md` →
+  `/guide/x`, `docs/screenshots/x.png` → `/guide/screenshots/x.png`,
+  `../README.md` → `/guide/readme`, and the rest (`SECURITY.md`,
+  `LICENSE`) → GitHub at the version's tag.
+- **The logo** (`data/icons/…svg`) isn't a guide picture, so the page
+  shows its description instead, as for any picture the guide lacks.
+- **Without a README** (an older or partial install) the link goes to
+  GitHub as before.

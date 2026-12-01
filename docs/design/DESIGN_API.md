@@ -265,6 +265,7 @@ fetches from this origin only), `X-Frame-Options: DENY`, `nosniff` and
 | `/static/<name>` | | One of the page's files by name (`app.js`, `chart.js`, `style.css`, `guide.css`); anything else 404 |
 | `/guide/` | | The user guide's index, as HTML made from `USER-GUIDE.md` (no script); `/guide` redirects here; 404 *The user guide isn't installed.* without it ([Feature 75](features/feature-75-the-user-guide-from-the-app.md)) |
 | `/guide/<page>` | | A topic page by name (`devices`, `browser`…: the files in `user-guide/`); anything else 404 |
+| `/guide/readme` | | The README, from the copy installed with the guide; its `docs/…` links go to the guide's pages and pictures, the rest to GitHub at the version's tag ([Bug 46](bugs/bug-46-the-user-guides-readme-link-goes-to-github.md)) |
 | `/guide/screenshots/<file>` | | A picture the guide shows, by name (`image/png`); anything else 404 |
 | `/api/session` | `X-Proccoli-Token: <the code>` | 204 with `Set-Cookie: proccoli=<HMAC of the code>; HttpOnly; SameSite=Strict; Path=/`; 401 otherwise |
 | `/api/devices` | the cookie | `{"running": bool, "devices": [the recorder's Devices() entries]}` |

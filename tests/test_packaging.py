@@ -395,6 +395,10 @@ print(len(ctx.devices.monitors()), metrics.__file__)
         page = guide.Guide(found, "1").answer("/guide/devices").body.decode()
         address = page.split('src="/guide/screenshots/', 1)[1].split('"', 1)[0]
         self.assertIsNotNone(guide.Guide(found, "1").answer(f"/guide/screenshots/{address}"))
+        readme = guide.Guide(found, "1").answer("/guide/readme").body.decode()
+        self.assertIn('href="/guide/"', readme)
+        address = readme.split('src="/guide/screenshots/', 1)[1].split('"', 1)[0]
+        self.assertIsNotNone(guide.Guide(found, "1").answer(f"/guide/screenshots/{address}"))
 
     def test_uninstall_removes_everything(self):
         self.install()

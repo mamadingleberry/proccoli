@@ -31,6 +31,8 @@ looks.
 The browser view also shows this user guide, at
 `http://127.0.0.1:8737/guide/`: the window's *Help* (F1) opens it there.
 The guide needs no sign-in code; it shows nothing about your computer.
+It works without a network, the README included; only links to the
+project's website, such as the security policy, go online.
 
 ## What it shows
 

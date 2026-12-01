@@ -35,7 +35,7 @@ opens *Help* (*Keyboard Shortcuts* keeps Ctrl+?); the pictures ship.
 ### How it works
 
 - **What ships:** `packaging/install.sh` puts `USER-GUIDE.md`,
-  `user-guide/*.md` and the pictures they show into
+  `user-guide/*.md`, the README and the pictures they show into
   `/usr/share/proccoli/guide/` (the `proccoli` package, beside the
   browser view), keeping the docs' folder layout so relative links
   still resolve. `packaging/guide_files.py` lists the files (the pages,
@@ -50,8 +50,10 @@ opens *Help* (*Keyboard Shortcuts* keeps Ctrl+?); the pictures ship.
 - **`web/guide.py`** (display-free): the guide's pages and pictures by
   name (`/guide/`, `/guide/<page>`, `/guide/screenshots/<file>`), each
   page wrapped in a small template (`static/guide.css`, no script).
-  Links between pages become `/guide/…`; a link to anything else in the
-  repository (the README) goes to GitHub at the installed version's tag.
+  Links between pages become `/guide/…`, and the README is a page too
+  (`/guide/readme`, [Bug 46](../bugs/bug-46-the-user-guides-readme-link-goes-to-github.md));
+  a link to anything else in the repository (`SECURITY.md`, `LICENSE`)
+  goes to GitHub at the installed version's tag.
   Only files listed when it started are served, so no path can leave the
   guide.
 - **The server** answers `/guide/…` like the page's own files: no
