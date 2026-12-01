@@ -2,7 +2,7 @@
 
 Design note: [design/bugs/bug-46-the-user-guides-readme-link-goes-to-github.md](../../design/bugs/bug-46-the-user-guides-readme-link-goes-to-github.md)
 
-*Open.*
+*Fixed; in Unreleased.*
 
 **Seen (2026-11-30):** by the user: "the help local web pages links to
 the github readme rather than the packaged readme". *Help* opens the
@@ -12,24 +12,27 @@ GitHub, so it needs the network and shows a page outside the install.
 **Cause:** the packages don't install `README.md`, and
 `web/guide.py`'s `Guide.link` sends every link to a repository file
 that isn't a guide page or picture to GitHub at the installed version's
-tag (the design note has the detail). Not yet proven by a failing test.
+tag (the design note has the detail). Proven by the regression tests
+below, which failed before the fix.
 
 ## Steps
 
 | Step | Create / change | Test |
 |---|---|---|
-| B46.1 | Install `README.md` beside the guide (`packaging/build-deb.sh`, `install.sh`, the checkout's layout), with the pictures it shows | `test_packaging` / `test_meta`: the README and its pictures are in `proccoli-gui` |
-| B46.2 | `web/guide.py`: serve the README at `/guide/readme` and point links to it there; GitHub stays only for files that aren't installed | `test_web`: a guide link to `../README.md` becomes `/guide/readme` |
-| B46.3 | The user guide (*Help*), `DESIGN_API.md` if the addresses are listed | `test_docs` |
-| B46.4 | `CLAUDE.md` (the `README.md` line: it's also installed and shown offline by *Help*) and the `proccoli-engineer` skill (§3 *Docs*: the README ships with the guide, so its links and pictures must work offline, and a new README picture is installed; §5's release steps if the packages' file list is checked there; the finishing checklist) | `test_static` / `test_docs` still pass; the skill and `CLAUDE.md` agree |
-| B46.5 | The audits: the standards audit (`audit.py`) reads each change against the local skill, so B46.4's rule is what makes it check the README offline; run `audit.py` after the fix and confirm Bug 46's checks pass. Whether the plugin's `check_readme.py` should know of an installed README is the plugin's question, raised there, not changed here | `audit.py` on the branch: Bug 46 passes |
+| B46.1 | `packaging/install.sh`: install `README.md` into the guide's folder (the `proccoli` package; the `.deb` build stages through it). Its pictures are the guide's already, and `guide_files.py` lists them from the README too | `test_packaging`: `test_the_user_guide_goes_with_the_recorder_and_is_found_there` reads `/guide/readme` and one of its pictures from an install |
+| B46.2 | `web/guide.py`: the README is the page `readme` (`find_readme`: the guide's folder, or beside a checkout's `docs/`); links and pictures resolve through one repository path (`_repo_path`, `_in_docs`), so the README's `docs/…` links reach the guide's pages and pictures; a link to an absolute path gets none | `test_guide`: `test_the_readme_is_a_page_of_the_guide`, `test_the_readmes_links_into_docs_are_the_guides`, `test_without_a_readme_its_link_stays_on_github` |
+| B46.3 | The user guide (*In a browser*), `DESIGN_API.md` (`/guide/readme`), Feature 75's design note | `test_docs` |
+| B46.4 | `CLAUDE.md` (the README is also read offline from *Help*) and the `proccoli-engineer` skill (§3: the README ships with the guide, so its links and pictures must work offline; the finishing checklist) | `test_static`, `test_docs` |
+| B46.5 | The standards audit (`audit.py`) checks each change against the local skill, so B46.4's rule is what it reads; the plugin's `check_readme.py` question goes to the plugin, not here | `audit.py` on the branch |
 
 ## Regression test
 
-To write first (`red-green-proof`): `tests/test_web.py`, the guide's
-index rendered from an installed layout links the README at a
-`/guide/` address, not `https://github.com/…`. It should fail on the
-current code.
+`tests/test_guide.py` `GuideTest.test_the_readme_is_a_page_of_the_guide`:
+the index's link to `../README.md` becomes `/guide/readme`, and the page
+shows the README's picture and links from the guide. It failed before
+the fix (the link was `https://github.com/…/README.md`), passes after.
+`tests/test_packaging.py`'s install test fails without the
+`install.sh` line (no `/guide/readme` in an install) and passes with it.
 
 ## Considerations
 

@@ -105,9 +105,34 @@ class GuideTest(unittest.TestCase):
         self.assertEqual(self.guide.link(here, "https://a.org"), "https://a.org")
 
     def test_the_rest_of_the_repository_is_on_github_at_this_version(self):
-        self.assertEqual(self.guide.link("", "../README.md"),
-                         f"{guide.REPOSITORY}/blob/v1.4.1/README.md")
+        self.assertEqual(self.guide.link("", "../SECURITY.md"),
+                         f"{guide.REPOSITORY}/blob/v1.4.1/SECURITY.md")
         self.assertIsNone(self.guide.link("", "../../etc/passwd"))
+        self.assertIsNone(self.guide.link("", "/etc/passwd"))
+
+    def test_the_readme_is_a_page_of_the_guide(self):
+        self.assertEqual(self.guide.link("", "../README.md"), "/guide/readme")
+        self.assertEqual(self.guide.link(guide.PAGES, "../../README.md#help"), "/guide/readme#help")
+        page = self.guide.answer("/guide/readme").body.decode()
+        self.assertIn('src="/guide/screenshots/overview-light.png"', page)
+        self.assertIn('href="/guide/getting-started#installing"', page)
+        self.assertIn('href="/guide/"', page)
+        self.assertIn(f'href="{guide.REPOSITORY}/blob/v1.4.1/SECURITY.md"', page)
+
+    def test_the_readmes_links_into_docs_are_the_guides(self):
+        here = guide.README_HERE
+        self.assertEqual(self.guide.link(here, "docs/user-guide/browser.md"), "/guide/browser")
+        self.assertEqual(self.guide.picture(here, "docs/screenshots/processes-light.png"),
+                         "/guide/screenshots/processes-light.png")
+        self.assertIsNone(self.guide.picture(here, "data/icons/logo.svg"))
+
+    def test_without_a_readme_its_link_stays_on_github(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / guide.INDEX).write_text("# Guide\n", encoding="utf-8")
+            alone = Guide(Path(tmp), "2")
+            self.assertNotIn("readme", alone.pages)
+            self.assertEqual(alone.link("", "../README.md"),
+                             f"{guide.REPOSITORY}/blob/v2/README.md")
 
     def test_only_the_guides_pictures_have_addresses(self):
         name = next(iter(self.guide.pictures))

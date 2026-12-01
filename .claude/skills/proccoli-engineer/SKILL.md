@@ -140,7 +140,12 @@ open only the files the change needs.
   architectures), install, common tasks with screenshots, privacy, help,
   *Not affiliated*, license. The AI statement (`ai_disclosure.text`) is
   word for word in the README, at the top of the guide and in
-  `ui/about_text.py` (`AI_DISCLOSURE`). **docs/USER-GUIDE.md** is the user guide's index; its topic
+  `ui/about_text.py` (`AI_DISCLOSURE`). The README is also installed
+  with the guide and shown offline by *Help* (`/guide/readme`), so its
+  links into `docs/` and its pictures must be the guide's own
+  (`docs/user-guide/…`, `docs/screenshots/…`), and anything else is
+  expected online; `tests/test_guide.py` renders it. A standards audit
+  checks README changes against this. **docs/USER-GUIDE.md** is the user guide's index; its topic
   pages are in `docs/user-guide/` (getting started, the window, devices,
   apps and processes, charts and history, preferences, Lightweight Mode,
   the terminal, accessibility, files and privacy, troubleshooting): what
@@ -204,7 +209,8 @@ otherwise `git tag -a`, and say so.
       (`work_log.py`, in the plugin's `software-project/scripts/`)
 - [ ] DESIGN.md: the section files, `DESIGN_UML.md` and `DESIGN_DB.md`
       match the code
-- [ ] docs/USER-GUIDE.md (and README.md if a task changed): user-visible changes described
+- [ ] docs/USER-GUIDE.md (and README.md if a task changed): user-visible changes described;
+      the README's links and pictures still work offline in *Help*
 - [ ] Light refactoring done where the change touched messy code
 - [ ] After a push or tag: `watch_checks.py` on that commit, and its
       result reported

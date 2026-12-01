@@ -2,14 +2,18 @@
 
 The guide is the docs' own Markdown (``USER-GUIDE.md``, ``user-guide/``)
 and the pictures it shows (``screenshots/``), installed beside the
-program in the same layout, so its relative links still resolve. Pages
+program in the same layout, so its relative links still resolve. The
+README is installed with it (``README.md`` in the guide's folder; a
+checkout's is beside ``docs/``) and shown as one more page, so *Help*
+needs no network for it either. Pages
 are made into HTML when asked for (``markdown``) and wrapped in a small
 page of their own, with no script.
 
 Addresses: ``/guide/`` is the index, ``/guide/<page>`` a topic page,
-``/guide/screenshots/<file>`` a picture. A link to another page of the
-guide becomes its address; a link to anything else in the repository
-(the README) goes to GitHub at the installed version's tag. Only files
+``/guide/readme`` the README, ``/guide/screenshots/<file>`` a picture.
+A link to another page of the guide becomes its address; a link to
+anything else in the repository (``SECURITY.md``, ``LICENSE``) goes to
+GitHub at the installed version's tag. Only files
 found when the guide was opened are served, by name, so no address
 reaches anything else.
 
@@ -29,6 +33,9 @@ INDEX = "USER-GUIDE.md"
 PAGES = "user-guide"
 PICTURES = "screenshots"
 PREFIX = "/guide/"
+README = "README.md"
+README_PAGE = "readme"
+README_HERE = ".."          # where the README sits, relative to docs/
 REPOSITORY = "https://github.com/mamadingleberry/proccoli"
 
 
@@ -38,6 +45,12 @@ def candidates(package_dir: Path) -> list[Path]:
     or a source checkout's ``docs/``."""
     package_dir = Path(package_dir).resolve()
     return [package_dir.parent / "guide", package_dir.parents[1] / "docs"]
+
+
+def find_readme(root: Path) -> Optional[Path]:
+    """The README: installed in the guide's folder, or a checkout's,
+    beside ``docs/``."""
+    return next((p for p in (root / README, root.parent / README) if p.is_file()), None)
 
 
 def find(places: Iterable[Path]) -> Optional[Path]:
@@ -59,6 +72,9 @@ class Guide:
         self.version = version
         self.pages = {"": self.root / INDEX}
         self.pages.update({p.stem: p for p in sorted((self.root / PAGES).glob("*.md"))})
+        readme = find_readme(self.root)
+        if readme:
+            self.pages[README_PAGE] = readme
         self.pictures = {p.name: p for p in sorted((self.root / PICTURES).glob("*.png"))}
 
     def answer(self, path: str) -> Optional[Answer]:
@@ -76,7 +92,7 @@ class Guide:
     def render(self, name: str) -> str:
         """Page ``name`` ("" for the index) as a whole HTML document."""
         source = self.pages[name]
-        here = posixpath.dirname(self._docs_path(source))
+        here = README_HERE if name == README_PAGE else posixpath.dirname(self._docs_path(source))
         page = markdown.to_html(source.read_text(encoding="utf-8"),
                                 link=lambda url: self.link(here, url),
                                 picture=lambda url: self.picture(here, url))
@@ -91,27 +107,41 @@ class Guide:
         if markdown.safe(url):
             return url
         target, _, anchor = url.partition("#")
-        path = posixpath.normpath(posixpath.join(here, target))
+        repo_path = _repo_path(here, target)
         anchor = f"#{anchor}" if anchor else ""
+        if repo_path is None:
+            return None
+        if repo_path == README and README_PAGE in self.pages:
+            return PREFIX + README_PAGE + anchor
+        path = _in_docs(repo_path)
         if path == INDEX:
             return PREFIX + anchor
-        folder, _, file = path.rpartition("/")
+        folder, _, file = (path or "").rpartition("/")
         if folder == PAGES and file.endswith(".md") and file[:-3] in self.pages:
             return PREFIX + file[:-3] + anchor
         if folder == PICTURES:
             return self.picture(here, url)
-        repo_path = posixpath.normpath(posixpath.join("docs", path))
-        if repo_path.startswith(".."):
-            return None
         return f"{REPOSITORY}/blob/v{self.version}/{repo_path}{anchor}"
 
     def picture(self, here: str, url: str) -> Optional[str]:
         """A picture's address, when the guide has it."""
-        path = posixpath.normpath(posixpath.join(here, url))
+        path = _in_docs(_repo_path(here, url) or "") or ""
         folder, _, file = path.rpartition("/")
         if folder == PICTURES and file in self.pictures:
             return f"{PREFIX}{PICTURES}/{file}"
         return None
+
+
+def _repo_path(here: str, url: str) -> Optional[str]:
+    """``url``, written in a page in ``here`` (relative to ``docs/``), as a
+    path from the repository's top; None when it leaves the repository."""
+    path = posixpath.normpath(posixpath.join("docs", here, url))
+    return None if path.startswith(("..", "/")) else path
+
+
+def _in_docs(repo_path: str) -> Optional[str]:
+    """A repository path relative to ``docs/``, or None outside it."""
+    return repo_path[len("docs/"):] if repo_path.startswith("docs/") else None
 
 
 def used_pictures(root: Path) -> list[str]:

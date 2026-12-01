@@ -16,7 +16,8 @@ the only copy): **Summary**, **Test report**, **Next**, then a selection prompt
 (the software-engineering plugin's `response_ending.py`) sends a response
 back once when a part is missing.
 
-- `README.md`: the short page for someone deciding to try Proccoli;
+- `README.md`: the short page for someone deciding to try Proccoli,
+  also installed with the guide and shown offline by *Help*;
   `docs/USER-GUIDE.md`: the full user guide (both for users only, no
   design details).
 - `docs/DESIGN.md`: how it's built: an index of `docs/design/` (one file
