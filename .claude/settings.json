@@ -20,5 +20,18 @@
   },
   "env": {
     "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "200000"
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/software-engineering-check.py\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
   }
 }

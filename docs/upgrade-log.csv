@@ -8,3 +8,12 @@ Plugin version,Migration,Title,Status,Date (UTC),Changes
 1.12.0,1.12.0,Investigation is renamed Spike,applied,2026-11-30T19:02:17Z,relinked docs/plan/releases/v0.10.0.md; relinked docs/plan/releases/v1.0.0.md
 1.16.0,1.16.0,"PLAN.md's Current state has its Version, Tests and Platforms bullets",applied,2026-11-30T19:02:17Z,"add docs/PLAN.md's *Current state* bullets: Version, Tests, Platforms"
 1.16.0,,brought to 1.16.0,reached,2026-11-30T19:02:17Z,
+1.17.0,,brought to 1.17.0,reached,2026-12-01T01:28:03Z,
+1.18.0,,brought to 1.18.0,reached,2026-12-01T01:28:03Z,
+1.18.1,,brought to 1.18.1,reached,2026-12-01T01:28:03Z,
+1.19.0,1.19.0,plugin.check_installed becomes plugin.check_at_start,applied,2026-12-01T01:28:03Z,plugin.check_installed: true -> plugin.check_at_start: ask
+1.19.0,1.19.0,The plugin checked at every session start by the project's own hook,applied,2026-12-01T01:28:03Z,wrote .claude/hooks/software-engineering-check.py; added the SessionStart hook to .claude/settings.json; CLAUDE.md: added the plugin check line
+1.19.0,,brought to 1.19.0,reached,2026-12-01T01:28:03Z,
+1.19.1,,brought to 1.19.1,reached,2026-12-01T01:28:03Z,
+1.20.0,,brought to 1.20.0,reached,2026-12-01T01:28:03Z,
+1.20.1-dev,,brought to 1.20.1-dev,reached,2026-12-01T01:28:03Z,

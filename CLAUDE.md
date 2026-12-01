@@ -117,3 +117,6 @@ just to shorten them: a full run's output is ~36 000 tokens.
 x86_64; Ubuntu 24.04 (tested) / Debian 13 / any recent Linux: Python 3.10+, GTK 4.10+, libadwaita 1.5+ (Ubuntu
 24.04 ships GTK 4.14, libadwaita 1.5, GLib 2.80, PyGObject 3.48). Any newer
 GTK, libadwaita or GLib API must be feature-checked with a fallback.
+
+
+**At the start of a session** without the plugin check in its context, run `python3 .claude/hooks/software-engineering-check.py < /dev/null` and answer what it says (`project-engineer`, *When the plugin isn't enabled*).

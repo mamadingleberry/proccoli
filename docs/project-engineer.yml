@@ -26,8 +26,10 @@ session:               # software-design's *Compacting the conversation*
   compact_reminder_every: 3   # suggest /compact (with a focus) after this many finished
                        # Features, Bugs or Spikes in a session; 0: never
 plugin:                # project-engineer's *When the plugin isn't enabled*
-  check_installed: true  # notice when the skills are used but the plugin isn't enabled
-                       # here, and ask the user to install it
+  check_at_start: ask  # at each session start (plugin_status.py, from the project's own
+                       # SessionStart hook): is the plugin installed, enabled, loaded and up
+                       # to date? ask: you choose continue, install or update, or upgrade;
+                       # note: only said; off: nothing (was check_installed)
   install_scope: user # the scope to suggest: project (.claude/settings.json, checked
                        # by `check`) or user (every project; not checked here)
 
