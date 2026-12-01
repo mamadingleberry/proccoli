@@ -148,3 +148,41 @@ form it asked for (`old_form`), and falls back to the old calls on
 both fixture machines from its message and checks it equals the
 original; `tests/test_remote.py` runs the window against a recorder
 of each kind.
+
+## Retiring the old form (F43.5)
+
+Both forms shipped in v1.4.0 and v1.4.1, so the old one can go. What's
+left of it:
+
+- **The recorder** (`metrics_service`): `Devices`, `Subscribe`, the
+  `Readings`, `DeviceAdded` and `DeviceRemoved` signals, and the
+  per-subscriber forms (`OLD`, `wants`). `Unsubscribe` stays: protocol
+  readers call it to stop.
+- **The shared client** (`client/recorder.py`): the fallback on
+  `UnknownMethod`, `old_form`, `on_old_readings`; with them
+  `reader.from_old_devices`/`from_old_readings`, the window's
+  `_on_old_readings` and `RemoteMonitor.feed`.
+- **The tests:** `OldRecorder` and the old-form cases in `test_client`,
+  `test_remote`, `test_watch` and `test_protocol`.
+
+**What can't go as planned:** the plan's check, "no `__type__` outside
+the recorder", conflicts with the choice to keep the GPU *Details*
+samples internal. `x-proccoli-gpu` (the samples, processes, the GPU's
+identity) and `x-proccoli` (memory modules) still carry
+`snapshot_codec`'s class tags, and the window decodes them
+(`remote_monitors`).
+
+| Option | How | For | Against |
+|---|---|---|---|
+| *1 (recommended)* | Remove the old form only; the class tags stay inside the two `x-proccoli` fields; the check becomes "no old calls or signals, and `snapshot_codec` used only for the `x-proccoli` fields" | Does what the release cycle promised; keeps the user's choice on the GPU samples | The class tags live on, internal |
+| 2 | Also give the internal fields plain per-type encoders, no class tags | No `__type__` anywhere | Larger: one encoder per GPU sample type and vendor, for fields only the window reads |
+| 3 | Wait another release | Older recorders keep working with new windows longer | The old code and tests stay; the promise was one release |
+
+After any of them, a window from 1.3 or earlier can't read a newer
+recorder (its banner says it isn't receiving readings), and a new window
+with a 1.3 recorder says to update Proccoli: install both packages from
+the same release.
+
+**Chosen by the user (2026-11-30):** option 1, the old form only. The
+class tags stay inside `x-proccoli` and `x-proccoli-gpu`; F43.5's check
+is that no old calls or signals are left.

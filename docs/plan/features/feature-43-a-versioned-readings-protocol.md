@@ -27,7 +27,7 @@ Design note: [design/features/feature-43-a-versioned-readings-protocol.md](../..
 | ✅ F43.2 | `protocol/` (display-free, no device classes): `encode_reading(snapshot)` from each snapshot to the documented form, and light reader types for clients | Round trip for every snapshot type; `--watch`'s reader built only from the documented fields |
 | ✅ F43.3 | `metrics_service`: a `protocol` field in `Status()`; `Readings` carries the new form; the old form kept one release for a window older than its recorder | A client of each version against a recorder of the other, on `Gio.TestDBus` |
 | ✅ F43.4 | The window's pages read the documented form through `devices/remote.py` (the snapshot classes stay inside the recorder) | The page smoke tests, fed from recorded protocol messages |
-| F43.5 | Retire `snapshot_codec`'s class tags | `tests/test_static.py`: no `__type__` outside the recorder |
+| F43.5 | Retire the old form: `Devices`, `Subscribe`, the old signals, the client's fallback (option 1 chosen: [design note](../../design/features/feature-43-a-versioned-readings-protocol.md#retiring-the-old-form-f435)) | `tests/test_static.py` and the bus tests: no old calls or signals |
 
 **Risks and open points:**
 
