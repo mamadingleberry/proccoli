@@ -2,7 +2,7 @@
 
 Plan: [plan/features/feature-75-the-user-guide-from-the-app.md](../../plan/features/feature-75-the-user-guide-from-the-app.md)
 
-*✅ Built (2026-12-01); ships in the next release.*
+*✅ Built in v1.5.0.*
 
 ### Context
 

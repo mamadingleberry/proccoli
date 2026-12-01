@@ -2,7 +2,7 @@
 
 Design note: [design/features/feature-75-the-user-guide-from-the-app.md](../../design/features/feature-75-the-user-guide-from-the-app.md)
 
-*✅ Built (2026-12-01); ships in the next release.*
+*✅ Built in v1.5.0.*
 
 **Asked for (2026-11-30):** "add a feature to display the user guide"
 

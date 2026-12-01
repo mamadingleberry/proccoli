@@ -70,6 +70,15 @@
     <control>keyboard</control>
   </supports>
   <releases>
+    <release version="1.5.0" date="2026-11-30">
+      <description>
+        <p>Proccoli 1.5: the user guide from the app.</p>
+        <ul>
+          <li>Help (F1) in the main menu opens the user guide for your version, offline</li>
+          <li>Keyboard Shortcuts opens with Ctrl+? only</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.4.1" date="2026-11-30">
       <description>
         <p>Proccoli 1.4.1: proccoli --url gives an address that opens.</p>
