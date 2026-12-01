@@ -24,6 +24,11 @@ GitHub: online only, and outside the guide's own page style.
 | 2 | Drop the README link from the guide's index | No code change | The short version is gone from *Help*; the source doc loses a useful link |
 | 3 | Keep GitHub, but say it's online | Nothing to install | Still not offline |
 
+Whichever option is chosen, `CLAUDE.md` and the `proccoli-engineer`
+skill say where the README is read (option 1: online and offline from
+*Help*), and the standards audit checks later changes against that
+rule; the plan's *Considerations* list what each needs.
+
 ### Decision
 
 *Not decided yet: the fix is its own change, when the user asks for it.*
