@@ -137,7 +137,7 @@ Each feature's design note, which links its plan side (steps, status). ✅ built
 - 💡 [Feature 73: Datadog-like monitoring in the Web GUI](design/features/feature-73-datadog-like-monitoring-in-the-web-gui.md)
 - ✅ [Feature 74: Lightweight Mode shows only Overview, Apps and Processes](design/features/feature-74-lightweight-mode-shows-only-overview-apps-and-processes.md)
 - ✅ [Feature 75: The user guide from the app](design/features/feature-75-the-user-guide-from-the-app.md)
-- 💡 [Feature 76: A Bluetooth page with its devices and batteries](design/features/feature-76-a-bluetooth-page-with-its-devices-and-batteries.md)
+- 🚧 [Feature 76: A Bluetooth page with its devices and batteries](design/features/feature-76-a-bluetooth-page-with-its-devices-and-batteries.md)
 - 💡 [Feature 77: Bluetooth traffic graph and history](design/features/feature-77-bluetooth-traffic-graph-and-history.md)
 - 💡 [Feature 78: Smaller test modules with shared UI test setup](design/features/feature-78-smaller-test-modules-with-shared-ui-test-setup.md)
 - 💡 [Feature 79: Oversized source modules and functions split](design/features/feature-79-oversized-source-modules-and-functions-split.md)
