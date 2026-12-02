@@ -2,18 +2,17 @@
 
 import os
 import sys
-import time
 import unittest
 
 sys.path.insert(0, os.path.dirname(__file__))
 
-from helpers import FIXTURES, LAPTOP, FakeRoot, FakeSystem, make_context, resize_or_skip  # noqa: E402
+from helpers import FIXTURES, LAPTOP, FakeRoot, FakeSystem, make_context, pump, resize_or_skip  # noqa: E402
 
 import gi  # noqa: E402
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
+from gi.repository import Adw, Gio, Gtk  # noqa: E402
 
 from proccoli.core import pciids  # noqa: E402
 from proccoli.core.settings import Settings  # noqa: E402
@@ -35,18 +34,6 @@ class _RealStreams(FakeSystem):
     def stream_reader(self):
         from proccoli.core.runner import StreamReader
         return StreamReader()
-
-
-def pump(until=lambda: False, timeout=2.0):
-    ctx = GLib.MainContext.default()
-    end = time.monotonic() + timeout
-    while time.monotonic() < end:
-        while ctx.pending():
-            ctx.iteration(False)
-        if until():
-            return True
-        time.sleep(0.01)
-    return until()
 
 
 @unittest.skipUnless(HAVE_DISPLAY, "no display")

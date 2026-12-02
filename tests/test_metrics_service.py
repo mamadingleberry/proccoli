@@ -7,7 +7,6 @@ import os
 import shutil
 import subprocess
 import sys
-import time
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
@@ -16,6 +15,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from gi.repository import Gio, GLib  # noqa: E402
 
 from helpers import FIXTURES, LAPTOP, RENOIR, FakeSystem  # noqa: E402
+from helpers import pump_until as pump  # noqa: E402
 from proccoli import metrics  # noqa: E402
 from proccoli.context import build_metrics_context  # noqa: E402
 from proccoli.core import pciids  # noqa: E402
@@ -39,18 +39,6 @@ def collector_context(test, root=LAPTOP):
                                 connection_name=None, ticker=ticker)
     test.addCleanup(ctx.stop)
     return ctx
-
-
-def pump(until, timeout=5.0):
-    ctx = GLib.MainContext.default()
-    end = time.monotonic() + timeout
-    while time.monotonic() < end:
-        while ctx.pending():
-            ctx.iteration(False)
-        if until():
-            return True
-        time.sleep(0.005)
-    return until()
 
 
 class CodecTest(unittest.TestCase):

@@ -476,14 +476,5 @@ class PrivateBus:
 
 
 def pump_until(until, timeout: float = 5.0) -> bool:
-    """Run the default main context until ``until`` or ``timeout``."""
-    from gi.repository import GLib
-    ctx = GLib.MainContext.default()
-    end = time.monotonic() + timeout
-    while time.monotonic() < end:
-        while ctx.pending():
-            ctx.iteration(False)
-        if until():
-            return True
-        time.sleep(0.005)
-    return until()
+    """``pump`` with a longer default wait, for work on other threads."""
+    return pump(until, timeout)

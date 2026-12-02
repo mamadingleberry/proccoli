@@ -2,7 +2,7 @@
 
 Design note: [design/spikes/spike-11-bluetooth-monitoring-and-metrics.md](../../design/spikes/spike-11-bluetooth-monitoring-and-metrics.md)
 
-*Open.*
+*✅ Answered: a Bluetooth page per adapter, in two Features (76, 77).* See *Answer* in the design note.
 
 **Question (2026-12-02):** "add a spike to look into supporting
 Bluetooth monitoring and metrics".

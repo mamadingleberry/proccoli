@@ -4,25 +4,14 @@ import os
 import signal
 import subprocess
 import sys
-import time
 import unittest
 
 sys.path.insert(0, os.path.dirname(__file__))
 import helpers  # noqa: E402,F401 (sets sys.path)
 
-from gi.repository import GLib  # noqa: E402
 
+from helpers import pump_until as pump  # noqa: E402
 from proccoli.core.system import System  # noqa: E402
-
-
-def pump(until, timeout=5.0):
-    ctx = GLib.MainContext.default()
-    end = time.monotonic() + timeout
-    while time.monotonic() < end and not until():
-        while ctx.pending():
-            ctx.iteration(False)
-        time.sleep(0.01)
-    return until()
 
 
 class SystemTest(unittest.TestCase):

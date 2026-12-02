@@ -29,3 +29,5 @@ flowchart LR
 | The server sends finished images | No chart code in JavaScript | No hover, no live updates; heavy on a small machine |
 
 **Consequences:** `ui/` keeps only widgets. The Web GUI's chart module draws from a JSON `ChartModel` instead of recomputing it.
+
+**Also (2026-12-02, [Spike 12](../spikes/spike-12-refactoring-audit.md)):** the GPU backends' repeated view, backend and history code moves into shared code here, since this Feature already reshapes the views; a new GPU vendor then gets it for free (step F46.5).

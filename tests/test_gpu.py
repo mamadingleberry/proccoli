@@ -1,15 +1,12 @@
 import dataclasses
 import os
 import sys
-import time
 import unittest
 
 sys.path.insert(0, os.path.dirname(__file__))
 
 from helpers import FIXTURES, LAPTOP, RENOIR, FakeRoot, FakeSystem  # noqa: E402
-
-from gi.repository import GLib  # noqa: E402
-
+from helpers import pump_until as pump  # noqa: E402
 from proccoli.core import pciids  # noqa: E402
 from proccoli.core.jsonstream import JsonStreamParser  # noqa: E402
 from proccoli.core.runner import StreamReader  # noqa: E402
@@ -38,16 +35,6 @@ AMD = GpuInfo("card0", "0000:03:00.0", GpuVendor.AMD, 0x1002, 0x744c, "amdgpu",
 def deps(sysroot=None, settings=None, **system):
     return GpuDeps(sysroot or SysRoot("/nonexistent"), settings or Settings.for_tests(),
                    FakeSystem(**system))
-
-
-def pump(until, timeout=3.0):
-    ctx = GLib.MainContext.default()
-    end = time.monotonic() + timeout
-    while time.monotonic() < end and not until():
-        while ctx.pending():
-            ctx.iteration(False)
-        time.sleep(0.01)
-    return until()
 
 
 FDINFO = """pos:\t0

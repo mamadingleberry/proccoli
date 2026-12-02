@@ -1,7 +1,7 @@
 """The sidebar's arrangement as the user made it: their order of the
 entries, the minimised ones, and the details each entry hides, saved in
 the settings. The order itself is worked out by the display-free
-``sidebar_order.py``; this part of ``StackSidebar`` applies and saves it."""
+``reorder.py``; this part of ``StackSidebar`` applies and saves it."""
 
 from __future__ import annotations
 

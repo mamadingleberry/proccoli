@@ -5,7 +5,6 @@ Runs only on the private headless display (``make ui-test``); a plain
 
 import os
 import sys
-import time
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
@@ -31,17 +30,7 @@ if HAVE_DISPLAY:
     from proccoli.ui.window import MainWindow
 
 
-def pump(until=lambda: False, timeout=2.0):
-    """Run the main loop until ``until()`` is true or ``timeout`` passes."""
-    ctx = GLib.MainContext.default()
-    deadline = time.monotonic() + timeout
-    while time.monotonic() < deadline:
-        while ctx.pending():
-            ctx.iteration(False)
-        if until():
-            return True
-        time.sleep(0.01)
-    return until()
+from helpers import pump  # noqa: E402
 
 
 class SidebarRankTest(unittest.TestCase):
