@@ -45,7 +45,15 @@ def number(value: Any) -> Optional[float]:
 
 def state_value(value: Any) -> Any:
     """A ``state`` figure as JSON can carry it: a number, a string or a
-    boolean; None otherwise."""
+    boolean, or (since 1.2) a list of records whose values are those;
+    None otherwise."""
+    if isinstance(value, (list, tuple)):
+        return [{str(k): _flat(v) for k, v in item.items()}
+                for item in value if isinstance(item, Mapping)]
+    return _flat(value)
+
+
+def _flat(value: Any) -> Any:
     if isinstance(value, (bool, str)):
         return value
     return number(value)

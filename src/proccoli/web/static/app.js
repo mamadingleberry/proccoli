@@ -10,7 +10,7 @@ const COLORS = {
   light: ["#0072b2", "#d55e00", "#009e73", "#e69f00", "#cc79a7", "#56b4e9", "#000000"],
   dark: ["#56b4e9", "#e69f00", "#009e73", "#f0e442", "#cc79a7", "#d55e00", "#ffffff"],
 };
-const KIND_ORDER = ["cpu", "memory", "gpu", "drive", "network", "battery"];
+const KIND_ORDER = ["cpu", "memory", "gpu", "drive", "network", "bluetooth", "battery"];
 const PROCESS_EVERY_MS = 2000;
 const LIVE_KEPT = 600;            // live points kept per device
 

@@ -179,9 +179,11 @@ classDiagram
     System --|> ProcessControl
     System --|> ChildProcesses
     System --|> AppLauncher
-    System --|> ShellIntegration
+    System --|> OldExtension
+    System --|> Disks
+    System --|> Bluetooth : BlueZ's object tree, system bus
     AppLauncher --|> SessionBus
-    ShellIntegration --|> SessionBus
+    Bluetooth --|> SessionBus
     class StackSidebar
     StackSidebar --|> SidebarArrangement : order, minimised, hidden details
     StackSidebar --|> SidebarRowMenu : menu, keys, drag and drop

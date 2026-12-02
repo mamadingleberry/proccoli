@@ -34,7 +34,7 @@ What is versioned:
 | The package version | `src/proccoli/__init__.py` `__version__` (semantic versioning) | Every interface below; printed by `--version`, in D-Bus `Status`, in `export.json` |
 | The history database schema | `meta.schema` row, `SCHEMA_VERSION` in `core/history_db.py` (now `2`) | [DESIGN_DB.md](DESIGN_DB.md): older files gain tables, a newer one stops a writer |
 | The privileged helper's protocol | `PROTOCOL = 4` in `helper/proccoli_helper.py` | Read from the installed file before any call (below) |
-| The readings protocol | `"protocol": [1, 1]` in every message; `VERSION` in `protocol/__init__.py` | [PROTOCOL.md](PROTOCOL.md): readers take their own major version and ignore unknown fields ([Feature 43](features/feature-43-a-versioned-readings-protocol.md)) |
+| The readings protocol | `"protocol": [1, 2]` in every message; `VERSION` in `protocol/__init__.py` | [PROTOCOL.md](PROTOCOL.md): readers take their own major version and ignore unknown fields ([Feature 43](features/feature-43-a-versioned-readings-protocol.md)) |
 | The window's D-Bus readings | none: class-tagged JSON | Internal: kept one release beside the protocol, for a window older than it |
 
 A **breaking change** is one that makes a working script, client or file

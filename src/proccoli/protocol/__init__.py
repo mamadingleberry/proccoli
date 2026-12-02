@@ -6,4 +6,4 @@ Proccoli's device classes, in any language, on any machine.
 the browser view). Display-free, and neither imports a device class.
 """
 
-VERSION = (1, 1)
+VERSION = (1, 2)

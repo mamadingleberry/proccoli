@@ -9,7 +9,7 @@ Every picture here is shown in a light and a dark style, with the
 
 Proccoli always opens on the Overview: a live chart for every device, in
 sections: *System* (processor, memory and battery), *Graphics*, *Storage*
-and *Network*. With two or more drives or connections, the section's
+and *Network* (connections and Bluetooth). With two or more drives or connections, the section's
 header shows their total read and write speeds, or download and upload.
 Each card adds the processor's temperature, or a graphics card's
 temperature and memory (used / total). Click a card to open its page.

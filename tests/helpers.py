@@ -178,9 +178,18 @@ class FakeSystem:
         self.session_names: set = set()      # bus names owned on the session bus
         self.system_names: set = set()       # ... and on the system bus
         self.unreadable: set = set()         # paths this process may not read
+        # BlueZ's object tree ({path: {interface: {property: value}}}), or
+        # None for no BlueZ; ``bluez_tree()`` builds one.
+        self.bluez: Optional[dict] = None
 
     def bus_name_owned(self, name, system_bus=False):
         return name in (self.system_names if system_bus else self.session_names)
+
+    def bluetooth_available(self):
+        return self.bluez is not None
+
+    def bluez_objects(self):
+        return self.bluez
 
     def readable(self, path):
         return str(path) not in self.unreadable and os.path.exists(path)
@@ -478,3 +487,32 @@ class PrivateBus:
 def pump_until(until, timeout: float = 5.0) -> bool:
     """``pump`` with a longer default wait, for work on other threads."""
     return pump(until, timeout)
+
+
+def bluez_tree(adapters=(("hci0", True),), devices=()) -> dict:
+    """A BlueZ object tree as ``System.bluez_objects()`` gives it.
+    ``adapters``: (name, powered) pairs; ``devices``: dicts with
+    ``adapter``, ``address``, ``name``, ``icon``, ``connected``, and
+    optionally ``battery``, ``codec`` (A2DP codec number), ``vendor``
+    (a vendor codec's configuration bytes) and ``uuid``."""
+    tree = {"/org/bluez": {"org.bluez.AgentManager1": {}}}
+    for name, powered in adapters:
+        tree[f"/org/bluez/{name}"] = {"org.bluez.Adapter1": {
+            "Address": "00:00:00:00:00:01", "Alias": "test-machine",
+            "Powered": powered, "Discoverable": False, "Discovering": False}}
+    for d in devices:
+        adapter = f"/org/bluez/{d.get('adapter', 'hci0')}"
+        path = f"{adapter}/dev_{d['address'].replace(':', '_')}"
+        interfaces = {"org.bluez.Device1": {
+            "Address": d["address"], "Name": d["name"], "Alias": d["name"],
+            "Icon": d.get("icon", ""), "Connected": d.get("connected", True),
+            "Paired": True, "Adapter": adapter}}
+        if d.get("battery") is not None:
+            interfaces["org.bluez.Battery1"] = {"Percentage": d["battery"]}
+        tree[path] = interfaces
+        if d.get("codec") is not None:
+            tree[f"{path}/fd0"] = {"org.bluez.MediaTransport1": {
+                "Device": path, "Codec": d["codec"], "State": "idle",
+                "UUID": d.get("uuid", "0000110b-0000-1000-8000-00805f9b34fb"),
+                "Configuration": bytes(d.get("vendor", b""))}}
+    return tree

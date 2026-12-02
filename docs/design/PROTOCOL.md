@@ -16,8 +16,10 @@ built from two fixture machines against it.
 
 ## Version rule
 
-Every message has `"protocol": [major, minor]`, now `[1, 1]`
-(`protocol.VERSION`), and a `type`. 1.1 added a reading's `state`.
+Every message has `"protocol": [major, minor]`, now `[1, 2]`
+(`protocol.VERSION`), and a `type`. 1.1 added a reading's `state`;
+1.2 let a `state` figure be a list of records (a Bluetooth adapter's
+devices).
 
 - A reader reads a message whose **major** version is its own, and
   ignores any other (`protocol.reader.accepts`; `--watch` logs it once,
@@ -40,8 +42,8 @@ Every message has `"protocol": [major, minor]`, now `[1, 1]`
 
 A **device** is `{id, kind, name, description, sort_name}`, all strings,
 plus `failed: {message}` when Proccoli couldn't read it. `kind` is
-`cpu`, `memory`, `gpu`, `drive`, `network` or `battery` today (more may
-come in a minor version). `sort_name` orders devices of one kind.
+`cpu`, `memory`, `gpu`, `drive`, `network`, `battery` or `bluetooth`
+(since 1.2) today (more may come in a minor version). `sort_name` orders devices of one kind.
 
 A **reading** is:
 
@@ -51,7 +53,7 @@ A **reading** is:
 | `usage_text` | string | The short text a tile shows ("42 %", "3.1 MB/s") |
 | `detail_text` | string | The line under it ("3.2 of 16 GB") |
 | `values` | `{name: number or null}` | Every value the history records for it, by the history's names (`usage`, `temperature`, `cpu0`, `rx`, …) |
-| `state` | `{name: number, string, boolean or null}` | Since 1.1: what a page shows that the history doesn't keep (below) |
+| `state` | `{name: number, string, boolean, null or a list of records}` | Since 1.1: what a page shows that the history doesn't keep (below); since 1.2 a figure may be a list of records, each `{name: number, string, boolean or null}` |
 | `units` | `{name: unit}` | Each value's and figure's unit (`%`, `°C`, `B/s` and so on) |
 | `processes` | `{pid: percent}` | Graphics cards only: each process's share of the card |
 
@@ -69,6 +71,7 @@ value the same way. `null` is a value Proccoli couldn't read this time
 | `drive` | `total-read`, `total-written` (B) |
 | `network` | `total-rx`, `total-tx` (B), `link-speed` (Mb/s), `network-name` |
 | `battery` | `state` (`Charging`, `Discharging`, `Full`, …) |
+| `bluetooth` | `powered`, `discoverable` (booleans); `devices`: the connected devices, each `{name, kind, icon, battery, codec}` (`battery` in %, or `null`; `codec` such as `AAC`, or empty). Never an address |
 | `gpu` | `combined-video`, `shared-memory`, `power-is-package` (booleans), `power-cap` (W) |
 
 ## Proccoli's own fields

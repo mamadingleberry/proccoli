@@ -2,7 +2,7 @@
 
 Plan: [plan/features/feature-76-a-bluetooth-page-with-its-devices-and-batteries.md](../../plan/features/feature-76-a-bluetooth-page-with-its-devices-and-batteries.md)
 
-*In progress.*
+*Done 2026-12-02.*
 
 ### Context
 
@@ -50,7 +50,7 @@ The readings protocol's `state` holds only numbers, strings and booleans.
 - **The reading:** a `BluetoothSnapshot` with the adapter's `powered` and `discoverable`, and its connected devices (`BluetoothDevice`: name, kind, battery, codec). The sidebar shows *Off*, *On* or *2 connected*, and the lowest battery. Nothing is graphed or recorded yet (Feature 77 adds the traffic graph).
 - **Kinds** from `Device1.Icon`, in users' words: *Headphones*, *Headset*, *Speaker*, *Mouse*, *Keyboard*, *Game Controller*, *Phone*, *Computer*; anything else is *Device*.
 - **Batteries:** `Battery1.Percentage` when BlueZ has it; otherwise a `power_supply` entry with scope `Device` whose name holds the device's address (a classic HID mouse). The *Batteries* group already skips scope `Device`, so no battery shows twice.
-- **Codec** from the device's `MediaTransport1` (`Codec` 0 *SBC*, 2 *AAC*, 0xFF vendor codecs by their vendor ID: *aptX*, *LDAC*), and only while it's playing or ready.
+- **Codec** from the device's `MediaTransport1` (`Codec` 0 *SBC*, 2 *AAC*, 0xFF vendor codecs by their vendor ID: *aptX*, *LDAC*), whenever the device has an audio connection, playing or not.
 - **Privacy:** no addresses leave the recorder (not in readings, properties or exports); device names do, as the window already shows other personal names (Wi-Fi networks).
 
 ### Trade-offs

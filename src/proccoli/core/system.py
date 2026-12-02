@@ -11,10 +11,11 @@ touches the OS goes through ``System``:
 - child processes, both one-shot and streaming
 - desktop-file lookups
 - file locks (who writes the history)
+- Bluetooth, from BlueZ on the system bus
 
-``System`` is made of six parts, one class each: ``Programs``, ``Locks``,
-``ProcessControl``, ``ChildProcesses``, ``AppLauncher`` and
-``ShellIntegration``. Production code receives a ``System`` from the
+``System`` is made of parts, one class each: ``Programs``, ``Locks``,
+``ProcessControl``, ``ChildProcesses``, ``AppLauncher``, ``OldExtension``,
+``Disks`` and ``Bluetooth``. Production code receives a ``System`` from the
 composition root (``proccoli.context``); tests pass a fake with the same
 methods (``tests/helpers.FakeSystem``, which a test keeps in step).
 """
@@ -321,8 +322,28 @@ class Disks:
             return None
 
 
+class Bluetooth(SessionBus):
+    """Bluetooth adapters and devices, from BlueZ on the system bus."""
+
+    BLUEZ = "org.bluez"
+
+    def bluetooth_available(self) -> bool:
+        """Whether BlueZ is running (it owns its name on the system bus)."""
+        return self.bus_name_owned(self.BLUEZ, system_bus=True)
+
+    def bluez_objects(self) -> Optional[dict]:
+        """BlueZ's objects as ``{path: {interface: {property: value}}}``
+        (its ``GetManagedObjects``), or None when it can't be asked. The
+        call is short and never starts BlueZ, so a missing BlueZ costs
+        nothing."""
+        reply = self._session_call(self.BLUEZ, "/", "org.freedesktop.DBus.ObjectManager",
+                                   "GetManagedObjects", None, "(a{oa{sa{sv}}})",
+                                   timeout_ms=300, system_bus=True)
+        return reply[0] if reply else None
+
+
 class System(Programs, Locks, ProcessControl, ChildProcesses, AppLauncher, OldExtension,
-             Disks):
+             Disks, Bluetooth):
     """Every OS service in one object, the one the composition root hands
     out. Each part is its own class above, so a part can be read, tested
     and replaced on its own; callers (and ``FakeSystem``) see one flat

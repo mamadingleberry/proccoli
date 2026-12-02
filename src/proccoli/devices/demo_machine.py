@@ -1,7 +1,7 @@
 """A made-up computer for ``--demo``: its ``/proc`` and ``/sys``, computed
-from a clock, so the real Processor, Memory, Drive, Network, Battery and
-process readers show every page with invented data and never read the
-real system.
+from a clock, so the real Processor, Memory, Drive, Network, Battery,
+Bluetooth and process readers show every page with invented data and
+never read the real system.
 
 ``DemoRoot`` is a ``SysRoot`` whose files live in memory: each is a string
 or a function of the time (counters that grow, readings that drift). The
@@ -310,6 +310,12 @@ def demo_system(base_class=None):
         def kill(self, pid: int, sig: int) -> None:
             raise PermissionError("not in demo mode")
 
+        def bluetooth_available(self) -> bool:
+            return True
+
+        def bluez_objects(self) -> dict:
+            return demo_bluez()
+
         def get_priority(self, pid: int) -> int:
             return 0
 
@@ -323,3 +329,27 @@ def demo_system(base_class=None):
             raise PermissionError("not in demo mode")
 
     return DemoSystem()
+
+
+def demo_bluez() -> dict:
+    """The made-up computer's Bluetooth, as BlueZ would describe it: an
+    adapter that's on, with headphones playing over AAC and a mouse."""
+    adapter = "/org/bluez/hci0"
+    headphones = f"{adapter}/dev_00_00_00_00_00_0A"
+    mouse = f"{adapter}/dev_00_00_00_00_00_0B"
+
+    def device(name: str, icon: str) -> dict:
+        return {"Name": name, "Alias": name, "Icon": icon, "Connected": True,
+                "Paired": True, "Adapter": adapter}
+
+    return {
+        adapter: {"org.bluez.Adapter1": {"Alias": "demo", "Powered": True,
+                                         "Discoverable": False}},
+        headphones: {"org.bluez.Device1": device("Demo Headphones", "audio-headphones"),
+                     "org.bluez.Battery1": {"Percentage": 80}},
+        f"{headphones}/fd0": {"org.bluez.MediaTransport1": {
+            "Device": headphones, "Codec": 2, "State": "active",
+            "UUID": "0000110b-0000-1000-8000-00805f9b34fb"}},
+        mouse: {"org.bluez.Device1": device("Demo Mouse", "input-mouse"),
+                "org.bluez.Battery1": {"Percentage": 45}},
+    }

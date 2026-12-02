@@ -136,6 +136,7 @@ DOC_SCENES = {
     "drives-group": (1024, 768, "group-drive", {}, False),
     "network": (1024, 768, "net-wlp2s0", {}, False),
     "battery": (1024, 768, "battery", {}, False),
+    "bluetooth": (1024, 768, "bluetooth-hci0", {}, False),
     "gpu": (1024, 768, "gpu", {"gpu-view": "overview"}, False),
     "gpu-intel-details": (1024, 768, "gpu", {"gpu-view": "details"}, False),
     "gpu-amd-details": (1024, 768, "gpu", {"gpu-view": "details", "_pick": "last"}, False),

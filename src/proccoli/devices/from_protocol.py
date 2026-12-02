@@ -18,6 +18,7 @@ from ..gpu.backend import GpuSummary
 from ..gpu.controller import GpuSnapshot
 from .base import Snapshot
 from .battery import BatterySnapshot
+from .bluetooth import OTHER_KIND, BluetoothDevice, BluetoothSnapshot
 from .cpu import CpuSnapshot
 from .demo import DemoSnapshot
 from .drive import DriveSnapshot
@@ -61,6 +62,10 @@ class _Reading:
     def flag(self, name: str) -> bool:
         return self.state.get(name) is True
 
+    def records(self, name: str) -> list[dict]:
+        value = self.state.get(name)
+        return [r for r in value if isinstance(r, dict)] if isinstance(value, list) else []
+
 
 def _cpu(r: _Reading, base: dict) -> CpuSnapshot:
     threads = sorted((int(k[3:]), k) for k in r.values if k[:3] == "cpu" and k[3:].isdigit())
@@ -96,6 +101,18 @@ def _battery(r: _Reading, base: dict) -> BatterySnapshot:
                            state=r.text("state") or "")
 
 
+def _bluetooth(r: _Reading, base: dict) -> BluetoothSnapshot:
+    devices = []
+    for d in r.records("devices"):
+        battery = _number(d.get("battery"))
+        devices.append(BluetoothDevice(
+            str(d.get("name") or ""), str(d.get("kind") or OTHER_KIND[0]),
+            str(d.get("icon") or OTHER_KIND[1]),
+            int(battery) if battery is not None else None, str(d.get("codec") or "")))
+    return BluetoothSnapshot(**base, powered=r.flag("powered"),
+                             discoverable=r.flag("discoverable"), devices=devices)
+
+
 def _demo(r: _Reading, base: dict) -> DemoSnapshot:
     return DemoSnapshot(**base, read=_float(r.value("read")), write=_float(r.value("write")))
 
@@ -123,7 +140,7 @@ def _optional_int(value: Optional[float]) -> Optional[int]:
 
 BUILDERS: dict[str, Callable[[_Reading, dict], Snapshot]] = {
     "cpu": _cpu, "memory": _memory, "drive": _drive, "network": _network,
-    "battery": _battery, "demo": _demo, "gpu": _gpu}
+    "battery": _battery, "bluetooth": _bluetooth, "demo": _demo, "gpu": _gpu}
 
 
 def snapshot(kind: str, data: Any, now: float) -> Optional[Snapshot]:
