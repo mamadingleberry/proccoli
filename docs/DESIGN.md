@@ -223,6 +223,7 @@ Each spike's notes (sources, findings, options, answer), which link its plan sid
 - ✅ [Spike 8: Standards audit](design/spikes/spike-08-standards-audit.md)
 - ✅ [Spike 9: Licensing check](design/spikes/spike-09-licensing-check.md)
 - ✅ [Spike 10: Standards audit](design/spikes/spike-10-standards-audit.md)
+- 💡 [Spike 11: Bluetooth monitoring and metrics](design/spikes/spike-11-bluetooth-monitoring-and-metrics.md)
 
 ### Spikes that Require Human Input
 

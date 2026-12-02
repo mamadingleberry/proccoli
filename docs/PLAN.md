@@ -69,7 +69,7 @@ Fixed, not released yet (in [Unreleased](plan/releases/unreleased.md)): [Bug 46:
 
 Questions answered by research rather than code; each ends with the user's decision.
 
-None open.
+- [Spike 11: Bluetooth monitoring and metrics](plan/spikes/spike-11-bluetooth-monitoring-and-metrics.md): what Proccoli could show and record about Bluetooth adapters and devices, and how
 
 Answered: [1](plan/spikes/spike-01-security-root-sudo-and-privilege-escalation.md) (fix the High and Medium findings: Bugs 30–32), [2](plan/spikes/spike-02-security-a-second-review-beyond-root.md) (fix them all: Bugs 33–34, Feature 58), [4](plan/spikes/spike-04-what-s-unfinished-and-what-the-docs-lack-before-1-0-0.md) (the 1.0.0 scope: Features 7, 63–65), [6](plan/spikes/spike-06-security-review.md) (one Low finding, fixed: Bug 43), [7](plan/spikes/spike-07-standards-audit.md) (every failure fixed in the audit), [8](plan/spikes/spike-08-standards-audit.md) (one failure, fixed in the audit), [5](plan/spikes/spike-05-standards-audit.md) (every failure fixed in the audit), [9](plan/spikes/spike-09-licensing-check.md) (nothing to fix), [10](plan/spikes/spike-10-standards-audit.md) (one failure, fixed in the audit).
 
