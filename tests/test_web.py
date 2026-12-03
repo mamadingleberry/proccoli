@@ -62,8 +62,16 @@ class TokenTest(unittest.TestCase):
 
 class GateTest(unittest.TestCase):
     def setUp(self):
-        self.gate = access.Gate(8737, "tok")
-        self.cookie = f"other=1; proccoli={access.cookie_value('tok')}"
+        self.token_file = temp_dir(self) / "web-token"
+        self.token_file.write_text("tok\n")
+        self.clock = [1000.0]
+        self.gate = access.Gate(8737, self.token_file, monotonic=lambda: self.clock[0])
+        self.cookie = f"other=1; {self.sign_in()}"
+        self.token_file.write_text("tok\n")
+
+    def sign_in(self) -> str:
+        """A session's cookie, as ``name=value``."""
+        return self.gate.start_session().split(";")[0]
 
     def check(self, path="/", method="GET", **headers):
         headers.setdefault("host", "127.0.0.1:8737")
@@ -100,22 +108,51 @@ class GateTest(unittest.TestCase):
         self.assertEqual(self.check("/api/session", x_proccoli_token="tok").status, 200)
 
     def test_the_cookie_is_not_the_token_and_stays_on_this_site(self):
-        cookie = self.gate.set_cookie()
+        cookie = self.gate.start_session()
         self.assertNotIn("tok", cookie.split(";")[0].split("=", 1)[1])
-        for part in ("HttpOnly", "SameSite=Strict", "Path=/"):
+        for part in ("HttpOnly", "SameSite=Strict", "Path=/", f"Max-Age={access.SESSION_S}"):
             self.assertIn(part, cookie)
+
+    def test_a_token_lets_a_page_in_once(self):
+        # A token caught from a browser's command line or history is
+        # worth nothing once the page it opened has signed in.
+        self.assertEqual(self.check("/api/session", x_proccoli_token="tok").status, 200)
+        self.gate.start_session()
+        self.assertEqual(self.check("/api/session", x_proccoli_token="tok").status, 401)
+        fresh = access.read_or_create_token(self.token_file)
+        self.assertNotEqual(fresh, "tok")
+        self.assertEqual(stat.S_IMODE(self.token_file.stat().st_mode), 0o600)
+        self.assertEqual(self.check("/api/session", x_proccoli_token=fresh).status, 200)
+
+    def test_each_sign_in_gets_a_random_cookie_of_its_own(self):
+        # Not derived from the token: a cookie sent to another port on
+        # 127.0.0.1 tells nothing about the next one.
+        first, second = self.sign_in(), self.sign_in()
+        self.assertNotEqual(first, second)
+        for cookie in (first, second):
+            self.assertEqual(self.check("/api/devices", cookie=cookie).status, 200)
+
+    def test_a_cookie_stops_working_when_its_time_is_up(self):
+        self.clock[0] += access.SESSION_S - 1
+        self.assertEqual(self.check("/api/devices", cookie=self.cookie).status, 200)
+        self.clock[0] += 2
+        self.assertEqual(self.check("/api/devices", cookie=self.cookie).status, 401)
+
+    def test_a_cookie_from_an_earlier_run_is_refused(self):
+        self.gate = access.Gate(8737, self.token_file)
+        self.assertEqual(self.check("/api/devices", cookie=self.cookie).status, 401)
 
     def test_a_refusal_never_names_a_token_or_cookie(self):
         # The reason goes to the log: neither a guess nor the real code
         # may end up there.
         real, secret = "Rea1-c0de", "s3cret-guess"
-        self.gate = access.Gate(8737, real)
+        self.token_file.write_text(real + "\n")
         for verdict in (self.check("/api/session", x_proccoli_token=secret),
                         self.check("/api/devices", cookie=f"proccoli={secret}"),
                         self.check("/api/session", host=f"{secret}:8737",
                                    x_proccoli_token=secret)):
             self.assertNotEqual(verdict.status, 200)
-            for word in (secret, real, access.cookie_value(real)):
+            for word in (secret, real, self.cookie.split("=", 1)[1]):
                 self.assertNotIn(word, verdict.reason)
 
 
@@ -336,13 +373,15 @@ class ServerTest(unittest.TestCase):
         self.timers = []
         self.idle = []
         self.monitor = FakeProcesses()
+        self.token_file = temp_dir(self) / "web-token"
+        self.token_file.write_text("tok\n")
         self.server = WebServer(
-            access.Gate(0, "tok"), history=lambda: None, processes=self.monitor,
+            access.Gate(0, self.token_file), history=lambda: None, processes=self.monitor,
             guide=Guide(ROOT / "docs", "1.4.1"), now_ms=lambda: 1_000_000, monotonic=lambda: self.clock[0],
             timeout_add=lambda s, f: self.timers.append(f) or len(self.timers),
             source_remove=lambda _id: None, idle_s=60, on_idle=lambda: self.idle.append(1))
         self.port = self.server.listen(0)
-        self.server.gate = access.Gate(self.port, "tok")
+        self.server.gate = access.Gate(self.port, self.token_file, monotonic=lambda: self.clock[0])
         self.server.start()
         self.ctx.pop_thread_default()
         self.running = True
@@ -475,6 +514,16 @@ class ServerTest(unittest.TestCase):
         self.on_loop(housekeeping)
         self.assertEqual(self.idle, [])
         self.clock[0] += 61
+        self.on_loop(housekeeping)
+        self.assertEqual(self.idle, [1])
+
+    def test_refused_requests_dont_keep_it_running(self):
+        # Another user's requests, turned away, aren't anyone looking.
+        housekeeping = self.timers[0]
+        for _ in range(3):
+            self.clock[0] += 30
+            self.assertEqual(self.get("/api/devices")[0].status, 401)
+            self.assertEqual(self.get("/", {"Host": "evil.example:80"})[0].status, 403)
         self.on_loop(housekeeping)
         self.assertEqual(self.idle, [1])
 

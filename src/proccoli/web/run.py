@@ -143,14 +143,15 @@ def run_web(port: int = DEFAULT_PORT, env: Mapping[str, str] = os.environ,
     from .server import WebServer
 
     loop = GLib.MainLoop()
-    token = read_or_create_token(token_path(env))
+    tokens = token_path(env)
+    token = read_or_create_token(tokens)
     settings = metrics_settings()
     fd = activated_fd(env, os.getpid())
     server_port = port
     if fd is not None:
         sock = Gio.Socket.new_from_fd(fd)
         server_port = sock.get_local_address().get_port()
-    server = WebServer(Gate(server_port, token), history=history_opener(env), guide=open_guide(),
+    server = WebServer(Gate(server_port, tokens), history=history_opener(env), guide=open_guide(),
                        processes=ProcessMonitor(SysRoot("/"), settings, System()),
                        idle_s=IDLE_S if fd is not None else None, on_idle=loop.quit,
                        process_interval_s=update_interval_ms(settings) / 1000)

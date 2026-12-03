@@ -42,7 +42,7 @@ and `application-design`. Follow them.
 `mamadingleberry-claude-skills`, checked out at
 `../mamadingleberry-claude-skills`): it holds those four skills,
 `software-prototype`, the work-log scripts (`work_log.py`,
-`work_log_report.py`, `usage.py`: in its `software-project` skill's
+`project_overview_report.py`, `usage.py`: in its `software-project` skill's
 `scripts/` folder; `tests/skill_scripts.py` finds them) and the Stop hook.
 It's named in `.claude/settings.json`
 (`enabledPlugins`, `extraKnownMarketplaces`: the GitHub repository), and
@@ -106,7 +106,7 @@ make check      # everything, quietly: run before saying a change is done
 make test-verbose / make ui-test-verbose   # every test by name (people, not the agent)
 make screenshots  # the UI scenes into tests/ui/out (visual changes, releases)
 make man         # data/man/*.1 from the programs' options (after changing one)
-make worklog     # the work-log report: the plugin's work_log_report.py (make worklog-text)
+make worklog     # the work-log report: the plugin's project_overview_report.py (make worklog-text)
 ```
 
 Run tests quietly (`make test`, `make check`) and read their output as

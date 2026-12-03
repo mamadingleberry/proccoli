@@ -149,7 +149,8 @@ sequenceDiagram
     B->>S: GET / (the first request starts proccoli --web with the socket)
     WS->>MS: Describe(), Listen() (WatchClient, the messages' text)
     B->>WS: GET /api/session, X-Proccoli-Token: code
-    WS-->>B: 204, Set-Cookie (HttpOnly, SameSite=Strict)
+    WS->>WS: a new web-token (this code is used up), a random cookie kept in memory for 12 h
+    WS-->>B: 204, Set-Cookie (HttpOnly, SameSite=Strict, Max-Age)
     B->>WS: /api/devices, /api/history?range=1h, /api/live
     loop each update
         MS-->>WS: Message (a readings message) → an SSE readings event to each open page, unread
@@ -157,7 +158,7 @@ sequenceDiagram
     loop every 2 s, while the tab shows
         B->>WS: /api/processes (ProcessMonitor held while asked for)
     end
-    Note over WS: 5 min with no request and no open stream → leaves; the socket waits again
+    Note over WS: 5 min with no request let in and no open stream → leaves (its cookies with it); the socket waits again
 ```
 
 - **Help** (F1, [Feature 75](features/feature-75-the-user-guide-from-the-app.md)):
