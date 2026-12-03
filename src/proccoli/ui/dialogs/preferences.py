@@ -294,11 +294,12 @@ class PreferencesDialog(Adw.PreferencesDialog, RowBuilders, AppearanceRows, Hist
     def _group_rows(self, group) -> None:
         """A switch per kind that groups: its devices under one entry, or
         top-level."""
-        from ..sidebar_groups import GROUPED_SETTING, GROUPS
+        from ..sidebar_groups import GROUPED_SETTING, NESTED, choices
         self.group_rows: dict[str, Adw.SwitchRow] = {}
-        for spec in GROUPS.values():
-            kind = spec.kind.value
-            row = Adw.SwitchRow(title=spec.title, use_markup=False,
+        nested = {k.value for k in NESTED}
+        for kind, title in choices():
+            row = Adw.SwitchRow(title=title, use_markup=False,
+                                subtitle="Each connected device beneath it" if kind in nested else "",
                                 active=kind in self.settings.get(GROUPED_SETTING))
             self.connections.connect(row, "notify::active",
                                      lambda r, _p, k=kind: self._set_grouped(k, r.get_active()))
@@ -314,13 +315,13 @@ class PreferencesDialog(Adw.PreferencesDialog, RowBuilders, AppearanceRows, Hist
         self._watch(GROUPED_SETTING, follow)
 
     def _set_grouped(self, kind: str, on: bool) -> None:
-        from ..sidebar_groups import GROUPED_SETTING, GROUPS
+        from ..sidebar_groups import GROUPED_SETTING, choices
         now = set(self.settings.get(GROUPED_SETTING))
         if (kind in now) == on:
             return
         now = now | {kind} if on else now - {kind}
         # In the sidebar's own order, so the setting reads the same each time.
-        self._set(GROUPED_SETTING, [s.kind.value for s in GROUPS.values() if s.kind.value in now])
+        self._set(GROUPED_SETTING, [k for k, _ in choices() if k in now])
 
     def _entry_rows(self, group) -> None:
         """A row per movable sidebar entry, each opening its own subpage."""

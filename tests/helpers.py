@@ -499,7 +499,8 @@ def bluez_tree(adapters=(("hci0", True),), devices=()) -> dict:
     ``adapters``: (name, powered) pairs; ``devices``: dicts with
     ``adapter``, ``address``, ``name``, ``icon``, ``connected``, and
     optionally ``battery``, ``codec`` (A2DP codec number), ``vendor``
-    (a vendor codec's configuration bytes) and ``uuid``."""
+    (a vendor codec's configuration bytes), ``uuid`` and ``playing``
+    (the audio link sending sound)."""
     tree = {"/org/bluez": {"org.bluez.AgentManager1": {}}}
     for name, powered in adapters:
         tree[f"/org/bluez/{name}"] = {"org.bluez.Adapter1": {
@@ -517,7 +518,8 @@ def bluez_tree(adapters=(("hci0", True),), devices=()) -> dict:
         tree[path] = interfaces
         if d.get("codec") is not None:
             tree[f"{path}/fd0"] = {"org.bluez.MediaTransport1": {
-                "Device": path, "Codec": d["codec"], "State": "idle",
+                "Device": path, "Codec": d["codec"],
+                "State": "active" if d.get("playing") else "idle",
                 "UUID": d.get("uuid", "0000110b-0000-1000-8000-00805f9b34fb"),
                 "Configuration": bytes(d.get("vendor", b""))}}
     return tree

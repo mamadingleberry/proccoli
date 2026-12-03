@@ -67,6 +67,7 @@ class StackSidebarItem(Gtk.ListBoxRow):
         self.expander.add_css_class("circular")
         self.expanded = True
         self.nested = False                  # a device beneath its group
+        self.parent = False                  # has entries beneath it (a group's always)
         top.append(self.image)
         top.append(self.label)
         top.append(self.expander)
@@ -143,9 +144,8 @@ class StackSidebarItem(Gtk.ListBoxRow):
         if self.page is not None and self._summary_handler:
             self.page.disconnect(self._summary_handler)
         self.page = page
-        # a group's arrow shows or hides its devices instead
-        self.minimize_button.set_visible(self.movable and not self.compact and not page.is_group)
-        self.expander.set_visible(page.is_group and not self.compact)
+        self.parent = self.parent or page.is_group
+        self._show_buttons()
         self.label.set_label(page.title)
         self.image.set_from_icon_name(page.icon_name)
         self.detail_label.set_label(page.description)
@@ -185,10 +185,23 @@ class StackSidebarItem(Gtk.ListBoxRow):
         """Icons only: the icon, centred, with the rest as hover text."""
         self.compact = compact
         self.top.set_halign(Gtk.Align.CENTER if compact else Gtk.Align.FILL)
-        self.minimize_button.set_visible(self.movable and not compact and not self.page.is_group)
-        self.expander.set_visible(self.page.is_group and not compact)
+        self._show_buttons()
         self._indent()
         self.update()
+
+    def set_parent(self, parent: bool) -> None:
+        """Whether entries sit beneath this one (a group always has
+        them; an adapter while devices are connected)."""
+        parent = parent or self.page.is_group
+        if parent != self.parent:
+            self.parent = parent
+            self._show_buttons()
+
+    def _show_buttons(self) -> None:
+        # an entry with others beneath it has the arrow that shows or
+        # hides them, in place of the one that minimizes it
+        self.minimize_button.set_visible(self.movable and not self.compact and not self.parent)
+        self.expander.set_visible(self.parent and not self.compact)
 
     def set_nested(self, nested: bool) -> None:
         """A device beneath its group: indented (not in icons-only)."""
@@ -456,13 +469,17 @@ class StackSidebar(Gtk.ScrolledWindow, SidebarArrangement, SidebarRowMenu):
         self.settings.set("sidebar-group-bar-names-hidden", sorted(hidden))
 
     def group_of(self) -> dict[str, str]:
-        """``{device page ID: its group's page ID}`` for devices whose group
-        entry is in the sidebar."""
+        """``{page ID: the page ID of the entry it sits beneath}``: a
+        device beneath its group, when the group's entry is in the sidebar,
+        or beneath the entry it names (``parent_id``)."""
         out = {}
         for page_id, item in self.items.items():
-            spec = None if item.page.is_group else group_for(item.page.kind)
-            if spec is not None and spec.page_id in self.items:
-                out[page_id] = spec.page_id
+            parent = item.page.parent_id
+            if parent is None:
+                spec = None if item.page.is_group else group_for(item.page.kind)
+                parent = spec.page_id if spec is not None else None
+            if parent is not None and parent in self.items:
+                out[page_id] = parent
         return out
 
     def assign_colors(self) -> None:

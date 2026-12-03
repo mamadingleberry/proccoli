@@ -111,6 +111,7 @@ class BluetoothDevice:
     battery: Optional[int] = None          # percent
     codec: str = ""                        # audio only, e.g. "AAC"
     key: str = ""                          # DeviceKeys' key, never the address
+    playing: bool = False                  # its audio link is sending sound now
 
     @property
     def battery_name(self) -> str:
@@ -174,12 +175,17 @@ def read_adapters(objects: Mapping, sysroot: Optional[SysRoot] = None,
             adapters[name] = AdapterState(bool(props.get("Powered")),
                                           bool(props.get("Discoverable")))
             paths[path] = name
-    codecs = {}
+    codecs, playing = {}, set()
     for interfaces in objects.values():
         transport = interfaces.get(TRANSPORT)
-        codec = codec_name(transport) if transport is not None else ""
+        if transport is None:
+            continue
+        device = str(transport.get("Device") or "")
+        codec = codec_name(transport)
         if codec:
-            codecs[str(transport.get("Device") or "")] = codec
+            codecs[device] = codec
+        if transport.get("State") == "active":
+            playing.add(device)
     for path, interfaces in objects.items():
         props = interfaces.get(DEVICE)
         if props is None or not props.get("Connected"):
@@ -195,7 +201,8 @@ def read_adapters(objects: Mapping, sysroot: Optional[SysRoot] = None,
         name = str(props.get("Alias") or props.get("Name") or kind)
         adapters[adapter].devices.append(BluetoothDevice(
             name, kind, icon, battery if isinstance(battery, int) else None,
-            codecs.get(path, ""), keys.key(address) if keys and address else ""))
+            codecs.get(path, ""), keys.key(address) if keys and address else "",
+            path in playing))
     for state in adapters.values():
         state.devices.sort(key=lambda d: d.name.casefold())
     return adapters

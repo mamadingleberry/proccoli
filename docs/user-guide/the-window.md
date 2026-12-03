@@ -83,6 +83,10 @@ each of its devices.
 
 ![Collapsed groups, a chart per device](../screenshots/sidebar-group-collapsed-light.png)
 
+Connected Bluetooth devices sit beneath *Bluetooth* the same way, each
+with its battery ([Devices](devices.md#bluetooth)); *Bluetooth* has the
+arrow, and its page stays the adapter's own.
+
 A device moves only within its group; a group moves with its devices.
 To list a kind's devices on their own instead, turn its switch off in
 Preferences → *Sidebar* → *Groups*: the group's entry and page go, and

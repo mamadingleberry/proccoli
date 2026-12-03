@@ -141,6 +141,7 @@ Each feature's design note, which links its plan side (steps, status). ✅ built
 - ✅ [Feature 77: Bluetooth traffic graph and history](design/features/feature-77-bluetooth-traffic-graph-and-history.md)
 - 💡 [Feature 78: Smaller test modules with shared UI test setup](design/features/feature-78-smaller-test-modules-with-shared-ui-test-setup.md)
 - 💡 [Feature 79: Oversized source modules and functions split](design/features/feature-79-oversized-source-modules-and-functions-split.md)
+- ✅ [Feature 80: Bluetooth devices beneath their adapter in the sidebar](design/features/feature-80-bluetooth-devices-beneath-their-adapter-in-the-sidebar.md)
 
 ### Features that Require Human Input
 

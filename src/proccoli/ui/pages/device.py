@@ -53,10 +53,16 @@ class DevicePage(FittingPage):
     has_graphs = True               # the graph toolbar's items apply
 
     def __init__(self, monitor: Monitor, settings, kind: PageKind,
-                 sort_name: str = "", title: Optional[str] = None) -> None:
+                 sort_name: str = "", title: Optional[str] = None,
+                 page_id: Optional[str] = None, icon_name: Optional[str] = None,
+                 description: Optional[str] = None) -> None:
+        """The page's ID, title, icon and description are its device's,
+        unless given: a page showing part of a device (a Bluetooth
+        adapter's connected device) has its own."""
         info = monitor.info
-        super().__init__(info.id, kind, title or info.name, info.icon_name,
-                         description=info.description,
+        super().__init__(page_id or info.id, kind, title or info.name,
+                         icon_name or info.icon_name,
+                         description=info.description if description is None else description,
                          sort_name=sort_name or sort_name_for(monitor))
         self.monitor = monitor
         self.settings = settings

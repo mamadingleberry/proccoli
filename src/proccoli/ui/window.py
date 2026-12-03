@@ -22,7 +22,9 @@ from .sidebar_style import (FOLD_CONDITION, MODE_ACTION, MODE_LABELS, NARROW_CON
                             SECTION_LABEL, STYLE_SETTING, Mode,
                             SidebarStyle, menu_modes, rail_width)
 from .shortcuts import accels_for
-from .sidebar_groups import GROUPED_SETTING, GROUPS, SINGLE_SETTING, forms_group, group_for
+from .bluetooth_devices import AdapterDevices
+from .sidebar_groups import (GROUPED_SETTING, GROUPS, SINGLE_SETTING, forms_group, group_for,
+                             nests)
 from .sidebar_visibility import ACTION as SIDEBAR_ACTION, FOLDED_ACTION, SidebarVisibility
 from .window_state import restore_window_state, save_window_state
 
@@ -131,6 +133,11 @@ class MainWindow(Adw.ApplicationWindow):
         self.theme = ctx.theme
         self.connections.connect(self.theme, "changed", lambda *_: redraw_tree(self))
         self.containers: dict[str, PageContainer] = {}
+        # Each connected Bluetooth device's entry, beneath its adapter.
+        self.bluetooth = AdapterDevices(
+            self._bluetooth_device_page, self.add_page, self.remove_page,
+            lambda: nests(PageKind.BLUETOOTH, list(self.settings.get(GROUPED_SETTING))),
+            self.visible_page_id, self.select_page)
         self.set_size_request(*self.MIN_SIZE)
         restore_window_state(self, settings)
 
@@ -224,6 +231,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.add_action(self.toolbar_action)
         self.connections.watch(settings, (GROUPED_SETTING, SINGLE_SETTING),
                                lambda *_: self._sync_groups())
+        self.connections.watch(settings, GROUPED_SETTING, lambda *_: self.bluetooth.sync())
 
     def _build_pages(self) -> None:
         """The Overview (cards for the sidebar's charted entries), Apps and
@@ -362,7 +370,7 @@ class MainWindow(Adw.ApplicationWindow):
     # -- providers -----------------------------------------------------------------
 
     def _on_device_added(self, _devices, monitor) -> None:
-        from ..devices.base import FailedMonitor
+        from ..devices.base import DeviceKind, FailedMonitor
         page_id = monitor.info.id
         was_visible = self.visible_page_id() == page_id
         # Out with a placeholder (or an error page) first: removing a page
@@ -376,10 +384,36 @@ class MainWindow(Adw.ApplicationWindow):
             page = self.pages.create(monitor)
         self.add_page(page)
         self._sync_groups()
+        if monitor.info.kind == DeviceKind.BLUETOOTH and not isinstance(monitor, FailedMonitor):
+            self.bluetooth.follow(monitor)
+        else:
+            self.bluetooth.forget(page_id)
         if was_visible:
             self.select_page(page.page_id)        # a retried device stays on screen
 
+    def _bluetooth_device_page(self, monitor, device) -> ResourcePage:
+        """A connected device's page (a stand-in until it's first shown,
+        in Lightweight Mode)."""
+        from .bluetooth_devices import device_page_id, summary_of
+        from .pages.bluetooth_device import BluetoothDevicePage
+
+        def build() -> ResourcePage:
+            return BluetoothDevicePage(monitor, self.settings, device)
+
+        if self.lazy is None:
+            return build()
+
+        def stub() -> ResourcePage:
+            page = StubPage(device_page_id(monitor.info.id, device.key), PageKind.BLUETOOTH,
+                            device.name, device.icon, "",
+                            f"{monitor.sort_name()} {device.name.casefold()}",
+                            lambda: summary_of(monitor, device.key), monitor)
+            page.parent_id = monitor.info.id
+            return page
+        return self.lazy.add(device_page_id(monitor.info.id, device.key), build, stub)
+
     def _on_device_removed(self, device_id: str) -> None:
+        self.bluetooth.forget(device_id)
         if device_id in self.containers:
             self.remove_page(device_id)
         self._sync_groups()
@@ -551,6 +585,7 @@ class MainWindow(Adw.ApplicationWindow):
             GLib.source_remove(self._launch_auth_source)
             self._launch_auth_source = 0
         self.connections.disconnect_all()
+        self.bluetooth.detach()
         self.sidebar_visibility.shutdown()
         if self.graph_toolbar is not None:
             self.graph_toolbar.release()

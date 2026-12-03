@@ -71,6 +71,20 @@ battery among them, so you can see your headphones need charging without
 opening the page. Signal strength isn't shown: reading it needs
 administrator rights.
 
+Each connected device also gets its own entry beneath *Bluetooth*, while
+it's connected. Its battery is the entry's chart, with the audio codec
+and *Playing* while it's playing sound ("80 % · AAC · Playing"). A
+device without a battery shows *Playing* or *Connected* instead. How
+much each device sends and receives isn't shown: the computer counts
+Bluetooth traffic for all devices together, which is the *Bluetooth*
+entry's own chart. Click a device for its page: its battery over time,
+and its *State*, *Kind*, *Audio Codec* and *Adapter*. When a device
+disconnects, its entry goes, and if its page was open you're taken back
+to *Bluetooth*. To keep one *Bluetooth* entry instead, turn *Bluetooth*
+off in Preferences → *Sidebar* → *Groups*.
+
+![A Bluetooth device's page, its entry beneath Bluetooth](../screenshots/bluetooth-device-light.png)
+
 Proccoli never keeps a device's Bluetooth address. The history and
 exports name a battery's line by the device's name.
 
