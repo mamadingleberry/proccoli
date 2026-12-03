@@ -230,6 +230,7 @@ Each spike's notes (sources, findings, options, answer), which link its plan sid
 - ✅ [Spike 11: Bluetooth monitoring and metrics](design/spikes/spike-11-bluetooth-monitoring-and-metrics.md)
 - ✅ [Spike 12: Refactoring audit](design/spikes/spike-12-refactoring-audit.md)
 - ✅ [Spike 13: Standards audit](design/spikes/spike-13-standards-audit.md)
+- ✅ [Spike 14: Licensing check](design/spikes/spike-14-licensing-check.md)
 
 ### Spikes that Require Human Input
 

@@ -2,7 +2,7 @@
 
 Plan: [plan/features/feature-77-bluetooth-traffic-graph-and-history.md](../../plan/features/feature-77-bluetooth-traffic-graph-and-history.md)
 
-*Done 2026-12-02.*
+*✅ Built in v1.6.0.*
 
 ### Context
 

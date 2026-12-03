@@ -2,7 +2,7 @@
 
 Design note: [design/features/feature-76-a-bluetooth-page-with-its-devices-and-batteries.md](../../design/features/feature-76-a-bluetooth-page-with-its-devices-and-batteries.md)
 
-*Done 2026-12-02.*
+*✅ Built in v1.6.0.*
 
 **Asked for (2026-12-02):** "add a spike to look into supporting Bluetooth monitoring and metrics"; [Spike 11](../spikes/spike-11-bluetooth-monitoring-and-metrics.md) recommended a *Bluetooth* page, and the user chose it.
 

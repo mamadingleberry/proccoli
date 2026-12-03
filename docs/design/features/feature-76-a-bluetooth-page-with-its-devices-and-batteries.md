@@ -2,7 +2,7 @@
 
 Plan: [plan/features/feature-76-a-bluetooth-page-with-its-devices-and-batteries.md](../../plan/features/feature-76-a-bluetooth-page-with-its-devices-and-batteries.md)
 
-*Done 2026-12-02.*
+*✅ Built in v1.6.0.*
 
 ### Context
 

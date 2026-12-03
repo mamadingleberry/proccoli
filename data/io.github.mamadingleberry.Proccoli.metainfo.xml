@@ -70,6 +70,16 @@
     <control>keyboard</control>
   </supports>
   <releases>
+    <release version="1.6.0" date="2026-12-02">
+      <description>
+        <p>Proccoli 1.6: a Bluetooth page.</p>
+        <ul>
+          <li>A Bluetooth page: whether Bluetooth is on, each connected device with its battery and sound format</li>
+          <li>Graphs of what's sent and received, and each device's battery over time, kept in the history</li>
+          <li>Help shows the README offline too</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.5.0" date="2026-11-30">
       <description>
         <p>Proccoli 1.5: the user guide from the app.</p>

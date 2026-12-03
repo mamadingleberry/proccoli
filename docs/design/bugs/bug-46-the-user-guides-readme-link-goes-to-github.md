@@ -2,7 +2,7 @@
 
 Plan: [plan/bugs/bug-46-the-user-guides-readme-link-goes-to-github.md](../../plan/bugs/bug-46-the-user-guides-readme-link-goes-to-github.md)
 
-*Fixed; in Unreleased.*
+*Fixed in v1.6.0.*
 
 ### Cause
 
