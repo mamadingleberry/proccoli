@@ -15,7 +15,7 @@ only on hover.
 Use::
 
     card = ChartCard("Clocks", max_value=None, min_max=1000.0, weight=140)
-    charts.bind(card.graph) # ui.chart_settings
+    charts.bind(card.graph) # the library's ui.chart_settings
     card.set_lines(series, ["Graphics", "Memory"])
     card.set_values(["1.5 GHz", "7 GHz"]) # each refresh
 """

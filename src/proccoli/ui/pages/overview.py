@@ -35,7 +35,7 @@ from gi.repository import Gtk, Pango
 from ... import OVERVIEW_ICON
 from mamadingleberry_app.core.connections import Connections
 from ...core.profile import Profile
-from ..chart_settings import ChartKind, ChartSettings
+from mamadingleberry_app.ui.chart_settings import ChartKind, ChartSettings
 from mamadingleberry_app.ui.layout import (GRID_MAX_RATIO, GRID_MIN_CHART, LIMITS, GridPlan, SectionChrome,
                       card_width, needs_update, plan_sections)
 from ..page import FittingPage, PageKind, ResourcePage, ScrollingPage, SidebarSummary

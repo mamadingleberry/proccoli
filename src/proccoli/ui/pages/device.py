@@ -17,7 +17,7 @@ from ...core.profile import profile_of
 from mamadingleberry_app.core.units import Base, TemperatureUnit
 from ...devices.base import Monitor, Snapshot
 from mamadingleberry_app.ui.axes import AxisGutter
-from ..chart_settings import ChartKind, ChartSettings
+from mamadingleberry_app.ui.chart_settings import ChartKind, ChartSettings
 from ..page import FittingPage, PageKind, ScrollingPage, SidebarSummary
 from ..summaries import sort_name_for, summary_for
 from mamadingleberry_app.ui.layout import (LIMITS, GraphLimits, group_height, group_rows, needs_update,

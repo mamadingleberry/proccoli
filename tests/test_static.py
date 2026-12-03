@@ -105,13 +105,13 @@ class LayeringTest(unittest.TestCase):
         self.assertEqual(offenders, [])
 
     def test_graph_preferences_come_through_chart_settings(self):
-        """One chart family: only ui/chart_settings.py applies the
+        """One chart family: only the library's ui.chart_settings applies the
         graph preferences to graphs (Preferences and the graph toolbar's
         items set them; domain code may read the time range to size
         histories)."""
         keys = re.compile(r"[\"'](show-graph-axes|show-graph-grids|graph-time-range)[\"']")
         # (preferences_layout only says which page each setting is on.)
-        allowed = {"ui/chart_settings.py", "ui/dialogs/preferences.py",
+        allowed = {"ui/dialogs/preferences.py",
                    "ui/preferences_layout.py", "ui/toolbar_items.py"}
         offenders = []
         for rel, text in modules():
@@ -173,9 +173,10 @@ class SettingsKeysTest(unittest.TestCase):
         from proccoli.ui.sidebar_groups import GROUPED_SETTING, SINGLE_SETTING
         from proccoli.core.logs import SETTINGS_KEYS as LOG_SETTINGS
         from proccoli.ui.style import THEME_SETTINGS
+        from mamadingleberry_app.ui.chart_settings import GRAPH_KEYS, UNIT_KEYS
         keys |= {SETTING, STYLE_SETTING, TOOLBAR_SETTING, SHOW_SETTING, CUSTOM_KEY,
                  GROUPED_SETTING, SINGLE_SETTING, *LOG_SETTINGS,
-                 *THEME_SETTINGS.values()}
+                 *THEME_SETTINGS.values(), *GRAPH_KEYS, *UNIT_KEYS}
         return keys
 
     def test_used_keys_exist(self):

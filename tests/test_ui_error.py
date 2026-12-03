@@ -145,7 +145,7 @@ class NvidiaViewTest(unittest.TestCase):
         from proccoli.gpu.backend import DetailServices, GpuDeps
         from proccoli.gpu.info import GpuInfo, GpuVendor
         from proccoli.gpu.nvidia.backend import NvidiaBackend
-        from proccoli.ui.chart_settings import ChartSettings
+        from mamadingleberry_app.ui.chart_settings import ChartSettings
         settings = self.settings = Settings.for_tests()
         system = FakeSystem(programs=programs)
         system.run_results = [(0, read_file(os.path.join(FIXTURES, "nvidia", f)), "")

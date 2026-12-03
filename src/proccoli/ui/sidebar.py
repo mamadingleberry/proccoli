@@ -23,7 +23,7 @@ from mamadingleberry_app.ui.cursor import clickable
 from .sidebar_style import compact_tooltip
 from ..core.profile import profile_of
 from mamadingleberry_app.core.units import format_axis_label
-from .chart_settings import ChartKind, ChartSettings
+from mamadingleberry_app.ui.chart_settings import ChartKind, ChartSettings
 from .page import ResourcePage, SidebarSummary
 from .widgets.meter import Meter, MeterType
 from .sidebar_arrangement import PINNED, UNCHARTED, SidebarArrangement

@@ -286,7 +286,7 @@ class SharedFdinfoTest(unittest.TestCase):
 class AmdgpuDetailsViewTest(unittest.TestCase):
     def view(self, gpu=None, sysroot=None):
         from proccoli.gpu.amdgpu.views import AmdgpuDetailsView
-        from proccoli.ui.chart_settings import ChartSettings
+        from mamadingleberry_app.ui.chart_settings import ChartSettings
         settings = Settings.for_tests()
         b = AmdgpuBackend(gpu or apu(), deps(sysroot, settings))
         view = AmdgpuDetailsView(b, ChartSettings(settings))
