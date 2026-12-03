@@ -7,7 +7,6 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 sys.path.insert(0, os.path.dirname(__file__))
-from helpers import descendants  # noqa: E402
 
 import gi  # noqa: E402
 
@@ -26,10 +25,8 @@ if HAVE_DISPLAY:
     Adw.init()
     from proccoli.devices.demo import SineMonitor
     from proccoli.ui.pages.demo import DemoPage
-    from proccoli.ui.widgets.double_graph_box import DoubleGraphBox
     from proccoli.ui.widgets.graph import Graph, GraphStyle, accent_rgb
     from proccoli.ui.widgets.graph_box import GraphBox
-    from proccoli.ui.widgets.info_row import InfoRow
     from proccoli.ui.widgets.meter import Meter, MeterType
 
 
@@ -366,38 +363,6 @@ class RowsTest(unittest.TestCase):
         self.assertEqual(box.pane.info_label.get_label(), "42 %")
         self.assertEqual(box.get_title(), "Usage")
 
-    def test_double_graph_box(self):
-        box = DoubleGraphBox("Encode", "Decode")
-        self.assertEqual(box.start.title_label.get_label(), "Encode")
-        self.assertEqual(box.end.title_label.get_label(), "Decode")
-
-    def test_info_row_hides_without_value(self):
-        row = InfoRow("Link")
-        self.assertFalse(row.get_visible())
-        row.set_value("PCIe 4.0 x4")
-        self.assertTrue(row.get_visible())
-        self.assertEqual(row.get_value(), "PCIe 4.0 x4")
-        row.set_value(None)
-        self.assertFalse(row.get_visible())
-        self.assertTrue(row.has_css_class("property"))
-
-    def test_info_row_escapes_markup(self):
-        row = InfoRow("Name", "Tom & Jerry <GPU>")
-        self.assertEqual(row.get_value(), "Tom & Jerry <GPU>")
-        # What's on screen: the subtitle label shows the text as given.
-        shown = [w.get_text() for w in descendants(row)
-                 if isinstance(w, Gtk.Label) and w.get_text() != "Name"]
-        self.assertIn("Tom & Jerry <GPU>", shown)
-
-    def test_info_row_sets_the_subtitle_only_on_change(self):
-        row = InfoRow("Name", "a & b")
-        calls = []
-        row.connect("notify::subtitle", lambda *_: calls.append(1))
-        row.set_value("a & b")
-        self.assertEqual(calls, [])
-        row.set_value("c")
-        self.assertEqual(calls, [1])
-
 
 @unittest.skipUnless(HAVE_DISPLAY, "no display")
 class MeterTest(unittest.TestCase):
@@ -538,7 +503,7 @@ class GraphRowsOutsideAListTest(unittest.TestCase):
         return logged
 
     def test_no_critical_when_focused_outside_a_list(self):
-        from proccoli.ui.widgets.double_graph_box import DoubleGraphBox
+        from mamadingleberry_app.ui.widgets.double_graph_box import DoubleGraphBox
         from proccoli.ui.widgets.graph_box import GraphBox
         logged = self.criticals()
         for row in (GraphBox("Usage"), DoubleGraphBox("Read", "Write")):

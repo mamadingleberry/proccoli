@@ -23,9 +23,9 @@ from ..summaries import sort_name_for, summary_for
 from mamadingleberry_app.ui.layout import (LIMITS, GraphLimits, group_height, group_rows, needs_update,
                       stack_pair)
 from ..widgets.graph import Graph, GraphStyle
-from ..widgets.double_graph_box import SPACING as PAIR_SPACING, DoubleGraphBox
+from mamadingleberry_app.ui.widgets.double_graph_box import SPACING as PAIR_SPACING, DoubleGraphBox
 from ..widgets.graph_box import GraphBox
-from ..widgets.info_row import InfoRow
+from mamadingleberry_app.ui.widgets.info_row import InfoRow
 from ..widgets.legend_chart import LegendChart
 from ..widgets.section import ListSection
 

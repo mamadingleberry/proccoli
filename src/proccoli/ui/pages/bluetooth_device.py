@@ -11,7 +11,7 @@ from mamadingleberry_app.core.units import format_percent
 from ...devices.bluetooth import BATTERY_PREFIX, BluetoothDevice, BluetoothMonitor
 from ..bluetooth_devices import battery_series, device_page_id, device_state, summary_of
 from ..page import PageKind, SidebarSummary
-from ..widgets.info_row import InfoRow
+from mamadingleberry_app.ui.widgets.info_row import InfoRow
 from .device import DevicePage
 
 

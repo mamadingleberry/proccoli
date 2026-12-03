@@ -15,7 +15,7 @@ from ..sidebar_fields import FIELD_LABELS, Field
 from mamadingleberry_app.core.ticker import CUSTOM, CUSTOM_KEY, clamp_range_s, update_interval_ms
 from mamadingleberry_app.core.time_range import CUSTOM_LABEL, limit_note
 from ..toolbar_items import GRAPH_TIME_RANGES
-from ..widgets.range_editor import RangeEditor
+from mamadingleberry_app.ui.widgets.range_editor import RangeEditor
 from ..sidebar_style import MODE_LABELS, STYLE_SETTING, Mode, choose, menu_modes, mode_of
 from ..preferences_layout import APP_COLUMNS, PAGES, PROCESS_COLUMNS  # noqa: F401
 from .preferences_rows import FIXED_ICON, FIXED_TIP, RowBuilders, fixed_icon, fixed_notice  # noqa: F401

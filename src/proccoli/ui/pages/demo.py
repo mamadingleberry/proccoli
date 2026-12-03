@@ -6,8 +6,8 @@ from mamadingleberry_app.core.units import format_percent, format_rate
 from ...devices.base import Monitor
 from ...devices.demo import DemoSnapshot
 from ..page import PageKind
-from ..widgets.double_graph_box import DoubleGraphBox
-from ..widgets.info_row import InfoRow
+from mamadingleberry_app.ui.widgets.double_graph_box import DoubleGraphBox
+from mamadingleberry_app.ui.widgets.info_row import InfoRow
 from .device import DevicePage
 
 

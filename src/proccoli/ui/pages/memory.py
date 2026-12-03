@@ -8,7 +8,7 @@ from typing import Callable, Optional
 from mamadingleberry_app.core.units import format_bytes, format_percent
 from ...devices.memory import MemoryMonitor, MemorySnapshot, summarize_modules
 from ..page import PageKind
-from ..widgets.info_row import InfoRow
+from mamadingleberry_app.ui.widgets.info_row import InfoRow
 from .device import DevicePage
 
 PROPERTY_KEYS = ("Slots Used", "Speed", "Form Factor", "Type", "Type Detail")

@@ -12,7 +12,7 @@ from mamadingleberry_app.core.axes import network_top
 from ..bluetooth_devices import device_subtitle
 from ..page import PageKind
 from ..summaries import BLUETOOTH_MIN_TOP, series_peak
-from ..widgets.info_row import InfoRow
+from mamadingleberry_app.ui.widgets.info_row import InfoRow
 from .device import DevicePage
 
 

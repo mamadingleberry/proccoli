@@ -27,8 +27,8 @@ from ...gpu.controller import DetailState, GpuController, GpuSnapshot
 from mamadingleberry_app.ui import compat
 from mamadingleberry_app.ui.chart_settings import ChartSettings
 from ..page import PageKind
-from ..widgets.double_graph_box import DoubleGraphBox
-from ..widgets.info_row import InfoRow
+from mamadingleberry_app.ui.widgets.double_graph_box import DoubleGraphBox
+from mamadingleberry_app.ui.widgets.info_row import InfoRow
 from .device import DevicePage
 
 OVERVIEW = "overview"

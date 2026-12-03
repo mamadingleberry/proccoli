@@ -28,6 +28,7 @@ Option 1, as Features 82 and 83 did (the user, for the migration, 2026-12-03).
 - **`history`:** the same code; the library adds `define_metric()`. `DETAIL_PREFIX`, the `detail/` start of a GPU Details reading's name, is Proccoli's own, so it moved to `core/history_store.py`, which records those readings; the GPU controller and the protocol's snapshots import it from there.
 - **`hover`, `layout`, `axes`:** the same code. The library splits `axes` in two: the tick arithmetic in `core.axes` (a terminal chart can use it) and `AxisGutter`, `PaneAxes`, `SidebarAxes` in `ui.axes`, which also re-exports the arithmetic. Proccoli's display-free users import `core.axes`.
 - **`chart_settings`:** the same, but the library's `bind()` also takes `span_s` (a fixed span that *Graph Time Range* doesn't change) and `metric` (a `core.metrics.Metric`, whose `bits` says whether network units apply). The pages, the sidebar, the GPU tabs and the vendor views import it from there; only Preferences and the toolbar's items still name the graph keys in Proccoli's views.
+- **`info_row`, `double_graph_box`, `range_editor`, `reorderable`:** the same code but for their docstrings; the library's `InfoRow` also takes a `metric` (its title from the metric). The device pages, the dialogs, Preferences, the sidebar's menu and the graph toolbar import them from there.
 
 ### Trade-offs
 

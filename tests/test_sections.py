@@ -192,7 +192,7 @@ class SectionWidgetTest(unittest.TestCase):
         self.assertFalse(Section().header.get_visible())          # untitled: no header
 
     def test_list_section_takes_rows(self):
-        from proccoli.ui.widgets.info_row import InfoRow
+        from mamadingleberry_app.ui.widgets.info_row import InfoRow
         from proccoli.ui.widgets.section import ListSection
         section = ListSection("Properties")
         row = InfoRow("Model", "X")

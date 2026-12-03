@@ -22,7 +22,7 @@ Each piece: Proccoli imports the modules from `mamadingleberry_app`, drops its o
 | F84.2 ✅ | `core/history.py` (the recorder's too) | its tests; the recorder's history as before |
 | F84.3 ✅ | `ui/hover.py`, `ui/layout.py`, `ui/axes.py` (the library's tick arithmetic is in `core.axes`) | their tests |
 | F84.4 ✅ | `ui/chart_settings.py` | its tests |
-| F84.5 | `ui/widgets/info_row.py`, `double_graph_box.py`, `range_editor.py`, `reorderable.py` | their smoke tests; screenshots unchanged |
+| F84.5 ✅ | `ui/widgets/info_row.py`, `double_graph_box.py`, `range_editor.py`, `reorderable.py` | their smoke tests; screenshots unchanged |
 | F84.6 | `ui/widgets/legend.py`, `legend_chart.py`, `meter.py` | as above |
 | F84.7 | `ui/widgets/graph.py`, `graph_hover.py`, `graph_box.py` | as above |
 | F84.8 | `ui/widgets/section.py`, `chart_card.py`, `chart_grid.py` | as above |
@@ -34,3 +34,4 @@ Each piece: Proccoli imports the modules from `mamadingleberry_app`, drops its o
 - F84.2: the library's `history` adds `define_metric()`; Proccoli's `DETAIL_PREFIX` (how the recorder names a GPU Details reading) moved to `core/history_store.py`. The library's 23 history tests are Proccoli's, so `test_history.py` went; `test_watch` now also checks `--watch` loads none of the library's history.
 - F84.3: the same code in all three; the library's `ui.axes` re-exports `core.axes`' names. Display-free users (the Network and Bluetooth tops, hover's spans, summaries) import `core.axes`, the rest `ui.axes`. `test_hover`, `test_layout` and `test_chart_grid` are the library's; `test_axes` too, but for `test_span_follows_settings`, which tests `ChartSettings` and moved to `test_chart_settings.py`.
 - F84.4: the library's adds `span_s` (a graph's fixed span, for one read back from a history file) and `metric` (whose `bits` replaces `rates_in_bits`) to `bind()`; Proccoli passes neither. Its tests use the library's in-memory settings; Proccoli keeps one test, the span on its own time range and update interval keys. `test_static`'s graph-keys check no longer allows a module of its own for the chart settings.
+- F84.5: all four are the same code; the library's `InfoRow` also takes a `metric` for its title. The library tests the info row, the double graph box, the range editor and the reordering keys, so Proccoli's copies of those tests went; the Preferences and toolbar tests that use the range editor and reordering stay.

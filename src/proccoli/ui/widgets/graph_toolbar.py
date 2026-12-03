@@ -28,8 +28,8 @@ from mamadingleberry_app.core import reorder
 from ..toolbar_items import (BY_ID, FIXED, ITEMS, SETTING, SHOW_SETTING, ToolbarItem,
                              applies, set_shown, shown)
 from mamadingleberry_app.core.time_range import CUSTOM_LABEL, limit_note
-from .range_editor import RangeEditor
-from .reorderable import CTRL_SHIFT, HORIZONTAL, make_reorderable
+from mamadingleberry_app.ui.widgets.range_editor import RangeEditor
+from mamadingleberry_app.ui.widgets.reorderable import CTRL_SHIFT, HORIZONTAL, make_reorderable
 
 ACTION_GROUP = "toolbar"
 PINNED_NOTE = "fixed by Lightweight Mode"

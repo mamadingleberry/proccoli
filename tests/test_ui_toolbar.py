@@ -27,34 +27,6 @@ if HAVE_DISPLAY:
     from proccoli.ui.widgets.graph_toolbar import GraphToolbar
 
 
-class ReorderKeysTest(unittest.TestCase):
-    """The keys that move an item (no display needed)."""
-
-    def press(self, keyval, state, keys, modifiers):
-        from proccoli.ui.widgets.reorderable import _on_key
-        moves = []
-        handled = _on_key("x", keyval, state, keys, modifiers,
-                          lambda i, d: moves.append(d), lambda: True)
-        return handled, moves
-
-    def test_sidebar_alt_up_and_down(self):
-        from gi.repository import Gdk
-        from proccoli.ui.widgets.reorderable import ALT, VERTICAL
-        self.assertEqual(self.press(Gdk.KEY_Up, ALT, VERTICAL, ALT), (True, [-1]))
-        self.assertEqual(self.press(Gdk.KEY_Down, ALT, VERTICAL, ALT), (True, [1]))
-        self.assertEqual(self.press(Gdk.KEY_Up, 0, VERTICAL, ALT), (False, []))
-
-    def test_toolbar_ctrl_shift_left_and_right_leave_alt_for_back_and_forward(self):
-        from gi.repository import Gdk
-        from proccoli.ui.widgets.reorderable import ALT, CTRL_SHIFT, HORIZONTAL
-        self.assertEqual(self.press(Gdk.KEY_Left, CTRL_SHIFT, HORIZONTAL, CTRL_SHIFT),
-                         (True, [-1]))
-        self.assertEqual(self.press(Gdk.KEY_Left, ALT, HORIZONTAL, CTRL_SHIFT), (False, []))
-        lock = Gdk.ModifierType.LOCK_MASK                       # Caps Lock doesn't matter
-        self.assertEqual(self.press(Gdk.KEY_Right, CTRL_SHIFT | lock, HORIZONTAL, CTRL_SHIFT),
-                         (True, [1]))
-
-
 @unittest.skipUnless(HAVE_DISPLAY, "no display")
 class GraphToolbarTest(unittest.TestCase):
     def make(self, settings=None):
