@@ -23,6 +23,8 @@ Option 1, as the migration guide says (the user, 2026-12-03).
 
 - **`cursor`:** the same but for the docstring; imported by the sidebar, the Overview and GPU pages, the legend and the busiest tables.
 
+- **`styles`:** the same code; only its docstring and two comments differ. The 22 tinted styles and their ids (the schema's `color-scheme` nicks) are the library's now; `ui/theme.py`, the Appearance preferences and the tests import them from there.
+
 ### Trade-offs
 
 Proccoli's look now changes when the library's does: a change there needs Proccoli's screenshots compared, light and dark. What stays Proccoli's: the entry colors' meaning, its schema, Preferences' layout.

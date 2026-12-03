@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from gi.repository import Adw, Gtk
 from ...core.palette import PALETTES, hex_to_rgb
-from ...core.styles import STYLES
+from mamadingleberry_app.core.styles import STYLES
 
 
 class AppearanceRows:

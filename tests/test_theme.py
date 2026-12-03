@@ -25,7 +25,7 @@ class ColorSchemeTest(unittest.TestCase):
         return theme
 
     def test_every_style_is_a_setting_with_a_scheme(self):
-        from proccoli.core.styles import STYLES
+        from mamadingleberry_app.core.styles import STYLES
         self.assertEqual([s.id for s in STYLES], self.settings_choices())
         for s in STYLES:
             self.assertIn(s.base, COLOR_SCHEMES, s.id)
@@ -69,7 +69,7 @@ class StylesTest(unittest.TestCase):
     """Plain and tinted styles."""
 
     def test_the_styles(self):
-        from proccoli.core.styles import STYLES
+        from mamadingleberry_app.core.styles import STYLES
         self.assertEqual([s.name for s in STYLES[:7]],
                          ["Follow System", "Light", "Dark", "Sand", "Sky", "Mint", "Rose"])
         self.assertEqual(len({s.id for s in STYLES}), len(STYLES))
@@ -78,14 +78,14 @@ class StylesTest(unittest.TestCase):
 
     def test_light_styles_come_before_dark_ones(self):
         # Easier to pick from: every light tint, then every dark one.
-        from proccoli.core.styles import STYLES
+        from mamadingleberry_app.core.styles import STYLES
         bases = [s.base for s in STYLES[3:]]
         self.assertEqual(bases, sorted(bases, key=lambda b: b != "light"))
         self.assertGreaterEqual(bases.count("light"), 10)
         self.assertGreaterEqual(bases.count("dark"), 12)
 
     def test_high_contrast_styles_are_black_on_white_and_white_on_black(self):
-        from proccoli.core.styles import style_by_id
+        from mamadingleberry_app.core.styles import style_by_id
         light, dark = style_by_id("high-contrast-light"), style_by_id("high-contrast-dark")
         self.assertEqual((light.colors["view-bg-color"], light.colors["view-fg-color"]),
                          ("#ffffff", "#000000"))
@@ -93,7 +93,7 @@ class StylesTest(unittest.TestCase):
                          ("#000000", "#ffffff"))
 
     def test_text_is_readable_on_every_surface(self):
-        from proccoli.core.styles import STYLES, SURFACES, contrast_ratio
+        from mamadingleberry_app.core.styles import STYLES, SURFACES, contrast_ratio
         for s in STYLES:
             if not s.tinted:
                 continue
@@ -105,14 +105,14 @@ class StylesTest(unittest.TestCase):
 
     def test_light_styles_are_light_and_dark_ones_dark(self):
         from proccoli.core.palette import hex_to_rgb, relative_luminance
-        from proccoli.core.styles import STYLES
+        from mamadingleberry_app.core.styles import STYLES
         for s in STYLES:
             if s.tinted:
                 lum = relative_luminance(hex_to_rgb(s.colors["window-bg-color"]))
                 self.assertEqual(lum > 0.5, s.base == "light", s.id)
 
     def test_css(self):
-        from proccoli.core.styles import style_by_id, style_css
+        from mamadingleberry_app.core.styles import style_by_id, style_css
         self.assertEqual(style_css(style_by_id("dark")), "")
         css = style_css(style_by_id("midnight"))
         self.assertIn("--window-bg-color: #0f1420;", css)

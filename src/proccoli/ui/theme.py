@@ -18,7 +18,7 @@ from typing import Optional
 from gi.repository import Adw, GObject
 
 from mamadingleberry_app.core.connections import Connections
-from ..core.styles import Style, style_by_id, style_css
+from mamadingleberry_app.core.styles import Style, style_by_id, style_css
 from ..core.palette import (DEFAULT_PALETTE, RGB, Palette, accent_of, entry_colors,
                             offline_rgba, palette_by_id, rgb_to_hex, secondary,
                             series_colors)

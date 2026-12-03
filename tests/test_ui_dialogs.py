@@ -195,7 +195,7 @@ class PreferencesTest(unittest.TestCase):
             self.assertEqual(row.get_active(), before, key)
 
     def test_style_combo(self):
-        from proccoli.core.styles import STYLES, style_by_id
+        from mamadingleberry_app.core.styles import STYLES, style_by_id
         ids = [s.id for s in STYLES]
         row = self.dialog.rows["color-scheme"]
         self.assertEqual(row.get_model().get_n_items(), len(STYLES))

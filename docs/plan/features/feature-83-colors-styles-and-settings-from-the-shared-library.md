@@ -17,7 +17,7 @@ Design note: [design/features/feature-83-colors-styles-and-settings-from-the-sha
 | Step | Create / change | Test |
 |---|---|---|
 | F83.1 ✅ | `ui/cursor.py` | Proccoli's hand-cursor tests, on its own widgets |
-| F83.2 | `core/styles.py` | its tests; screenshots unchanged |
+| F83.2 ✅ | `core/styles.py` | its tests; screenshots unchanged |
 | F83.3 | `ui/compat.py` | its tests; the static libadwaita check |
 | F83.4 | `core/palette.py` | its tests; screenshots unchanged in light and dark |
 | F83.5 | `ui/theme.py` | its tests; screenshots unchanged in light and dark |
