@@ -2,7 +2,7 @@
 
 Plan: [plan/features/feature-81-the-mamadingleberry-app-library-as-a-dependency.md](../../plan/features/feature-81-the-mamadingleberry-app-library-as-a-dependency.md)
 
-*Open: waiting on the library's package.*
+*In progress.*
 
 ### Context
 
@@ -19,6 +19,8 @@ The migration's first step (M1) was to copy the library's `src/mamadingleberry_a
 
 ### Decision
 
-A `.deb` named `mamadingleberry-app`, by the user on 2026-12-03. The library builds it and attaches it to its GitHub release; it installs `mamadingleberry_app` (`core`, `ui`, `testing`, `mockdata`) into `/usr/lib/python3/dist-packages`. `proccoli` and `proccoli-gui` both depend on it at the version in `packaging/app-library.txt`. The recorder still never imports `mamadingleberry_app.ui`, so it needs no display even though the package carries the `ui` half.
+A `.deb` named `mamadingleberry-app`, by the user on 2026-12-03. The library builds it (`make deb`, its Feature 36); it installs `mamadingleberry_app` (`core`, `ui`, `term`, `testing`, `mockdata`; `term` because `testing` imports it) into `/usr/lib/python3/dist-packages`, where the installed programs' `python3` finds it with no change to their launchers. From a checkout, the Makefile puts `../mamadingleberry-app/src` on `PYTHONPATH` first when it's there, so `make run` and the tests use the library's newest code; the tests that need the library skip with a reason when there's none. `proccoli` and `proccoli-gui` both depend on it at the version in `packaging/app-library.txt`. The recorder still never imports `mamadingleberry_app.ui`, so it needs no display even though the package carries the `ui` half.
+
+**Access:** the library's repository is private (kept so for now, the user, 2026-12-03), while Proccoli's is public. Until that changes, the packages build and install on this machine only, CI skips `test_app_library`, and no Proccoli release carries the dependency.
 
 **Project overview window:** nothing; it's the plugin's.

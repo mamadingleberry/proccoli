@@ -495,6 +495,12 @@ class DebTest(unittest.TestCase):
         self.assertEqual(files["./usr/libexec/proccoli/proccoli-helper"], "-rwxr-xr-x")
         self.assertIn("./usr/share/proccoli/proccoli/ui/window.py", files)
 
+    def test_both_need_the_app_library(self):
+        with open(os.path.join(ROOT, "packaging", "app-library-version")) as f:
+            needed = f.read().strip()
+        for name in self.debs:
+            self.assertIn(f"mamadingleberry-app (>= {needed})", self.field(name, "Depends"), name)
+
     def test_no_file_in_two_packages(self):
         metrics, gui = set(self.contents("proccoli")), set(self.contents("proccoli-gui"))
         shared = {f for f in metrics & gui if "/doc/" not in f}
