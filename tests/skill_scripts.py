@@ -1,5 +1,5 @@
 """Where the software-engineering plugin's scripts are: ``work_log.py``,
-``work_log_report.py`` and ``usage.py`` live in its ``software-project``
+``project_overview_report.py`` and ``usage.py`` live in its ``software-project``
 skill, outside this repository.
 
 Looked for, first found wins: ``$SKILLS_DIR`` (the plugin's ``skills``
@@ -7,7 +7,7 @@ folder), the skills repository checked out beside this one
 (``../mamadingleberry-claude-skills``), then Claude Code's installed copy
 (``~/.claude/plugins``).
 
-    python3 tests/skill_scripts.py work_log_report.py   # prints its path
+    python3 tests/skill_scripts.py project_overview_report.py   # prints its path
 """
 from __future__ import annotations
 

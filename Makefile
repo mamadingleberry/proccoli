@@ -18,7 +18,7 @@ demo:
 	PYTHONPATH=src $(PYTHON) -m proccoli --demo
 
 # The software-engineering plugin's work-log report (tests/skill_scripts.py finds it).
-WORK_LOG_REPORT = $(shell $(PYTHON) tests/skill_scripts.py work_log_report.py)
+WORK_LOG_REPORT = $(shell $(PYTHON) tests/skill_scripts.py project_overview_report.py)
 
 worklog:        # the work-log report (the software-engineering plugin's script)
 	$(PYTHON) $(WORK_LOG_REPORT)
