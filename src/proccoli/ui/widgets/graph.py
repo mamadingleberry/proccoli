@@ -36,14 +36,15 @@ from gi.repository import Adw, Gtk, Pango, PangoCairo  # noqa: E402
 
 from ...core.history import Series  # noqa: E402
 from mamadingleberry_app.core.units import format_reading, nice_ceiling  # noqa: E402,F401
-from ...core.palette import (RGB, entry_colors, hex_to_rgb, offline_rgba,  # noqa: E402,F401
-                             secondary)
+from mamadingleberry_app.core.palette import (RGB, entry_colors, hex_to_rgb,  # noqa: E402,F401
+                                              offline_rgba, secondary)
 from ..axes import (AxisGutter, PaneAxes, SidebarAxes, is_percent_graph,  # noqa: E402
                     time_ticks)
 from ..hover import NoDataStyle, no_data_runs, no_data_text, run_span  # noqa: E402
 from .graph_hover import GraphHover  # noqa: E402
 from ..layout import aspect_height  # noqa: E402
-from ..theme import DEFAULT_ACCENT, default_theme_colors, theme_of  # noqa: E402
+from mamadingleberry_app.ui.theme import (DEFAULT_ACCENT, default_theme_colors,  # noqa: E402
+                                          theme_of)
 
 log = logging.getLogger(__name__)
 

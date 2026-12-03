@@ -630,54 +630,22 @@ class IconsTest(unittest.TestCase):
         its underside) for protanopia, deuteranopia and tritanopia,
         simulated with Machado et al. (2009) at full severity: CIE76 delta E
         of 20 or more everywhere along the scale."""
+        import math
+        from mamadingleberry_app.core.palette import VISIONS, hex_to_rgb, lab, simulate
         logo = self.logo()
 
-        def rgb(h):
-            return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+        def delta_e(a, b, vision):
+            return math.dist(lab(simulate(a, vision)), lab(simulate(b, vision)))
 
-        def lin(c):
-            c /= 255
-            return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
-
-        def enc(v):
-            v = min(max(v, 0.0), 1.0)
-            return round(255 * (12.92 * v if v <= 0.0031308 else 1.055 * v ** (1 / 2.4) - 0.055))
-
-        def simulate(c, m):
-            lc = [lin(x) for x in c]
-            return tuple(enc(sum(m[i][j] * lc[j] for j in range(3))) for i in range(3))
-
-        def lab(c):
-            r, g, b = (lin(x) for x in c)
-            x = (0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047
-            y = 0.2126 * r + 0.7152 * g + 0.0722 * b
-            z = (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883
-
-            def f(t):
-                return t ** (1 / 3) if t > 0.008856 else 7.787 * t + 16 / 116
-            return 116 * f(y) - 16, 500 * (f(x) - f(y)), 200 * (f(y) - f(z))
-
-        def delta_e(a, b):
-            return sum((p - q) ** 2 for p, q in zip(lab(a), lab(b))) ** 0.5
-
-        machado = {
-            "protanopia": ((0.152286, 1.052583, -0.204868), (0.114503, 0.786281, 0.099216),
-                           (-0.003882, -0.048116, 1.051998)),
-            "deuteranopia": ((0.367322, 0.860646, -0.227968), (0.280085, 0.672501, 0.047413),
-                             (-0.011820, 0.042940, 0.968881)),
-            "tritanopia": ((1.255528, -0.076749, -0.178779), (-0.078411, 0.930809, 0.147602),
-                           (0.004733, 0.691367, 0.303900)),
-        }
-        stops = [rgb(c) for _, c in logo.SCALE_STOPS]
-        along = [tuple(round(a + (b - a) * t / 8) for a, b in zip(stops[i], stops[i + 1]))
+        stops = [hex_to_rgb(c) for _, c in logo.SCALE_STOPS]
+        along = [tuple(a + (b - a) * t / 8 for a, b in zip(stops[i], stops[i + 1]))
                  for i in range(len(stops) - 1) for t in range(8)] + [stops[-1]]
-        ours = along + [rgb(logo.SPARK)]
-        greens = [rgb(c) for c in logo.CROWN[1:]] + [rgb(logo.UNDERSIDE)]
-        for kind, m in machado.items():
+        ours = along + [hex_to_rgb(logo.SPARK)]
+        greens = [hex_to_rgb(c) for c in logo.CROWN[1:]] + [hex_to_rgb(logo.UNDERSIDE)]
+        for vision in VISIONS:
             for a in ours:
                 for g in greens:
-                    self.assertGreaterEqual(delta_e(simulate(a, m), simulate(g, m)), 20,
-                                            (kind, a, g))
+                    self.assertGreaterEqual(delta_e(a, g, vision), 20, (vision, a, g))
 
     def test_pngs_match_the_svg(self):
         import gi

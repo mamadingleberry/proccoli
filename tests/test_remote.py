@@ -11,7 +11,7 @@ import unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 sys.path.insert(0, os.path.dirname(__file__))
 
-from helpers import FIXTURES, LAPTOP, RENOIR, FakeSystem, PrivateBus, pump_until  # noqa: E402
+from helpers import FIXTURES, LAPTOP, RENOIR, FakeSystem, PrivateBus, PrivateBusTest, pump_until  # noqa: E402
 from proccoli import metrics  # noqa: E402
 from proccoli.context import build_metrics_context  # noqa: E402
 from proccoli.core import pciids  # noqa: E402
@@ -38,14 +38,7 @@ class OldRecorder(MetricsService):
 
 
 @unittest.skipUnless(shutil.which("dbus-daemon"), "no dbus-daemon")
-class RemoteDevicesTest(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.bus = PrivateBus()
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.bus.stop()
+class RemoteDevicesTest(PrivateBusTest):
 
     def collector(self, root=RENOIR, settings=None, system=None, service_class=MetricsService):
         ticker = Ticker(timeout_add=lambda ms, cb: 1, source_remove=lambda _s: None,

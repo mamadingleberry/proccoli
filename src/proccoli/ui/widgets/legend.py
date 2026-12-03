@@ -17,7 +17,7 @@ from typing import Sequence
 from gi.repository import Gdk, Gtk
 
 from .. import series_visibility
-from ..cursor import clickable
+from mamadingleberry_app.ui.cursor import clickable
 from .graph import Graph, rounded_rect
 
 HINT = "Click to hide or show · Right-click to show only this one"

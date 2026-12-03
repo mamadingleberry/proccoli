@@ -17,7 +17,8 @@ sys.path.insert(0, os.path.dirname(__file__))
 from helpers import read_file  # noqa: E402
 
 from proccoli import GPU_ICON, MEMORY_ICON, MISSING_APP_ICON, PROCESSOR_ICON  # noqa: E402
-from proccoli.core.settings import SchemaSpec, Settings, source_schema_path  # noqa: E402
+from mamadingleberry_app.core.settings import SchemaSpec  # noqa: E402
+from proccoli.core.settings import Settings, source_schema_path  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 SRC = os.path.join(ROOT, "src", "proccoli")
@@ -171,8 +172,10 @@ class SettingsKeysTest(unittest.TestCase):
         from mamadingleberry_app.core.ticker import CUSTOM_KEY
         from proccoli.ui.sidebar_groups import GROUPED_SETTING, SINGLE_SETTING
         from proccoli.core.logs import SETTINGS_KEYS as LOG_SETTINGS
+        from proccoli.ui.style import THEME_SETTINGS
         keys |= {SETTING, STYLE_SETTING, TOOLBAR_SETTING, SHOW_SETTING, CUSTOM_KEY,
-                 GROUPED_SETTING, SINGLE_SETTING, *LOG_SETTINGS}
+                 GROUPED_SETTING, SINGLE_SETTING, *LOG_SETTINGS,
+                 *THEME_SETTINGS.values()}
         return keys
 
     def test_used_keys_exist(self):
@@ -249,7 +252,7 @@ class TestSuiteTest(unittest.TestCase):
 
 class PlatformFloorTest(unittest.TestCase):
     """Ubuntu 24.04 ships libadwaita 1.5: newer classes are used only behind
-    a ``hasattr`` check (or through ``ui/compat.py``). An unguarded
+    a ``hasattr`` check (or through the library's ``ui.compat``). An unguarded
     ``Adw.Spinner()`` once crashed every GPU page there."""
 
     # Class -> the libadwaita version that added it (all newer than 1.5).

@@ -91,9 +91,9 @@ class GraphDrawTest(unittest.TestCase):
 
     def test_graph_in_a_themed_window_uses_the_palette(self):
         from helpers import FakeStyleManager
-        from proccoli.core.palette import hex_to_rgb
+        from mamadingleberry_app.core.palette import hex_to_rgb
         from proccoli.core.settings import Settings
-        from proccoli.ui.theme import Theme
+        from mamadingleberry_app.ui.theme import Theme
         settings = Settings.for_tests({"palette": "tango"})
         win = Gtk.Window()
         win.theme = Theme(settings, FakeStyleManager())

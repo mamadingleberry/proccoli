@@ -79,7 +79,7 @@ class Application(Adw.Application):
         from .core.settings import Settings
         from .ui.style import add_source_icons, install_css
 
-        from .ui.compat import ensure_font_dpi
+        from mamadingleberry_app.ui.compat import ensure_font_dpi
         ensure_font_dpi(Gtk.Settings.get_default())   # sp breakpoints on libadwaita 1.5
         install_css()
         add_source_icons()
@@ -120,9 +120,9 @@ class Application(Adw.Application):
         else:
             self.ctx = self.context_factory(settings, self.args.demo)
         if self.ctx.theme is None:      # the UI half of the composition root
-            from .ui.theme import Theme
-            self.ctx.theme = Theme(settings, Adw.StyleManager.get_default())
-        from .ui.style import ThemeCss
+            from .ui.style import new_theme
+            self.ctx.theme = new_theme(settings, Adw.StyleManager.get_default())
+        from mamadingleberry_app.ui.style import ThemeCss
         self.theme_css = ThemeCss(self.ctx.theme) if self.ctx.profile.theme_css else None
         self.ctx.start()
         if self.context_factory is None and not self.args.demo:

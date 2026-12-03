@@ -82,7 +82,7 @@ class ContentTest(unittest.TestCase):
         self.assertIn("Claude", credited)
 
     def test_every_chart_palette_is_acknowledged(self):
-        from proccoli.core.palette import PALETTES
+        from mamadingleberry_app.core.palette import PALETTES
         acknowledged = " ".join(dict(about_text.ACKNOWLEDGEMENTS)["Chart Palettes"]).lower()
         for palette in PALETTES:
             if palette.id == "system":            # the desktop's own accent color

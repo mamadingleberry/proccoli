@@ -64,7 +64,7 @@ skill.
   only a registration line outside it (the checklist in
   `docs/plan/archive/milestones/M16-*.md`).
 - **Platform floor:** Ubuntu 24.04 (GTK 4.14, libadwaita 1.5, GLib 2.80).
-  Newer APIs go through `ui/compat.py` or a `hasattr` check.
+  Newer APIs go through the library's `mamadingleberry_app.ui.compat` or a `hasattr` check.
 - `tests/test_static.py` enforces much of this (OS calls, Gtk imports,
   docstrings, settings keys, icons, the install split, libadwaita
   versions, no planning references, even across a line break). Don't

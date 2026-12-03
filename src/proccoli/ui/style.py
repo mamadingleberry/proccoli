@@ -1,12 +1,15 @@
-"""Application-wide CSS."""
+"""Proccoli's look: its own CSS, its theme (``new_theme``), and its icons
+when run from a source checkout. Loading the CSS, and the theme's colors
+(``ThemeCss``), are the library's (``mamadingleberry_app.ui.style``)."""
 
 from __future__ import annotations
 
-from typing import Optional
-
 from gi.repository import Gdk, Gtk
 
-from .compat import has_css_variables, without_css_variables
+from mamadingleberry_app.ui import style
+from mamadingleberry_app.ui.theme import Theme
+
+from .widgets.meter import ENTRY_CSS_COUNT
 
 CSS = """
 /* The Intel Details tab: intel_gpu_top_gui's look. */
@@ -42,6 +45,16 @@ progressbar.slim > trough > progress {
 """
 
 
+# The settings the library's Theme reads, by name: the schema must keep them.
+THEME_SETTINGS = {"style_key": "color-scheme", "palette_key": "palette"}
+
+
+def new_theme(settings, style_manager) -> Theme:
+    """Proccoli's look: the library's ``Theme``, with a color rule for each
+    sidebar entry's progress bar."""
+    return Theme(settings, style_manager, entry_count=ENTRY_CSS_COUNT, **THEME_SETTINGS)
+
+
 def add_source_icons() -> None:
     """Running from a source checkout: let GTK find data/icons (an installed
     app has them in the system icon theme)."""
@@ -54,46 +67,5 @@ def add_source_icons() -> None:
 
 
 def install_css() -> None:
-    display = Gdk.Display.get_default()
-    if display is None:
-        return
-    provider = Gtk.CssProvider()
-    if hasattr(provider, "load_from_string"):   # GTK >= 4.12
-        provider.load_from_string(CSS)
-    else:
-        provider.load_from_data(CSS.encode())
-    Gtk.StyleContext.add_provider_for_display(
-        display, provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
-
-
-class ThemeCss:
-    """Keeps a CSS provider loaded with ``theme.accent_css()`` (the
-    palette's accent color), following the theme's changes."""
-
-    def __init__(self, theme, display=None, css_variables: Optional[bool] = None) -> None:
-        self.theme = theme
-        # GTK 4.14 (Ubuntu 24.04) can't read :root variables: leave them out
-        # there (compat.has_css_variables()); injectable for tests.
-        self.css_variables = has_css_variables() if css_variables is None else css_variables
-        self.provider = Gtk.CssProvider()
-        self.display = display or Gdk.Display.get_default()
-        if self.display is not None:
-            # Above the app's own CSS, so it wins over libadwaita's defaults.
-            Gtk.StyleContext.add_provider_for_display(
-                self.display, self.provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 1)
-        self._handler = theme.connect("changed", lambda *_: self.reload())
-        self.reload()
-
-    def reload(self) -> None:
-        css = self.theme.css()
-        if not self.css_variables:
-            css = without_css_variables(css)
-        if hasattr(self.provider, "load_from_string"):   # GTK >= 4.12
-            self.provider.load_from_string(css)
-        else:
-            self.provider.load_from_data(css.encode())
-
-    def shutdown(self) -> None:
-        self.theme.disconnect(self._handler)
-        if self.display is not None:
-            Gtk.StyleContext.remove_provider_for_display(self.display, self.provider)
+    """Add Proccoli's CSS for the whole display (nothing without one)."""
+    style.install_css(CSS)

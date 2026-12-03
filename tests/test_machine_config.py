@@ -58,7 +58,8 @@ class MachineSettingsTest(unittest.TestCase):
         return metrics.machine_settings(FakeRoot(self, files).sysroot, Settings.for_tests())
 
     def test_the_files_values_are_pinned(self):
-        from proccoli.core.profile import fixed_by_machine, is_pinned
+        from mamadingleberry_app.core.settings import is_pinned
+        from proccoli.core.profile import fixed_by_machine
         s = self.settings("[Recorder]\nupdate-interval = 5-seconds\nhistory-max-size = 64\n")
         self.assertEqual(s.get("update-interval"), "5-seconds")
         self.assertEqual(s.get("history-max-size"), 64)

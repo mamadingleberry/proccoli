@@ -21,10 +21,10 @@ from mamadingleberry_app.core.connections import Connections
 from mamadingleberry_app.core.units import (format_bytes, format_frequency, format_percent, format_power,
                            format_temperature)
 from ...gpu.backend import DetailServices, DetailView, GpuSummary, frequency_text
-from ..cursor import clickable
+from mamadingleberry_app.ui.cursor import clickable
 from ..markup import plain
 from ...gpu.controller import DetailState, GpuController, GpuSnapshot
-from .. import compat
+from mamadingleberry_app.ui import compat
 from ..chart_settings import ChartSettings
 from ..page import PageKind
 from ..widgets.double_graph_box import DoubleGraphBox

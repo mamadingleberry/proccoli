@@ -12,16 +12,19 @@ from .. import APP_NAME, MEMORY_ICON, PROCESSOR_ICON
 from mamadingleberry_app.core.connections import Connections
 from .page import (PageContainer, PageKind, PlaceholderPage, ResourcePage,
                    main_menu_button)
-from .compat import ensure_font_dpi
+from mamadingleberry_app.ui.compat import ensure_font_dpi
 from .navigation_controller import NavigationController
 from .navigation import GOTO_LABEL
-from ..core.profile import Profile, is_pinned
+from mamadingleberry_app.core.settings import is_pinned
+
+from ..core.profile import Profile
 from .lazy import LazyPages, StubPage
 from .sidebar import StackSidebar
 from .sidebar_style import (FOLD_CONDITION, MODE_ACTION, MODE_LABELS, NARROW_CONDITION,
                             SECTION_LABEL, STYLE_SETTING, Mode,
                             SidebarStyle, menu_modes, rail_width)
 from .shortcuts import accels_for
+from .style import new_theme
 from .bluetooth_devices import AdapterDevices
 from .sidebar_groups import (GROUPED_SETTING, GROUPS, SINGLE_SETTING, forms_group, group_for,
                              nests)
@@ -127,8 +130,7 @@ class MainWindow(Adw.ApplicationWindow):
             self.lazy = LazyPages(self.profile.page_drop_s)
             self.lazy.on_drop = self._drop_page
         if ctx.theme is None:
-            from .theme import Theme
-            ctx.theme = Theme(settings, Adw.StyleManager.get_default())
+            ctx.theme = new_theme(settings, Adw.StyleManager.get_default())
         # Widgets find the theme through their window (``root.theme``).
         self.theme = ctx.theme
         self.connections.connect(self.theme, "changed", lambda *_: redraw_tree(self))

@@ -74,12 +74,13 @@ proccoli/
 │   ├── protocol/   messages.py  reader.py   # the documented readings messages (PROTOCOL.md, Feature 43)
 │   ├── client/     recorder.py  transports.py   # RecorderClient: every reader's link to the recorder (Feature 44)
 │   ├── core/       system.py  settings.py  history.py
-│   │               pciids.py  runner.py  privileged.py  palette.py
-│   │               styles.py  trust.py
+│   │               pciids.py  runner.py  privileged.py
+│   │               trust.py
 │   │               logs.py                # each program's log file and logger, on the library's
 │   │                                      # applog, runtime and watchdog (Features 21, 82)
 │   │                   # from mamadingleberry_app.core instead (Feature 82): sysroot, connections,
-│   │                   # textsafe, jsonstream, ticker, units, applog, runtime, watchdog
+│   │                   # textsafe, jsonstream, ticker, units, applog, runtime, watchdog; styles, palette (Feature 83);
+│   │                   # settings.py is the library's Settings on Proccoli's schema, plus migrate()
 │   │               history_db.py  history_store.py  history_export.py   # Feature 2's design
 │   │               machine_info.py                                       # Feature 14's design
 │   │               history_lock.py  background.py                        # Feature 13's design
@@ -96,16 +97,17 @@ proccoli/
 │   │               amdgpu/         metrics.py  sensors.py  backend.py  views.py   # §7.5
 │   ├── processes/  model.py  monitor.py  apps.py  actions.py  top.py
 │   ├── helper/     proccoli_helper.py    # installed as libexec/proccoli/proccoli-helper (root)
-│   └── ui/         window.py  window_state.py  navigation_controller.py  page.py  style.py  theme.py
+│   └── ui/         window.py  window_state.py  navigation_controller.py  page.py  style.py
 │                   sidebar.py  sidebar_arrangement.py  sidebar_row_menu.py   # the sidebar's parts (Feature 21)
 │                   columns.py  table_diff.py   # a table's columns; one splice per refresh (Bug 22)
 │                   layout.py  elevation.py  reorder.py  sidebar_fields.py  axes.py
-│                   sidebar_visibility.py  sidebar_style.py  shortcuts.py  compat.py  series_visibility.py
+│                   sidebar_visibility.py  sidebar_style.py  shortcuts.py  series_visibility.py
 │                   hover.py  export.py  summaries.py  lazy.py  toolbar_items.py   # Feature 12's design
 │                   time_range.py                                         # Feature 9's design
 │                   about_text.py # what About Proccoli says (Feature 60)
-│                   cursor.py     # the hand cursor on clickable things (Feature 62)
 │                   sections.py   # which section a device goes in; totals (Feature 56)
+│                   # from mamadingleberry_app.ui instead (Feature 83): cursor (the hand cursor, Feature 62), compat, theme;
+│                   # style.py keeps Proccoli's own CSS, the library's loads it (ThemeCss too)
 │       ├── widgets/  graph.py  graph_hover.py  graph_box.py  double_graph_box.py  info_row.py  meter.py
 │       │             app_icon.py  top_table.py  legend.py  legend_chart.py
 │       │             chart_card.py  chart_grid.py  detail_charts.py
@@ -188,8 +190,9 @@ classDiagram
   - `GpuBackendRegistry` (`build_context(gpu_registry=...)`): which GPU
     backends exist.
   - `Application(context_factory=...)`: the whole graph.
-  - `Theme(settings, style_manager)`: the look ([§9.3](09.3-appearance.md)). `Application` builds
-    it with `Adw.StyleManager.get_default()`; tests pass a fake.
+  - `Theme(settings, style_manager)`: the look ([§9.3](09.3-appearance.md)), the library's
+    `mamadingleberry_app.ui.theme`. `Application` builds it with `style.new_theme()` (a color
+    rule for each sidebar entry) and `Adw.StyleManager.get_default()`; tests pass a fake.
 - **Demo mode** uses the same seams: `build_context(demo=True)` gives the
   real readers a made-up computer, `DemoRoot` (a `SysRoot` computed in
   memory from a clock) and `demo_system()` (a `System` with made-up users

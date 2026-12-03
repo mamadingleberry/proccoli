@@ -34,7 +34,7 @@ from typing import Callable, Optional
 from gi.repository import Gio, GLib
 
 from mamadingleberry_app.core.connections import Connections
-from ..core.profile import is_pinned
+from mamadingleberry_app.core.settings import is_pinned
 from .sidebar_style import (MODE_ACTION, STYLE_SETTING, SidebarStyle, Width, choose, mode_of,
                             parse_style, shown_style)
 

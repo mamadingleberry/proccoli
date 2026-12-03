@@ -21,7 +21,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 from gi.repository import GLib  # noqa: E402
 
-from helpers import (RENOIR, FakeRoot, FakeSystem, PrivateBus, pump_until,  # noqa: E402
+from helpers import (FakeRoot, FakeSystem, PrivateBus, pump_until,  # noqa: E402
                      with_app_library)
 from proccoli import metrics  # noqa: E402
 from proccoli.core.settings import Settings  # noqa: E402
@@ -34,7 +34,7 @@ from proccoli.watch.journal import ARGV, JournalFollower, journal_line  # noqa: 
 from proccoli.watch.logs import LogFollower  # noqa: E402
 from proccoli.watch.state import ProcessRow, WatchState  # noqa: E402
 from proccoli.watch.terminal import STYLES, WatchApp, attributes, key_name, log_files  # noqa: E402
-from test_metrics_service import collector_context  # noqa: E402
+from test_metrics_service import RecorderBusTest  # noqa: E402
 
 SRC = os.path.join(os.path.dirname(__file__), "..", "src")
 
@@ -53,22 +53,7 @@ def row(name, pid, cpu=0.0, memory=0, user="user", gpu=None):
 
 # -- the client ---------------------------------------------------------------------
 
-class ClientTest(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.bus = PrivateBus()
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.bus.stop()
-
-    def serve(self, service_class=MetricsService):
-        ctx = collector_context(self, RENOIR)
-        ctx.start()
-        service = service_class(ctx.devices, ctx.ticker, settings=ctx.settings)
-        service.start(self.bus.connect(self))
-        self.addCleanup(service.stop)
-        return ctx, service
+class ClientTest(RecorderBusTest):
 
     def test_watch_prints_each_update(self):
         ctx, _service = self.serve()
