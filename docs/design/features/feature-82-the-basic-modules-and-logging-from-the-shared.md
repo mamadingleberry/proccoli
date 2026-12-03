@@ -2,7 +2,7 @@
 
 Plan: [plan/features/feature-82-the-basic-modules-and-logging-from-the-shared.md](../../plan/features/feature-82-the-basic-modules-and-logging-from-the-shared.md)
 
-*In progress.*
+*Done (2026-12-03).*
 
 ### Context
 

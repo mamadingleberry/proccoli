@@ -2,6 +2,10 @@
 
 *Not released yet.* Work done since v1.7.1; it becomes the next release.
 
+## Features
+
+- [Feature 82: The basic modules and logging from the shared library](../features/feature-82-the-basic-modules-and-logging-from-the-shared.md): Proccoli's basic modules and its logging come from the shared `mamadingleberry-app` library. Users notice one thing: a sensor that reports an error shows no reading, where it showed "nan".
+
 ## Fixed
 
 - [Bug 48: Another user can reuse the browser view's sign-in](../bugs/bug-48-another-user-can-reuse-the-browser-views-sign.md): an address from *Open in Browser* or `proccoli --url` signs in once, and a page's sign-in lasts 12 hours or until the browser view stops.

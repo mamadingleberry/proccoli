@@ -82,7 +82,7 @@ Released Features, Bugs and Spikes are listed by release in [DONE.md](design/DON
 - 💡 [Feature 78: Smaller test modules with shared UI test setup](design/features/feature-78-smaller-test-modules-with-shared-ui-test-setup.md)
 - 💡 [Feature 79: Oversized source modules and functions split](design/features/feature-79-oversized-source-modules-and-functions-split.md)
 - 🚧 [Feature 81: The mamadingleberry-app library as a dependency](design/features/feature-81-the-mamadingleberry-app-library-as-a-dependency.md)
-- 🚧 [Feature 82: The basic modules and logging from the shared library](design/features/feature-82-the-basic-modules-and-logging-from-the-shared.md)
+- ✅ [Feature 82: The basic modules and logging from the shared library](design/features/feature-82-the-basic-modules-and-logging-from-the-shared.md)
 
 ### Features that Require Human Input
 
