@@ -11,7 +11,7 @@ import logging
 
 from gi.repository import GLib
 
-from ...core.connections import Connections
+from mamadingleberry_app.core.connections import Connections
 from ...core.ticker import RANGE_KEYS, history_plan, interval_for, time_range_s
 from ..backend import (Capability, DetailBackend, GpuBackend, GpuDeps, GpuProcessUsage,
                        GpuSummary, Probe, SupportLevel, TabSpec)

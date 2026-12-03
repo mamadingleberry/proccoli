@@ -17,7 +17,7 @@ from typing import Optional
 
 from gi.repository import Adw, Gtk
 
-from ...core.connections import Connections
+from mamadingleberry_app.core.connections import Connections
 from ...core.units import (format_bytes, format_frequency, format_percent, format_power,
                            format_temperature)
 from ...gpu.backend import DetailServices, DetailView, GpuSummary, frequency_text

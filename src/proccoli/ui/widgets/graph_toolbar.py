@@ -21,7 +21,7 @@ from __future__ import annotations
 
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk
 
-from ...core.connections import Connections
+from mamadingleberry_app.core.connections import Connections
 from ...core.profile import is_pinned
 from ...core.ticker import CUSTOM, CUSTOM_KEY, clamp_range_s, update_interval_ms
 from .. import reorder

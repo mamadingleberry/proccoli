@@ -18,7 +18,7 @@ from typing import Mapping, Optional
 from gi.repository import GObject
 
 from .. import GPU_ICON
-from ..core.connections import Connections
+from mamadingleberry_app.core.connections import Connections
 from ..core.units import format_percent
 from ..devices.base import DeviceInfo, DeviceKind, Monitor, Snapshot
 from ..devices.manager import Discoverer

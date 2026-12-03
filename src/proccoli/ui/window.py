@@ -9,7 +9,7 @@ from typing import Optional, Sequence
 from gi.repository import Adw, Gio, GLib, Gtk
 
 from .. import APP_NAME, MEMORY_ICON, PROCESSOR_ICON
-from ..core.connections import Connections
+from mamadingleberry_app.core.connections import Connections
 from .page import (PageContainer, PageKind, PlaceholderPage, ResourcePage,
                    main_menu_button)
 from .compat import ensure_font_dpi

@@ -6,7 +6,7 @@ from typing import Sequence
 
 from gi.repository import Adw, Gtk
 
-from ...core.connections import Connections
+from mamadingleberry_app.core.connections import Connections
 from ...core.profile import fixed_by_machine, is_pinned
 from .. import sidebar_groups as groups
 from ..sidebar_fields import FIELD_LABELS, Field

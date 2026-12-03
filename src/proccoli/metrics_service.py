@@ -49,7 +49,7 @@ from gi.repository import Gio, GLib
 
 from . import __version__
 from .metrics_bus import BUS_NAME, INTERFACE, OBJECT_PATH
-from .core.connections import Connections
+from mamadingleberry_app.core.connections import Connections
 from .devices import snapshot_codec
 from .protocol import messages
 

@@ -33,7 +33,7 @@ from typing import Callable, Optional, Sequence
 from gi.repository import Gtk, Pango
 
 from ... import OVERVIEW_ICON
-from ...core.connections import Connections
+from mamadingleberry_app.core.connections import Connections
 from ...core.profile import Profile
 from ..chart_settings import ChartKind, ChartSettings
 from ..layout import (GRID_MAX_RATIO, GRID_MIN_CHART, LIMITS, GridPlan, SectionChrome,

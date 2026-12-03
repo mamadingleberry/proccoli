@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import Callable, Mapping, Optional
 
 from .. import WINDOW
-from .connections import Connections
+from mamadingleberry_app.core.connections import Connections
 
 LOGGER = "proccoli"          # the package's logger; GTK's own warnings stay out
 BACKUPS = 1                 # previous files kept

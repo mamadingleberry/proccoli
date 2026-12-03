@@ -16,4 +16,7 @@ Proccoli imports each from `mamadingleberry_app.core` and deletes its own copy; 
 
 - **`textsafe`:** the same in both; imported by `core/applog.py` and `watch/client.py`.
 
+- **`connections`:** the same in both; imported by 18 modules (the window, pages, GPU backends, the recorder and `core/applog.py`). The library's tests cover it, so Proccoli's went.
+- **Tests in a child process:** a test that sets `PYTHONPATH` itself adds the library's folder with `helpers.with_app_library()`; the staged install test appends it, as the installed `mamadingleberry-app` package would be.
+
 **Project overview window:** nothing; it's the plugin's.
