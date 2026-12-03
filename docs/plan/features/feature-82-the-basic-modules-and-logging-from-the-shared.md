@@ -1,0 +1,31 @@
+# Feature 82: The basic modules and logging from the shared library
+
+Design note: [design/features/feature-82-the-basic-modules-and-logging-from-the-shared.md](../../design/features/feature-82-the-basic-modules-and-logging-from-the-shared.md)
+
+*In progress.*
+
+**Asked for (2026-12-03):** the migration's step M2 (the library's `docs/app_migrations/MIGRATION_PROCCOLI.md`), chosen as "Start M2's first piece". Done "one pane/menu/menu entry at a time", with a build for the user to check after each piece.
+
+**Goal:** Proccoli's basic modules and its logging come from the shared library, so fixes to them reach every app; Proccoli works and logs as before.
+
+**Decided:**
+- 2026-12-03: one module a piece, smallest and identical first; a build for the user after each (the user, for the migration).
+
+## Steps
+
+Each piece: Proccoli imports the module from `mamadingleberry_app.core`, drops its own, keeps the tests the library doesn't have (pointed at the library's), then `make check`, `make deb` and the install commands.
+
+| Step | Create / change | Test |
+|---|---|---|
+| F82.1 ✅ | `core/textsafe.py` (the same in both) | `test_hardening`'s `printable` and `single_line` tests, on the library's |
+| F82.2 | `core/connections.py` (the same) | its tests |
+| F82.3 | `core/sysroot.py` (the same) | its tests |
+| F82.4 | `core/jsonstream.py` | its tests |
+| F82.5 | `core/ticker.py` | its tests |
+| F82.6 | `core/units.py` | its tests |
+| F82.7 | `core/applog.py`, `runtime.py`, `watchdog.py`: the app's name and log folder as arguments | Proccoli's log lines read as before |
+| F82.8 | CI checks out the library (with a read-only key while it's private) | CI runs the tests that need it |
+
+## Found while doing it
+
+- The library has no tests of its own for `textsafe`; Proccoli's stay, on the library's functions, until the library takes them.

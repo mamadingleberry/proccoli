@@ -11,7 +11,7 @@ import unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 sys.path.insert(0, os.path.dirname(__file__))
 
-from proccoli.core.textsafe import printable, single_line  # noqa: E402
+from mamadingleberry_app.core.textsafe import printable, single_line  # noqa: E402
 
 
 class PrintableTest(unittest.TestCase):

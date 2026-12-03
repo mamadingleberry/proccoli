@@ -109,7 +109,7 @@ def reading_label(snap) -> str:
 def emit_line(print_line: Callable[[str], None], text: str) -> None:
     """One line of plain output: device and tool text may carry control
     characters, which a terminal would obey."""
-    from ..core.textsafe import single_line
+    from mamadingleberry_app.core.textsafe import single_line
     print_line(single_line(text))
 
 

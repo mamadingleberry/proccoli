@@ -51,7 +51,7 @@ class UtcFormatter(logging.Formatter):
         return iso_utc(record.created)
 
     def format(self, record) -> str:
-        from .textsafe import printable
+        from mamadingleberry_app.core.textsafe import printable
         return printable(super().format(record))
 
 
