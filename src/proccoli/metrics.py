@@ -392,7 +392,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     from .context import build_metrics_context
     if args.system:
         from .core.machine_config import machine_history_path, machine_state_dir
-        from .core.sysroot import SysRoot
+        from mamadingleberry_app.core.sysroot import SysRoot
         context = build_metrics_context(machine_settings(SysRoot("/")))
     else:
         context = build_metrics_context(metrics_settings())

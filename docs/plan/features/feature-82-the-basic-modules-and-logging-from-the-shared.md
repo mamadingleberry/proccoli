@@ -19,7 +19,7 @@ Each piece: Proccoli imports the module from `mamadingleberry_app.core`, drops i
 |---|---|---|
 | F82.1 ✅ | `core/textsafe.py` (the same in both) | `test_hardening`'s `printable` and `single_line` tests, on the library's |
 | F82.2 ✅ | `core/connections.py` (the same) | its tests |
-| F82.3 | `core/sysroot.py` (the same) | its tests |
+| F82.3 ✅ | `core/sysroot.py` (the same) | its tests |
 | F82.4 | `core/jsonstream.py` | its tests |
 | F82.5 | `core/ticker.py` | its tests |
 | F82.6 | `core/units.py` | its tests |
@@ -32,3 +32,4 @@ Each piece: Proccoli imports the module from `mamadingleberry_app.core`, drops i
 - The library has the same `Connections` tests, so Proccoli's `tests/test_connections.py` went with the module.
 - Tests that start Proccoli in a child process with `PYTHONPATH` set by hand (the pseudo-terminal watch session, the recorder installed alone) lost the library; `tests/helpers.py`'s `with_app_library()` and `app_library_path()` add its folder.
 - CI fails from this step on: it has no library (its repository is private), and Proccoli now imports it. F82.8 needs a read-only key for CI, or the library made public: the user's decision. 2026-12-03: left failing for now (the user).
+- CI runs only on pull requests to `main`, so this PR, based on Feature 81's branch, has no checks until that merges.

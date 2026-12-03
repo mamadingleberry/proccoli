@@ -11,7 +11,7 @@ from proccoli.core import pciids  # noqa: E402
 from proccoli.core.jsonstream import JsonStreamParser  # noqa: E402
 from proccoli.core.runner import StreamReader  # noqa: E402
 from proccoli.core.settings import Settings  # noqa: E402
-from proccoli.core.sysroot import SysRoot  # noqa: E402
+from mamadingleberry_app.core.sysroot import SysRoot  # noqa: E402
 from proccoli.devices.base import DeviceInfo, DeviceKind  # noqa: E402
 from proccoli.gpu.backend import (BackendRole, DetailBackend, GpuBackend, GpuDeps,  # noqa: E402
                                  GpuProcessUsage, GpuSummary, Probe, SupportLevel, TabSpec,

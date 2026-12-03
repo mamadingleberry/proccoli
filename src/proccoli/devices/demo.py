@@ -10,7 +10,7 @@ from typing import Mapping, Optional
 from .. import GPU_ICON
 from ..core.units import format_percent, format_rate
 from .base import DeviceInfo, DeviceKind, Monitor, Snapshot
-from ..core.sysroot import SysRoot
+from mamadingleberry_app.core.sysroot import SysRoot
 from .manager import Discoverer
 from ..core.ticker import graph_points
 

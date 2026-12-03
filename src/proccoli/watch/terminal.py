@@ -257,7 +257,7 @@ def run_watch(log_lines: int, env=None) -> int:
     from gi.repository import GLib
 
     from ..core.system import System
-    from ..core.sysroot import SysRoot
+    from mamadingleberry_app.core.sysroot import SysRoot
     from ..core.ticker import update_interval_ms
     from ..metrics import metrics_settings
     from ..processes.monitor import ProcessMonitor

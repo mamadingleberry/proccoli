@@ -96,7 +96,7 @@ class Application(Adw.Application):
         if self.recorder.machine:
             # The machine recorder's settings, from /etc: fixed here.
             from .core.machine_config import machine_profile, read_machine_config
-            from .core.sysroot import SysRoot
+            from mamadingleberry_app.core.sysroot import SysRoot
             self.profile = machine_profile(self.profile, read_machine_config(SysRoot("/")))
         from .core.profile import apply_renderer
         renderer = apply_renderer(self.profile, os.environ)   # before any window

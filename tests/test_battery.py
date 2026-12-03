@@ -89,7 +89,7 @@ class BatteryTest(unittest.TestCase):
 
     def test_laptop_fixture_has_no_battery(self):
         from helpers import LAPTOP
-        from proccoli.core.sysroot import SysRoot
+        from mamadingleberry_app.core.sysroot import SysRoot
         self.assertEqual(BatteryDiscoverer().discover(SysRoot(LAPTOP), Settings.for_tests()),
                          [])
 

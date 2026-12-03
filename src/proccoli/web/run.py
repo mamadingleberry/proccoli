@@ -134,7 +134,7 @@ def run_web(port: int = DEFAULT_PORT, env: Mapping[str, str] = os.environ,
         return 1
     from gi.repository import Gio, GLib
 
-    from ..core.sysroot import SysRoot
+    from mamadingleberry_app.core.sysroot import SysRoot
     from ..core.system import System
     from ..core.ticker import update_interval_ms
     from ..metrics import metrics_settings

@@ -235,7 +235,7 @@ class ContextTest(unittest.TestCase):
     def test_pci_on_demand_only_without_an_injected_database(self):
         from proccoli.context import build_context
         from helpers import FakeSystem
-        from proccoli.core.sysroot import SysRoot
+        from mamadingleberry_app.core.sysroot import SysRoot
         settings = profile_settings(Settings.for_tests(), Profile.lightweight())
         ctx = build_context(settings, system=FakeSystem(), sysroot=SysRoot(FIXTURES),
                             helper_command=None, connection_name=None)
@@ -256,7 +256,7 @@ class GpuDetailsTest(unittest.TestCase):
         from proccoli.gpu.backend import GpuDeps
         from proccoli.gpu.controller import GpuController
         from proccoli.gpu.registry import standard_registry
-        from proccoli.core.sysroot import SysRoot
+        from mamadingleberry_app.core.sysroot import SysRoot
         from proccoli.devices.base import DeviceInfo, DeviceKind
         import test_gpu
         settings = profile_settings(Settings.for_tests(), Profile.lightweight())

@@ -15,7 +15,7 @@ from .core import pciids
 from .core.applog import PerformanceLog
 from .core.privileged import PrivilegedHelper, helper_argv, helper_protocol, optional_helper
 from .core.profile import Profile, profile_of
-from .core.sysroot import SysRoot
+from mamadingleberry_app.core.sysroot import SysRoot
 from .core.system import System
 from .core.ticker import Ticker
 from .devices.base import DeviceKind

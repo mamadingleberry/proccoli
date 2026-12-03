@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from helpers import LAPTOP, FakeRoot  # noqa: E402
 
 from proccoli.core.settings import Settings  # noqa: E402
-from proccoli.core.sysroot import SysRoot  # noqa: E402
+from mamadingleberry_app.core.sysroot import SysRoot  # noqa: E402
 from proccoli.devices.base import DeviceInfo, DeviceKind  # noqa: E402
 from proccoli.devices.memory import (  # noqa: E402
     UDEV_DMI, MemoryDiscoverer, MemoryModule, MemoryMonitor, memory_description,

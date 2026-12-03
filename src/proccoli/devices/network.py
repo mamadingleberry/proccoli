@@ -7,7 +7,7 @@ from enum import Enum
 from typing import Callable, Mapping, Optional
 
 from ..core import pciids
-from ..core.sysroot import SysRoot
+from mamadingleberry_app.core.sysroot import SysRoot
 from ..core.units import format_rate
 from .base import DeviceInfo, DeviceKind, Monitor, Snapshot
 from .manager import Discoverer

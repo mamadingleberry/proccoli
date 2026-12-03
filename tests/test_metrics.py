@@ -23,7 +23,7 @@ from proccoli.core import pciids  # noqa: E402
 from proccoli.core.history_db import HistoryDb  # noqa: E402
 from proccoli.core.profile import Profile, profile_of  # noqa: E402
 from proccoli.core.settings import Settings  # noqa: E402
-from proccoli.core.sysroot import SysRoot  # noqa: E402
+from mamadingleberry_app.core.sysroot import SysRoot  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -89,7 +89,7 @@ class NoGtkTest(unittest.TestCase):
             "from proccoli import metrics\n"
             "from proccoli.context import build_metrics_context\n"
             "from proccoli.core.settings import Settings\n"
-            "from proccoli.core.sysroot import SysRoot\n"
+            "from mamadingleberry_app.core.sysroot import SysRoot\n"
             "from helpers import FakeSystem, LAPTOP\n"
             "ctx = build_metrics_context(metrics.metrics_settings(Settings.for_tests()),\n"
             "    system=FakeSystem(), sysroot=SysRoot(LAPTOP), connection_name=None)\n"

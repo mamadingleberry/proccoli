@@ -21,7 +21,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Mapping, Optional
 
-from ...core.sysroot import SysRoot
+from mamadingleberry_app.core.sysroot import SysRoot
 from ..backend import GpuSummary
 from ..fdinfo import DECODE_ENGINES, ENCODE_ENGINES
 from ..generic_drm import active_dpm_hz

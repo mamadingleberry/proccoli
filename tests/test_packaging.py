@@ -275,7 +275,7 @@ from proccoli import metrics
 from proccoli.context import build_metrics_context
 from proccoli.core import pciids
 from proccoli.core.settings import Settings
-from proccoli.core.sysroot import SysRoot
+from mamadingleberry_app.core.sysroot import SysRoot
 ctx = build_metrics_context(metrics.metrics_settings(Settings.for_tests(
           schema_path={os.path.join(ROOT, "data", APP_ID + ".gschema.xml")!r})),
       sysroot=SysRoot({os.path.join(ROOT, "tests", "fixtures", "alderlake-laptop")!r}),
@@ -294,7 +294,7 @@ print(len(ctx.devices.monitors()), metrics.__file__)
 
     def test_the_machine_recorder_and_its_unit(self):
         from proccoli.core.machine_config import DEFAULTS, read_machine_config
-        from proccoli.core.sysroot import SysRoot
+        from mamadingleberry_app.core.sysroot import SysRoot
         self.install()
         unit = read_file(os.path.join(self.dest, "usr/lib/systemd/system/proccoli-system.service"))
         self.assertIn("ExecStart=/usr/bin/proccoli --system", unit)

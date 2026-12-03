@@ -340,7 +340,7 @@ class HistoryTest(unittest.TestCase):
 
     def record(self, path, seconds=3):
         from proccoli.core.history_store import HistoryStore
-        from proccoli.core.sysroot import SysRoot
+        from mamadingleberry_app.core.sysroot import SysRoot
         from proccoli.devices.manager import DeviceManager
         system = FakeSystem()
         system.bluez = bluez_tree(devices=[HEADPHONES])
@@ -396,7 +396,7 @@ class HistoryTest(unittest.TestCase):
     def test_a_reader_never_makes_the_secret(self):
         import tempfile
         from proccoli.core.history_store import HistoryStore
-        from proccoli.core.sysroot import SysRoot
+        from mamadingleberry_app.core.sysroot import SysRoot
         from proccoli.devices.manager import DeviceManager
         with tempfile.TemporaryDirectory() as tmp:
             path = os.path.join(tmp, "history.db")

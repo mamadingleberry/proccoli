@@ -17,7 +17,7 @@ from gi.repository import Adw, Gio, Gtk  # noqa: E402
 from proccoli.core import pciids  # noqa: E402
 from proccoli.core.settings import Settings  # noqa: E402
 from proccoli.core.ticker import history_points  # noqa: E402
-from proccoli.core.sysroot import SysRoot  # noqa: E402
+from mamadingleberry_app.core.sysroot import SysRoot  # noqa: E402
 
 HAVE_DISPLAY = os.environ.get("PROCCOLI_UI_TESTS") == "1" and Gtk.init_check()
 if HAVE_DISPLAY:
@@ -717,7 +717,7 @@ class GenericGpuPageTest(unittest.TestCase):
         """An APU's honest readings, on this Ryzen 3 4300U's files."""
         from helpers import RENOIR
         from proccoli.core import pciids
-        from proccoli.core.sysroot import SysRoot
+        from mamadingleberry_app.core.sysroot import SysRoot
         from proccoli.devices.base import DeviceInfo, DeviceKind
         from proccoli.gpu.backend import GpuDeps
         from proccoli.gpu.controller import GpuController
