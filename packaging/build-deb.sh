@@ -73,11 +73,15 @@ build() {                       # build DIR PACKAGE
     echo "Built $out"
 }
 
+# The shared library both programs import (mamadingleberry_app), its own
+# package; the oldest version that works is in packaging/app-library-version.
+APP_LIBRARY="mamadingleberry-app (>= $(cat packaging/app-library-version))"
+
 # -- proccoli ------------------------------------------------------------
 M="$BUILD/metrics"
 stage "$M" metrics
 control "$M" proccoli utils \
-    "python3 (>= 3.10), python3-gi, gir1.2-glib-2.0, adduser" \
+    "python3 (>= 3.10), python3-gi, gir1.2-glib-2.0, adduser, $APP_LIBRARY" \
     "network-manager, gir1.2-soup-3.0" \
     "$COLLECTOR_TAKES_OVER" \
     "system resource history for Proccoli, without a display
@@ -148,7 +152,7 @@ stage "$G" gui
 ( cd "$M" && find usr -type f ) | while read -r f; do rm -f "$G/$f"; done
 find "$G/usr" -depth -type d -empty -delete
 control "$G" proccoli-gui utils \
-    "proccoli (= $VERSION), python3-gi-cairo, gir1.2-gtk-4.0 (>= 4.10), gir1.2-adw-1 (>= 1.5), pkexec" \
+    "proccoli (= $VERSION), $APP_LIBRARY, python3-gi-cairo, gir1.2-gtk-4.0 (>= 4.10), gir1.2-adw-1 (>= 1.5), pkexec" \
     "intel-gpu-tools, dmidecode" \
     "" \
     "system resource monitor with detailed GPU statistics (the window)

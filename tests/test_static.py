@@ -367,6 +367,27 @@ class InstallSplitTest(unittest.TestCase):
         return [m[len("proccoli."):].replace(".", "/") + ".py" for m in mods
                 if m.startswith("proccoli.")]
 
+    @staticmethod
+    def imports_library_ui(node):
+        """Whether an import loads the shared library's GTK half."""
+        ui = "mamadingleberry_app.ui"
+        if isinstance(node, ast.Import):
+            return any(a.name == ui or a.name.startswith(ui + ".") for a in node.names)
+        module = node.module or ""
+        if node.level:
+            return False
+        if module == "mamadingleberry_app":
+            return any(a.name == "ui" for a in node.names)
+        return module == ui or module.startswith(ui + ".")
+
+    def test_the_library_ui_check_sees_every_form(self):
+        found = [self.imports_library_ui(ast.parse(code).body[0]) for code in (
+            "import mamadingleberry_app.ui.style", "from mamadingleberry_app.ui import style",
+            "from mamadingleberry_app import ui", "from mamadingleberry_app.ui.widgets import graph",
+            "from mamadingleberry_app.core import units", "import mamadingleberry_app.core",
+            "from mamadingleberry_app import core")]
+        self.assertEqual(found, [True, True, True, True, False, False, False])
+
     def test_the_library_never_imports_the_gui(self):
         offenders = []
         for rel, text in modules():
@@ -382,6 +403,8 @@ class InstallSplitTest(unittest.TestCase):
                 if isinstance(node, ast.ImportFrom) and node.module == "gi.repository" \
                         and {a.name for a in node.names} & self.GTK:
                     offenders.append(f"{rel}:{node.lineno} Gtk")
+                if self.imports_library_ui(node):
+                    offenders.append(f"{rel}:{node.lineno} mamadingleberry_app.ui")
                 for target in self.targets(rel, node):
                     if os.path.exists(os.path.join(SRC, target)) and SPLIT.part(target) == "gui":
                         offenders.append(f"{rel}:{node.lineno} {target}")
