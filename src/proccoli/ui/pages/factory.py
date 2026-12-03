@@ -46,6 +46,7 @@ class PageFactory:
 def standard_page_factory(ctx) -> PageFactory:
     """Pages for every device kind, wired to the context's services."""
     from .battery import BatteryPage
+    from .bluetooth import BluetoothPage
     from .cpu import CpuPage
     from .demo import DemoPage
     from .drive import DrivePage
@@ -61,6 +62,7 @@ def standard_page_factory(ctx) -> PageFactory:
     factory.register(DeviceKind.DRIVE, lambda m: DrivePage(m, settings))
     factory.register(DeviceKind.NETWORK, lambda m: NetworkPage(m, settings))
     factory.register(DeviceKind.BATTERY, lambda m: BatteryPage(m, settings))
+    factory.register(DeviceKind.BLUETOOTH, lambda m: BluetoothPage(m, settings))
     factory.register(DeviceKind.DEMO, lambda m: DemoPage(m, settings))
     # The GPU carve-out: Overview + the detail source's tabs.
     app_icon = ctx.app_icons.icon_for_pid if ctx.app_icons is not None else None

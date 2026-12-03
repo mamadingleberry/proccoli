@@ -1,4 +1,4 @@
-# Devices: processor, memory, drives, network, battery and graphics
+# Devices: processor, memory, drives, network, Bluetooth, battery and graphics
 
 [User guide](../USER-GUIDE.md) › Devices
 
@@ -49,6 +49,32 @@ looks the same. With NetworkManager, a Wi-Fi connection shows its
 network's name.
 
 ![A Wi-Fi connection's page](../screenshots/network-light.png)
+
+## Bluetooth
+
+Whether Bluetooth is on, and the devices connected to it: what each one
+is (headphones, a mouse, a game controller…), how charged it is, and for
+headphones and speakers, the sound format they use (*SBC*, *AAC*,
+*aptX*, *LDAC*…). Devices appear and leave the list as they connect and
+disconnect. The entry is in the *Network* section, and only on a
+computer with Bluetooth.
+
+At the top of the page, *Traffic* graphs how much the computer receives
+and sends over Bluetooth, for all its devices together (music to your
+headphones shows as *Sending*). *Batteries* draws each device's battery
+over time, so you can see how fast your headphones or mouse run down; a
+device keeps its line after it disconnects, and in the history from one
+day to the next.
+
+The sidebar shows how many devices are connected, and the lowest
+battery among them, so you can see your headphones need charging without
+opening the page. Signal strength isn't shown: reading it needs
+administrator rights.
+
+Proccoli never keeps a device's Bluetooth address. The history and
+exports name a battery's line by the device's name.
+
+![The Bluetooth page](../screenshots/bluetooth-light.png)
 
 ## Battery
 

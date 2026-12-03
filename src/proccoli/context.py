@@ -155,6 +155,8 @@ class MetricsContext:
     sysroot: SysRoot
     devices: DeviceManager
     profile: Profile
+    # Bluetooth devices' keys; the recorder gives them the history's secret.
+    device_keys: object = None
 
     def start(self) -> None:
         """Discover the devices and start ticking (the window starts its
@@ -183,29 +185,35 @@ def build_metrics_context(settings, *, system: Optional[System] = None,
     ticker = ticker or Ticker()
     ticker.follow(settings)
     devices = DeviceManager(sysroot, settings)
-    for discoverer in standard_discoverers(system, pci, connection_name, gpu_registry, None):
+    from .devices.bluetooth import DeviceKeys
+    keys = DeviceKeys()
+    for discoverer in standard_discoverers(system, pci, connection_name, gpu_registry, None,
+                                           keys):
         devices.register(discoverer)
     return MetricsContext(settings=settings, ticker=ticker, system=system, sysroot=sysroot,
-                          devices=devices, profile=profile_of(settings))
+                          devices=devices, profile=profile_of(settings), device_keys=keys)
 
 
 def demo_discoverers(system: System, pci: pciids.PciIds) -> list:
     """The real readers, for the made-up computer's processor, memory,
-    drives, network and battery (its GPUs are the demo's own)."""
+    drives, network, battery and Bluetooth (its GPUs are the demo's own)."""
     from .devices.battery import BatteryDiscoverer
+    from .devices.bluetooth import BluetoothDiscoverer
     from .devices.cpu import CpuDiscoverer
     from .devices.drive import DriveDiscoverer
     from .devices.memory import MemoryDiscoverer
     from .devices.network import NetworkDiscoverer
     names = {"wlp2s0": "Home Wi-Fi", "enp3s0": "Wired Connection"}
     return [CpuDiscoverer(system.machine()), MemoryDiscoverer(), DriveDiscoverer(),
-            NetworkDiscoverer(pci, names.get, None), BatteryDiscoverer()]
+            NetworkDiscoverer(pci, names.get, None), BatteryDiscoverer(),
+            BluetoothDiscoverer(system)]
 
 
 def standard_discoverers(system: System, pci: pciids.PciIds,
                          connection_name: object = _DEFAULT, gpu_registry=None,
-                         helper=None) -> list:
+                         helper=None, device_keys=None) -> list:
     from .devices.battery import BatteryDiscoverer
+    from .devices.bluetooth import BluetoothDiscoverer
     from .devices.cpu import CpuDiscoverer
     from .devices.drive import DriveDiscoverer
     from .devices.memory import MemoryDiscoverer
@@ -225,4 +233,5 @@ def standard_discoverers(system: System, pci: pciids.PciIds,
         DriveDiscoverer(),
         NetworkDiscoverer(pci, connection_name, link_rate),
         BatteryDiscoverer(),
+        BluetoothDiscoverer(system, device_keys),
     ]

@@ -16,7 +16,8 @@ class ContextTest(unittest.TestCase):
         ctx = make_context(self)
         kinds = [d.kind for d in ctx.devices.discoverers]
         self.assertEqual(kinds, [DeviceKind.CPU, DeviceKind.MEMORY, DeviceKind.GPU,
-                                 DeviceKind.DRIVE, DeviceKind.NETWORK, DeviceKind.BATTERY])
+                                 DeviceKind.DRIVE, DeviceKind.NETWORK, DeviceKind.BATTERY,
+                                 DeviceKind.BLUETOOTH])
         self.assertIsNotNone(ctx.processes)
         self.assertIs(ctx.processes.system, ctx.system)
         self.assertIs(ctx.actions.system, ctx.system)
@@ -52,8 +53,10 @@ class ContextTest(unittest.TestCase):
         self.assertIsNone(ctx.helper)                           # nothing as root
         self.assertEqual([d.kind for d in ctx.devices.discoverers],
                          [DeviceKind.CPU, DeviceKind.MEMORY, DeviceKind.DRIVE,
-                          DeviceKind.NETWORK, DeviceKind.BATTERY, DeviceKind.DEMO,
-                          DeviceKind.GPU])
+                          DeviceKind.NETWORK, DeviceKind.BATTERY, DeviceKind.BLUETOOTH,
+                          DeviceKind.DEMO, DeviceKind.GPU])
+        from proccoli.devices.demo_machine import demo_bluez
+        self.assertEqual(ctx.system.bluez_objects(), demo_bluez())   # not this machine's
         with self.assertRaises(PermissionError):                # a made-up PID may be real
             ctx.system.kill(4410, 15)
         with self.assertRaises(PermissionError):

@@ -32,6 +32,7 @@ class PageKind(str, Enum):
     GPU = "gpu"
     DRIVE = "drive"
     NETWORK = "network"
+    BLUETOOTH = "bluetooth"
     BATTERY = "battery"
     DEMO = "demo"
 

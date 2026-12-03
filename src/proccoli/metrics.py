@@ -254,6 +254,8 @@ class Collector:
                                   __version__, wall_clock=wall_clock, idle=idle,
                                   lock=self.lock, program=PROGRAM, graphs=False,
                                   import_dir=import_dir, shared=machine)
+        if context.device_keys is not None:      # devices' keys stay the same run to run
+            context.device_keys.source = self.store.device_secret
         self.bus = bus
         self.on_superseded = on_superseded
         self.machine = machine

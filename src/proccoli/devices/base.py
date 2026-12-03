@@ -25,6 +25,7 @@ class DeviceKind(str, Enum):
     DRIVE = "drive"
     NETWORK = "network"
     BATTERY = "battery"
+    BLUETOOTH = "bluetooth"
     DEMO = "demo"
 
 

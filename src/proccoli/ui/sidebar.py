@@ -518,6 +518,11 @@ class StackSidebar(Gtk.ScrolledWindow, SidebarArrangement, SidebarRowMenu):
         if item is not None and self.list_box.get_selected_row() is not item:
             self.list_box.select_row(item)
 
+    def focus_selected(self) -> bool:
+        """Put the keyboard focus on the selected entry."""
+        row = self.list_box.get_selected_row()
+        return bool(row is not None and row.grab_focus())
+
     def selected_id(self) -> Optional[str]:
         row = self.list_box.get_selected_row()
         return row.page_id if row is not None else None

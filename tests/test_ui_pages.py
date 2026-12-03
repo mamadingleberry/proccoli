@@ -147,6 +147,63 @@ class LaptopPagesTest(unittest.TestCase):
 
 
 @unittest.skipUnless(HAVE_DISPLAY, "no display")
+class BluetoothPageTest(unittest.TestCase):
+    """The Bluetooth page lists the connected devices as they come and go."""
+
+    def setUp(self):
+        from helpers import bluez_tree
+        self.bluez_tree = bluez_tree
+        self.system = FakeSystem()
+        self.system.bluez = bluez_tree()
+        ctx = make_context(self, system=self.system)
+        ctx.devices.start()
+        monitor = next(m for m in ctx.devices.monitors() if m.info.id == "bluetooth-hci0")
+        self.page = standard_page_factory(ctx).create(monitor)
+        self.devices = ctx.devices
+
+    def tick(self, now, **tree):
+        self.system.bluez = self.bluez_tree(**tree)
+        self.devices.refresh(now)
+        self.page.update_labels(self.page.monitor.latest)
+
+    def test_devices_come_and_go(self):
+        from proccoli.ui.pages.bluetooth import BluetoothPage
+        self.assertIsInstance(self.page, BluetoothPage)
+        self.tick(1.0)
+        self.assertEqual(self.page.state.get_value(), "On")
+        self.assertEqual(self.page.device_rows, [])
+        self.assertTrue(self.page.empty.get_visible())
+        headset = {"address": "AA:BB:CC:00:00:01", "name": "Kitchen <Speaker>",
+                   "icon": "audio-card", "battery": 55, "codec": 0}
+        self.tick(2.0, devices=[headset])
+        [row] = self.page.device_rows
+        self.assertEqual((row.get_title(), row.get_subtitle()),
+                         ("Kitchen <Speaker>", "Speaker · SBC"))
+        self.assertFalse(self.page.empty.get_visible())
+        summary = self.page.sidebar_summary()
+        self.assertEqual((summary.usage_text, summary.series),
+                         ("1 connected", []))
+        self.tick(3.0, adapters=(("hci0", False),))
+        self.assertEqual(self.page.state.get_value(), "Off")
+        self.assertEqual(self.page.device_rows, [])
+
+    def test_traffic_and_a_battery_line_per_device(self):
+        from helpers import hci_info
+        headset = {"address": "AA:BB:CC:00:00:01", "name": "Kitchen Speaker",
+                   "icon": "audio-card", "battery": 55}
+        self.system.hci = {0: hci_info(rx=0, tx=0)}
+        self.tick(1.0, devices=[headset])
+        self.assertEqual(self.page.receiving.pane.info_label.get_label(), "–")
+        self.system.hci = {0: hci_info(rx=2_000, tx=40_000)}
+        self.tick(2.0, devices=[{**headset, "battery": 54}])
+        self.assertNotEqual(self.page.sending.pane.info_label.get_label(), "–")
+        self.assertTrue(self.page.battery_section.get_visible())
+        self.assertEqual([i.name for i in self.page.batteries.legend.items], ["Kitchen Speaker"])
+        self.tick(3.0)                                  # it leaves: its line stays
+        self.assertEqual([i.name for i in self.page.batteries.legend.items], ["Kitchen Speaker"])
+
+
+@unittest.skipUnless(HAVE_DISPLAY, "no display")
 class GpuPagesTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

@@ -42,6 +42,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import secrets
 import shutil
 import sqlite3
 import time
@@ -65,6 +66,7 @@ MIN_DETAIL_MS = HOUR_MS          # the size cap never cuts detail below this
 IMPORT_BATCH = 5000              # rows per transaction when importing old files
 
 ERRORS = (OSError, ValueError, sqlite3.Error)
+DEVICE_SECRET = "device-key"     # in ``meta``: see device_secret()
 
 
 def state_dir(env: Mapping[str, str] = os.environ, home: Optional[Path] = None) -> Path:
@@ -246,6 +248,24 @@ class HistoryStore:
                 return None
             self._start_import()
         return self.db
+
+    def device_secret(self) -> Optional[bytes]:
+        """The secret that keys devices kept by a hash of their address
+        (Bluetooth devices' batteries), made once by the writer and kept
+        in ``meta``; None when there's no history to keep it in."""
+        db = self.open()
+        if db is None:
+            return None
+        try:
+            value = db.meta(DEVICE_SECRET)
+            if value is None and self.session is not None:      # the writer
+                value = secrets.token_hex(32)
+                with db.transaction():
+                    db.set_meta(DEVICE_SECRET, value)
+            return bytes.fromhex(value) if value else None
+        except ERRORS as exc:
+            log.warning("history: can't read the device key: %s", exc)
+            return None
 
     def _open_reader(self) -> Optional[HistoryDb]:
         """Read-only, for graphs and exports; nothing until the writer has

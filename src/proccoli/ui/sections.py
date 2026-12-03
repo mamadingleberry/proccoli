@@ -49,6 +49,7 @@ SECTION_OF_KIND = {
     PageKind.GPU: GRAPHICS,
     PageKind.DRIVE: STORAGE,
     PageKind.NETWORK: NETWORK,
+    PageKind.BLUETOOTH: NETWORK,
     PageKind.DEMO: DEMO,
 }
 

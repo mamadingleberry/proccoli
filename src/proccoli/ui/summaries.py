@@ -44,7 +44,8 @@ def summary_for(monitor, settings) -> Optional[SidebarSummary]:
         return SidebarSummary(None, f"↓ {format_rate(snap.rx_bps, base, bits)}",
                               f"↑ {format_rate(snap.tx_bps, base, bits)}",
                               series, max_value=top, max_unit="B/s")
-    series = [history.series("usage")]
+    # A device that graphs nothing (Bluetooth) has no usage line.
+    series = [s for s in (history.series("usage"),) if s is not None]
     if snap is None:
         return SidebarSummary(series=series)
     summary = SidebarSummary(snap.usage, snap.usage_text, snap.detail_text, series)

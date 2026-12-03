@@ -97,7 +97,7 @@ class SystemPartsTest(unittest.TestCase):
         from proccoli.core import system
         parts = (system.Programs, system.Locks, system.ProcessControl,
                  system.ChildProcesses, system.AppLauncher, system.OldExtension,
-                 system.Disks)
+                 system.Disks, system.Bluetooth)
         self.assertEqual(system.System.__bases__, parts)
         every = set().union(*(self.public(p) for p in parts))
         self.assertEqual(self.public(system.System), every)

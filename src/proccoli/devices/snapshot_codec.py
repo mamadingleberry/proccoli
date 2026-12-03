@@ -28,6 +28,7 @@ from ..gpu.info import GpuInfo, GpuVendor
 from ..gpu.nvidia.query import NvidiaSample
 from .base import Snapshot
 from .battery import BatterySnapshot
+from .bluetooth import BluetoothDevice, BluetoothSnapshot
 from .cpu import CpuSnapshot
 from .demo import DemoSnapshot
 from .drive import DriveSnapshot
@@ -38,7 +39,7 @@ TYPE = "__type__"
 ENUM = "__enum__"
 TYPES: dict[str, type] = {cls.__name__: cls for cls in (
     Snapshot, CpuSnapshot, MemorySnapshot, DriveSnapshot, NetworkSnapshot, BatterySnapshot,
-    DemoSnapshot, GpuSnapshot, GpuSummary, GpuProcessUsage, AmdgpuSample, NvidiaSample,
+    BluetoothSnapshot, BluetoothDevice, DemoSnapshot, GpuSnapshot, GpuSummary, GpuProcessUsage, AmdgpuSample, NvidiaSample,
     GpuInfo, MemoryModule)}
 ENUMS: dict[str, type] = {cls.__name__: cls for cls in (GpuVendor,)}
 
