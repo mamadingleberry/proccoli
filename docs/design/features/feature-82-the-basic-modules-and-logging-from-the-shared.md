@@ -18,6 +18,7 @@ Proccoli imports each from `mamadingleberry_app.core` and deletes its own copy; 
 
 - **`connections`:** the same in both; imported by 18 modules (the window, pages, GPU backends, the recorder and `core/applog.py`). The library's tests cover it, so Proccoli's went.
 - **`sysroot`:** the same in both, tests included; imported by 16 modules (every device reader, the process tables, the GPU backends, the watch and web views) and most tests, through `tests/helpers.py`. The seam is unchanged: `context.build_context()` still injects a `SysRoot`.
+- **`jsonstream`:** the code is the same; only the comments differ (the library's name no tool). It parses `intel_gpu_top -J` and the privileged helper's output (`core/runner.py`). The library's eight tests are Proccoli's `test_igt_jsonstream.py`, so that file went; the security threat table (T11) now cites the library's. Its 1 MiB cap per object stays a security control, so a change to it in the library needs Proccoli's security review.
 - **Tests in a child process:** a test that sets `PYTHONPATH` itself adds the library's folder with `helpers.with_app_library()`; the staged install test appends it, as the installed `mamadingleberry-app` package would be.
 
 **Project overview window:** nothing; it's the plugin's.

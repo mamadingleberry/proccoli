@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from helpers import FIXTURES, LAPTOP, RENOIR, FakeRoot, FakeSystem  # noqa: E402
 from helpers import pump_until as pump  # noqa: E402
 from proccoli.core import pciids  # noqa: E402
-from proccoli.core.jsonstream import JsonStreamParser  # noqa: E402
+from mamadingleberry_app.core.jsonstream import JsonStreamParser  # noqa: E402
 from proccoli.core.runner import StreamReader  # noqa: E402
 from proccoli.core.settings import Settings  # noqa: E402
 from mamadingleberry_app.core.sysroot import SysRoot  # noqa: E402
