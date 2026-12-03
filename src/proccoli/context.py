@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from typing import Optional
 
 from .core import pciids
-from .core.applog import PerformanceLog
+from .core.logs import performance_log
 from .core.privileged import PrivilegedHelper, helper_argv, helper_protocol, optional_helper
 from .core.profile import Profile, profile_of
 from mamadingleberry_app.core.sysroot import SysRoot
@@ -45,7 +45,7 @@ class AppContext:
     demo: bool = False
     pages: object = None        # ui.pages.factory.PageFactory; the window makes one if None
     theme: object = None        # ui.theme.Theme; the window makes one if None
-    perf_log: object = None     # core.applog.PerformanceLog
+    perf_log: object = None     # mamadingleberry_app.core.applog.PerformanceLog
     profile: Profile = field(default_factory=Profile.full)   # lightweight mode
 
     def start(self) -> None:
@@ -134,7 +134,7 @@ def build_context(settings, *, demo: bool = False, system: Optional[System] = No
     # demo GPUs' clients too.
     icon_root = sysroot
     # Before anything else connects to the ticker, so it times whole ticks.
-    perf_log = PerformanceLog(sysroot, system.clk_tck(), ticker, settings)
+    perf_log = performance_log(sysroot, system.clk_tck(), ticker, settings)
     # Start times identify processes for the root helper.
     actions = ProcessActions(system, helper, lambda pid: read_start_time(sysroot, pid))
     return AppContext(settings=settings, ticker=ticker, system=system, sysroot=sysroot,

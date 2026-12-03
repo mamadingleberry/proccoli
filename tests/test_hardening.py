@@ -33,7 +33,7 @@ class PrintableTest(unittest.TestCase):
 
 class LogFormatTest(unittest.TestCase):
     def test_the_log_never_writes_control_characters(self):
-        from proccoli.core.applog import UtcFormatter
+        from mamadingleberry_app.core.applog import UtcFormatter
         record = logging.LogRecord("proccoli", logging.INFO, __file__, 1,
                                    "drive %s added", ("Evil\x1b[31mRed",), None)
         line = UtcFormatter().format(record)

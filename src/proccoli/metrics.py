@@ -357,7 +357,7 @@ def run(context=None, history_path: Optional[Path] = None, loop=None,
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     args = parse_args(sys.argv[1:] if argv is None else argv)
-    from .core.runtime import console_logging
+    from mamadingleberry_app.core.runtime import console_logging
     console_logging(logging.DEBUG if args.debug else logging.INFO)
     if args.watch:
         # Before anything the recorder needs: --watch loads only what it shows.
@@ -403,14 +403,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 print(f"  {name}: {value:g} {unit}".rstrip())
         context.stop()
         return 0
-    from .core.applog import log_path
-    from .core.runtime import Runtime
+    from .core.logs import log_path, runtime as program_runtime
     if args.system:
-        runtime = Runtime(context.settings,
-                          machine_state_dir(os.environ) / LOG_NAME).start()
+        runtime = program_runtime(context.settings,
+                                  machine_state_dir(os.environ) / LOG_NAME).start()
         return run(context, machine_history_path(os.environ), runtime=runtime,
                    interactive=sys.stderr.isatty(), machine=True)
-    runtime = Runtime(context.settings, log_path().with_name(LOG_NAME)).start()
+    runtime = program_runtime(context.settings, log_path(COLLECTOR)).start()
     return run(context, runtime=runtime, interactive=sys.stderr.isatty())
 
 

@@ -170,8 +170,9 @@ class SettingsKeysTest(unittest.TestCase):
         from proccoli.ui.toolbar_items import SETTING as TOOLBAR_SETTING, SHOW_SETTING
         from mamadingleberry_app.core.ticker import CUSTOM_KEY
         from proccoli.ui.sidebar_groups import GROUPED_SETTING, SINGLE_SETTING
+        from proccoli.core.logs import SETTINGS_KEYS as LOG_SETTINGS
         keys |= {SETTING, STYLE_SETTING, TOOLBAR_SETTING, SHOW_SETTING, CUSTOM_KEY,
-                 GROUPED_SETTING, SINGLE_SETTING}
+                 GROUPED_SETTING, SINGLE_SETTING, *LOG_SETTINGS}
         return keys
 
     def test_used_keys_exist(self):

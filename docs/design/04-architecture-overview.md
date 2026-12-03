@@ -75,10 +75,11 @@ proccoli/
 │   ├── client/     recorder.py  transports.py   # RecorderClient: every reader's link to the recorder (Feature 44)
 │   ├── core/       system.py  settings.py  history.py
 │   │               pciids.py  runner.py  privileged.py  palette.py
-│   │               styles.py  applog.py  trust.py  watchdog.py
-│   │               runtime.py             # log file, watchdog, exception hook: both programs (Feature 21)
+│   │               styles.py  trust.py
+│   │               logs.py                # each program's log file and logger, on the library's
+│   │                                      # applog, runtime and watchdog (Features 21, 82)
 │   │                   # from mamadingleberry_app.core instead (Feature 82): sysroot, connections,
-│   │                   # textsafe, jsonstream, ticker, units
+│   │                   # textsafe, jsonstream, ticker, units, applog, runtime, watchdog
 │   │               history_db.py  history_store.py  history_export.py   # Feature 2's design
 │   │               machine_info.py                                       # Feature 14's design
 │   │               history_lock.py  background.py                        # Feature 13's design
