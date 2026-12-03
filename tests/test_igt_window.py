@@ -8,7 +8,7 @@ import gi  # noqa: E402
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from proccoli.ui.layout import split_columns  # noqa: E402
+from mamadingleberry_app.ui.layout import split_columns  # noqa: E402
 from proccoli.gpu.intel_gpu_top.views import GROUPS  # noqa: E402
 from proccoli.gpu.intel_gpu_top.views import group_meta as _group_meta  # noqa: E402
 

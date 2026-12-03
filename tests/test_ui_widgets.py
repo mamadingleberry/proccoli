@@ -263,7 +263,7 @@ class GraphDrawTest(unittest.TestCase):
         self.assertEqual(rows, [(1, "b   2 W")])
 
     def test_value_axes_and_shared_gutter(self):
-        from proccoli.ui.axes import AxisGutter
+        from mamadingleberry_app.ui.axes import AxisGutter
         h = flat_history(1500.0)
         g = Graph(max_value=None)
         g.set_series([h.series("v")])

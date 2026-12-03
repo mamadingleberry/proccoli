@@ -16,11 +16,11 @@ from gi.repository import Adw, GLib, Gtk
 from ...core.profile import profile_of
 from mamadingleberry_app.core.units import Base, TemperatureUnit
 from ...devices.base import Monitor, Snapshot
-from ..axes import AxisGutter
+from mamadingleberry_app.ui.axes import AxisGutter
 from ..chart_settings import ChartKind, ChartSettings
 from ..page import FittingPage, PageKind, ScrollingPage, SidebarSummary
 from ..summaries import sort_name_for, summary_for
-from ..layout import (LIMITS, GraphLimits, group_height, group_rows, needs_update,
+from mamadingleberry_app.ui.layout import (LIMITS, GraphLimits, group_height, group_rows, needs_update,
                       stack_pair)
 from ..widgets.graph import Graph, GraphStyle
 from ..widgets.double_graph_box import SPACING as PAIR_SPACING, DoubleGraphBox

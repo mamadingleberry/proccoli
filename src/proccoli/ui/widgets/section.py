@@ -27,7 +27,7 @@ from typing import Optional, Sequence
 
 from gi.repository import Adw, Gdk, Gtk, Pango
 
-from ..layout import MAX_CONTENT_WIDTH, band_rows, block_width, card_width, pack_sections
+from mamadingleberry_app.ui.layout import MAX_CONTENT_WIDTH, band_rows, block_width, card_width, pack_sections
 
 SECTION_SPACING = 12          # between blocks
 SECTION_INNER_SPACING = 8     # between the header and the body

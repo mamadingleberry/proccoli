@@ -54,7 +54,7 @@ skill.
     (`Theme(settings, style_manager)`, `PreferencesDialog(launcher=...)`,
     `Application(log_file=...)`).
 - **Logic out of widgets:** pure, display-free modules such as
-  `ui/layout.py`, `ui/navigation.py`,
+  `ui/navigation.py`,
   `ui/sidebar_style.py`, `processes/top.py`.
 - **Layers:** UI → Domain → Core, never back. Domain modules don't import
   Gtk at module level and report changes through GObject signals. The

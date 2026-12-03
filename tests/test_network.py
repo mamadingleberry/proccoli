@@ -92,12 +92,12 @@ class LinkSpeedScaleTest(unittest.TestCase):
     looks the same."""
 
     def test_the_link_speed_is_the_top(self):
-        from proccoli.ui.axes import network_top
+        from mamadingleberry_app.core.axes import network_top
         self.assertEqual(network_top(1000, 5_000_000), 125_000_000)        # 1 Gb/s
         self.assertEqual(network_top(866.7, 0), 866.7e6 / 8)                # a Wi-Fi bitrate
 
     def test_without_a_speed_the_step_above_the_peak(self):
-        from proccoli.ui.axes import network_top
+        from mamadingleberry_app.core.axes import network_top
         cases = ((0.0, 125_000), (100_000, 125_000), (200_000, 1_250_000),
                  (20_000_000, 125_000_000))
         for peak, top in cases:
@@ -105,11 +105,11 @@ class LinkSpeedScaleTest(unittest.TestCase):
                 self.assertEqual(network_top(None, peak), top)
 
     def test_traffic_above_a_stated_speed_still_fits(self):
-        from proccoli.ui.axes import network_top
+        from mamadingleberry_app.core.axes import network_top
         self.assertEqual(network_top(10, 5_000_000), 12_500_000)          # 10 Mb/s said, 40 seen
 
     def test_beyond_the_last_step_the_peak_itself(self):
-        from proccoli.ui.axes import network_top, NETWORK_STEPS
+        from mamadingleberry_app.core.axes import network_top, NETWORK_STEPS
         self.assertEqual(network_top(None, NETWORK_STEPS[-1] * 2), NETWORK_STEPS[-1] * 2)
 
 

@@ -36,7 +36,7 @@ from ... import OVERVIEW_ICON
 from mamadingleberry_app.core.connections import Connections
 from ...core.profile import Profile
 from ..chart_settings import ChartKind, ChartSettings
-from ..layout import (GRID_MAX_RATIO, GRID_MIN_CHART, LIMITS, GridPlan, SectionChrome,
+from mamadingleberry_app.ui.layout import (GRID_MAX_RATIO, GRID_MIN_CHART, LIMITS, GridPlan, SectionChrome,
                       card_width, needs_update, plan_sections)
 from ..page import FittingPage, PageKind, ResourcePage, ScrollingPage, SidebarSummary
 from mamadingleberry_app.core.units import Base, format_bytes, format_percent

@@ -120,6 +120,16 @@ class ChartSettingsTest(unittest.TestCase):
         self.assertEqual(page.entry_base, 5)
         self.assertIsNone(card.entry_base)
 
+    def test_span_follows_settings(self):
+        s = Settings.for_tests({"graph-time-range": "1-minute", "update-interval": "1-second"})
+        charts = ChartSettings(s)
+        self.assertEqual(charts.span_s, 60.0)
+        s.set("update-interval", "5-seconds")
+        self.assertEqual(charts.span_s, 60.0)            # the time range holds
+        s.set("graph-time-range", "10-minutes")
+        self.assertEqual(charts.span_s, 600.0)
+        charts.release()
+
     def test_unbind_and_release(self):
         g = FakeGraph()
         self.charts.bind(g)

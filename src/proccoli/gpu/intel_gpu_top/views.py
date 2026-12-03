@@ -20,7 +20,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
 
-from ...ui.axes import AxisGutter  # noqa: E402
+from mamadingleberry_app.ui.axes import AxisGutter  # noqa: E402
 from ...ui.chart_settings import ChartSettings  # noqa: E402
 from ...ui.widgets.chart_card import ChartCard  # noqa: E402
 from ...ui.widgets.chart_grid import ChartGridView  # noqa: E402

@@ -8,7 +8,7 @@ from gi.repository import Adw, Gtk
 
 from mamadingleberry_app.core.units import format_percent, format_rate
 from ...devices.bluetooth import BluetoothDevice, BluetoothMonitor, BluetoothSnapshot
-from ..axes import network_top
+from mamadingleberry_app.core.axes import network_top
 from ..bluetooth_devices import device_subtitle
 from ..page import PageKind
 from ..summaries import BLUETOOTH_MIN_TOP, series_peak

@@ -31,7 +31,7 @@ from typing import Optional, Sequence
 from gi.repository import Gtk
 
 from mamadingleberry_app.core.history import Series
-from ..layout import COMFORT_GRAPH, use_compact_legend
+from mamadingleberry_app.ui.layout import COMFORT_GRAPH, use_compact_legend
 from .graph_box import GraphBox
 from .legend import Legend
 

@@ -102,12 +102,13 @@ proccoli/
 │   └── ui/         window.py  window_state.py  navigation_controller.py  page.py  style.py
 │                   sidebar.py  sidebar_arrangement.py  sidebar_row_menu.py   # the sidebar's parts (Feature 21)
 │                   columns.py    # a table's columns
-│                   layout.py  elevation.py  sidebar_fields.py  axes.py
+│                   elevation.py  sidebar_fields.py
 │                   sidebar_visibility.py  sidebar_style.py  shortcuts.py  series_visibility.py
-│                   hover.py  export.py  summaries.py  lazy.py  toolbar_items.py   # Feature 12's design
+│                   export.py  summaries.py  lazy.py  toolbar_items.py   # Feature 12's design
 │                   about_text.py # what About Proccoli says (Feature 60)
 │                   sections.py   # which section a device goes in; totals (Feature 56)
 │                   # from mamadingleberry_app.ui instead (Feature 83): cursor (the hand cursor, Feature 62), compat, theme;
+│                   # hover, layout, axes (Feature 84; axes' tick arithmetic is core.axes);
 │                   # style.py keeps Proccoli's own CSS, the library's loads it (ThemeCss too)
 │       ├── widgets/  graph.py  graph_hover.py  graph_box.py  double_graph_box.py  info_row.py  meter.py
 │       │             app_icon.py  top_table.py  legend.py  legend_chart.py

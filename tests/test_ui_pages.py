@@ -630,7 +630,7 @@ class GraphsFillThePageTest(unittest.TestCase):
         resize_or_skip(self, win, 1024, 500)
         self.assertTrue(pump(lambda: 0 < grid.get_height() < tall, timeout=3))
         # Portrait: one tall column, graphs capped by width.
-        from proccoli.ui.layout import graph_cap
+        from mamadingleberry_app.ui.layout import graph_cap
         resize_or_skip(self, win, 700, 1800)
         pump(timeout=2.0)
         for section in grid.sections:

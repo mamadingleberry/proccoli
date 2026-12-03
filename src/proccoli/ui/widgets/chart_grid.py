@@ -7,7 +7,7 @@ column count from the space it's given (snapped halves and quarters, small
 screens, maximised windows on large displays) and shares the height
 between the graphs, so everything stays in view. Only when even the most
 compact arrangement doesn't fit does the page scroll. The arithmetic is in
-``ui/layout.py`` (``split_columns``, ``extra_heights``, ``layout_quality``,
+``mamadingleberry_app.ui.layout`` (``split_columns``, ``extra_heights``, ``layout_quality``,
 ``choose_columns``), tested without a display.
 
 ``ChartGridView`` is the whole tab: a caption, the grid, an optional
@@ -24,7 +24,7 @@ from typing import Optional, Sequence
 
 from gi.repository import Adw, Gdk, Gtk
 
-from ..layout import (CHART_COLUMN_SPACING, CHART_MIN_COLUMN_WIDTH, CHART_ROW_SPACING,
+from mamadingleberry_app.ui.layout import (CHART_COLUMN_SPACING, CHART_MIN_COLUMN_WIDTH, CHART_ROW_SPACING,
                       GridItem, choose_columns, column_min, extra_heights, graph_cap,
                       layout_quality, split_columns)
 from .section import Section

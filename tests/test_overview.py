@@ -22,7 +22,7 @@ if HAVE_DISPLAY:
     Adw.init()
     from proccoli.ui.page import ScrollingPage
     from proccoli.ui.pages.overview import CARD_SPACING, OverviewCard, OverviewPage
-    from proccoli.ui.layout import GRID_MIN_CHART, plan_sections
+    from mamadingleberry_app.ui.layout import GRID_MIN_CHART, plan_sections
     from test_ui_shell import pump
 
 

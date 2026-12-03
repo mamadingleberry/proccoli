@@ -161,8 +161,8 @@ except in graphs.
 | Small graph | min height 36, radius 6, line 1.5 | `STYLE_METRICS`, `graph.py` |
 | Sidebar meter | 36 (52 with time labels); slim progress bar 5 px | `widgets/meter.py`, `style.py` |
 | Chart cards | floor 64 (56 compact) | `widgets/chart_card.py` |
-| Chart grid | aims at height = 0.5 × width, up to 4 columns, 80 minimum | `ui/layout.py` |
-| Content | at most 1600 wide | `ui/layout.py` |
+| Chart grid | aims at height = 0.5 × width, up to 4 columns, 80 minimum | `mamadingleberry_app.ui.layout` |
+| Content | at most 1600 wide | `mamadingleberry_app.ui.layout` |
 | Legend swatch | 12 | `widgets/legend.py` |
 | Icons-only sidebar | 56 wide at least | `ui/sidebar_style.py` |
 | Breakpoints | icons beside the content under 780 sp; folded overlay under 400 sp | `ui/sidebar_style.py` |

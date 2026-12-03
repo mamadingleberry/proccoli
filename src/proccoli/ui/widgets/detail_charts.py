@@ -16,7 +16,7 @@ from typing import Optional
 
 from gi.repository import GLib
 
-from ..axes import AxisGutter
+from mamadingleberry_app.ui.axes import AxisGutter
 from ..chart_settings import ChartSettings
 from .chart_card import ChartCard
 from .chart_grid import ChartGridView

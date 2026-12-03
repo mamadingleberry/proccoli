@@ -4,7 +4,7 @@ shown line, and a box with the time and each line's name and value there
 seconds ago)").
 
 ``Graph`` owns one and draws it last; the arithmetic (which point, where
-the box goes, the texts) is in the display-free ``ui/hover.py``.
+the box goes, the texts) is in the display-free ``mamadingleberry_app.ui.hover``.
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ from typing import Callable, Optional, Sequence
 from gi.repository import Adw, Gtk, PangoCairo
 
 from mamadingleberry_app.core.units import format_reading
-from ..hover import ago_text, box_origin, hover_point, no_data_text, run_at
+from mamadingleberry_app.ui.hover import ago_text, box_origin, hover_point, no_data_text, run_at
 
 ValueFormat = Callable[[int, Optional[float]], str]
 
