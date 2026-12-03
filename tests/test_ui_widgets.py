@@ -16,7 +16,7 @@ gi.require_version("Adw", "1")
 import cairo  # noqa: E402
 from gi.repository import Adw, Gtk  # noqa: E402
 
-from proccoli.core.history import History  # noqa: E402
+from mamadingleberry_app.core.history import History  # noqa: E402
 from proccoli.core.settings import Settings  # noqa: E402
 
 # Only on the private headless display (tests/run-headless.sh sets this),
@@ -293,7 +293,7 @@ class GraphKindsTest(unittest.TestCase):
     """pane charts and sidebar charts."""
 
     def sidebar(self, unit="%", max_value=100.0):
-        from proccoli.core.history import History
+        from mamadingleberry_app.core.history import History
         from proccoli.ui.widgets.graph import SidebarGraph
         h = History(5)
         g = SidebarGraph(max_value)

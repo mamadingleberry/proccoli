@@ -26,7 +26,7 @@ from .backend import DetailBackend, GpuBackend, GpuDeps, GpuSummary, Probe, freq
 from .detect import GpuPlan, plan_gpu
 from .info import GpuInfo, discover_gpus
 from .registry import GpuBackendRegistry
-from ..core.history import DETAIL_PREFIX
+from ..core.history_store import DETAIL_PREFIX
 from ..core.profile import profile_of
 from mamadingleberry_app.core.ticker import graph_points
 

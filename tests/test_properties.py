@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from helpers import FakeRoot  # noqa: E402
 
 from mamadingleberry_app.core import units  # noqa: E402
-from proccoli.core.history import History  # noqa: E402
+from mamadingleberry_app.core.history import History  # noqa: E402
 from mamadingleberry_app.core.jsonstream import JsonStreamParser  # noqa: E402
 from proccoli.core.settings import Settings  # noqa: E402
 from proccoli.devices.cpu import busy_percent  # noqa: E402

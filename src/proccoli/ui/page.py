@@ -16,7 +16,7 @@ from gi.repository import Adw, GLib, GObject, Gtk
 
 from .. import APP_ID, APP_NAME
 from mamadingleberry_app.core.connections import Connections
-from ..core.history import Series
+from mamadingleberry_app.core.history import Series
 from mamadingleberry_app.core.units import format_percent
 from .layout import CONTENT_TIGHTENING, MAX_CONTENT_WIDTH
 from .markup import plain

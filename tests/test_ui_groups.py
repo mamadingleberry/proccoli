@@ -61,7 +61,7 @@ class MeterFractionTest(unittest.TestCase):
 
     def test_a_network_connection_gets_no_bar(self):
         """Two speeds and no "full": a bar would mean nothing."""
-        from proccoli.core.history import Series
+        from mamadingleberry_app.core.history import Series
         from proccoli.ui.pages.group import meter_fraction
         rx, tx = Series("rx", "B/s", 5), Series("tx", "B/s", 5)
         rx.values.append(25_000.0)

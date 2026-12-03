@@ -13,7 +13,7 @@ from typing import Any, Callable, Mapping, Optional
 
 from gi.repository import GObject
 
-from ..core.history import History
+from mamadingleberry_app.core.history import History
 
 log = logging.getLogger(__name__)
 

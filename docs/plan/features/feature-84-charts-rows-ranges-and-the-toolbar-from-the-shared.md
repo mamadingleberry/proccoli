@@ -19,7 +19,7 @@ Each piece: Proccoli imports the modules from `mamadingleberry_app`, drops its o
 | Step | Create / change | Test |
 |---|---|---|
 | F84.1 ✅ | `ui/table_diff.py`, `ui/reorder.py`, `ui/time_range.py` (the library's `core`) | their tests |
-| F84.2 | `core/history.py` (the recorder's too) | its tests; the recorder's history as before |
+| F84.2 ✅ | `core/history.py` (the recorder's too) | its tests; the recorder's history as before |
 | F84.3 | `ui/hover.py`, `ui/layout.py`, `ui/axes.py` (the library's tick arithmetic is in `core.axes`) | their tests |
 | F84.4 | `ui/chart_settings.py` | its tests |
 | F84.5 | `ui/widgets/info_row.py`, `double_graph_box.py`, `range_editor.py`, `reorderable.py` | their smoke tests; screenshots unchanged |
@@ -31,3 +31,4 @@ Each piece: Proccoli imports the modules from `mamadingleberry_app`, drops its o
 ## Found while doing it
 
 - F84.1: the library's `table_diff` and `reorder` tests are Proccoli's (`reorder`'s with mail folders for IDs), so `test_table_diff.py` and `test_reorder.py` went; `test_time_range.py` keeps the long-range axis labels and Lightweight Mode's cap. 19 tests fewer, 1570.
+- F84.2: the library's `history` adds `define_metric()`; Proccoli's `DETAIL_PREFIX` (how the recorder names a GPU Details reading) moved to `core/history_store.py`. The library's 23 history tests are Proccoli's, so `test_history.py` went; `test_watch` now also checks `--watch` loads none of the library's history.

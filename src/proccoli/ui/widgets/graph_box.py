@@ -6,7 +6,7 @@ from typing import Optional, Sequence
 
 from gi.repository import Adw, Gtk, Pango
 
-from ...core.history import Series
+from mamadingleberry_app.core.history import Series
 from .graph import RGB, Graph, PaneGraph
 
 

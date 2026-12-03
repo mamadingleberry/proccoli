@@ -25,6 +25,7 @@ Option 1, as Features 82 and 83 did (the user, for the migration, 2026-12-03).
 ### How each piece moved
 
 - **`table_diff`, `reorder`, `time_range`:** the same code, now in the library's `core` (they never needed a display); only docstrings differ. The tables, the sidebar's ordering, the toolbar, the range editor and Preferences import them from there.
+- **`history`:** the same code; the library adds `define_metric()`. `DETAIL_PREFIX`, the `detail/` start of a GPU Details reading's name, is Proccoli's own, so it moved to `core/history_store.py`, which records those readings; the GPU controller and the protocol's snapshots import it from there.
 
 ### Trade-offs
 

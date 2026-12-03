@@ -119,7 +119,8 @@ class ClientTest(RecorderBusTest):
         code = ("import sys; import proccoli.metrics, proccoli.watch.terminal, "
                 "proccoli.watch.client; "
                 "print(sorted(m for m in sys.modules if m.startswith(('proccoli.devices', "
-                "'proccoli.gpu', 'proccoli.metrics_service', 'proccoli.core.history'))))")
+                "'proccoli.gpu', 'proccoli.metrics_service', 'proccoli.core.history', "
+                "'mamadingleberry_app.core.history'))))")
         out = subprocess.run([sys.executable, "-c", code], env={**os.environ, "PYTHONPATH": with_app_library(SRC)},
                              capture_output=True, text=True, check=True).stdout.strip()
         self.assertEqual(out, "[]")

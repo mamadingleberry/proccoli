@@ -14,7 +14,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 sys.path.insert(0, os.path.dirname(__file__))
 
-from proccoli.core.history import Averager, History  # noqa: E402
+from mamadingleberry_app.core.history import Averager, History  # noqa: E402
 from proccoli.core.history_db import (DAY_MS, HOUR_MS, MINUTE_MS, HistoryDb, delete_files,  # noqa: E402
                                       column_name, from_fixed, scale_for, table_name,
                                       mend_drift, to_fixed, unit_of_column)

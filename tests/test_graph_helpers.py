@@ -4,7 +4,7 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
-from proccoli.core.history import History  # noqa: E402
+from mamadingleberry_app.core.history import History  # noqa: E402
 from proccoli.ui.widgets.graph import (  # noqa: E402
     auto_max, dither_pattern, graph_runs, nice_ceiling, snap_to_device)
 

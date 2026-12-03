@@ -8,8 +8,8 @@ from collections import deque
 from dataclasses import dataclass, field
 from typing import Iterable, Optional
 
-from ...core.history import Averager, regroup
-from ...core.history import Series as CoreSeries
+from mamadingleberry_app.core.history import Averager, regroup
+from mamadingleberry_app.core.history import Series as CoreSeries
 
 # Top-level keys that are not plotted as metric groups.
 _SKIP_GROUPS = {"period", "clients", "engines"}

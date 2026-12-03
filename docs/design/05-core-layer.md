@@ -54,6 +54,7 @@ classDiagram
         +signal tick(now)
     }
     class History {
+        <<mamadingleberry_app.core.history>>
         +step_s: float
         +offline: deque~bool~
         +define(name, unit) Series

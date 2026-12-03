@@ -26,7 +26,7 @@ from typing import Optional, Sequence
 
 from gi.repository import Gtk
 
-from ...core.history import Series
+from mamadingleberry_app.core.history import Series
 from .legend_chart import LegendChart
 
 GRAPH_FLOOR = 64

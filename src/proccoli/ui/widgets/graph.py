@@ -34,7 +34,7 @@ gi.require_version("Adw", "1")
 gi.require_version("PangoCairo", "1.0")
 from gi.repository import Adw, Gtk, Pango, PangoCairo  # noqa: E402
 
-from ...core.history import Series  # noqa: E402
+from mamadingleberry_app.core.history import Series  # noqa: E402
 from mamadingleberry_app.core.units import format_reading, nice_ceiling  # noqa: E402,F401
 from mamadingleberry_app.core.palette import (RGB, entry_colors, hex_to_rgb,  # noqa: E402,F401
                                               offline_rgba, secondary)

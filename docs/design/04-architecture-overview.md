@@ -73,16 +73,17 @@ proccoli/
 │   │               guide.py  markdown.py    # the user guide at /guide/, the window's Help (Feature 75)
 │   ├── protocol/   messages.py  reader.py   # the documented readings messages (PROTOCOL.md, Feature 43)
 │   ├── client/     recorder.py  transports.py   # RecorderClient: every reader's link to the recorder (Feature 44)
-│   ├── core/       system.py  settings.py  history.py
+│   ├── core/       system.py  settings.py
 │   │               pciids.py  runner.py  privileged.py
 │   │               trust.py
 │   │               logs.py                # each program's log file and logger, on the library's
 │   │                                      # applog, runtime and watchdog (Features 21, 82)
 │   │                   # from mamadingleberry_app.core instead (Feature 82): sysroot, connections,
 │   │                   # textsafe, jsonstream, ticker, units, applog, runtime, watchdog; styles, palette (Feature 83);
-│   │                   # table_diff (one splice per refresh, Bug 22), reorder, time_range (Feature 9) (Feature 84);
+│   │                   # table_diff (one splice per refresh, Bug 22), reorder, time_range (Feature 9), history (Feature 84);
 │   │                   # settings.py is the library's Settings on Proccoli's schema, plus migrate()
 │   │               history_db.py  history_store.py  history_export.py   # Feature 2's design
+│   │                                      # (history_store names a GPU Details reading: DETAIL_PREFIX)
 │   │               machine_info.py                                       # Feature 14's design
 │   │               history_lock.py  background.py                        # Feature 13's design
 │   │               profile.py                                            # Feature 1's design
