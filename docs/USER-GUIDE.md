@@ -29,7 +29,7 @@ or batteries, they sit beneath a group entry for their kind (*GPUs*,
 | **[GPU](user-guide/devices.md#graphics-cards)** (one per graphics card) | Usage, video engines, video memory, speed, power and temperature; on Intel, AMD and NVIDIA, *Details* and *Processes* tabs with the card's own statistics |
 | **[Drives](user-guide/devices.md#drives)** (one per drive) | How busy the drive is, read and write speeds, and totals |
 | **[Network](user-guide/devices.md#network)** (one per connection) | Download and upload speeds, and totals |
-| **[Bluetooth](user-guide/devices.md#bluetooth)** (if you have it) | Whether it's on, and each connected device's kind, battery and sound format |
+| **[Bluetooth](user-guide/devices.md#bluetooth)** (if you have it) | What it sends and receives, each device's battery over time, whether it's on, and each connected device's kind, battery and sound format |
 | **[Battery](user-guide/devices.md#battery)** (if you have one) | Charge, power draw and battery health |
 
 ## The guide

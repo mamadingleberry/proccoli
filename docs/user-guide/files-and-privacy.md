@@ -49,8 +49,9 @@
   and only while it's in use.
 - **What it records:** your devices' readings (usage, speeds,
   temperatures, power, memory) and what each device is (its model and
-  details). Not which apps or processes ran, not window titles, not file
-  names.
+  details), and your Bluetooth devices' batteries by name, never their
+  addresses. Not which apps or processes ran, not window titles, not
+  file names.
 - **Where, and for how long:** in `history.sqlite3`, readable only by
   you, for as long as *Files Proccoli keeps* above says, never past its
   size limit; Preferences → *Recording* turns it off or deletes it. The

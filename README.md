@@ -5,7 +5,7 @@
 *Process + broccoli.*
 
 Proccoli is a system monitor for the Linux desktop. It shows what your
-processor, memory, graphics card, drives, network and battery are doing,
+processor, memory, graphics card, drives, network, battery and Bluetooth are doing,
 which apps are using them, and what happened while you weren't looking.
 It looks and works like **Resources**, the system monitor that ships with
 Ubuntu, and adds detailed statistics for Intel, AMD and NVIDIA graphics.
@@ -16,8 +16,8 @@ Ubuntu, and adds detailed statistics for Intel, AMD and NVIDIA graphics.
 
 ## At a glance
 
-- **Every device on one page:** live charts, in sections, for the
-  processor, memory, each graphics card, drive, network and battery.
+- **Every device on one page:** live charts for the processor, memory,
+  each graphics card, drive, network, battery and Bluetooth.
 - **Apps and processes:** who's using the processor, memory, drives and
   graphics; end, pause or reprioritise them.
 - **Graphics in detail:** engines, clocks, power, memory and per-app use
