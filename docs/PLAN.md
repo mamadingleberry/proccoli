@@ -45,7 +45,7 @@ the files a change needs.
 - **Platforms:** x86_64; Ubuntu 24.04 (Python 3.12, GTK 4.14,
   libadwaita 1.5, GLib 2.80, PyGObject 3.48) is tested on a real 24.04
   machine since v0.2.0; Debian 13 and any recent Linux with the
-  libraries are expected to work. Newer APIs go through `ui/compat.py`
+  libraries are expected to work. Newer APIs go through the library's `ui.compat`
   or a `hasattr` check, and `tests/test_static.py` enforces this for
   libadwaita.
 

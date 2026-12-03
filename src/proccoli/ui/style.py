@@ -6,7 +6,7 @@ from typing import Optional
 
 from gi.repository import Gdk, Gtk
 
-from .compat import has_css_variables, without_css_variables
+from mamadingleberry_app.ui.compat import has_css_variables, without_css_variables
 
 CSS = """
 /* The Intel Details tab: intel_gpu_top_gui's look. */

@@ -24,7 +24,7 @@ from ...gpu.backend import DetailServices, DetailView, GpuSummary, frequency_tex
 from mamadingleberry_app.ui.cursor import clickable
 from ..markup import plain
 from ...gpu.controller import DetailState, GpuController, GpuSnapshot
-from .. import compat
+from mamadingleberry_app.ui import compat
 from ..chart_settings import ChartSettings
 from ..page import PageKind
 from ..widgets.double_graph_box import DoubleGraphBox

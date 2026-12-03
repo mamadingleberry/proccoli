@@ -249,7 +249,7 @@ class TestSuiteTest(unittest.TestCase):
 
 class PlatformFloorTest(unittest.TestCase):
     """Ubuntu 24.04 ships libadwaita 1.5: newer classes are used only behind
-    a ``hasattr`` check (or through ``ui/compat.py``). An unguarded
+    a ``hasattr`` check (or through the library's ``ui.compat``). An unguarded
     ``Adw.Spinner()`` once crashed every GPU page there."""
 
     # Class -> the libadwaita version that added it (all newer than 1.5).

@@ -79,7 +79,7 @@ class Application(Adw.Application):
         from .core.settings import Settings
         from .ui.style import add_source_icons, install_css
 
-        from .ui.compat import ensure_font_dpi
+        from mamadingleberry_app.ui.compat import ensure_font_dpi
         ensure_font_dpi(Gtk.Settings.get_default())   # sp breakpoints on libadwaita 1.5
         install_css()
         add_source_icons()

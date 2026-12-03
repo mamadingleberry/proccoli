@@ -16,7 +16,7 @@ from gi.repository import Adw, Gdk, Gio, GLib, GObject, Graphene, Gtk, Pango  # 
 from ...processes.actions import Action
 from ..widgets.app_icon import set_app_icon  # noqa: F401 (re-exported)
 from ..page import PageKind, ResourcePage
-from ..compat import toplevel_suspended
+from mamadingleberry_app.ui.compat import toplevel_suspended
 from ..columns import Column, ColumnSet, compare, shown_column  # noqa: F401 (Column re-exported)
 from ..table_diff import plan_splice
 

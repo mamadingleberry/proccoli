@@ -24,6 +24,7 @@ Option 1, as the migration guide says (the user, 2026-12-03).
 - **`cursor`:** the same but for the docstring; imported by the sidebar, the Overview and GPU pages, the legend and the busiest tables.
 
 - **`styles`:** the same code; only its docstring and two comments differ. The 22 tinted styles and their ids (the schema's `color-scheme` nicks) are the library's now; `ui/theme.py`, the Appearance preferences and the tests import them from there.
+- **`compat`:** the library's adds `has_sections()` (GTK 4.12's list headers) and names GTK 4.10 as the floor; the rest is the same. The window, the app, the CSS loader, the tables and the test helpers import it from there. `test_static.PlatformFloorTest` still checks Proccoli's own modules for unguarded newer libadwaita classes.
 
 ### Trade-offs
 

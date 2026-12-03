@@ -12,7 +12,7 @@ from .. import APP_NAME, MEMORY_ICON, PROCESSOR_ICON
 from mamadingleberry_app.core.connections import Connections
 from .page import (PageContainer, PageKind, PlaceholderPage, ResourcePage,
                    main_menu_button)
-from .compat import ensure_font_dpi
+from mamadingleberry_app.ui.compat import ensure_font_dpi
 from .navigation_controller import NavigationController
 from .navigation import GOTO_LABEL
 from ..core.profile import Profile, is_pinned
