@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from gi.repository import Adw, Gtk
 
-from ...core.units import (format_duration, format_frequency, format_percent,
+from mamadingleberry_app.core.units import (format_duration, format_frequency, format_percent,
                            format_temperature)
 from ...core.profile import is_pinned
 from ...devices.cpu import CpuMonitor, CpuSnapshot, busiest_thread

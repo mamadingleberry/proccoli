@@ -18,8 +18,8 @@ from typing import Mapping, Optional
 from gi.repository import GObject
 
 from .. import GPU_ICON
-from ..core.connections import Connections
-from ..core.units import format_percent
+from mamadingleberry_app.core.connections import Connections
+from mamadingleberry_app.core.units import format_percent
 from ..devices.base import DeviceInfo, DeviceKind, Monitor, Snapshot
 from ..devices.manager import Discoverer
 from .backend import DetailBackend, GpuBackend, GpuDeps, GpuSummary, Probe, frequency_text
@@ -28,7 +28,7 @@ from .info import GpuInfo, discover_gpus
 from .registry import GpuBackendRegistry
 from ..core.history import DETAIL_PREFIX
 from ..core.profile import profile_of
-from ..core.ticker import graph_points
+from mamadingleberry_app.core.ticker import graph_points
 
 log = logging.getLogger(__name__)
 

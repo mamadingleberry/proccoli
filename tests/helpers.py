@@ -11,7 +11,7 @@ from typing import Mapping, Optional
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
-from proccoli.core.sysroot import SysRoot  # noqa: E402
+from mamadingleberry_app.core.sysroot import SysRoot  # noqa: E402
 
 FIXTURES = os.path.join(os.path.dirname(__file__), "fixtures")
 LAPTOP = os.path.join(FIXTURES, "alderlake-laptop")
@@ -375,6 +375,22 @@ def make_context(test: unittest.TestCase, *, demo: bool = False, sysroot=None,
         remote=remote)
     test.addCleanup(ctx.stop)
     return ctx
+
+
+def app_library_path() -> Optional[str]:
+    """The folder holding the mamadingleberry_app package this run imports,
+    for a child process whose path is set by hand; None when it isn't found."""
+    try:
+        import mamadingleberry_app
+    except ImportError:
+        return None
+    return os.path.dirname(os.path.dirname(os.path.abspath(mamadingleberry_app.__file__)))
+
+
+def with_app_library(path: str) -> str:
+    """``path`` for PYTHONPATH, with the library's folder after it."""
+    library = app_library_path()
+    return path + os.pathsep + library if library else path
 
 
 def read_file(path) -> str:

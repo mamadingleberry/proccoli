@@ -13,8 +13,8 @@ from typing import Callable, Optional
 
 from gi.repository import GObject
 
-from ..core.sysroot import SysRoot
-from ..core.units import format_frequency
+from mamadingleberry_app.core.sysroot import SysRoot
+from mamadingleberry_app.core.units import format_frequency
 from .info import GpuInfo
 
 

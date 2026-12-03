@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from typing import Optional
 
-from ...core.units import format_percent
+from mamadingleberry_app.core.units import format_percent
 from ...devices.bluetooth import BATTERY_PREFIX, BluetoothDevice, BluetoothMonitor
 from ..bluetooth_devices import battery_series, device_page_id, device_state, summary_of
 from ..page import PageKind, SidebarSummary

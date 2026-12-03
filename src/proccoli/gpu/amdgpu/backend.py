@@ -20,9 +20,9 @@ from __future__ import annotations
 import math
 from typing import Optional
 
-from ...core.connections import Connections
+from mamadingleberry_app.core.connections import Connections
 from ...core.history import History
-from ...core.ticker import PLAN_KEYS, graph_plan
+from mamadingleberry_app.core.ticker import PLAN_KEYS, graph_plan
 from ..backend import (Capability, DetailBackend, GpuDeps, GpuSummary, Probe, SupportLevel,
                        TabSpec)
 from ..fdinfo import shared_reader

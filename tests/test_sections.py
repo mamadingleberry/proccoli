@@ -15,7 +15,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gio, Gtk  # noqa: E402
 
 from proccoli.core.settings import Settings  # noqa: E402
-from proccoli.core.units import Base  # noqa: E402
+from mamadingleberry_app.core.units import Base  # noqa: E402
 from proccoli.ui.layout import (  # noqa: E402
     GridPlan, SectionChrome, SectionPlace, band_rows, block_width, pack_sections, plan_grid,
     plan_sections, section_card_width)

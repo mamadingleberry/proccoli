@@ -1,5 +1,5 @@
 """gpu.intel_gpu_top.labels: the Intel Details tab's legend names. Its
-numbers are formatted by core.units (test_units)."""
+numbers are formatted by the library's units module."""
 
 import os
 import sys

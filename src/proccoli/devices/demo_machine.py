@@ -18,7 +18,7 @@ import time
 from typing import Callable, Optional, Union
 
 from .. import APP_ID, APP_NAME
-from ..core.sysroot import SysRoot
+from mamadingleberry_app.core.sysroot import SysRoot
 
 CLK_TCK = 100
 CPUS = 8

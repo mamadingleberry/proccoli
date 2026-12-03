@@ -22,7 +22,7 @@ from .sidebar_fields import (GRAPH_TYPES_SETTING, Field, graph_type_for, hidden,
 from .cursor import clickable
 from .sidebar_style import compact_tooltip
 from ..core.profile import profile_of
-from ..core.units import format_axis_label
+from mamadingleberry_app.core.units import format_axis_label
 from .chart_settings import ChartKind, ChartSettings
 from .page import ResourcePage, SidebarSummary
 from .widgets.meter import Meter, MeterType

@@ -108,7 +108,7 @@ class DemoGpuTest(unittest.TestCase):
         from unittest import mock
 
         from proccoli.core.settings import Settings
-        from proccoli.core.sysroot import SysRoot
+        from mamadingleberry_app.core.sysroot import SysRoot
         from proccoli.devices.demo import DemoGpuDiscoverer
         settings = Settings.for_tests({"gpu-details-disabled": ["0000:00:02.0",
                                                                 "0000:04:00.0"]})

@@ -9,7 +9,7 @@ largest unit that divides it evenly (5400 s is "90 Minutes", 7200 s
 
 from __future__ import annotations
 
-from ..core.ticker import MAX_RANGE_S, MIN_RANGE_S, clamp_range_s
+from mamadingleberry_app.core.ticker import MAX_RANGE_S, MIN_RANGE_S, clamp_range_s
 
 # (id, label, seconds), smallest first.
 UNITS = (("seconds", "Seconds", 1), ("minutes", "Minutes", 60),

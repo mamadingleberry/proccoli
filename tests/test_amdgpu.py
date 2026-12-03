@@ -19,7 +19,7 @@ from gi.repository import Adw, Gtk  # noqa: E402
 
 from proccoli.core import pciids  # noqa: E402
 from proccoli.core.settings import Settings  # noqa: E402
-from proccoli.core.sysroot import SysRoot  # noqa: E402
+from mamadingleberry_app.core.sysroot import SysRoot  # noqa: E402
 from proccoli.devices.base import DeviceInfo, DeviceKind  # noqa: E402
 from proccoli.gpu.amdgpu import metrics  # noqa: E402
 from proccoli.gpu.amdgpu.backend import AmdgpuBackend  # noqa: E402

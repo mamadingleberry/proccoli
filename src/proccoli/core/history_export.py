@@ -55,7 +55,7 @@ from typing import Callable, Mapping, Optional, Sequence
 
 from .. import APP_NAME
 from .history_db import DAY_MS, HOUR_MS, HistoryDb, from_fixed
-from .units import iso_utc
+from mamadingleberry_app.core.units import iso_utc
 
 CHUNK_MS = 3_600_000            # rows read an hour at a time
 # Properties left out of exports unless asked: they identify the machine.

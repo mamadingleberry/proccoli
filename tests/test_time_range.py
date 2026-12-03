@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
 from proccoli.core.profile import Profile, profile_settings  # noqa: E402
 from proccoli.core.settings import Settings  # noqa: E402
-from proccoli.core.ticker import time_range_s  # noqa: E402
+from mamadingleberry_app.core.ticker import time_range_s  # noqa: E402
 from proccoli.ui.axes import format_span, span_unit, time_ticks  # noqa: E402
 from proccoli.ui.time_range import describe, limit_note, split, to_seconds  # noqa: E402
 

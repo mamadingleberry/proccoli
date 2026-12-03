@@ -27,7 +27,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Mapping, Optional
 
-from .sysroot import SysRoot
+from mamadingleberry_app.core.sysroot import SysRoot
 
 log = logging.getLogger(__name__)
 

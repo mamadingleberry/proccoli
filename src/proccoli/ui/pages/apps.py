@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from ...core.units import Base, format_bytes, format_percent, format_rate
+from mamadingleberry_app.core.units import Base, format_bytes, format_percent, format_rate
 from ...processes.apps import App, AppGrouper
 from ...processes.monitor import ProcessMonitor
 from ..dialogs.info import AppInfoDialog

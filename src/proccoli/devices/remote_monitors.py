@@ -19,7 +19,7 @@ from typing import Callable, Optional
 from gi.repository import GObject
 
 from ..core.history import History
-from ..core.ticker import graph_plan
+from mamadingleberry_app.core.ticker import graph_plan
 from ..gpu.backend import GpuProcessUsage, GpuSummary
 from ..gpu.controller import DetailState
 from ..protocol import messages

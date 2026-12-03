@@ -136,7 +136,7 @@ def start_at_boot(system, on: bool) -> tuple[bool, str]:
 def status_text(writer: Optional[dict], recording_here: bool, history_on: bool,
                 state: Optional[BackgroundState] = None) -> str:
     """Preferences' *Recording* line."""
-    from .units import iso_utc
+    from mamadingleberry_app.core.units import iso_utc
     if not history_on:
         return "Not recording: Keep History is off"
     if recording_here:

@@ -6,7 +6,7 @@ import unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
 from proccoli.gpu.intel_gpu_top.history import History, flatten_sample  # noqa: E402
-from proccoli.core.jsonstream import JsonStreamParser  # noqa: E402
+from mamadingleberry_app.core.jsonstream import JsonStreamParser  # noqa: E402
 
 # Abridged real output of `intel_gpu_top -J` (igt 1.28).
 STREAM = """[

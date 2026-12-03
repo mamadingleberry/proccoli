@@ -21,7 +21,8 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 from gi.repository import GLib  # noqa: E402
 
-from helpers import RENOIR, FakeRoot, FakeSystem, PrivateBus, pump_until  # noqa: E402
+from helpers import (RENOIR, FakeRoot, FakeSystem, PrivateBus, pump_until,  # noqa: E402
+                     with_app_library)
 from proccoli import metrics  # noqa: E402
 from proccoli.core.settings import Settings  # noqa: E402
 from proccoli.devices.base import Snapshot  # noqa: E402
@@ -134,7 +135,7 @@ class ClientTest(unittest.TestCase):
                 "proccoli.watch.client; "
                 "print(sorted(m for m in sys.modules if m.startswith(('proccoli.devices', "
                 "'proccoli.gpu', 'proccoli.metrics_service', 'proccoli.core.history'))))")
-        out = subprocess.run([sys.executable, "-c", code], env={**os.environ, "PYTHONPATH": SRC},
+        out = subprocess.run([sys.executable, "-c", code], env={**os.environ, "PYTHONPATH": with_app_library(SRC)},
                              capture_output=True, text=True, check=True).stdout.strip()
         self.assertEqual(out, "[]")
 
@@ -728,7 +729,7 @@ class PtySessionTest(unittest.TestCase):
         self.addCleanup(bus.stop)
         state = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, state)
-        env = {**os.environ, "PYTHONPATH": SRC, "DBUS_SESSION_BUS_ADDRESS": bus.address,
+        env = {**os.environ, "PYTHONPATH": with_app_library(SRC), "DBUS_SESSION_BUS_ADDRESS": bus.address,
                "GSETTINGS_BACKEND": "memory", "XDG_STATE_HOME": state,
                "TERM": "xterm-256color", "COLUMNS": "100", "LINES": "30"}
         master, slave = pty.openpty()

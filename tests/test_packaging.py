@@ -11,7 +11,7 @@ import unittest
 import xml.etree.ElementTree as ET
 
 sys.path.insert(0, os.path.dirname(__file__))
-from helpers import read_file  # noqa: E402
+from helpers import app_library_path, read_file  # noqa: E402
 
 from proccoli import (APP_ID, GPU_ICON, MEMORY_ICON, MISSING_APP_ICON, OVERVIEW_ICON,  # noqa: E402
                      PROCESSOR_ICON, __version__)
@@ -270,11 +270,12 @@ class Block(importlib.abc.MetaPathFinder):
             raise ImportError("blocked: " + name)
 sys.meta_path.insert(0, Block())
 sys.path.insert(0, {os.path.join(self.dest, "usr/share/proccoli")!r})
+sys.path.append({app_library_path() or ""!r})
 from proccoli import metrics
 from proccoli.context import build_metrics_context
 from proccoli.core import pciids
 from proccoli.core.settings import Settings
-from proccoli.core.sysroot import SysRoot
+from mamadingleberry_app.core.sysroot import SysRoot
 ctx = build_metrics_context(metrics.metrics_settings(Settings.for_tests(
           schema_path={os.path.join(ROOT, "data", APP_ID + ".gschema.xml")!r})),
       sysroot=SysRoot({os.path.join(ROOT, "tests", "fixtures", "alderlake-laptop")!r}),
@@ -293,7 +294,7 @@ print(len(ctx.devices.monitors()), metrics.__file__)
 
     def test_the_machine_recorder_and_its_unit(self):
         from proccoli.core.machine_config import DEFAULTS, read_machine_config
-        from proccoli.core.sysroot import SysRoot
+        from mamadingleberry_app.core.sysroot import SysRoot
         self.install()
         unit = read_file(os.path.join(self.dest, "usr/lib/systemd/system/proccoli-system.service"))
         self.assertIn("ExecStart=/usr/bin/proccoli --system", unit)

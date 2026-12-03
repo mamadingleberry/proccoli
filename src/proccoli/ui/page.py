@@ -15,9 +15,9 @@ from typing import Optional
 from gi.repository import Adw, GLib, GObject, Gtk
 
 from .. import APP_ID, APP_NAME
-from ..core.connections import Connections
+from mamadingleberry_app.core.connections import Connections
 from ..core.history import Series
-from ..core.units import format_percent
+from mamadingleberry_app.core.units import format_percent
 from .layout import CONTENT_TIGHTENING, MAX_CONTENT_WIDTH
 from .markup import plain
 

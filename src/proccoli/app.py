@@ -27,7 +27,7 @@ class Application(Adw.Application):
                  choose_recorder=None) -> None:
         """``context_factory(settings, demo)`` builds the AppContext; tests
         can pass their own (default: ``proccoli.context.build_context()``).
-        ``log_file`` is the diagnostics log (default: ``applog.log_path()``),
+        ``log_file`` is the diagnostics log (default: ``logs.log_path()``),
         ``history_path`` the history database (``history_store.history_path()``)
         and ``import_dir`` the old statistics files to import once
         (``history_store.old_stats_dir()``). ``choose_recorder(own history
@@ -96,16 +96,15 @@ class Application(Adw.Application):
         if self.recorder.machine:
             # The machine recorder's settings, from /etc: fixed here.
             from .core.machine_config import machine_profile, read_machine_config
-            from .core.sysroot import SysRoot
+            from mamadingleberry_app.core.sysroot import SysRoot
             self.profile = machine_profile(self.profile, read_machine_config(SysRoot("/")))
         from .core.profile import apply_renderer
         renderer = apply_renderer(self.profile, os.environ)   # before any window
         settings = profile_settings(base, self.profile)
-        from .core.applog import log_path
-        from .core.runtime import Runtime
+        from .core.logs import log_path, runtime
         # the log file, the stall watchdog (logs stalls with stacks) and the
         # uncaught-exception hook
-        self.runtime = Runtime(settings, self.log_file or log_path()).start()
+        self.runtime = runtime(settings, self.log_file or log_path()).start()
         self.file_log = self.runtime.file_log
         self.watchdog = self.runtime.watchdog
         for change in changes:
@@ -400,7 +399,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     args = parse_args(sys.argv[1:] if argv is None else argv)
-    from .core.runtime import console_logging
+    from mamadingleberry_app.core.runtime import console_logging
     console_logging(logging.DEBUG if args.debug else logging.WARNING)
     log.debug("starting %s %s (demo=%s)", APP_NAME, __version__, args.demo)
 

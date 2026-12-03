@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 sys.path.insert(0, os.path.dirname(__file__))
 
 from proccoli.core.settings import Settings  # noqa: E402
-from proccoli.core.sysroot import SysRoot  # noqa: E402
+from mamadingleberry_app.core.sysroot import SysRoot  # noqa: E402
 from proccoli.devices.manager import DeviceManager  # noqa: E402
 from proccoli.devices.remote import RemoteDeviceManager  # noqa: E402
 from proccoli.devices.source import DeviceSource  # noqa: E402

@@ -8,7 +8,7 @@ from enum import Enum
 from typing import Optional
 
 from ..core import pciids
-from ..core.sysroot import SysRoot
+from mamadingleberry_app.core.sysroot import SysRoot
 
 
 class GpuVendor(Enum):

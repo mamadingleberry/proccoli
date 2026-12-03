@@ -21,9 +21,9 @@ from __future__ import annotations
 
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk
 
-from ...core.connections import Connections
+from mamadingleberry_app.core.connections import Connections
 from ...core.profile import is_pinned
-from ...core.ticker import CUSTOM, CUSTOM_KEY, clamp_range_s, update_interval_ms
+from mamadingleberry_app.core.ticker import CUSTOM, CUSTOM_KEY, clamp_range_s, update_interval_ms
 from .. import reorder
 from ..toolbar_items import (BY_ID, FIXED, ITEMS, SETTING, SHOW_SETTING, ToolbarItem,
                              applies, set_shown, shown)

@@ -148,7 +148,7 @@ def read_once(context, sleep: Callable[[float], None] = time.sleep,
               clock: Callable[[], float] = time.monotonic) -> dict:
     """Every device's readings: two samples an update interval apart (rates
     need two). ``{device id: {"name", "readings": {name: [value, unit]}}}``."""
-    from .core.ticker import update_interval_ms
+    from mamadingleberry_app.core.ticker import update_interval_ms
     devices = context.devices
     devices.start()                       # discover, without the ticker
     devices.refresh(clock())
@@ -184,7 +184,7 @@ def status(history_path: Path, system, now_s: Optional[float] = None) -> tuple[i
     """``(exit code, text)``: 0 when something is recording."""
     from .core.history_db import HistoryDb, files_size
     from .core.history_lock import HistoryLock, lock_path
-    from .core.units import iso_utc
+    from mamadingleberry_app.core.units import iso_utc
     now_s = time.time() if now_s is None else now_s
     lock = HistoryLock(system, lock_path(history_path))
     recording = not lock.acquire()
@@ -213,7 +213,7 @@ def status(history_path: Path, system, now_s: Optional[float] = None) -> tuple[i
         lines.append("Recording.")
     else:
         lines.append("Not recording: neither proccoli nor the window is running.")
-    from .core.units import Base, format_bytes
+    from mamadingleberry_app.core.units import Base, format_bytes
     lines.append(f"Size on disk: {format_bytes(files_size(history_path), Base.BINARY)}")
     if oldest is not None:
         lines.append(f"Oldest recording: {iso_utc(oldest / 1000)}")
@@ -357,7 +357,7 @@ def run(context=None, history_path: Optional[Path] = None, loop=None,
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     args = parse_args(sys.argv[1:] if argv is None else argv)
-    from .core.runtime import console_logging
+    from mamadingleberry_app.core.runtime import console_logging
     console_logging(logging.DEBUG if args.debug else logging.INFO)
     if args.watch:
         # Before anything the recorder needs: --watch loads only what it shows.
@@ -392,7 +392,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     from .context import build_metrics_context
     if args.system:
         from .core.machine_config import machine_history_path, machine_state_dir
-        from .core.sysroot import SysRoot
+        from mamadingleberry_app.core.sysroot import SysRoot
         context = build_metrics_context(machine_settings(SysRoot("/")))
     else:
         context = build_metrics_context(metrics_settings())
@@ -403,14 +403,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 print(f"  {name}: {value:g} {unit}".rstrip())
         context.stop()
         return 0
-    from .core.applog import log_path
-    from .core.runtime import Runtime
+    from .core.logs import log_path, runtime as program_runtime
     if args.system:
-        runtime = Runtime(context.settings,
-                          machine_state_dir(os.environ) / LOG_NAME).start()
+        runtime = program_runtime(context.settings,
+                                  machine_state_dir(os.environ) / LOG_NAME).start()
         return run(context, machine_history_path(os.environ), runtime=runtime,
                    interactive=sys.stderr.isatty(), machine=True)
-    runtime = Runtime(context.settings, log_path().with_name(LOG_NAME)).start()
+    runtime = program_runtime(context.settings, log_path(COLLECTOR)).start()
     return run(context, runtime=runtime, interactive=sys.stderr.isatty())
 
 

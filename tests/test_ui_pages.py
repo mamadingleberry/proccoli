@@ -16,8 +16,8 @@ from gi.repository import Adw, Gio, Gtk  # noqa: E402
 
 from proccoli.core import pciids  # noqa: E402
 from proccoli.core.settings import Settings  # noqa: E402
-from proccoli.core.ticker import history_points  # noqa: E402
-from proccoli.core.sysroot import SysRoot  # noqa: E402
+from mamadingleberry_app.core.ticker import history_points  # noqa: E402
+from mamadingleberry_app.core.sysroot import SysRoot  # noqa: E402
 
 HAVE_DISPLAY = os.environ.get("PROCCOLI_UI_TESTS") == "1" and Gtk.init_check()
 if HAVE_DISPLAY:
@@ -81,7 +81,7 @@ class LaptopPagesTest(unittest.TestCase):
         self.assertEqual(len(colors), 12)                 # every line its own color
         # Unchanging fixture files: no busiest CPU yet, but the count shows.
         self.assertEqual(page.threads.pane.info_label.get_label(), "12 logical CPUs")
-        from proccoli.core.units import NO_DATA
+        from mamadingleberry_app.core.units import NO_DATA
         self.assertEqual({i.value_label.get_label() for i in page.legend.items}, {NO_DATA})
         self.assertTrue(page.sensors.get_visible())        # coretemp present
         self.assertEqual(page.property_rows["Physical Cores"].get_value(), "8")
@@ -717,7 +717,7 @@ class GenericGpuPageTest(unittest.TestCase):
         """An APU's honest readings, on this Ryzen 3 4300U's files."""
         from helpers import RENOIR
         from proccoli.core import pciids
-        from proccoli.core.sysroot import SysRoot
+        from mamadingleberry_app.core.sysroot import SysRoot
         from proccoli.devices.base import DeviceInfo, DeviceKind
         from proccoli.gpu.backend import GpuDeps
         from proccoli.gpu.controller import GpuController

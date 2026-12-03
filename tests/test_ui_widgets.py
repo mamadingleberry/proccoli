@@ -159,7 +159,7 @@ class GraphDrawTest(unittest.TestCase):
         g.readout._on_motion(None, 79, 0)
         point, rows, heading = g.hover_lines(100)
         self.assertEqual((point.index, heading), (8, "2 s ago"))
-        self.assertEqual(rows, [(0, "Usage   80 %")])           # core.units.format_percent()
+        self.assertEqual(rows, [(0, "Usage   80 %")])           # units.format_percent()
         after = render(g, 100, 60)
         self.assertNotEqual([after(80, y) for y in range(60)],    # the crosshair
                             [before(80, y) for y in range(60)])

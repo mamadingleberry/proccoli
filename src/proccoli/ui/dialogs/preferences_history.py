@@ -73,7 +73,7 @@ class HistoryRows:
             self.background.set_linger(on, self._show_background)
 
     def show_size(self) -> None:
-        from ...core.units import Base, format_bytes
+        from mamadingleberry_app.core.units import Base, format_bytes
         if self.history is not None:
             size = self.history.size_on_disk()
             self.size_row.set_subtitle(format_bytes(size, Base.BINARY) if size else "Empty")

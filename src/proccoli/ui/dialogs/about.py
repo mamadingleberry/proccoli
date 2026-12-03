@@ -46,7 +46,7 @@ def about_facts(profile_name: str = "", recorder: str = "", sysroot=None,
     import platform
     import gi
     from gi.repository import GLib
-    from ...core.sysroot import SysRoot
+    from mamadingleberry_app.core.sysroot import SysRoot
     root = sysroot or SysRoot("/")
     facts = {
         "Version": __version__,

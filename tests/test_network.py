@@ -8,7 +8,7 @@ from helpers import FIXTURES, LAPTOP, FakeRoot  # noqa: E402
 
 from proccoli.core import pciids  # noqa: E402
 from proccoli.core.settings import Settings  # noqa: E402
-from proccoli.core.sysroot import SysRoot  # noqa: E402
+from mamadingleberry_app.core.sysroot import SysRoot  # noqa: E402
 from proccoli.devices.network import (  # noqa: E402
     NetType, NetworkDiscoverer, NetworkMonitor, net_type)
 

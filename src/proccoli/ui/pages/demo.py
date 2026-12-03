@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from ...core.units import format_percent, format_rate
+from mamadingleberry_app.core.units import format_percent, format_rate
 from ...devices.base import Monitor
 from ...devices.demo import DemoSnapshot
 from ..page import PageKind

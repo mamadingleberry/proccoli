@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from typing import Callable, Optional
 
-from ..core.units import format_percent
+from mamadingleberry_app.core.units import format_percent
 from ..devices.bluetooth import BATTERY_PREFIX, BluetoothDevice
 from .page import SidebarSummary
 

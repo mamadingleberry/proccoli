@@ -14,7 +14,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Callable, Optional, Sequence
 
-from ...core.units import Base
+from mamadingleberry_app.core.units import Base
 from ..page import ResourcePage, SidebarSummary
 from ..sections import TOTALS, SectionSpec, total_text
 from ..sidebar_groups import GroupSpec, count_text

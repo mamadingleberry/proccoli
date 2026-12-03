@@ -49,7 +49,7 @@ from gi.repository import Gio, GLib
 
 from . import __version__
 from .metrics_bus import BUS_NAME, INTERFACE, OBJECT_PATH
-from .core.connections import Connections
+from mamadingleberry_app.core.connections import Connections
 from .devices import snapshot_codec
 from .protocol import messages
 
@@ -322,7 +322,7 @@ class MetricsService:
             log.info("no more readings for %s", name)
 
     def status(self) -> dict:
-        from .core.ticker import update_interval_ms
+        from mamadingleberry_app.core.ticker import update_interval_ms
         out = messages.status({"version": __version__,
                                "devices": len(self.devices.monitors()),
                                "subscribers": len(self.subscribers)})

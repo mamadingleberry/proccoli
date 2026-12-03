@@ -33,7 +33,7 @@ from dataclasses import dataclass, field
 from typing import Any, Callable, Mapping, Optional
 
 from .settings import Settings
-from .ticker import CUSTOM, CUSTOM_KEY, TIME_RANGES_S
+from mamadingleberry_app.core.ticker import CUSTOM, CUSTOM_KEY, TIME_RANGES_S
 
 # Log levels from the most to the least detailed (applog's nicks).
 _LOG_ORDER = ("debug", "info", "warning", "error", "off")

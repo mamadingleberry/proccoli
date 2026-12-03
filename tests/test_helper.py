@@ -308,7 +308,7 @@ class DmidecodeTest(unittest.TestCase):
 
 class ProcessesStreamTest(unittest.TestCase):
     def test_once_is_a_parseable_stream_with_our_counters(self):
-        from proccoli.core.jsonstream import JsonStreamParser
+        from mamadingleberry_app.core.jsonstream import JsonStreamParser
         rc, text, _ = run("processes", "--once")
         self.assertEqual(rc, 0)
         [record] = JsonStreamParser().feed(text)

@@ -35,8 +35,8 @@ from gi.repository import Gio
 from ..client import recorder
 from ..client.recorder import RecorderClient
 from ..client.transports import DBusTransport
-from ..core.connections import Connections
-from ..core.ticker import PLAN_KEYS, graph_plan
+from mamadingleberry_app.core.connections import Connections
+from mamadingleberry_app.core.ticker import PLAN_KEYS, graph_plan
 from ..gpu.controller import DetailState
 from .base import FailedMonitor
 from .remote_monitors import RemoteGpuController, RemoteMonitor, described_of, monitor_for

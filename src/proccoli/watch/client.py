@@ -109,7 +109,7 @@ def reading_label(snap) -> str:
 def emit_line(print_line: Callable[[str], None], text: str) -> None:
     """One line of plain output: device and tool text may carry control
     characters, which a terminal would obey."""
-    from ..core.textsafe import single_line
+    from mamadingleberry_app.core.textsafe import single_line
     print_line(single_line(text))
 
 
@@ -119,7 +119,7 @@ def print_updates(print_line: Callable[[str], None] = print, loop=None,
     stop after that many; 0: until Ctrl+C). Waits for a recorder that
     isn't running yet. Returns how many updates were printed. Calls are
     asynchronous, so it also works in the recorder's own process (tests)."""
-    from ..core.units import iso_utc
+    from mamadingleberry_app.core.units import iso_utc
     if connection is None:
         from ..metrics_bus import recorder_connection
         connection = recorder_connection()

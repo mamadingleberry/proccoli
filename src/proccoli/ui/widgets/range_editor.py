@@ -9,7 +9,7 @@ from typing import Callable, Optional
 
 from gi.repository import Gtk
 
-from ...core.connections import Connections
+from mamadingleberry_app.core.connections import Connections
 from ..time_range import UNITS, split, to_seconds
 
 MAX_NUMBER = 30 * 86400            # in seconds, the largest any unit needs

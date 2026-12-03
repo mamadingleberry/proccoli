@@ -11,8 +11,9 @@ import logging
 
 from gi.repository import GLib
 
-from ...core.connections import Connections
-from ...core.ticker import RANGE_KEYS, history_plan, interval_for, time_range_s
+from mamadingleberry_app.core.connections import Connections
+from mamadingleberry_app.core.ticker import RANGE_KEYS, history_plan, interval_for, time_range_s
+from ...core.settings import REFRESH_SPEED_TO_INTERVAL
 from ..backend import (Capability, DetailBackend, GpuBackend, GpuDeps, GpuProcessUsage,
                        GpuSummary, Probe, SupportLevel, TabSpec)
 from ..info import GpuInfo, GpuVendor
@@ -111,6 +112,7 @@ class IntelGpuTopBackend(DetailBackend):
     @staticmethod
     def interval_for_settings(settings) -> int:
         own = settings.get("intel-gpu-top-interval")
+        own = REFRESH_SPEED_TO_INTERVAL.get(own, own)     # the window may not have carried it over yet
         return interval_for(own or settings.get("update-interval"))
 
     @classmethod

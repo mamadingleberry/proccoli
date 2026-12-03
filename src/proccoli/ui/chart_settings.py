@@ -9,7 +9,7 @@ the graphs bound to it, now and on every change:
   (a ``SidebarGraph`` keeps its grid off and its value axis to the
   minimum and maximum). ``PAGE`` graphs (device pages, the
   GPU *Details* tabs) also get a value axis in the user's units for any
-  unit (``core.units.format_axis_label()``, rounded in that unit), the
+  unit (the library's ``units.format_axis_label()``, rounded in that unit), the
   hover box in the user's units, and the owner's entry color; ``CARD``
   graphs (Overview cards) the hover box; ``METER`` graphs (sidebar
   meters) nothing more.
@@ -29,9 +29,9 @@ import weakref
 from enum import Enum
 from typing import Callable, Optional
 
-from ..core.connections import Connections
-from ..core.ticker import PLAN_KEYS, time_range_s
-from ..core.units import (Base, TemperatureUnit, format_axis_label, format_reading,
+from mamadingleberry_app.core.connections import Connections
+from mamadingleberry_app.core.ticker import PLAN_KEYS, time_range_s
+from mamadingleberry_app.core.units import (Base, TemperatureUnit, format_axis_label, format_reading,
                           nice_max_in_units)
 from .axes import AxisGutter
 

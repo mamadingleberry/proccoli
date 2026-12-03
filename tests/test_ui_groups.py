@@ -18,7 +18,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gio, Gtk  # noqa: E402
 
 from proccoli.core.settings import Settings  # noqa: E402
-from proccoli.core.units import Base  # noqa: E402
+from mamadingleberry_app.core.units import Base  # noqa: E402
 from proccoli.ui.pages.group import TOTALS, total_text  # noqa: E402
 from proccoli.ui.page import PageKind  # noqa: E402
 
