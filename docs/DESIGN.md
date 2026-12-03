@@ -120,6 +120,7 @@ Each spike's notes (sources, findings, options, answer), which link its plan sid
 - ✅ [Spike 19: Standards audit](design/spikes/spike-19-standards-audit.md)
 - ✅ [Spike 20: Security review](design/spikes/spike-20-security-review.md)
 - ✅ [Spike 21: Refactoring audit](design/spikes/spike-21-refactoring-audit.md)
+- 💡 [Spike 22: A battery full below 100%](design/spikes/spike-22-a-battery-full-below-100.md)
 
 ### Spikes that Require Human Input
 
