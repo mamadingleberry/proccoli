@@ -123,6 +123,7 @@ Each spike's notes (sources, findings, options, answer), which link its plan sid
 - ✅ [Spike 21: Refactoring audit](design/spikes/spike-21-refactoring-audit.md)
 - 💡 [Spike 22: A battery full below 100%](design/spikes/spike-22-a-battery-full-below-100.md)
 - ✅ [Spike 23: Standards audit](design/spikes/spike-23-standards-audit.md)
+- 💡 [Spike 24: Ctrl+Q doesn't always quit](design/spikes/spike-24-ctrl-q-doesnt-always-quit.md)
 
 ### Spikes that Require Human Input
 
