@@ -93,7 +93,7 @@ class GraphDrawTest(unittest.TestCase):
         from helpers import FakeStyleManager
         from mamadingleberry_app.core.palette import hex_to_rgb
         from proccoli.core.settings import Settings
-        from proccoli.ui.theme import Theme
+        from mamadingleberry_app.ui.theme import Theme
         settings = Settings.for_tests({"palette": "tango"})
         win = Gtk.Window()
         win.theme = Theme(settings, FakeStyleManager())

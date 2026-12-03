@@ -13,6 +13,7 @@ from mamadingleberry_app.core.connections import Connections
 from .page import (PageContainer, PageKind, PlaceholderPage, ResourcePage,
                    main_menu_button)
 from mamadingleberry_app.ui.compat import ensure_font_dpi
+from mamadingleberry_app.ui.theme import Theme
 from .navigation_controller import NavigationController
 from .navigation import GOTO_LABEL
 from ..core.profile import Profile, is_pinned
@@ -26,6 +27,7 @@ from .bluetooth_devices import AdapterDevices
 from .sidebar_groups import (GROUPED_SETTING, GROUPS, SINGLE_SETTING, forms_group, group_for,
                              nests)
 from .sidebar_visibility import ACTION as SIDEBAR_ACTION, FOLDED_ACTION, SidebarVisibility
+from .widgets.meter import ENTRY_CSS_COUNT
 from .window_state import restore_window_state, save_window_state
 
 TOOLBAR_ACTION = "show-toolbar"           # main menu → Show Toolbar
@@ -89,6 +91,16 @@ def primary_menu(goto: Optional[Gio.Menu] = None,
     return menu
 
 
+# The settings the library's Theme reads, by name: the schema must keep them.
+THEME_SETTINGS = {"style_key": "color-scheme", "palette_key": "palette"}
+
+
+def new_theme(settings, style_manager) -> Theme:
+    """Proccoli's look: the library's ``Theme``, with a color rule for each
+    sidebar entry's progress bar."""
+    return Theme(settings, style_manager, entry_count=ENTRY_CSS_COUNT, **THEME_SETTINGS)
+
+
 def redraw_tree(widget: Gtk.Widget) -> int:
     """Queue a redraw of every drawing area under ``widget`` (GTK caches
     each widget's rendering, so redrawing the window alone isn't enough).
@@ -127,8 +139,7 @@ class MainWindow(Adw.ApplicationWindow):
             self.lazy = LazyPages(self.profile.page_drop_s)
             self.lazy.on_drop = self._drop_page
         if ctx.theme is None:
-            from .theme import Theme
-            ctx.theme = Theme(settings, Adw.StyleManager.get_default())
+            ctx.theme = new_theme(settings, Adw.StyleManager.get_default())
         # Widgets find the theme through their window (``root.theme``).
         self.theme = ctx.theme
         self.connections.connect(self.theme, "changed", lambda *_: redraw_tree(self))

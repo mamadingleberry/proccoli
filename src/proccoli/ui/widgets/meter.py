@@ -10,9 +10,10 @@ from typing import Optional, Sequence
 from gi.repository import Gtk
 
 from ...core.history import Series
-from ..theme import ENTRY_CSS_COUNT
 from .graph import SidebarGraph
 
+# Sidebar entries that get a progress-bar color rule (more wrap around).
+ENTRY_CSS_COUNT = 24
 
 METER_HEIGHT = 36             # the chart alone
 METER_HEIGHT_WITH_AXES = 52   # plus a row of time labels

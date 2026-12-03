@@ -31,8 +31,7 @@ from proccoli.context import build_context  # noqa: E402
 from proccoli.core.profile import Profile, profile_settings  # noqa: E402
 from proccoli.core.settings import Settings  # noqa: E402
 from proccoli.ui.style import ThemeCss, add_source_icons, install_css  # noqa: E402
-from proccoli.ui.theme import Theme  # noqa: E402
-from proccoli.ui.window import MainWindow  # noqa: E402
+from proccoli.ui.window import MainWindow, new_theme  # noqa: E402
 
 # name: (width, height, page (ID prefix), settings overrides,
 # True to open the overlaid sidebar, or a dialog to show)
@@ -297,7 +296,7 @@ def shoot(app: Adw.Application, name: str, scene, outdir: str, real: bool = Fals
     # Demo scenes never touch the system; --real ones use the real services,
     # minus the privileged helper (nothing here should prompt).
     ctx = build_context(settings, demo=not real, helper_command=None)
-    ctx.theme = Theme(settings, Adw.StyleManager.get_default())   # as Application does
+    ctx.theme = new_theme(settings, Adw.StyleManager.get_default())   # as Application does
     if desktop_dark:
         Adw.StyleManager.get_default().set_color_scheme(Adw.ColorScheme.FORCE_DARK)
     theme_css = ThemeCss(ctx.theme)

@@ -3,7 +3,7 @@
 Proccoli's look is libadwaita's, plus a small layer of its own: chart
 palettes and tinted styles (pure data in the library's `mamadingleberry_app.core.palette`
 and `mamadingleberry_app.core.styles`), a `Theme` that resolves them for the current
-light or dark style (`ui/theme.py`), a little application CSS
+light or dark style (`mamadingleberry_app.ui.theme`), a little application CSS
 (`ui/style.py`), and graphs drawn with Cairo (`ui/widgets/graph.py`).
 This page lists the tokens, sizes, components and wording rules that
 code uses today, with the checks that hold them; how the theme is wired
@@ -64,7 +64,7 @@ between any two series, with the Adwaita blue accent): at least
 11 in light and 13 in dark, with typical vision and with protanopia,
 deuteranopia or tritanopia (closest: `#189e6e` and `#e25c93` in light, `#239b62`
 and `#d75087` in dark, both with deuteranopia). Adjacent series stay
-17 or more apart. `tests/test_palette.py` checks both rules: every
+17 or more apart. The library's `tests/test_palette.py` checks both rules: every
 System line at 3:1 or more on its plot background, and every two series
 at least 10 apart (also in the five color-blind palettes).
 
@@ -126,12 +126,13 @@ Drawn by `packaging/make-logo.py` (see [Appearance](09.3-appearance.md)); the st
 
 | What | Where | Rule |
 |---|---|---|
-| Style text contrast | `tests/test_theme.py`, `test_text_is_readable_on_every_surface` | 7:1 or better on every surface |
-| High contrast styles | `tests/test_theme.py` | black on white, white on black |
-| Palette colors show | `tests/test_palette.py`, `test_colors_show_on_their_surface` | luminance below 0.8 on light, above 0.04 on dark |
-| Okabe–Ito is the published set | `tests/test_palette.py` | every color is one of Okabe and Ito's seven (black left out) |
-| Safe palettes first | `tests/test_palette.py` | the five come right after System |
+| Style text contrast | the library's `tests/test_styles.py`, `test_text_is_readable_on_every_surface` | 7:1 or better on every surface |
+| High contrast styles | the library's `tests/test_styles.py` | black on white, white on black |
+| Palette colors show | the library's `tests/test_palette.py`, `test_colors_show_on_their_surface` | luminance below 0.8 on light, above 0.04 on dark |
+| Okabe–Ito is the published set | the library's `tests/test_palette.py` | every color is one of Okabe and Ito's seven (black left out) |
+| Safe palettes first | the library's `tests/test_palette.py` | the five come right after System |
 | Logo and color blindness | `tests/test_packaging.py`, `test_colors_stay_apart_with_color_blindness` | scale and sparkline at least delta E 20 from the greens, Machado protanopia, deuteranopia, tritanopia |
+| Every style and palette offered | `tests/test_theme.py`, `SchemaTest` | the schema's choices are the library's ids, in order |
 | Color is never the only sign | design rule | every line named in the legend and the hover box, every bar has its percentage |
 
 The palette contrast and color-blindness numbers above were measured

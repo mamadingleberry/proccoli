@@ -43,7 +43,8 @@ from ..axes import (AxisGutter, PaneAxes, SidebarAxes, is_percent_graph,  # noqa
 from ..hover import NoDataStyle, no_data_runs, no_data_text, run_span  # noqa: E402
 from .graph_hover import GraphHover  # noqa: E402
 from ..layout import aspect_height  # noqa: E402
-from ..theme import DEFAULT_ACCENT, default_theme_colors, theme_of  # noqa: E402
+from mamadingleberry_app.ui.theme import (DEFAULT_ACCENT, default_theme_colors,  # noqa: E402
+                                          theme_of)
 
 log = logging.getLogger(__name__)
 
