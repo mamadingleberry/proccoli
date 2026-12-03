@@ -267,14 +267,16 @@ fetches from this origin only), `X-Frame-Options: DENY`, `nosniff` and
 | `/guide/<page>` | | A topic page by name (`devices`, `browser`…: the files in `user-guide/`); anything else 404 |
 | `/guide/readme` | | The README, from the copy installed with the guide; its `docs/…` links go to the guide's pages and pictures, the rest to GitHub at the version's tag ([Bug 46](bugs/bug-46-the-user-guides-readme-link-goes-to-github.md)) |
 | `/guide/screenshots/<file>` | | A picture the guide shows, by name (`image/png`); anything else 404 |
-| `/api/session` | `X-Proccoli-Token: <the code>` | 204 with `Set-Cookie: proccoli=<HMAC of the code>; HttpOnly; SameSite=Strict; Path=/`; 401 otherwise |
+| `/api/session` | `X-Proccoli-Token: <the code>` | 204 with `Set-Cookie: proccoli=<a random value kept in the server's memory>; Path=/; Max-Age=43200; HttpOnly; SameSite=Strict`, and a new code in the file (each code signs in once: [Bug 48](bugs/bug-48-another-user-can-reuse-the-browser-views-sign.md)); 401 otherwise |
 | `/api/devices` | the cookie | `{"running": bool, "devices": [the recorder's Devices() entries]}` |
 | `/api/history?range=5m\|1h\|24h\|7d` | the cookie | `{"start": ms, "step": ms, "devices": {id: {"name", "kind", "values": [percent or null, …]}}}`: 120 averages across the range (an unknown range is `1h`), from the history read-only |
 | `/api/processes` | the cookie | `{"processes": [{"pid", "name", "user", "cpu", "memory", "gpu"}, …]}`: the ten busiest by processor; read only while asked for |
 | `/api/live` | the cookie | `text/event-stream`: a `devices` event (as `/api/devices`), then a `readings` event per update (the protocol's `readings` message, as the recorder sent it) |
 
 The sign-in code is `$XDG_STATE_HOME/proccoli/web-token` (`0600`),
-created on first use; deleting it signs out every browser.
+created on first use and replaced at each sign-in, so an address works
+once. A cookie lasts 12 hours or until the browser view stops, whichever
+is sooner.
 
 **Breaking:** removing or renaming a path or a JSON key the page reads,
 or changing the default port (a bookmark or `--url` in a script would

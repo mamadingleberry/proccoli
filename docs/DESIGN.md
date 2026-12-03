@@ -97,6 +97,9 @@ number.
 
 Each bug's cause and fix design, which links its plan side. ✅ fixed, 💡 not yet.
 
+- ✅ [Bug 48: Another user can reuse the browser view's sign-in](design/bugs/bug-48-another-user-can-reuse-the-browser-views-sign.md)
+- ✅ [Bug 49: Refused requests keep the browser view from going idle](design/bugs/bug-49-refused-requests-keep-the-browser-view-from-going.md)
+
 ### Bugs that Require Human Input
 
 Bugs reported that can't be fixed until the user answers a question
@@ -110,6 +113,9 @@ moves to *Bugs' design notes* with a number.
 **Data:** [work-log.csv](work-log.csv), as for features.
 
 Each spike's notes (sources, findings, options, answer), which link its plan side. ✅ answered, 🚧 in progress, 💡 not yet, ✖ dropped.
+
+- ✅ [Spike 19: Standards audit](design/spikes/spike-19-standards-audit.md)
+- ✅ [Spike 20: Security review](design/spikes/spike-20-security-review.md)
 
 ### Spikes that Require Human Input
 

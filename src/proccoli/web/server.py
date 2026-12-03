@@ -140,7 +140,6 @@ class WebServer:
     # -- requests -----------------------------------------------------------------------
 
     def _handle(self, _server, msg: Soup.ServerMessage, path: str, query, *_rest) -> None:
-        self.last_request = self.monotonic()
         headers: dict[str, str] = {}
         msg.get_request_headers().foreach(lambda name, value: headers.setdefault(name.lower(), value))
         out = msg.get_response_headers()
@@ -155,6 +154,7 @@ class WebServer:
                         {401: b"Open this page from Proccoli.\n",
                          403: b"Not allowed.\n", 405: b"Only reading.\n"}[verdict.status])
             return
+        self.last_request = self.monotonic()     # only a request let in keeps the view running
         query = query or {}
         if path == "/":
             self._file(msg, "index.html")
@@ -163,7 +163,7 @@ class WebServer:
         elif path == "/guide" or path.startswith("/guide/"):
             self._guide(msg, path)
         elif path == SESSION_PATH:
-            out.replace("Set-Cookie", self.gate.set_cookie())
+            out.replace("Set-Cookie", self.gate.start_session())
             self._reply(msg, 204)
         elif path == "/api/devices":
             self._json(msg, api.devices_json(self.devices, self.running))

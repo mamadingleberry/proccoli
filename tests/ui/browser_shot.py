@@ -201,18 +201,18 @@ def shoot(name: str, outdir: str) -> bool:
     from gi.repository import GLib
 
     from proccoli.core.history_db import HistoryDb
-    from proccoli.web.access import Gate, page_url
+    from proccoli.web.access import Gate, page_url, read_or_create_token
     from proccoli.web.server import WebServer
 
     with tempfile.TemporaryDirectory() as tmp:
         history = Path(tmp) / "history.sqlite3"
         now_ms = int(time.time() * 1000)
         write_history(history, now_ms)
-        token = "made-up-sign-in-code"
-        server = WebServer(Gate(0, token), history=lambda: HistoryDb(history, readonly=True),
+        token_file = Path(tmp) / "web-token"
+        server = WebServer(Gate(0, token_file), history=lambda: HistoryDb(history, readonly=True),
                            processes=Processes())
         port = server.listen(0)
-        server.gate = Gate(port, token)
+        server.gate = Gate(port, token_file)
         server.set_devices(devices())
         tick = [0]
 
@@ -227,7 +227,7 @@ def shoot(name: str, outdir: str) -> bool:
         thread = threading.Thread(target=loop.run, daemon=True)
         thread.start()
         try:
-            photograph(page_url(port, token), os.path.join(outdir, f"{name}.png"),
+            photograph(page_url(port, read_or_create_token(token_file)), os.path.join(outdir, f"{name}.png"),
                        SCENES[name])
         finally:
             GLib.idle_add(lambda: loop.quit() or False)
