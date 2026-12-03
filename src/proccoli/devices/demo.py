@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from typing import Mapping, Optional
 
 from .. import GPU_ICON
-from ..core.units import format_percent, format_rate
+from mamadingleberry_app.core.units import format_percent, format_rate
 from .base import DeviceInfo, DeviceKind, Monitor, Snapshot
 from mamadingleberry_app.core.sysroot import SysRoot
 from .manager import Discoverer

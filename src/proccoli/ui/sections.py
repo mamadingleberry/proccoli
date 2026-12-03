@@ -22,7 +22,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Callable, Iterable, Sequence, TypeVar
 
-from ..core.units import Base, format_reading
+from mamadingleberry_app.core.units import Base, format_reading
 from .page import PageKind
 
 T = TypeVar("T")

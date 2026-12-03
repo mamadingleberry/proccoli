@@ -12,7 +12,7 @@ from __future__ import annotations
 from itertools import islice
 from typing import Optional
 
-from ..core.units import format_bytes, format_percent
+from mamadingleberry_app.core.units import format_bytes, format_percent
 from .client import START_HINT
 from .state import COLUMN_TITLES, COLUMNS, TAB_TITLES, TABS, WatchState
 

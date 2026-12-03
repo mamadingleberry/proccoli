@@ -19,7 +19,7 @@ from gi.repository import GObject
 
 from .. import GPU_ICON
 from mamadingleberry_app.core.connections import Connections
-from ..core.units import format_percent
+from mamadingleberry_app.core.units import format_percent
 from ..devices.base import DeviceInfo, DeviceKind, Monitor, Snapshot
 from ..devices.manager import Discoverer
 from .backend import DetailBackend, GpuBackend, GpuDeps, GpuSummary, Probe, frequency_text

@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from gi.repository import Adw, Gtk
 
-from ...core.units import format_percent, format_rate
+from mamadingleberry_app.core.units import format_percent, format_rate
 from ...devices.bluetooth import BluetoothDevice, BluetoothMonitor, BluetoothSnapshot
 from ..axes import network_top
 from ..bluetooth_devices import device_subtitle

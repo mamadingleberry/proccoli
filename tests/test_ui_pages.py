@@ -81,7 +81,7 @@ class LaptopPagesTest(unittest.TestCase):
         self.assertEqual(len(colors), 12)                 # every line its own color
         # Unchanging fixture files: no busiest CPU yet, but the count shows.
         self.assertEqual(page.threads.pane.info_label.get_label(), "12 logical CPUs")
-        from proccoli.core.units import NO_DATA
+        from mamadingleberry_app.core.units import NO_DATA
         self.assertEqual({i.value_label.get_label() for i in page.legend.items}, {NO_DATA})
         self.assertTrue(page.sensors.get_visible())        # coretemp present
         self.assertEqual(page.property_rows["Physical Cores"].get_value(), "8")

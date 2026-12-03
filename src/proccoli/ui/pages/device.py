@@ -14,7 +14,7 @@ from typing import Iterable, Mapping, Optional
 from gi.repository import Adw, GLib, Gtk
 
 from ...core.profile import profile_of
-from ...core.units import Base, TemperatureUnit
+from mamadingleberry_app.core.units import Base, TemperatureUnit
 from ...devices.base import Monitor, Snapshot
 from ..axes import AxisGutter
 from ..chart_settings import ChartKind, ChartSettings

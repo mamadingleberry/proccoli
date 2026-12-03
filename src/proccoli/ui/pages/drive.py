@@ -3,7 +3,7 @@ write speeds with their totals, then its properties."""
 
 from __future__ import annotations
 
-from ...core.units import format_bytes, format_percent, format_rate
+from mamadingleberry_app.core.units import format_bytes, format_percent, format_rate
 from ...devices.drive import DriveMonitor, DriveSnapshot
 from ..page import PageKind
 from ..widgets.info_row import InfoRow

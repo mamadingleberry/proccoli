@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from typing import Mapping, Optional
 
 from mamadingleberry_app.core.sysroot import SysRoot
-from ..core.units import format_percent, format_power
+from mamadingleberry_app.core.units import format_percent, format_power
 from .base import DeviceInfo, DeviceKind, Monitor, Snapshot
 from .manager import Discoverer
 from mamadingleberry_app.core.ticker import graph_points

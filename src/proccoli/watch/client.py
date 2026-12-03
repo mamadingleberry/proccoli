@@ -119,7 +119,7 @@ def print_updates(print_line: Callable[[str], None] = print, loop=None,
     stop after that many; 0: until Ctrl+C). Waits for a recorder that
     isn't running yet. Returns how many updates were printed. Calls are
     asynchronous, so it also works in the recorder's own process (tests)."""
-    from ..core.units import iso_utc
+    from mamadingleberry_app.core.units import iso_utc
     if connection is None:
         from ..metrics_bus import recorder_connection
         connection = recorder_connection()

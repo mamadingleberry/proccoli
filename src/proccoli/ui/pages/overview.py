@@ -39,7 +39,7 @@ from ..chart_settings import ChartKind, ChartSettings
 from ..layout import (GRID_MAX_RATIO, GRID_MIN_CHART, LIMITS, GridPlan, SectionChrome,
                       card_width, needs_update, plan_sections)
 from ..page import FittingPage, PageKind, ResourcePage, ScrollingPage, SidebarSummary
-from ...core.units import Base, format_bytes, format_percent
+from mamadingleberry_app.core.units import Base, format_bytes, format_percent
 from ..sections import SectionSpec, sections_of, total_text, totals_for
 from ...processes.top import TOP_COUNT, TopMetric, top_apps, top_processes
 from ..widgets.graph import Graph, PaneGraph, SidebarGraph

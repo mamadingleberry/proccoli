@@ -35,7 +35,7 @@ gi.require_version("PangoCairo", "1.0")
 from gi.repository import Adw, Gtk, Pango, PangoCairo  # noqa: E402
 
 from ...core.history import Series  # noqa: E402
-from ...core.units import format_reading, nice_ceiling  # noqa: E402,F401
+from mamadingleberry_app.core.units import format_reading, nice_ceiling  # noqa: E402,F401
 from ...core.palette import (RGB, entry_colors, hex_to_rgb, offline_rgba,  # noqa: E402,F401
                              secondary)
 from ..axes import (AxisGutter, PaneAxes, SidebarAxes, is_percent_graph,  # noqa: E402

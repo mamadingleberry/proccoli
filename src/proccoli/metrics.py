@@ -184,7 +184,7 @@ def status(history_path: Path, system, now_s: Optional[float] = None) -> tuple[i
     """``(exit code, text)``: 0 when something is recording."""
     from .core.history_db import HistoryDb, files_size
     from .core.history_lock import HistoryLock, lock_path
-    from .core.units import iso_utc
+    from mamadingleberry_app.core.units import iso_utc
     now_s = time.time() if now_s is None else now_s
     lock = HistoryLock(system, lock_path(history_path))
     recording = not lock.acquire()
@@ -213,7 +213,7 @@ def status(history_path: Path, system, now_s: Optional[float] = None) -> tuple[i
         lines.append("Recording.")
     else:
         lines.append("Not recording: neither proccoli nor the window is running.")
-    from .core.units import Base, format_bytes
+    from mamadingleberry_app.core.units import Base, format_bytes
     lines.append(f"Size on disk: {format_bytes(files_size(history_path), Base.BINARY)}")
     if oldest is not None:
         lines.append(f"Oldest recording: {iso_utc(oldest / 1000)}")

@@ -23,7 +23,7 @@ from typing import Callable, Mapping, Optional
 
 from mamadingleberry_app.core.sysroot import SysRoot
 from mamadingleberry_app.core.ticker import graph_points
-from ..core.units import format_percent
+from mamadingleberry_app.core.units import format_percent
 from .base import DeviceInfo, DeviceKind, Monitor, Snapshot
 from .manager import Discoverer
 

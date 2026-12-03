@@ -25,7 +25,7 @@ from proccoli.core.history_store import (HistoryStore, history_path, import_csv,
                                          offline_slots, old_stats_dir, open_run)
 from proccoli.core.settings import Settings  # noqa: E402
 from mamadingleberry_app.core.sysroot import SysRoot  # noqa: E402
-from proccoli.core.units import iso_utc, parse_iso_utc  # noqa: E402
+from mamadingleberry_app.core.units import iso_utc, parse_iso_utc  # noqa: E402
 from proccoli.devices.base import DeviceInfo, DeviceKind, Monitor, Snapshot  # noqa: E402
 from proccoli.devices.manager import DeviceManager, Discoverer  # noqa: E402
 from proccoli.devices.memory import MemorySnapshot  # noqa: E402

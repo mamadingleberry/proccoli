@@ -14,7 +14,7 @@ from typing import Callable, Optional, Sequence
 
 from gi.repository import Adw, Gtk, PangoCairo
 
-from ...core.units import format_reading
+from mamadingleberry_app.core.units import format_reading
 from ..hover import ago_text, box_origin, hover_point, no_data_text, run_at
 
 ValueFormat = Callable[[int, Optional[float]], str]

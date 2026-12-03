@@ -8,7 +8,7 @@ from typing import Callable, Mapping, Optional
 
 from ..core import pciids
 from mamadingleberry_app.core.sysroot import SysRoot
-from ..core.units import format_rate
+from mamadingleberry_app.core.units import format_rate
 from .base import DeviceInfo, DeviceKind, Monitor, Snapshot
 from .manager import Discoverer
 from mamadingleberry_app.core.ticker import graph_points

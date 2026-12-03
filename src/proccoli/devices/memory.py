@@ -11,7 +11,7 @@ from typing import Mapping, Optional
 
 from .. import MEMORY_ICON
 from mamadingleberry_app.core.sysroot import SysRoot
-from ..core.units import Base, format_bytes, format_bytes_fixed, format_percent
+from mamadingleberry_app.core.units import Base, format_bytes, format_bytes_fixed, format_percent
 from .base import DeviceInfo, DeviceKind, Monitor, Snapshot
 from .manager import Discoverer
 from mamadingleberry_app.core.ticker import graph_points

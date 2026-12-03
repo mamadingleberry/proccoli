@@ -22,7 +22,7 @@ Each piece: Proccoli imports the module from `mamadingleberry_app.core`, drops i
 | F82.3 ✅ | `core/sysroot.py` (the same) | its tests |
 | F82.4 ✅ | `core/jsonstream.py` | its tests |
 | F82.5 ✅ | `core/ticker.py` | its tests |
-| F82.6 | `core/units.py` | its tests |
+| F82.6 ✅ | `core/units.py` | its tests |
 | F82.7 | `core/applog.py`, `runtime.py`, `watchdog.py`: the app's name and log folder as arguments | Proccoli's log lines read as before |
 | F82.8 | CI checks out the library (with a read-only key while it's private) | CI runs the tests that need it |
 

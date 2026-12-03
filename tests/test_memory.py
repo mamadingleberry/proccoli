@@ -104,7 +104,7 @@ class ParsingTest(unittest.TestCase):
         self.assertEqual(memory_type(None), "")
 
     def test_description_size_type_and_speed(self):
-        from proccoli.core.units import Base
+        from mamadingleberry_app.core.units import Base
         gb = 2 ** 30
         mods = [MemoryModule(size=8 * gb, type="DDR5", speed="4800 MT/s"),
                 MemoryModule(size=8 * gb, type="DDR5", speed="5600 MT/s"),

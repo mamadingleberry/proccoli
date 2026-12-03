@@ -47,7 +47,7 @@ class UtcFormatter(logging.Formatter):
         super().__init__(fmt)
 
     def formatTime(self, record, datefmt=None) -> str:   # noqa: N802 (logging's name)
-        from .units import iso_utc
+        from mamadingleberry_app.core.units import iso_utc
         return iso_utc(record.created)
 
     def format(self, record) -> str:
