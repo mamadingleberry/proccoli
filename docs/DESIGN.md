@@ -72,7 +72,7 @@ Released Features, Bugs and Spikes are listed by release in [DONE.md](design/DON
 - 💡 [Feature 46: Display-free views shared by every front end](design/features/feature-46-display-free-views-shared-by-every-front-end.md)
 - 💡 [Feature 47: History reading and writing apart](design/features/feature-47-history-reading-and-writing-apart.md)
 - 💡 [Feature 48: The window reads only from a recorder](design/features/feature-48-the-window-reads-only-from-a-recorder.md)
-- 💡 [Feature 49: Stable device identity](design/features/feature-49-stable-device-identity.md)
+- ✖ [Feature 49: Stable device identity (cancelled: replaced by Features 87 and 88)](design/features/feature-49-stable-device-identity.md)
 - 💡 [Feature 50: ARM and other non-PCI hardware](design/features/feature-50-arm-and-other-non-pci-hardware.md)
 - 💡 [Feature 51: Layered settings for every program](design/features/feature-51-layered-settings-for-every-program.md)
 - 💡 [Feature 52: One process sampler for every front end](design/features/feature-52-one-process-sampler-for-every-front-end.md)
@@ -86,6 +86,10 @@ Released Features, Bugs and Spikes are listed by release in [DONE.md](design/DON
 - ✅ [Feature 83: Colors, styles and settings from the shared library](design/features/feature-83-colors-styles-and-settings-from-the-shared-library.md)
 - 🚧 [Feature 84: Charts, rows, ranges and the toolbar from the shared library](design/features/feature-84-charts-rows-ranges-and-the-toolbar-from-the-shared.md)
 - 💡 [Feature 85: Previously seen Bluetooth devices and their history](design/features/feature-85-previously-seen-bluetooth-devices-and-their-history.md)
+- 💡 [Feature 86: None, one and several of each part in the demo and tests](design/features/feature-86-none-one-and-several-of-each-part-in-the-demo-and-tests.md)
+- 💡 [Feature 87: Part identity for each kind](design/features/feature-87-part-identity-for-each-kind.md)
+- 💡 [Feature 88: Parts and roles in the history](design/features/feature-88-parts-and-roles-in-the-history.md)
+- 💡 [Feature 89: Past parts and swaps in the window](design/features/feature-89-past-parts-and-swaps-in-the-window.md)
 
 ### Features that Require Human Input
 
@@ -126,7 +130,7 @@ Each spike's notes (sources, findings, options, answer), which link its plan sid
 - 💡 [Spike 22: A battery full below 100%](design/spikes/spike-22-a-battery-full-below-100.md)
 - ✅ [Spike 23: Standards audit](design/spikes/spike-23-standards-audit.md)
 - 💡 [Spike 24: Ctrl+Q doesn't always quit](design/spikes/spike-24-ctrl-q-doesnt-always-quit.md)
-- 💡 [Spike 25: Every component can be swapped over time](design/spikes/spike-25-every-component-can-be-swapped-over-time.md)
+- ✅ [Spike 25: Every component can be swapped over time](design/spikes/spike-25-every-component-can-be-swapped-over-time.md)
 
 ### Spikes that Require Human Input
 

@@ -9,6 +9,7 @@ Design note: [design/features/feature-85-previously-seen-bluetooth-devices-and-t
 **Goal:** every Bluetooth device that has connected is remembered in the history: its name, kind, when it was first and last seen, when it was connected, and its readings (battery, codec). The window shows devices that aren't connected now, and their graphs back as far as the history goes.
 
 **Decided:**
+- 2026-12-03: built last, on Features 86 to 89 from Spike 25: Bluetooth devices are parts (no role), so the `bluetooth_device` table becomes the `part` table, and *Previously Connected* uses Feature 89's list (the user, accepting Spike 25).
 - 2026-12-03: devices not connected are shown on the Bluetooth page as *Previously Connected*; each device is a device of its own in the history; a device is kept as long as its readings, with *Forget Device* (the user).
 - 2026-12-03: the demo and the tests cover several devices connected at once, and the database's side of that (the user).
 

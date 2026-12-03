@@ -2,7 +2,7 @@
 
 Design note: [design/features/feature-49-stable-device-identity.md](../../design/features/feature-49-stable-device-identity.md)
 
-*Open.* A refactor proposed on 2026-11-29 from a survey of the code; not scheduled, nothing built.
+*Cancelled (2026-12-03):* replaced by [Feature 87](feature-87-part-identity-for-each-kind.md) and [Feature 88](feature-88-parts-and-roles-in-the-history.md), from Spike 25: the history keeps parts and the places they fill, instead of renaming tables to hardware IDs. Was: a refactor proposed on 2026-11-29 from a survey of the code; not scheduled, nothing built.
 
 **Asked for (2026-11-29):** "Look for opportunities for medium to larger scale refactors. Keep in mind all the major aspects (proccoli (--watch and other options), the future Web GUI, database design, and proccoli-gui) and keep in mind future potential expansion to ARM machines. Document any and all refactors as new Features, do not implement any at this time."
 

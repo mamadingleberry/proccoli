@@ -54,6 +54,10 @@ The user asked (2026-12-03) that the demo and the tests cover several devices co
   - Forgetting is one transaction (the row, the tables, the old adapter lines) and asks the recorder over D-Bus, since the window doesn't write the history.
   - The schema goes to version 3 with a tested migration; a version 3 file opened by an older recorder is refused, as now.
 
+### Since Spike 25
+
+[Spike 25](../spikes/spike-25-every-component-can-be-swapped-over-time.md) generalized this: every part is remembered. Feature 85 is built last, on [Feature 86](feature-86-none-one-and-several-of-each-part-in-the-demo-and-tests.md) (the demo and tests), [87](feature-87-part-identity-for-each-kind.md) (identity), [88](feature-88-parts-and-roles-in-the-history.md) (parts in the history: the `bluetooth_device` table above becomes `part`) and [89](feature-89-past-parts-and-swaps-in-the-window.md) (the window's lists); what's left for it is the Bluetooth page's *Previously Connected* list and the controller that comes and goes in the demo.
+
 ### Decision
 
 The user, 2026-12-03:
