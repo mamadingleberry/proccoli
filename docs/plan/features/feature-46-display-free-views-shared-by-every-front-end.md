@@ -24,6 +24,7 @@ Design note: [design/features/feature-46-display-free-views-shared-by-every-fron
 | F46.2 | `views/chart.py`: `ChartModel` (series, ticks, not-running spans, scale) built from `History` and a time range; `Graph` draws a `ChartModel` | Unit: the model for a fixture history; the graph smoke tests unchanged |
 | F46.3 | `views/table.py`: the process table's columns, sort and filter, shared by the window's tables and `--watch`'s *Processes* tab | `--watch`'s and the window's sort tests on one model |
 | F46.4 | A JSON form of `ChartModel` for the Web GUI (`/api/history`) | The same buckets and ticks as the window for one range |
+| F46.5 | Added 2026-12-02 from [Spike 12](../spikes/spike-12-refactoring-audit.md): the code the GPU backends and histories repeat goes into shared code: `set_plan()` / `_regroup()` in `core/history.py` and `gpu/intel_gpu_top/history.py`; the alike blocks in the AMD and NVIDIA `backend.py` and `views.py`; the column setup shared by `intel_gpu_top/clients.py` and `ui/pages/table.py` (with F46.3) | `refactor_check.py --audit` finds none of these clones; the GPU tests unchanged |
 
 **Risks and open points:**
 
