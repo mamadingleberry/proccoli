@@ -5,6 +5,7 @@
 ## Features
 
 - [Feature 82: The basic modules and logging from the shared library](../features/feature-82-the-basic-modules-and-logging-from-the-shared.md): Proccoli's basic modules and its logging come from the shared `mamadingleberry-app` library. Users notice one thing: a sensor that reports an error shows no reading, where it showed "nan".
+- [Feature 83: Colors, styles and settings from the shared library](../features/feature-83-colors-styles-and-settings-from-the-shared-library.md): Proccoli's colors, styles, theme and settings come from the same library. Nothing you see changes, and your settings are kept.
 
 ## Fixed
 

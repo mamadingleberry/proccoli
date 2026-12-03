@@ -2,7 +2,7 @@
 
 Design note: [design/features/feature-83-colors-styles-and-settings-from-the-shared-library.md](../../design/features/feature-83-colors-styles-and-settings-from-the-shared-library.md)
 
-*In progress.*
+*Done (2026-12-03).*
 
 **Asked for (2026-12-03):** the migration's step M3 (the library's `docs/app_migrations/MIGRATION_PROCCOLI.md`), chosen as "Start M3's first piece". Done like M2 ([Feature 82](feature-82-the-basic-modules-and-logging-from-the-shared.md)): a piece at a time, with a build for the user to check after each.
 

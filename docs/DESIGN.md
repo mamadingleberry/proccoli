@@ -83,7 +83,7 @@ Released Features, Bugs and Spikes are listed by release in [DONE.md](design/DON
 - 💡 [Feature 79: Oversized source modules and functions split](design/features/feature-79-oversized-source-modules-and-functions-split.md)
 - 🚧 [Feature 81: The mamadingleberry-app library as a dependency](design/features/feature-81-the-mamadingleberry-app-library-as-a-dependency.md)
 - ✅ [Feature 82: The basic modules and logging from the shared library](design/features/feature-82-the-basic-modules-and-logging-from-the-shared.md)
-- 🚧 [Feature 83: Colors, styles and settings from the shared library](design/features/feature-83-colors-styles-and-settings-from-the-shared-library.md)
+- ✅ [Feature 83: Colors, styles and settings from the shared library](design/features/feature-83-colors-styles-and-settings-from-the-shared-library.md)
 
 ### Features that Require Human Input
 
