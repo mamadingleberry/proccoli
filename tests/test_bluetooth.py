@@ -18,6 +18,7 @@ from proccoli.devices.bluetooth import (  # noqa: E402
     read_adapters)
 from proccoli.devices.battery import BatteryDiscoverer  # noqa: E402
 from proccoli.protocol import messages  # noqa: E402
+from proccoli.ui.summaries import summary_for  # noqa: E402
 
 HEADPHONES = {"address": "AA:BB:CC:00:00:01", "name": "Studio Headphones",
               "icon": "audio-headphones", "battery": 80, "codec": 2}
@@ -282,6 +283,18 @@ class TrafficTest(unittest.TestCase):
         monitor.refresh(4.0)
         self.assertIsNone(monitor.latest.rx_bps)
         self.assertEqual(monitor.history.series("rx").unit, "B/s")
+
+    def test_the_entry_and_overview_card_chart_the_traffic(self):
+        monitor = self.monitor()
+        for now, rx in ((1.0, 0), (2.0, 500), (3.0, 1_500)):
+            self.system.hci = {0: hci_info(rx=rx, tx=rx * 2)}
+            monitor.refresh(now)
+        summary = summary_for(monitor, Settings.for_tests())
+        self.assertEqual([s.values[-1] for s in summary.series], [1_000.0, 2_000.0])
+        self.assertTrue(summary.has_chart())
+        self.assertGreaterEqual(summary.max_value, 1e4)          # a quiet link stays low
+        self.assertEqual(summary.max_unit, "B/s")
+        self.assertEqual(summary.usage_text, monitor.latest.usage_text)   # its text is kept
 
 
 class DeviceKeysTest(unittest.TestCase):

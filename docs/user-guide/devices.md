@@ -68,7 +68,8 @@ day to the next.
 
 The sidebar shows how many devices are connected, and the lowest
 battery among them, so you can see your headphones need charging without
-opening the page. Signal strength isn't shown: reading it needs
+opening the page. Its chart, and the *Bluetooth* card on the *Overview*,
+show what's received and sent. Signal strength isn't shown: reading it needs
 administrator rights.
 
 Each connected device also gets its own entry beneath *Bluetooth*, while

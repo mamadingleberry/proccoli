@@ -26,6 +26,9 @@ def series_peak(series) -> float:
                default=0.0)
 
 
+BLUETOOTH_MIN_TOP = 1e4            # Bluetooth traffic's smallest scale, B/s
+
+
 def summary_for(monitor, settings) -> Optional[SidebarSummary]:
     """Usage, detail line, chart series and facts of ``monitor``'s entry."""
     snap = monitor.latest
@@ -44,7 +47,15 @@ def summary_for(monitor, settings) -> Optional[SidebarSummary]:
         return SidebarSummary(None, f"↓ {format_rate(snap.rx_bps, base, bits)}",
                               f"↑ {format_rate(snap.tx_bps, base, bits)}",
                               series, max_value=top, max_unit="B/s")
-    # A device that graphs nothing (Bluetooth) has no usage line.
+    if kind == DeviceKind.BLUETOOTH:
+        # what the adapter receives and sends, from a floor that keeps a
+        # quiet link low; its text stays what's connected and the battery
+        series = [history.series("rx"), history.series("tx")]
+        top = network_top(None, max(BLUETOOTH_MIN_TOP, series_peak(series)))
+        if snap is None:
+            return SidebarSummary(series=series, max_value=top)
+        return SidebarSummary(snap.usage, snap.usage_text, snap.detail_text, series,
+                              max_value=top, max_unit="B/s")
     series = [s for s in (history.series("usage"),) if s is not None]
     if snap is None:
         return SidebarSummary(series=series)

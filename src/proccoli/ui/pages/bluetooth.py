@@ -11,11 +11,10 @@ from ...devices.bluetooth import BluetoothDevice, BluetoothMonitor, BluetoothSna
 from ..axes import network_top
 from ..bluetooth_devices import device_subtitle
 from ..page import PageKind
-from ..summaries import series_peak
+from ..summaries import BLUETOOTH_MIN_TOP, series_peak
 from ..widgets.info_row import InfoRow
 from .device import DevicePage
 
-MIN_TOP = 1e4                      # the traffic graphs' smallest scale, B/s
 
 
 def adapter_state(snap: BluetoothSnapshot) -> str:
@@ -31,9 +30,9 @@ class BluetoothPage(DevicePage):
         super().__init__(monitor, settings, PageKind.BLUETOOTH)
         traffic = self.add_section("Traffic")
         self.receiving = self.graph_box(traffic, "Receiving", [("rx", "B/s")],
-                                        max_value=None, min_max=MIN_TOP)
+                                        max_value=None, min_max=BLUETOOTH_MIN_TOP)
         self.sending = self.graph_box(traffic, "Sending", [("tx", "B/s")],
-                                      max_value=None, min_max=MIN_TOP, color_offset=1)
+                                      max_value=None, min_max=BLUETOOTH_MIN_TOP, color_offset=1)
         self.battery_section = self.add_section("Batteries")
         self.batteries = self.add_legend_chart(self.battery_section, "Battery")
         self.battery_section.set_visible(False)
@@ -69,7 +68,7 @@ class BluetoothPage(DevicePage):
 
     def _update_traffic(self, snap: BluetoothSnapshot) -> None:
         history = self.monitor.history
-        top = network_top(None, max(MIN_TOP, series_peak([history.series("rx"),
+        top = network_top(None, max(BLUETOOTH_MIN_TOP, series_peak([history.series("rx"),
                                                           history.series("tx")])))
         for box in (self.receiving, self.sending):
             if box.graph.max_value != top:

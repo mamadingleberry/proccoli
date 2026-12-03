@@ -204,6 +204,7 @@ Each bug's cause and fix design, which links its plan side. ✅ fixed, 💡 not 
 - ✅ [Bug 44: A test run replaces the release's packages](design/bugs/bug-44-a-test-run-replaces-the-releases-packages.md)
 - ✅ [Bug 45: proccoli --url prints an address that doesn't open](design/bugs/bug-45-proccoli-url-prints-an-address-that-doesnt-open.md)
 - ✅ [Bug 46: The user guide's README link goes to GitHub](design/bugs/bug-46-the-user-guides-readme-link-goes-to-github.md)
+- ✅ [Bug 47: The Bluetooth entry and Overview card chart nothing](design/bugs/bug-47-the-bluetooth-entry-and-overview-card-chart-nothing.md)
 
 ### Bugs that Require Human Input
 
