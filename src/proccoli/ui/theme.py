@@ -19,9 +19,9 @@ from gi.repository import Adw, GObject
 
 from mamadingleberry_app.core.connections import Connections
 from mamadingleberry_app.core.styles import Style, style_by_id, style_css
-from ..core.palette import (DEFAULT_PALETTE, RGB, Palette, accent_of, entry_colors,
-                            offline_rgba, palette_by_id, rgb_to_hex, secondary,
-                            series_colors)
+from mamadingleberry_app.core.palette import (DEFAULT_PALETTE, RGB, Palette, accent_of,
+                                              entry_colors, offline_rgba, palette_by_id,
+                                              rgb_to_hex, secondary, series_colors)
 
 # Sidebar entries that get a progress-bar color rule (more wrap around).
 ENTRY_CSS_COUNT = 24

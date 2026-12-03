@@ -420,7 +420,7 @@ class WindowTest(unittest.TestCase):
 
     def test_each_chart_entry_has_its_own_color(self):
         from helpers import FakeStyleManager, make_context
-        from proccoli.core.palette import hex_to_rgb
+        from mamadingleberry_app.core.palette import hex_to_rgb
         from proccoli.ui.theme import Theme
         settings = Settings.for_tests({"palette": "tango"})
         ctx = make_context(self, settings=settings)

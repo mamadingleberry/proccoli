@@ -217,7 +217,7 @@ class PreferencesTest(unittest.TestCase):
         self.assertEqual((r, g, b), (0x0f, 0x14, 0x20))
 
     def test_palette_combo_lists_every_palette_with_swatches(self):
-        from proccoli.core.palette import PALETTES
+        from mamadingleberry_app.core.palette import PALETTES
         row = self.dialog.rows["palette"]
         self.assertEqual(row.get_model().get_n_items(), len(PALETTES))
         self.assertEqual(row.get_selected(), 0)                 # System

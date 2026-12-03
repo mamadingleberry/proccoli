@@ -1,8 +1,8 @@
 # Design system
 
 Proccoli's look is libadwaita's, plus a small layer of its own: chart
-palettes and tinted styles (pure data in `src/proccoli/core/palette.py`
-and the library's `mamadingleberry_app.core.styles`), a `Theme` that resolves them for the current
+palettes and tinted styles (pure data in the library's `mamadingleberry_app.core.palette`
+and `mamadingleberry_app.core.styles`), a `Theme` that resolves them for the current
 light or dark style (`ui/theme.py`), a little application CSS
 (`ui/style.py`), and graphs drawn with Cairo (`ui/widgets/graph.py`).
 This page lists the tokens, sizes, components and wording rules that
@@ -88,7 +88,7 @@ more for every pair.
 
 21 palettes in all, each with a light and a dark variant of 6 to 10
 colors starting with a blue, defined in `PALETTES` in
-`src/proccoli/core/palette.py`: System; five color-blind safe (Okabe–Ito,
+the library's `mamadingleberry_app.core.palette`: System; five color-blind safe (Okabe–Ito,
 Tol Bright, Tol Vibrant, Tol Muted, Viridis), listed first; four data
 visualization sets (Tableau 10, Matplotlib, ColorBrewer Set 1 and
 Dark 2); four editor themes (Catppuccin, Gruvbox, One, Tokyo Night); seven

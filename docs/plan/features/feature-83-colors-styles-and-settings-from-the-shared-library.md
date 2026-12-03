@@ -19,7 +19,7 @@ Design note: [design/features/feature-83-colors-styles-and-settings-from-the-sha
 | F83.1 ✅ | `ui/cursor.py` | Proccoli's hand-cursor tests, on its own widgets |
 | F83.2 ✅ | `core/styles.py` | its tests; screenshots unchanged |
 | F83.3 ✅ | `ui/compat.py` | its tests; the static libadwaita check |
-| F83.4 | `core/palette.py` | its tests; screenshots unchanged in light and dark |
+| F83.4 ✅ | `core/palette.py` | its tests; screenshots unchanged in light and dark |
 | F83.5 | `ui/theme.py` | its tests; screenshots unchanged in light and dark |
 | F83.6 | `ui/style.py` | its tests; screenshots unchanged |
 | F83.7 | `core/settings.py`, the schema as an argument; `ProfileSettings` becomes `PinnedSettings` | `make check`; settings kept across an upgrade |
@@ -28,3 +28,4 @@ Design note: [design/features/feature-83-colors-styles-and-settings-from-the-sha
 
 - `ui/cursor.py` differed only in its docstring; `tests/test_ui_cursor.py` tests Proccoli's widgets, so it stays.
 - The library's `tests/test_compat.py` has all of Proccoli's compat tests and one more (`has_sections`), so Proccoli's went.
+- `tests/test_palette.py` had 19 palette tests the same as the library's, and its own copy of the color-blindness math: they went; it keeps the check that Proccoli's schema offers every palette, and the Theme's tests. The logo's color-blindness test (`test_packaging`) had a third copy of that math; it uses the library's `simulate` and `lab` now.

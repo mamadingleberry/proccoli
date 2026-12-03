@@ -104,7 +104,7 @@ class StylesTest(unittest.TestCase):
                     self.assertGreaterEqual(contrast_ratio(fg, bg), 7.0, (s.id, name))
 
     def test_light_styles_are_light_and_dark_ones_dark(self):
-        from proccoli.core.palette import hex_to_rgb, relative_luminance
+        from mamadingleberry_app.core.palette import hex_to_rgb, relative_luminance
         from mamadingleberry_app.core.styles import STYLES
         for s in STYLES:
             if s.tinted:
