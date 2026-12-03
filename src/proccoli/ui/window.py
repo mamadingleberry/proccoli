@@ -16,7 +16,9 @@ from mamadingleberry_app.ui.compat import ensure_font_dpi
 from mamadingleberry_app.ui.theme import Theme
 from .navigation_controller import NavigationController
 from .navigation import GOTO_LABEL
-from ..core.profile import Profile, is_pinned
+from mamadingleberry_app.core.settings import is_pinned
+
+from ..core.profile import Profile
 from .lazy import LazyPages, StubPage
 from .sidebar import StackSidebar
 from .sidebar_style import (FOLD_CONDITION, MODE_ACTION, MODE_LABELS, NARROW_CONDITION,

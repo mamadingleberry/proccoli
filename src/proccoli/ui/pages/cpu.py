@@ -7,7 +7,7 @@ from gi.repository import Adw, Gtk
 
 from mamadingleberry_app.core.units import (format_duration, format_frequency, format_percent,
                            format_temperature)
-from ...core.profile import is_pinned
+from mamadingleberry_app.core.settings import is_pinned
 from ...devices.cpu import CpuMonitor, CpuSnapshot, busiest_thread
 from ..page import PageKind
 from ..toolbar_items import SHOW_SETTING, toolbar_shown

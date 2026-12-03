@@ -79,7 +79,8 @@ proccoli/
 │   │               logs.py                # each program's log file and logger, on the library's
 │   │                                      # applog, runtime and watchdog (Features 21, 82)
 │   │                   # from mamadingleberry_app.core instead (Feature 82): sysroot, connections,
-│   │                   # textsafe, jsonstream, ticker, units, applog, runtime, watchdog; styles, palette (Feature 83)
+│   │                   # textsafe, jsonstream, ticker, units, applog, runtime, watchdog; styles, palette (Feature 83);
+│   │                   # settings.py is the library's Settings on Proccoli's schema, plus migrate()
 │   │               history_db.py  history_store.py  history_export.py   # Feature 2's design
 │   │               machine_info.py                                       # Feature 14's design
 │   │               history_lock.py  background.py                        # Feature 13's design

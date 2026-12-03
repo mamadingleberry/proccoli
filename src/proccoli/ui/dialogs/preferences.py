@@ -7,7 +7,9 @@ from typing import Sequence
 from gi.repository import Adw, Gtk
 
 from mamadingleberry_app.core.connections import Connections
-from ...core.profile import fixed_by_machine, is_pinned
+from mamadingleberry_app.core.settings import is_pinned
+
+from ...core.profile import fixed_by_machine
 from .. import sidebar_groups as groups
 from ..sidebar_fields import FIELD_LABELS, Field
 from mamadingleberry_app.core.ticker import CUSTOM, CUSTOM_KEY, clamp_range_s, update_interval_ms

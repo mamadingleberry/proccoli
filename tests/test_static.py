@@ -17,7 +17,8 @@ sys.path.insert(0, os.path.dirname(__file__))
 from helpers import read_file  # noqa: E402
 
 from proccoli import GPU_ICON, MEMORY_ICON, MISSING_APP_ICON, PROCESSOR_ICON  # noqa: E402
-from proccoli.core.settings import SchemaSpec, Settings, source_schema_path  # noqa: E402
+from mamadingleberry_app.core.settings import SchemaSpec  # noqa: E402
+from proccoli.core.settings import Settings, source_schema_path  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 SRC = os.path.join(ROOT, "src", "proccoli")

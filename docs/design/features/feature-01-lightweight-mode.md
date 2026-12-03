@@ -10,7 +10,8 @@ deviations). As built:*
 
 - **`core/profile.py`:** `Profile.full()` / `Profile.lightweight()`,
   chosen once by `Application` (`lightweight` setting or
-  `--lightweight`). Everything gets `ProfileSettings`: the same store, with
+  `--lightweight`). Everything gets `ProfileSettings` (the library's `PinnedSettings`
+  since Feature 83): the same store, with
   the profile's **pins** answering some keys (time range ≤ 1 minute, no
   axes or grids, no per-CPU chart, an icons-only sidebar (v0.5.0; was
   progress-bar meters), Follow System and

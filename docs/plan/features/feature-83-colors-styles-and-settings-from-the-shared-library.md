@@ -22,7 +22,7 @@ Design note: [design/features/feature-83-colors-styles-and-settings-from-the-sha
 | F83.4 ✅ | `core/palette.py` | its tests; screenshots unchanged in light and dark |
 | F83.5 ✅ | `ui/theme.py` | its tests; screenshots unchanged in light and dark |
 | F83.6 ✅ | `ui/style.py` | its tests; screenshots unchanged |
-| F83.7 | `core/settings.py`, the schema as an argument; `ProfileSettings` becomes `PinnedSettings` | `make check`; settings kept across an upgrade |
+| F83.7 ✅ | `core/settings.py`, the schema as an argument; `ProfileSettings` becomes `PinnedSettings` | `make check`; settings kept across an upgrade |
 
 ## Found while doing it
 
@@ -32,3 +32,4 @@ Design note: [design/features/feature-83-colors-styles-and-settings-from-the-sha
 - Screenshots before and after F83.4 (light and dark): every difference was the demo's moving readings; the colors were the same. A full run takes about 30 minutes, and both runs stopped early (97 and 100 of the scenes), for a reason not looked into.
 - The library's `Theme` draws no sidebar color rules unless asked (`entry_count`); Proccoli's always drew 24. `window.new_theme()` asks for them (`ENTRY_CSS_COUNT`, now beside the meter that uses it), and the app, the window and the screenshot tool build the theme through it. Every Theme and style test in `test_theme.py` and `test_palette.py` was the library's too: what's left is in `test_theme.py` (the schema offers every style and palette, the 24 rules, `ThemeCss`), and `test_palette.py` went.
 - `ui/style.py` stays, with Proccoli's own CSS rules and `add_source_icons()`; the loading and `ThemeCss` are the library's, and `test_theme.py`'s `ThemeCssTest` was the library's too. On GTK before 4.12 the library loads with `load_from_data(css, -1)` where Proccoli passed bytes; Ubuntu 24.04's GTK 4.14 has `load_from_string`, so neither runs there.
+- `core/settings.py` stays as a subclass naming Proccoli's schema, so its callers didn't change; `ProfileSettings` subclasses the library's `PinnedSettings` only to keep its profile. The library's `in_memory` needs the XML, so an installed Proccoli without a checkout reads the copy its package installs in `/usr/share/glib-2.0/schemas`. Checked against this machine's dconf: the saved choices read the same. `test_settings.py` keeps the schema file, `migrate()` and the new lookup; the store tests are the library's.
