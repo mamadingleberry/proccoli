@@ -19,7 +19,7 @@ from gi.repository import GObject, Gtk, Pango
 
 from .sidebar_fields import (GRAPH_TYPES_SETTING, Field, graph_type_for, hidden,
                              set_graph_type, visible)
-from .cursor import clickable
+from mamadingleberry_app.ui.cursor import clickable
 from .sidebar_style import compact_tooltip
 from ..core.profile import profile_of
 from mamadingleberry_app.core.units import format_axis_label

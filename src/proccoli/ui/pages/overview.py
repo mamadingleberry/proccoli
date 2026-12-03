@@ -45,7 +45,7 @@ from ...processes.top import TOP_COUNT, TopMetric, top_apps, top_processes
 from ..widgets.graph import Graph, PaneGraph, SidebarGraph
 from ..widgets.meter import METER_HEIGHT, METER_HEIGHT_WITH_AXES
 from ..widgets.section import SECTION_SPACING, CardSection, SectionGrid
-from ..cursor import clickable
+from mamadingleberry_app.ui.cursor import clickable
 from ..widgets.top_table import TopTable
 
 CARD_MIN_WIDTH = LIMITS.min_width      # narrower cards would cramp the chart

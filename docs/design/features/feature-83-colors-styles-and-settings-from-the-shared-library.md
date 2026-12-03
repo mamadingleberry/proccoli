@@ -1,0 +1,30 @@
+# Feature 83: Colors, styles and settings from the shared library
+
+Plan: [plan/features/feature-83-colors-styles-and-settings-from-the-shared-library.md](../../plan/features/feature-83-colors-styles-and-settings-from-the-shared-library.md)
+
+*In progress.*
+
+### Context
+
+[Feature 82](feature-82-the-basic-modules-and-logging-from-the-shared.md) took the basic modules and logging from `mamadingleberry-app`. The library also has the look (`core.palette`, `core.styles`, `ui.theme`, `ui.style`, `ui.compat`, `ui.cursor`) and settings (`core.settings`, with the schema as an argument, and `PinnedSettings`, which was Proccoli's `ProfileSettings` in `core/profile.py`). Proccoli keeps its own copies until they move.
+
+### Options
+
+| Option | How | For | Against |
+|---|---|---|---|
+| 1 (recommended) | A module at a time, smallest and most alike first, settings last | each build checked alone; a difference shows up in the module that has it | seven builds to check |
+| 2 | All at once | one build | a difference in the look is hard to trace to its module |
+
+### Decision
+
+Option 1, as the migration guide says (the user, 2026-12-03).
+
+### How each piece moved
+
+- **`cursor`:** the same but for the docstring; imported by the sidebar, the Overview and GPU pages, the legend and the busiest tables.
+
+### Trade-offs
+
+Proccoli's look now changes when the library's does: a change there needs Proccoli's screenshots compared, light and dark. What stays Proccoli's: the entry colors' meaning, its schema, Preferences' layout.
+
+**Project overview window:** nothing: this is a refactor with no new work-log data.

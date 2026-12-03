@@ -1,0 +1,29 @@
+# Feature 83: Colors, styles and settings from the shared library
+
+Design note: [design/features/feature-83-colors-styles-and-settings-from-the-shared-library.md](../../design/features/feature-83-colors-styles-and-settings-from-the-shared-library.md)
+
+*In progress.*
+
+**Asked for (2026-12-03):** the migration's step M3 (the library's `docs/app_migrations/MIGRATION_PROCCOLI.md`), chosen as "Start M3's first piece". Done like M2 ([Feature 82](feature-82-the-basic-modules-and-logging-from-the-shared.md)): a piece at a time, with a build for the user to check after each.
+
+**Goal:** Proccoli's colors, styles and settings come from the shared library, so fixes to them reach every app; Proccoli looks and keeps its settings as before.
+
+**Decided:**
+- 2026-12-03: one module a piece, smallest first; a build for the user after each (the user, for the migration).
+- 2026-12-03: CI's access to the library stays waiting (the user, in Feature 82); this branch's CI fails like Feature 82's.
+
+## Steps
+
+| Step | Create / change | Test |
+|---|---|---|
+| F83.1 ✅ | `ui/cursor.py` | Proccoli's hand-cursor tests, on its own widgets |
+| F83.2 | `core/styles.py` | its tests; screenshots unchanged |
+| F83.3 | `ui/compat.py` | its tests; the static libadwaita check |
+| F83.4 | `core/palette.py` | its tests; screenshots unchanged in light and dark |
+| F83.5 | `ui/theme.py` | its tests; screenshots unchanged in light and dark |
+| F83.6 | `ui/style.py` | its tests; screenshots unchanged |
+| F83.7 | `core/settings.py`, the schema as an argument; `ProfileSettings` becomes `PinnedSettings` | `make check`; settings kept across an upgrade |
+
+## Found while doing it
+
+- `ui/cursor.py` differed only in its docstring; `tests/test_ui_cursor.py` tests Proccoli's widgets, so it stays.

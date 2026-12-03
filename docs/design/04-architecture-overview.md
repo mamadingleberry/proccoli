@@ -104,8 +104,8 @@ proccoli/
 │                   hover.py  export.py  summaries.py  lazy.py  toolbar_items.py   # Feature 12's design
 │                   time_range.py                                         # Feature 9's design
 │                   about_text.py # what About Proccoli says (Feature 60)
-│                   cursor.py     # the hand cursor on clickable things (Feature 62)
 │                   sections.py   # which section a device goes in; totals (Feature 56)
+│                   # from mamadingleberry_app.ui instead (Feature 83): cursor (the hand cursor, Feature 62)
 │       ├── widgets/  graph.py  graph_hover.py  graph_box.py  double_graph_box.py  info_row.py  meter.py
 │       │             app_icon.py  top_table.py  legend.py  legend_chart.py
 │       │             chart_card.py  chart_grid.py  detail_charts.py

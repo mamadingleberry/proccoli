@@ -16,7 +16,7 @@ from typing import Callable, Optional, Sequence
 
 from gi.repository import Gtk, Pango
 
-from ..cursor import clickable
+from mamadingleberry_app.ui.cursor import clickable
 from .app_icon import set_app_icon
 
 NAME_CHARS = 18
