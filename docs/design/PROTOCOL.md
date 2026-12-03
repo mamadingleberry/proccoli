@@ -71,7 +71,7 @@ value the same way. `null` is a value Proccoli couldn't read this time
 | `drive` | `total-read`, `total-written` (B) |
 | `network` | `total-rx`, `total-tx` (B), `link-speed` (Mb/s), `network-name` |
 | `battery` | `state` (`Charging`, `Discharging`, `Full`, …) |
-| `bluetooth` | `powered`, `discoverable` (booleans); `devices`: the connected devices, each `{name, kind, icon, battery, codec}` (`battery` in %, or `null`; `codec` such as `AAC`, or empty). Never an address |
+| `bluetooth` | `powered`, `discoverable` (booleans); `devices`: the connected devices, each `{name, kind, icon, battery, codec, key}` (`battery` in %, or `null`; `codec` such as `AAC`, or empty; `key`: a short keyed hash naming the device's `battery-<key>` value, or empty). Never an address. Its `values` are `rx` and `tx` (B/s, `null` while the adapter is off) and each device's `battery-<key>` (%) |
 | `gpu` | `combined-video`, `shared-memory`, `power-is-package` (booleans), `power-cap` (W) |
 
 ## Proccoli's own fields

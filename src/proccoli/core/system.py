@@ -341,6 +341,27 @@ class Bluetooth(SessionBus):
                                    timeout_ms=300, system_bus=True)
         return reply[0] if reply else None
 
+    # The kernel's ``HCIGETDEVINFO`` request and the size of the
+    # ``struct hci_dev_info`` it fills.
+    HCIGETDEVINFO = 0x800448D3
+    HCI_DEV_INFO_SIZE = 92
+
+    def hci_dev_info(self, index: int) -> Optional[bytes]:
+        """Adapter ``hciN``'s ``struct hci_dev_info`` (its state and
+        traffic counters, what ``hciconfig -a`` prints), or None when it
+        can't be read. A raw HCI socket needs no rights for this."""
+        import fcntl
+        import socket
+        try:
+            with socket.socket(socket.AF_BLUETOOTH, socket.SOCK_RAW,
+                               socket.BTPROTO_HCI) as sock:
+                buf = bytearray(self.HCI_DEV_INFO_SIZE)
+                buf[0:2] = index.to_bytes(2, "little")
+                fcntl.ioctl(sock.fileno(), self.HCIGETDEVINFO, buf)
+                return bytes(buf)
+        except (OSError, AttributeError):         # no Bluetooth in the kernel
+            return None
+
 
 class System(Programs, Locks, ProcessControl, ChildProcesses, AppLauncher, OldExtension,
              Disks, Bluetooth):

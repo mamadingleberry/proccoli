@@ -541,6 +541,28 @@ class WindowTest(unittest.TestCase):
         pump(timeout=0.2)  # let breakpoints settle
         return win
 
+    def test_the_focus_starts_on_the_sidebar_and_the_page_at_its_top(self):
+        # The Bluetooth page: its first rows are below two graphs.
+        from helpers import FakeSystem, bluez_tree, make_context
+        system = FakeSystem()
+        system.bluez = bluez_tree(devices=[{"address": "AA:BB:CC:00:00:01", "name": "Mouse",
+                                            "icon": "input-mouse", "battery": 50}])
+        ctx = make_context(self, system=system, settings=Settings.for_tests())
+        ctx.start()
+        self.ticker = ctx.ticker
+        win = MainWindow(self.app, ctx)
+        self.addCleanup(win.destroy)
+        page_id = "bluetooth-hci0"
+        win.select_page(page_id)
+        win.set_default_size(1024, 600)
+        win.present()
+        pump(lambda: win.get_mapped(), timeout=3)
+        for _ in range(3):
+            self.ticker.tick_now()
+            pump(timeout=0.2)
+        self.assertIs(win.get_focus(), win.sidebar.items[page_id])
+        self.assertEqual(win.page(page_id).scroller.get_vadjustment().get_value(), 0)
+
     def test_wide_window_shows_sidebar_beside_content(self):
         win = self._sized(1000, 700)
         self.assertFalse(win.split_view.get_collapsed())

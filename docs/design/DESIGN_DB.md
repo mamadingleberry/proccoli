@@ -28,7 +28,7 @@ again once a writer starts. Exports turn ranges into CSV.
 ```mermaid
 erDiagram
     meta {
-        TEXT key PK "schema, writer"
+        TEXT key PK "schema, writer, device-key"
         TEXT value
     }
     session {
@@ -90,6 +90,14 @@ erDiagram
 - **Times** are UTC epoch milliseconds everywhere; the window converts to
   local time only to show them.
 - `reading` and `device_info` are `WITHOUT ROWID` (their key is the row).
+- **Bluetooth** ([Feature 77](features/feature-77-bluetooth-traffic-graph-and-history.md)):
+  an adapter's table has `rx` and `tx` (B/s) and a `battery-<key>` (%)
+  column for each device that has connected with a battery. `<key>` is
+  the first 12 hex characters of HMAC-SHA-256 over the device's address
+  with `meta.device-key`, a random secret the writer makes once
+  (`HistoryStore.device_secret`); the address is never written. The
+  adapter's `device_info` properties map each `battery-<key>` to the
+  device's name, so exports say whose line it is.
 
 ## Retention
 

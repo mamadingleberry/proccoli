@@ -316,6 +316,9 @@ def demo_system(base_class=None):
         def bluez_objects(self) -> dict:
             return demo_bluez()
 
+        def hci_dev_info(self, index: int) -> Optional[bytes]:
+            return demo_hci_dev_info(time.monotonic()) if index == 0 else None
+
         def get_priority(self, pid: int) -> int:
             return 0
 
@@ -338,18 +341,30 @@ def demo_bluez() -> dict:
     headphones = f"{adapter}/dev_00_00_00_00_00_0A"
     mouse = f"{adapter}/dev_00_00_00_00_00_0B"
 
-    def device(name: str, icon: str) -> dict:
+    def device(name: str, icon: str, path: str) -> dict:
+        address = path.removeprefix(f"{adapter}/dev_").replace("_", ":")   # made up
         return {"Name": name, "Alias": name, "Icon": icon, "Connected": True,
-                "Paired": True, "Adapter": adapter}
+                "Paired": True, "Adapter": adapter, "Address": address}
 
     return {
         adapter: {"org.bluez.Adapter1": {"Alias": "demo", "Powered": True,
                                          "Discoverable": False}},
-        headphones: {"org.bluez.Device1": device("Demo Headphones", "audio-headphones"),
+        headphones: {"org.bluez.Device1": device("Demo Headphones", "audio-headphones", headphones),
                      "org.bluez.Battery1": {"Percentage": 80}},
         f"{headphones}/fd0": {"org.bluez.MediaTransport1": {
             "Device": headphones, "Codec": 2, "State": "active",
             "UUID": "0000110b-0000-1000-8000-00805f9b34fb"}},
-        mouse: {"org.bluez.Device1": device("Demo Mouse", "input-mouse"),
+        mouse: {"org.bluez.Device1": device("Demo Mouse", "input-mouse", mouse),
                 "org.bluez.Battery1": {"Percentage": 45}},
     }
+
+
+def demo_hci_dev_info(t: float) -> bytes:
+    """The demo adapter's ``struct hci_dev_info`` at ``t``: music going to
+    the headphones (about 40 kB/s sent), a little coming back."""
+    from .bluetooth import HCI_DEV_INFO
+    sent = 40_000 * t + 8_000 * busy_integral(t, 0, 1, 30, 0)
+    received = 1_500 * t + 1_000 * busy_integral(t, 0, 1, 20, 1)
+    return HCI_DEV_INFO.pack(0, b"hci0", bytes(6), 1, 1, bytes(8), 0, 0, 0, 0, 0, 0, 0,
+                             0, 0, 0, 0, 0, 0, 0, 0,
+                             int(received) % 2 ** 32, int(sent) % 2 ** 32)

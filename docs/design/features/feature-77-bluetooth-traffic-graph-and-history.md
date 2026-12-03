@@ -2,7 +2,7 @@
 
 Plan: [plan/features/feature-77-bluetooth-traffic-graph-and-history.md](../../plan/features/feature-77-bluetooth-traffic-graph-and-history.md)
 
-*In progress.*
+*Done 2026-12-02.*
 
 ### Context
 
@@ -39,7 +39,7 @@ are personal data.
 | **3A (recommended): names, never addresses** | Exports and the browser view name each battery column by the device's name, as the page does; the key appears only as the column name | Matches the page and the export's other columns; exports are already readable only by you | A device's name ("Alex's headphones") is in your exports, like your computer's name already is |
 | 3B: numbered devices | "Device 1", "Device 2" in exports | Nothing personal in an export | An export you can't read without the window open beside it |
 
-**Traffic** is the same in every option: each adapter's bytes received and sent per second, from the `HCIGETDEVINFO` ioctl on a raw HCI socket (no rights needed), through a new `System.bluetooth_counters(index)`, graphed and stored like a network connection's (`rx`, `tx` in B/s; totals as state). An adapter that's off reports no rate (a gap, not zero). Checked here as an ordinary user: `struct hci_dev_info` is 92 bytes with the kernel's natural alignment (3 bytes of padding after `features`), the ten `hci_dev_stats` counters last; `byte_rx` and `byte_tx` are 32-bit and wrap, so a rate takes the difference modulo 2³².
+**Traffic** is the same in every option: each adapter's bytes received and sent per second, from the `HCIGETDEVINFO` ioctl on a raw HCI socket (no rights needed), through `System.hci_dev_info(index)`, graphed and stored like a network connection's (`rx`, `tx` in B/s). There are no totals: the 32-bit counters wrap after 4 GB, so a total would mislead. An adapter that's off reports no rate (a gap, not zero). Checked here as an ordinary user: `struct hci_dev_info` is 92 bytes with the kernel's natural alignment (3 bytes of padding after `features`), the ten `hci_dev_stats` counters last; `byte_rx` and `byte_tx` are 32-bit and wrap, so a rate takes the difference modulo 2³².
 
 ### Decision
 
@@ -54,3 +54,5 @@ are personal data.
 - An adapter's table grows a column for each device that ever connected with a battery: a few dozen at most, and an empty column costs nothing.
 - The device's name in the history is the one it had when its column was made; a renamed device keeps its line under the old name.
 - Per-device traffic isn't possible: the kernel counts per adapter.
+- The secret is in the same file as the keys. Someone who has the history file (or an export that includes the database) and knows an address could check whether that device ever connected; they can't list the addresses. Exports' CSV and JSON files and the browser view never carry the secret. *Delete History* removes it, so devices get new keys.
+- The window builds its own `DeviceKeys` with a secret for that run only: it graphs from the recorder's readings, which carry the recorder's keys, so its own are used only in demo mode and tests.

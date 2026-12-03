@@ -187,6 +187,21 @@ class BluetoothPageTest(unittest.TestCase):
         self.assertEqual(self.page.state.get_value(), "Off")
         self.assertEqual(self.page.device_rows, [])
 
+    def test_traffic_and_a_battery_line_per_device(self):
+        from helpers import hci_info
+        headset = {"address": "AA:BB:CC:00:00:01", "name": "Kitchen Speaker",
+                   "icon": "audio-card", "battery": 55}
+        self.system.hci = {0: hci_info(rx=0, tx=0)}
+        self.tick(1.0, devices=[headset])
+        self.assertEqual(self.page.receiving.pane.info_label.get_label(), "–")
+        self.system.hci = {0: hci_info(rx=2_000, tx=40_000)}
+        self.tick(2.0, devices=[{**headset, "battery": 54}])
+        self.assertNotEqual(self.page.sending.pane.info_label.get_label(), "–")
+        self.assertTrue(self.page.battery_section.get_visible())
+        self.assertEqual([i.name for i in self.page.batteries.legend.items], ["Kitchen Speaker"])
+        self.tick(3.0)                                  # it leaves: its line stays
+        self.assertEqual([i.name for i in self.page.batteries.legend.items], ["Kitchen Speaker"])
+
 
 @unittest.skipUnless(HAVE_DISPLAY, "no display")
 class GpuPagesTest(unittest.TestCase):

@@ -181,7 +181,7 @@ classDiagram
     System --|> AppLauncher
     System --|> OldExtension
     System --|> Disks
-    System --|> Bluetooth : BlueZ's object tree, system bus
+    System --|> Bluetooth : BlueZ's object tree, an adapter's counters
     AppLauncher --|> SessionBus
     Bluetooth --|> SessionBus
     class StackSidebar

@@ -181,6 +181,8 @@ class FakeSystem:
         # BlueZ's object tree ({path: {interface: {property: value}}}), or
         # None for no BlueZ; ``bluez_tree()`` builds one.
         self.bluez: Optional[dict] = None
+        # Adapter index -> ``struct hci_dev_info``; ``hci_info()`` builds one.
+        self.hci: dict = {}
 
     def bus_name_owned(self, name, system_bus=False):
         return name in (self.system_names if system_bus else self.session_names)
@@ -190,6 +192,9 @@ class FakeSystem:
 
     def bluez_objects(self):
         return self.bluez
+
+    def hci_dev_info(self, index):
+        return self.hci.get(index)
 
     def readable(self, path):
         return str(path) not in self.unreadable and os.path.exists(path)
@@ -516,3 +521,12 @@ def bluez_tree(adapters=(("hci0", True),), devices=()) -> dict:
                 "UUID": d.get("uuid", "0000110b-0000-1000-8000-00805f9b34fb"),
                 "Configuration": bytes(d.get("vendor", b""))}}
     return tree
+
+
+def hci_info(index=0, up=True, rx=0, tx=0) -> bytes:
+    """A ``struct hci_dev_info`` as ``System.hci_dev_info`` gives it: the
+    kernel's layout, with only the fields Proccoli reads filled in."""
+    import struct
+    return struct.pack("<H8s6sIB8s3xIIIHHHH10I", index, f"hci{index}".encode(), bytes(6),
+                       1 if up else 0, 1, bytes(8), 0, 0, 0, 0, 0, 0, 0,
+                       0, 0, 0, 0, 0, 0, 0, 0, rx % 2**32, tx % 2**32)

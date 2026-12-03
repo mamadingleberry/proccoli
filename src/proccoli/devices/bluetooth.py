@@ -3,16 +3,26 @@
 ``System.bluez_objects()`` gives BlueZ's whole object tree in one call;
 ``read_adapters`` turns it into what the page shows: each adapter's state
 and its connected devices with their kind, battery and audio codec. The
-monitor asks once a tick, like every other device. Device addresses are
-used here to find a battery and never leave this module.
+monitor asks once a tick, like every other device. Each adapter's
+traffic comes from the kernel's counters (``System.hci_dev_info``).
+
+Device addresses never leave this module: a device is known outside it by
+a short keyed hash (``DeviceKeys``), which names its battery's line in the
+history; the key's secret is kept in the history, so the same device keeps
+its line from one run to the next.
 """
 
 from __future__ import annotations
 
+import hashlib
+import hmac
+import secrets
+import struct
 from dataclasses import dataclass, field
-from typing import Mapping, Optional
+from typing import Callable, Mapping, Optional
 
 from ..core.sysroot import SysRoot
+from ..core.ticker import graph_points
 from ..core.units import format_percent
 from .base import DeviceInfo, DeviceKind, Monitor, Snapshot
 from .manager import Discoverer
@@ -49,6 +59,48 @@ VENDOR_CODECS = {(0x004F, 0x0001): "aptX", (0x00D7, 0x0024): "aptX HD",
 A2DP_UUIDS = ("0000110a-", "0000110b-")
 LC3 = 0x06                                   # LE Audio's codec number
 
+# ``struct hci_dev_info``: the flags (bit 0: up) at byte 16, and the last
+# two of its ten counters are the bytes received and sent, 32-bit, wrapping.
+HCI_DEV_INFO = struct.Struct("<H8s6sIB8s3xIIIHHHH10I")
+COUNTER_WRAP = 2 ** 32
+BATTERY_PREFIX = "battery-"
+
+
+@dataclass(frozen=True)
+class HciCounters:
+    up: bool
+    rx: int                                   # bytes received
+    tx: int                                   # bytes sent
+
+
+def parse_hci_dev_info(buf: Optional[bytes]) -> Optional[HciCounters]:
+    """An adapter's state and byte counters from ``struct hci_dev_info``."""
+    if not buf or len(buf) < HCI_DEV_INFO.size:
+        return None
+    fields = HCI_DEV_INFO.unpack_from(buf)
+    return HciCounters(bool(fields[3] & 1), fields[-2], fields[-1])
+
+
+def rate(before: int, after: int, seconds: float) -> float:
+    """Bytes per second between two readings of a wrapping counter."""
+    return ((after - before) % COUNTER_WRAP) / seconds
+
+
+class DeviceKeys:
+    """A short key for each device address: the first 12 hex characters
+    of HMAC-SHA-256 with a secret, so the address can't be read back.
+    ``source()`` gives the secret kept in the history (None: none yet);
+    without one, a secret for this run only."""
+
+    def __init__(self, source: Optional[Callable[[], Optional[bytes]]] = None) -> None:
+        self.source = source
+        self._secret: Optional[bytes] = None
+
+    def key(self, address: str) -> str:
+        if self._secret is None:
+            self._secret = (self.source() if self.source else None) or secrets.token_bytes(32)
+        return hmac.new(self._secret, address.upper().encode(), hashlib.sha256).hexdigest()[:12]
+
 
 @dataclass
 class BluetoothDevice:
@@ -58,6 +110,12 @@ class BluetoothDevice:
     icon: str = OTHER_KIND[1]
     battery: Optional[int] = None          # percent
     codec: str = ""                        # audio only, e.g. "AAC"
+    key: str = ""                          # DeviceKeys' key, never the address
+
+    @property
+    def battery_name(self) -> str:
+        """Its battery's reading in the history, or "" for none."""
+        return f"{BATTERY_PREFIX}{self.key}" if self.key and self.battery is not None else ""
 
 
 @dataclass
@@ -102,10 +160,11 @@ def power_supply_battery(sysroot: SysRoot, address: str) -> Optional[int]:
     return None
 
 
-def read_adapters(objects: Mapping, sysroot: Optional[SysRoot] = None
-                  ) -> dict[str, AdapterState]:
+def read_adapters(objects: Mapping, sysroot: Optional[SysRoot] = None,
+                  keys: Optional[DeviceKeys] = None) -> dict[str, AdapterState]:
     """Every adapter (by its name, e.g. "hci0") with its connected
-    devices, sorted by name, from BlueZ's object tree."""
+    devices, sorted by name, from BlueZ's object tree; ``keys`` gives each
+    device its key."""
     adapters: dict[str, AdapterState] = {}
     paths: dict[str, str] = {}
     for path, interfaces in objects.items():
@@ -129,13 +188,14 @@ def read_adapters(objects: Mapping, sysroot: Optional[SysRoot] = None
         if adapter is None:
             continue
         kind, icon = kind_of(str(props.get("Icon") or ""))
+        address = str(props.get("Address") or "")
         battery = (interfaces.get(BATTERY) or {}).get("Percentage")
         if not isinstance(battery, int) and sysroot is not None:
-            battery = power_supply_battery(sysroot, str(props.get("Address") or ""))
+            battery = power_supply_battery(sysroot, address)
         name = str(props.get("Alias") or props.get("Name") or kind)
         adapters[adapter].devices.append(BluetoothDevice(
             name, kind, icon, battery if isinstance(battery, int) else None,
-            codecs.get(path, "")))
+            codecs.get(path, ""), keys.key(address) if keys and address else ""))
     for state in adapters.values():
         state.devices.sort(key=lambda d: d.name.casefold())
     return adapters
@@ -146,17 +206,24 @@ class BluetoothSnapshot(Snapshot):
     powered: bool = False
     discoverable: bool = False
     devices: list[BluetoothDevice] = field(default_factory=list)
+    rx_bps: Optional[float] = None    # None: off, or the first reading
+    tx_bps: Optional[float] = None
 
     def history_values(self):
-        return {}                     # nothing graphed yet
+        values = {"rx": self.rx_bps, "tx": self.tx_bps}
+        values.update({d.battery_name: d.battery for d in self.devices if d.battery_name})
+        return values
 
     def history_units(self) -> Mapping[str, str]:
-        return {}
+        units = {"rx": "B/s", "tx": "B/s"}
+        units.update({d.battery_name: "%" for d in self.devices if d.battery_name})
+        return units
 
     def state_values(self):
         return {"powered": self.powered, "discoverable": self.discoverable,
                 "devices": [{"name": d.name, "kind": d.kind, "icon": d.icon,
-                             "battery": d.battery, "codec": d.codec} for d in self.devices]}
+                             "battery": d.battery, "codec": d.codec, "key": d.key}
+                            for d in self.devices]}
 
     def state_units(self) -> Mapping[str, str]:
         return {}
@@ -181,8 +248,9 @@ class BluetoothDiscoverer(Discoverer):
     kind = DeviceKind.BLUETOOTH
     rescan = True                 # a USB adapter can be plugged in or out
 
-    def __init__(self, system) -> None:
+    def __init__(self, system, keys: Optional[DeviceKeys] = None) -> None:
         self.system = system
+        self.keys = keys or DeviceKeys()
 
     def discover(self, sysroot: SysRoot, settings) -> list[DeviceInfo]:
         if not self.system.bluetooth_available():
@@ -195,25 +263,49 @@ class BluetoothDiscoverer(Discoverer):
         return found
 
     def create_monitor(self, info, sysroot, settings) -> Monitor:
-        return BluetoothMonitor(info, self.system, sysroot)
+        return BluetoothMonitor(info, self.system, sysroot, graph_points(settings), self.keys)
 
 
 class BluetoothMonitor(Monitor):
-    def __init__(self, info: DeviceInfo, system, sysroot: SysRoot) -> None:
-        super().__init__(info, 2)
+    def __init__(self, info: DeviceInfo, system, sysroot: SysRoot, history_points: int = 60,
+                 keys: Optional[DeviceKeys] = None) -> None:
+        super().__init__(info, history_points)
         self.system = system
         self.sysroot = sysroot
+        self.keys = keys or DeviceKeys()
         self.name = info.id.removeprefix("bluetooth-")
+        self.index = int(self.name.removeprefix("hci") or 0)
+        self._prev: Optional[tuple[float, HciCounters]] = None
+        self.battery_names: dict[str, str] = {}    # battery reading -> device name
+        self.history.define("rx", "B/s")
+        self.history.define("tx", "B/s")
 
     def sort_name(self) -> str:
         return self.name
+
+    def described_properties(self) -> dict[str, str]:
+        """With each battery line's device name, so the history and
+        exports can say whose line it is."""
+        return {**super().described_properties(), **self.battery_names}
+
+    def _rates(self, now: float) -> tuple[Optional[float], Optional[float]]:
+        counters = parse_hci_dev_info(self.system.hci_dev_info(self.index))
+        prev, self._prev = self._prev, ((now, counters) if counters and counters.up else None)
+        if prev is None or self._prev is None or now <= prev[0]:
+            return None, None
+        dt, before = now - prev[0], prev[1]
+        return rate(before.rx, counters.rx, dt), rate(before.tx, counters.tx, dt)
 
     def sample(self, now: float) -> BluetoothSnapshot:
         objects = self.system.bluez_objects()
         if objects is None:
             raise OSError("BlueZ isn't answering")
-        state = read_adapters(objects, self.sysroot).get(self.name) or AdapterState()
+        state = read_adapters(objects, self.sysroot, self.keys).get(self.name) or AdapterState()
+        for d in state.devices:
+            if d.battery_name:
+                self.battery_names[d.battery_name] = d.name
+        rx, tx = self._rates(now)
         usage_text, detail = summary_texts(state.powered, state.devices)
         return BluetoothSnapshot(time=now, usage_text=usage_text, detail_text=detail,
                                  powered=state.powered, discoverable=state.discoverable,
-                                 devices=state.devices)
+                                 devices=state.devices, rx_bps=rx, tx_bps=tx)

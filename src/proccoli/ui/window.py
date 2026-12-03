@@ -198,6 +198,11 @@ class MainWindow(Adw.ApplicationWindow):
         if app is not None:
             app.set_accels_for_action(f"win.{SIDEBAR_ACTION}", accels_for(f"win.{SIDEBAR_ACTION}"))
         self.sidebar.connect("page-selected", self._on_page_selected)
+        # The focus starts on the sidebar's entry: left to GTK, it goes to
+        # the page's first row, and the page opens scrolled down to it.
+        handler = []
+        handler.append(self.connect("map", lambda *_: (
+            self.disconnect(handler[0]), self.sidebar.focus_selected())))
 
     def _build_graph_toolbar(self) -> None:
         """One graph toolbar, moved under the shown page's header, and the

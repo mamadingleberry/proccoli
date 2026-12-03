@@ -108,9 +108,11 @@ def _bluetooth(r: _Reading, base: dict) -> BluetoothSnapshot:
         devices.append(BluetoothDevice(
             str(d.get("name") or ""), str(d.get("kind") or OTHER_KIND[0]),
             str(d.get("icon") or OTHER_KIND[1]),
-            int(battery) if battery is not None else None, str(d.get("codec") or "")))
+            int(battery) if battery is not None else None, str(d.get("codec") or ""),
+            str(d.get("key") or "")))
     return BluetoothSnapshot(**base, powered=r.flag("powered"),
-                             discoverable=r.flag("discoverable"), devices=devices)
+                             discoverable=r.flag("discoverable"), devices=devices,
+                             rx_bps=r.value("rx"), tx_bps=r.value("tx"))
 
 
 def _demo(r: _Reading, base: dict) -> DemoSnapshot:
