@@ -9,7 +9,7 @@ from mamadingleberry_app.core.sysroot import SysRoot
 from ..core.units import Base, format_bytes, format_percent, format_rate
 from .base import DeviceInfo, DeviceKind, Monitor, Snapshot
 from .manager import Discoverer
-from ..core.ticker import graph_points
+from mamadingleberry_app.core.ticker import graph_points
 
 SECTOR = 512                       # /sys/block counts 512-byte sectors, always
 IGNORED = ("loop", "ram", "zram", "fd")

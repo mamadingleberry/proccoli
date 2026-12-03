@@ -583,6 +583,15 @@ class IntelGpuTopTest(unittest.TestCase):
         b.settings.set("intel-gpu-top-interval", "fast")          # an old nick: 1 s now
         self.assertIn("1000", b.command("igt"))
 
+    def test_an_old_refresh_speed_keeps_its_interval(self):
+        """The recorder can start before the window has carried an old
+        *Refresh Speed* value over, so the Intel reader reads one too."""
+        b = self.backend()
+        for old, ms in (("very-fast", 1000), ("fast", 1000), ("normal", 1000),
+                        ("slow", 2000), ("very-slow", 5000)):
+            b.settings.set("intel-gpu-top-interval", old)
+            self.assertEqual(b.interval_ms, ms, old)
+
     def test_summary_and_processes_from_records(self):
         b = self.backend()
         samples = igt.demo_samples(1000)

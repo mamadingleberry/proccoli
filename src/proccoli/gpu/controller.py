@@ -28,7 +28,7 @@ from .info import GpuInfo, discover_gpus
 from .registry import GpuBackendRegistry
 from ..core.history import DETAIL_PREFIX
 from ..core.profile import profile_of
-from ..core.ticker import graph_points
+from mamadingleberry_app.core.ticker import graph_points
 
 log = logging.getLogger(__name__)
 

@@ -30,7 +30,7 @@ from enum import Enum
 from typing import Callable, Optional
 
 from mamadingleberry_app.core.connections import Connections
-from ..core.ticker import PLAN_KEYS, time_range_s
+from mamadingleberry_app.core.ticker import PLAN_KEYS, time_range_s
 from ..core.units import (Base, TemperatureUnit, format_axis_label, format_reading,
                           nice_max_in_units)
 from .axes import AxisGutter

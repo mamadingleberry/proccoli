@@ -21,7 +21,7 @@ from proccoli.context import build_metrics_context  # noqa: E402
 from proccoli.core import pciids  # noqa: E402
 from proccoli.core.settings import Settings  # noqa: E402
 from mamadingleberry_app.core.sysroot import SysRoot  # noqa: E402
-from proccoli.core.ticker import Ticker  # noqa: E402
+from mamadingleberry_app.core.ticker import Ticker  # noqa: E402
 from proccoli.devices import snapshot_codec  # noqa: E402
 from proccoli.devices.cpu import CpuSnapshot  # noqa: E402
 from proccoli.gpu.amdgpu.backend import demo_sample  # noqa: E402

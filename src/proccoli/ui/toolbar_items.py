@@ -19,7 +19,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Optional, Sequence
 
-from ..core.ticker import CUSTOM, CUSTOM_KEY, time_range_s
+from mamadingleberry_app.core.ticker import CUSTOM, CUSTOM_KEY, time_range_s
 from . import reorder
 from .time_range import describe
 

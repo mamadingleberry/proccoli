@@ -54,7 +54,7 @@ from mamadingleberry_app.core.connections import Connections
 from .history import DETAIL_PREFIX
 from .history_db import (DAY_MS, HOUR_MS, HistoryDb, NewerSchema, column_name, delete_files,
                          files_size, from_fixed, table_name, to_fixed, unit_of_column)
-from .ticker import PLAN_KEYS, update_interval_ms
+from mamadingleberry_app.core.ticker import PLAN_KEYS, update_interval_ms
 from .units import parse_iso_utc
 
 log = logging.getLogger(__name__)

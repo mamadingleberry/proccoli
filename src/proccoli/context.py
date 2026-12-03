@@ -17,7 +17,7 @@ from .core.privileged import PrivilegedHelper, helper_argv, helper_protocol, opt
 from .core.profile import Profile, profile_of
 from mamadingleberry_app.core.sysroot import SysRoot
 from .core.system import System
-from .core.ticker import Ticker
+from mamadingleberry_app.core.ticker import Ticker
 from .devices.base import DeviceKind
 from .devices.manager import DeviceManager
 from .devices.source import DeviceSource

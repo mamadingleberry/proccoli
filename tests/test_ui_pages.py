@@ -16,7 +16,7 @@ from gi.repository import Adw, Gio, Gtk  # noqa: E402
 
 from proccoli.core import pciids  # noqa: E402
 from proccoli.core.settings import Settings  # noqa: E402
-from proccoli.core.ticker import history_points  # noqa: E402
+from mamadingleberry_app.core.ticker import history_points  # noqa: E402
 from mamadingleberry_app.core.sysroot import SysRoot  # noqa: E402
 
 HAVE_DISPLAY = os.environ.get("PROCCOLI_UI_TESTS") == "1" and Gtk.init_check()

@@ -19,7 +19,7 @@ from typing import Optional
 from mamadingleberry_app.core.sysroot import SysRoot
 from .base import DeviceInfo, FailedMonitor, Monitor
 from .source import DeviceSource
-from ..core.ticker import PLAN_KEYS, graph_plan
+from mamadingleberry_app.core.ticker import PLAN_KEYS, graph_plan
 
 log = logging.getLogger(__name__)
 

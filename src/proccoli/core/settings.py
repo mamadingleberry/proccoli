@@ -355,11 +355,20 @@ def compile_source_schema() -> Optional[Path]:
         return None
 
 
+# The old *Refresh Speed* nicks -> the update interval that replaced them.
+REFRESH_SPEED_TO_INTERVAL = {
+    "very-slow": "5-seconds",      # was 4 s
+    "slow": "2-seconds",
+    "normal": "1-second",
+    "fast": "1-second",            # was 0.5 s: too fast
+    "very-fast": "1-second",       # was 0.25 s: too fast
+}
+
+
 def migrate(settings) -> list[str]:
     """Carry choices over from keys that were replaced, once (*Refresh Speed* became *Update Interval*). The old key is reset after,
     so this does nothing on later starts or a fresh install. Returns what
     it did, for the log."""
-    from .ticker import REFRESH_SPEED_TO_INTERVAL
     done = []
     old = settings.get("refresh-speed")
     if old != settings.default("refresh-speed"):

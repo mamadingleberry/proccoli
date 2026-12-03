@@ -11,7 +11,7 @@ from mamadingleberry_app.core.sysroot import SysRoot
 from ..core.units import format_duration, format_frequency, format_percent
 from .base import DeviceInfo, DeviceKind, Monitor, Snapshot
 from .manager import Discoverer
-from ..core.ticker import graph_points
+from mamadingleberry_app.core.ticker import graph_points
 
 # -- parsing (pure, unit-tested) -------------------------------------------------------
 

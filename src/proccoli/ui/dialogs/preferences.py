@@ -10,7 +10,7 @@ from mamadingleberry_app.core.connections import Connections
 from ...core.profile import fixed_by_machine, is_pinned
 from .. import sidebar_groups as groups
 from ..sidebar_fields import FIELD_LABELS, Field
-from ...core.ticker import CUSTOM, CUSTOM_KEY, clamp_range_s, update_interval_ms
+from mamadingleberry_app.core.ticker import CUSTOM, CUSTOM_KEY, clamp_range_s, update_interval_ms
 from ..time_range import CUSTOM_LABEL, limit_note
 from ..toolbar_items import GRAPH_TIME_RANGES
 from ..widgets.range_editor import RangeEditor

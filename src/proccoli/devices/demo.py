@@ -12,7 +12,7 @@ from ..core.units import format_percent, format_rate
 from .base import DeviceInfo, DeviceKind, Monitor, Snapshot
 from mamadingleberry_app.core.sysroot import SysRoot
 from .manager import Discoverer
-from ..core.ticker import graph_points
+from mamadingleberry_app.core.ticker import graph_points
 
 DEMO_ROOT = "/nonexistent/proccoli-demo"
 

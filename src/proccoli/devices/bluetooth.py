@@ -22,7 +22,7 @@ from dataclasses import dataclass, field
 from typing import Callable, Mapping, Optional
 
 from mamadingleberry_app.core.sysroot import SysRoot
-from ..core.ticker import graph_points
+from mamadingleberry_app.core.ticker import graph_points
 from ..core.units import format_percent
 from .base import DeviceInfo, DeviceKind, Monitor, Snapshot
 from .manager import Discoverer

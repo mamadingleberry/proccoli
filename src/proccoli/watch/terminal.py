@@ -258,7 +258,7 @@ def run_watch(log_lines: int, env=None) -> int:
 
     from ..core.system import System
     from mamadingleberry_app.core.sysroot import SysRoot
-    from ..core.ticker import update_interval_ms
+    from mamadingleberry_app.core.ticker import update_interval_ms
     from ..metrics import metrics_settings
     from ..processes.monitor import ProcessMonitor
     from .client import WatchClient

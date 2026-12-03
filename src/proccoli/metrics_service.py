@@ -322,7 +322,7 @@ class MetricsService:
             log.info("no more readings for %s", name)
 
     def status(self) -> dict:
-        from .core.ticker import update_interval_ms
+        from mamadingleberry_app.core.ticker import update_interval_ms
         out = messages.status({"version": __version__,
                                "devices": len(self.devices.monitors()),
                                "subscribers": len(self.subscribers)})

@@ -168,7 +168,7 @@ class SettingsKeysTest(unittest.TestCase):
         from proccoli.ui.sidebar_style import STYLE_SETTING
         from proccoli.ui.sidebar_visibility import SETTING
         from proccoli.ui.toolbar_items import SETTING as TOOLBAR_SETTING, SHOW_SETTING
-        from proccoli.core.ticker import CUSTOM_KEY
+        from mamadingleberry_app.core.ticker import CUSTOM_KEY
         from proccoli.ui.sidebar_groups import GROUPED_SETTING, SINGLE_SETTING
         keys |= {SETTING, STYLE_SETTING, TOOLBAR_SETTING, SHOW_SETTING, CUSTOM_KEY,
                  GROUPED_SETTING, SINGLE_SETTING}

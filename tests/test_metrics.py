@@ -167,7 +167,7 @@ class TickerDrivesItTest(unittest.TestCase):
     starts ticking (the window starts its own when it shows)."""
 
     def test_start_ticks(self):
-        from proccoli.core.ticker import Ticker
+        from mamadingleberry_app.core.ticker import Ticker
         timers = []
         ticker = Ticker(timeout_add=lambda ms, cb: timers.append(cb) or len(timers),
                         source_remove=lambda _s: None, clock=iter(range(100, 200)).__next__)

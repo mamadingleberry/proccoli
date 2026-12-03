@@ -148,7 +148,7 @@ def read_once(context, sleep: Callable[[float], None] = time.sleep,
               clock: Callable[[], float] = time.monotonic) -> dict:
     """Every device's readings: two samples an update interval apart (rates
     need two). ``{device id: {"name", "readings": {name: [value, unit]}}}``."""
-    from .core.ticker import update_interval_ms
+    from mamadingleberry_app.core.ticker import update_interval_ms
     devices = context.devices
     devices.start()                       # discover, without the ticker
     devices.refresh(clock())

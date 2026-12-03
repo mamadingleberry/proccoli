@@ -17,7 +17,7 @@ from proccoli.context import build_metrics_context  # noqa: E402
 from proccoli.core import pciids  # noqa: E402
 from proccoli.core.settings import Settings  # noqa: E402
 from mamadingleberry_app.core.sysroot import SysRoot  # noqa: E402
-from proccoli.core.ticker import Ticker  # noqa: E402
+from mamadingleberry_app.core.ticker import Ticker  # noqa: E402
 from proccoli.devices.base import DeviceInfo, DeviceKind, FailedMonitor  # noqa: E402
 from proccoli.devices.remote import RemoteDeviceManager  # noqa: E402
 from proccoli.devices.remote_monitors import (RemoteDetailBackend,  # noqa: E402

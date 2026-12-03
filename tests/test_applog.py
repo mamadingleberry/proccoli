@@ -13,7 +13,7 @@ from helpers import FakeRoot  # noqa: E402
 from proccoli.core.applog import (BACKUPS, FileLog, PerformanceLog, UtcFormatter,  # noqa: E402
                                  disk_budget, log_path, read_own_stats)
 from proccoli.core.settings import Settings  # noqa: E402
-from proccoli.core.ticker import Ticker  # noqa: E402
+from mamadingleberry_app.core.ticker import Ticker  # noqa: E402
 
 STAT = "4242 (proccoli (x)) S 1 2 3 4 5 6 7 8 9 10 {utime} {stime} 0 0 20 0 7 0 100\n"
 STATUS = "Name:\tproccoli\nVmRSS:\t  51200 kB\nThreads:\t7\n"
