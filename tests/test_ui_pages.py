@@ -181,8 +181,8 @@ class BluetoothPageTest(unittest.TestCase):
                          ("Kitchen <Speaker>", "Speaker · SBC"))
         self.assertFalse(self.page.empty.get_visible())
         summary = self.page.sidebar_summary()
-        self.assertEqual((summary.usage_text, summary.series),
-                         ("1 connected", []))
+        self.assertEqual((summary.usage_text, len(summary.series)),
+                         ("1 connected", 2))                     # receive and send
         self.tick(3.0, adapters=(("hci0", False),))
         self.assertEqual(self.page.state.get_value(), "Off")
         self.assertEqual(self.page.device_rows, [])
