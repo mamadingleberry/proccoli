@@ -25,7 +25,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Mapping, Optional, Sequence
 
-from . import reorder
+from mamadingleberry_app.core import reorder
 from .page import PageKind
 
 COLLAPSED_SETTING = "sidebar-collapsed-groups"

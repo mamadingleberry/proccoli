@@ -1,0 +1,31 @@
+# Feature 84: Charts, rows, ranges and the toolbar from the shared library
+
+Plan: [plan/features/feature-84-charts-rows-ranges-and-the-toolbar-from-the-shared.md](../../plan/features/feature-84-charts-rows-ranges-and-the-toolbar-from-the-shared.md)
+
+*In progress.*
+
+### Context
+
+[Feature 83](feature-83-colors-styles-and-settings-from-the-shared-library.md) took the look and settings from `mamadingleberry-app`. The library also has the charts (`core.history`, `core.axes`, `ui.axes`, `ui.hover`, `ui.layout`, `ui.chart_settings`, and the chart widgets in `ui.widgets`), rows, ranges and order (`core.time_range`, `core.reorder`, `core.table_diff`, and their widgets), and the graph toolbar and pages built on demand (`core.lazy`, `core.toolbar_items`, `ui.widgets.graph_toolbar`). Proccoli keeps its own copies until they move.
+
+How far each copy has drifted (lines that differ, Proccoli's against the library's): `double_graph_box` 2, `table_diff` 2, `legend_chart` 5, `legend` 6, `layout` 6, `hover` 7, `time_range` 7, `chart_grid` 9, `reorder` 10, `range_editor` 11, `reorderable` 13, `info_row` 15, `section` 16, `chart_card` 16, `history` 19, `graph_box` 26, `meter` 28, `graph_hover` 35, `chart_settings` 46, `lazy` 92, `graph_toolbar` 108, `axes` 128, `toolbar_items` 133, `graph` 259.
+
+### Options
+
+| Option | How | For | Against |
+|---|---|---|---|
+| 1 (recommended) | A few modules a piece, display-free and most alike first, `graph.py` and the toolbar last | each build checked alone; a difference shows up in the piece that has it | nine builds to check |
+| 2 | A module a piece | the smallest pieces | 24 builds |
+| 3 | All at once | one build | a change in a chart is hard to trace |
+
+### Decision
+
+Option 1, as Features 82 and 83 did (the user, for the migration, 2026-12-03).
+
+### How each piece moved
+
+- **`table_diff`, `reorder`, `time_range`:** the same code, now in the library's `core` (they never needed a display); only docstrings differ. The tables, the sidebar's ordering, the toolbar, the range editor and Preferences import them from there.
+
+### Trade-offs
+
+Proccoli's charts now change when the library's do: a change there needs Proccoli's screenshots compared. What stays Proccoli's: which readings each page charts, the sidebar's entries and their colors, the toolbar's own buttons.

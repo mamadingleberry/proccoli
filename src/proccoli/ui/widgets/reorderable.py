@@ -8,7 +8,7 @@ controllers: dragging ``widget`` carries ``item_id`` (only while
 arrows calls ``on_move(item_id, -1 or 1)``: Alt+Up / Alt+Down in the
 sidebar, Ctrl+Shift+Left / Right in the toolbar (Alt+Left / Right are
 Back and Forward). Where the IDs end up is the caller's rule
-(``ui/reorder.py``), so this module only wires events.
+(the library's ``core.reorder``), so this module only wires events.
 """
 
 from __future__ import annotations

@@ -1,7 +1,7 @@
 """The custom time range editor: a number and a unit
 (seconds, minutes, hours or days), for Preferences' *Custom…* row and the
 toolbar's *Custom…* dialog. It reports seconds; the clamping and its note
-are ``ui/time_range.py``'s."""
+are the library's ``core.time_range``'s."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from typing import Callable, Optional
 from gi.repository import Gtk
 
 from mamadingleberry_app.core.connections import Connections
-from ..time_range import UNITS, split, to_seconds
+from mamadingleberry_app.core.time_range import UNITS, split, to_seconds
 
 MAX_NUMBER = 30 * 86400            # in seconds, the largest any unit needs
 

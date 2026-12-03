@@ -20,8 +20,8 @@ from dataclasses import dataclass
 from typing import Optional, Sequence
 
 from mamadingleberry_app.core.ticker import CUSTOM, CUSTOM_KEY, time_range_s
-from . import reorder
-from .time_range import describe
+from mamadingleberry_app.core import reorder
+from mamadingleberry_app.core.time_range import describe
 
 SETTING = "toolbar-items"
 SHOW_SETTING = "show-toolbar"         # the whole bar (main menu → Show Toolbar)

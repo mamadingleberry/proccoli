@@ -1,0 +1,33 @@
+# Feature 84: Charts, rows, ranges and the toolbar from the shared library
+
+Design note: [design/features/feature-84-charts-rows-ranges-and-the-toolbar-from-the-shared.md](../../design/features/feature-84-charts-rows-ranges-and-the-toolbar-from-the-shared.md)
+
+*In progress.*
+
+**Asked for (2026-12-03):** the migration's step M4 (the library's `docs/app_migrations/MIGRATION_PROCCOLI.md`), chosen as "Start M4: Feature 84". Done like M3 ([Feature 83](feature-83-colors-styles-and-settings-from-the-shared-library.md)): a piece at a time, with a build for the user to check after each.
+
+**Goal:** Proccoli's charts and chart widgets, its rows, ranges and ordering, its graph toolbar and its pages built on demand come from the shared library, so fixes to them reach every app; every page looks and works as before.
+
+**Decided:**
+- 2026-12-03: a few modules a piece, display-free and most alike first, the graph widget and the toolbar last; a build for the user after each (the user, for the migration).
+- 2026-12-03: CI's access to the library stays waiting (the user, in Feature 82).
+
+## Steps
+
+Each piece: Proccoli imports the modules from `mamadingleberry_app`, drops its own, keeps the tests the library doesn't have (pointed at the library's), then `make check`, the screenshots compared, `make deb` and the install commands.
+
+| Step | Create / change | Test |
+|---|---|---|
+| F84.1 ✅ | `ui/table_diff.py`, `ui/reorder.py`, `ui/time_range.py` (the library's `core`) | their tests |
+| F84.2 | `core/history.py` (the recorder's too) | its tests; the recorder's history as before |
+| F84.3 | `ui/hover.py`, `ui/layout.py`, `ui/axes.py` (the library's tick arithmetic is in `core.axes`) | their tests |
+| F84.4 | `ui/chart_settings.py` | its tests |
+| F84.5 | `ui/widgets/info_row.py`, `double_graph_box.py`, `range_editor.py`, `reorderable.py` | their smoke tests; screenshots unchanged |
+| F84.6 | `ui/widgets/legend.py`, `legend_chart.py`, `meter.py` | as above |
+| F84.7 | `ui/widgets/graph.py`, `graph_hover.py`, `graph_box.py` | as above |
+| F84.8 | `ui/widgets/section.py`, `chart_card.py`, `chart_grid.py` | as above |
+| F84.9 | `ui/lazy.py`, `ui/toolbar_items.py` (their general halves), `ui/widgets/graph_toolbar.py` | as above |
+
+## Found while doing it
+
+- F84.1: the library's `table_diff` and `reorder` tests are Proccoli's (`reorder`'s with mail folders for IDs), so `test_table_diff.py` and `test_reorder.py` went; `test_time_range.py` keeps the long-range axis labels and Lightweight Mode's cap. 19 tests fewer, 1570.

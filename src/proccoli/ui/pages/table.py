@@ -18,7 +18,7 @@ from ..widgets.app_icon import set_app_icon  # noqa: F401 (re-exported)
 from ..page import PageKind, ResourcePage
 from mamadingleberry_app.ui.compat import toplevel_suspended
 from ..columns import Column, ColumnSet, compare, shown_column  # noqa: F401 (Column re-exported)
-from ..table_diff import plan_splice
+from mamadingleberry_app.core.table_diff import plan_splice
 
 
 log = logging.getLogger(__name__)

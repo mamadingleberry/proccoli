@@ -24,10 +24,10 @@ from gi.repository import Adw, Gdk, Gio, GLib, Gtk
 from mamadingleberry_app.core.connections import Connections
 from mamadingleberry_app.core.settings import is_pinned
 from mamadingleberry_app.core.ticker import CUSTOM, CUSTOM_KEY, clamp_range_s, update_interval_ms
-from .. import reorder
+from mamadingleberry_app.core import reorder
 from ..toolbar_items import (BY_ID, FIXED, ITEMS, SETTING, SHOW_SETTING, ToolbarItem,
                              applies, set_shown, shown)
-from ..time_range import CUSTOM_LABEL, limit_note
+from mamadingleberry_app.core.time_range import CUSTOM_LABEL, limit_note
 from .range_editor import RangeEditor
 from .reorderable import CTRL_SHIFT, HORIZONTAL, make_reorderable
 

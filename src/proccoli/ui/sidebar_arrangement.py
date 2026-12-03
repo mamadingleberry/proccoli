@@ -5,7 +5,7 @@ the settings. The order itself is worked out by the display-free
 
 from __future__ import annotations
 
-from . import reorder
+from mamadingleberry_app.core import reorder
 from . import sidebar_groups as groups
 from .page import PageKind
 from .sidebar_fields import Field, hidden, set_shown

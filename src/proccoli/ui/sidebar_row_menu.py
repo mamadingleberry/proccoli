@@ -5,7 +5,7 @@ to a new place."""
 from __future__ import annotations
 
 from gi.repository import Gdk, Gio, GLib, Gtk
-from . import reorder
+from mamadingleberry_app.core import reorder
 from . import sidebar_groups as groups
 from .widgets.reorderable import make_reorderable
 from .sidebar_fields import FIELD_LABELS, Field

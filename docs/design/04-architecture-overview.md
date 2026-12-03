@@ -80,6 +80,7 @@ proccoli/
 │   │                                      # applog, runtime and watchdog (Features 21, 82)
 │   │                   # from mamadingleberry_app.core instead (Feature 82): sysroot, connections,
 │   │                   # textsafe, jsonstream, ticker, units, applog, runtime, watchdog; styles, palette (Feature 83);
+│   │                   # table_diff (one splice per refresh, Bug 22), reorder, time_range (Feature 9) (Feature 84);
 │   │                   # settings.py is the library's Settings on Proccoli's schema, plus migrate()
 │   │               history_db.py  history_store.py  history_export.py   # Feature 2's design
 │   │               machine_info.py                                       # Feature 14's design
@@ -99,11 +100,10 @@ proccoli/
 │   ├── helper/     proccoli_helper.py    # installed as libexec/proccoli/proccoli-helper (root)
 │   └── ui/         window.py  window_state.py  navigation_controller.py  page.py  style.py
 │                   sidebar.py  sidebar_arrangement.py  sidebar_row_menu.py   # the sidebar's parts (Feature 21)
-│                   columns.py  table_diff.py   # a table's columns; one splice per refresh (Bug 22)
-│                   layout.py  elevation.py  reorder.py  sidebar_fields.py  axes.py
+│                   columns.py    # a table's columns
+│                   layout.py  elevation.py  sidebar_fields.py  axes.py
 │                   sidebar_visibility.py  sidebar_style.py  shortcuts.py  series_visibility.py
 │                   hover.py  export.py  summaries.py  lazy.py  toolbar_items.py   # Feature 12's design
-│                   time_range.py                                         # Feature 9's design
 │                   about_text.py # what About Proccoli says (Feature 60)
 │                   sections.py   # which section a device goes in; totals (Feature 56)
 │                   # from mamadingleberry_app.ui instead (Feature 83): cursor (the hand cursor, Feature 62), compat, theme;

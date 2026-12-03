@@ -29,7 +29,7 @@ Each piece: Proccoli imports the module from `mamadingleberry_app.core`, drops i
 ## Found while doing it
 
 - The library has no tests of its own for `textsafe`; Proccoli's stay, on the library's functions, until the library takes them.
-- The library has the same `Connections` tests, so Proccoli's `tests/test_connections.py` went with the module.
+- The library has the same `Connections` tests, so Proccoli's own (its `test_connections.py`) went with the module.
 - Tests that start Proccoli in a child process with `PYTHONPATH` set by hand (the pseudo-terminal watch session, the recorder installed alone) lost the library; `tests/helpers.py`'s `with_app_library()` and `app_library_path()` add its folder.
 - CI fails from this step on: it has no library (its repository is private), and Proccoli now imports it. F82.8 needs a read-only key for CI, or the library made public: the user's decision. 2026-12-03: left failing for now (the user); F82.8 waits on that decision and goes with Feature 81's F81.3, so Feature 82 closed without it.
 - CI runs only on pull requests to `main`, so this PR, based on Feature 81's branch, has no checks until that merges.
