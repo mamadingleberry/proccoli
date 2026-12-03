@@ -85,6 +85,7 @@ Released Features, Bugs and Spikes are listed by release in [DONE.md](design/DON
 - ✅ [Feature 82: The basic modules and logging from the shared library](design/features/feature-82-the-basic-modules-and-logging-from-the-shared.md)
 - ✅ [Feature 83: Colors, styles and settings from the shared library](design/features/feature-83-colors-styles-and-settings-from-the-shared-library.md)
 - 🚧 [Feature 84: Charts, rows, ranges and the toolbar from the shared library](design/features/feature-84-charts-rows-ranges-and-the-toolbar-from-the-shared.md)
+- 💡 [Feature 85: Previously seen Bluetooth devices and their history](design/features/feature-85-previously-seen-bluetooth-devices-and-their-history.md)
 
 ### Features that Require Human Input
 
@@ -125,6 +126,7 @@ Each spike's notes (sources, findings, options, answer), which link its plan sid
 - 💡 [Spike 22: A battery full below 100%](design/spikes/spike-22-a-battery-full-below-100.md)
 - ✅ [Spike 23: Standards audit](design/spikes/spike-23-standards-audit.md)
 - 💡 [Spike 24: Ctrl+Q doesn't always quit](design/spikes/spike-24-ctrl-q-doesnt-always-quit.md)
+- 💡 [Spike 25: Every component can be swapped over time](design/spikes/spike-25-every-component-can-be-swapped-over-time.md)
 
 ### Spikes that Require Human Input
 
