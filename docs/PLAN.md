@@ -37,8 +37,7 @@ the files a change needs.
 - **Version:** v1.7.1 (the newest release: the *Bluetooth* card and
   entry chart the traffic, Bug 47; v1.7.0 brought each Bluetooth device
   in the sidebar, Feature 80).
-- **Tests:** 1710, all passing on the headless display but the two work-log
-  checks that wait on the plugin upgrade (`make ui-test`;
+- **Tests:** 1710, all passing on the headless display (`make ui-test`;
   on GTK 4.14, 3 skip because they need a window taller than the
   1024×768 headless screen; [why](plan/archive/milestones/M53-runs-on-ubuntu-24-04.md)).
   A plain `make test` runs the 1323 that need no display and skips the
