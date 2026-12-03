@@ -70,6 +70,15 @@
     <control>keyboard</control>
   </supports>
   <releases>
+    <release version="1.7.0" date="2026-12-02">
+      <description>
+        <p>Proccoli 1.7: Bluetooth devices in the sidebar.</p>
+        <ul>
+          <li>Each connected Bluetooth device has its own sidebar entry beneath Bluetooth, with its battery, or whether it's playing sound</li>
+          <li>A page per device with its battery over time</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.6.0" date="2026-12-02">
       <description>
         <p>Proccoli 1.6: a Bluetooth page.</p>

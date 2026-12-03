@@ -2,7 +2,7 @@
 
 Design note: [design/features/feature-80-bluetooth-devices-beneath-their-adapter-in-the-sidebar.md](../../design/features/feature-80-bluetooth-devices-beneath-their-adapter-in-the-sidebar.md)
 
-*Done 2026-12-02.*
+*✅ Built in v1.7.0.*
 
 **Asked for (2026-12-02):** "does the side bar group multiple bluetooth devices as separate subentries? if not, log the feature and implement it". It didn't: each adapter had one entry, with its devices listed on its page.
 

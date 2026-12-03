@@ -2,7 +2,7 @@
 
 Plan: [plan/features/feature-80-bluetooth-devices-beneath-their-adapter-in-the-sidebar.md](../../plan/features/feature-80-bluetooth-devices-beneath-their-adapter-in-the-sidebar.md)
 
-*Done.*
+*✅ Built in v1.7.0.*
 
 ### Context
 

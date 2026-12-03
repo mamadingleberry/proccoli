@@ -7,8 +7,8 @@ fixes.
 
 | Version | Supported |
 |---|---|
-| 1.6.x (newest: 1.6.0) | Yes |
-| 1.5.x | No: update to 1.6 |
+| 1.7.x (newest: 1.7.0) | Yes |
+| 1.6.x | No: update to 1.7 |
 | anything older | No: update to the newest release |
 
 ## Reporting a vulnerability
