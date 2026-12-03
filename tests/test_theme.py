@@ -38,7 +38,7 @@ class WindowThemeTest(unittest.TestCase):
         import gi
         gi.require_version("Gtk", "4.0")
         from proccoli.ui.widgets.meter import ENTRY_CSS_COUNT
-        from proccoli.ui.window import new_theme
+        from proccoli.ui.style import new_theme
         theme = new_theme(Settings.for_tests({"palette": "tango"}), FakeStyleManager())
         self.addCleanup(theme.shutdown)
         css = theme.css()

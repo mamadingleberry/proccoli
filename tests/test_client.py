@@ -13,15 +13,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "src"))
 sys.path.insert(0, HERE)
 
-from helpers import RENOIR, PrivateBus, pump_until  # noqa: E402
+from helpers import pump_until  # noqa: E402
 from proccoli.client import recorder  # noqa: E402
 from proccoli.client.recorder import RecorderClient  # noqa: E402
 from proccoli.client.transports import (  # noqa: E402
     UNKNOWN_METHOD, CallFailed, DBusTransport, Transport)
 from proccoli.devices.remote_monitors import described_of  # noqa: E402
-from proccoli.metrics_service import MetricsService  # noqa: E402
 from proccoli.protocol import messages  # noqa: E402
-from test_metrics_service import collector_context  # noqa: E402
+from test_metrics_service import RecorderBusTest  # noqa: E402
 from test_remote import OldRecorder  # noqa: E402
 
 
@@ -46,22 +45,7 @@ class Seen:
 
 
 @unittest.skipUnless(shutil.which("dbus-daemon"), "no dbus-daemon")
-class BusTest(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.bus = PrivateBus()
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.bus.stop()
-
-    def serve(self, service_class=MetricsService):
-        ctx = collector_context(self, RENOIR)
-        ctx.start()
-        service = service_class(ctx.devices, ctx.ticker, settings=ctx.settings)
-        service.start(self.bus.connect(self))
-        self.addCleanup(service.stop)
-        return ctx, service
+class BusTest(RecorderBusTest):
 
     def test_follows_the_recorder_starting_sending_and_stopping(self):
         seen = Seen()

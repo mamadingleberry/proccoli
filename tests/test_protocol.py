@@ -13,7 +13,7 @@ sys.path.insert(0, HERE)
 
 from gi.repository import Gio, GLib  # noqa: E402
 
-from helpers import LAPTOP, RENOIR, PrivateBus, pump_until  # noqa: E402
+from helpers import LAPTOP, RENOIR, PrivateBusTest, pump_until  # noqa: E402
 from proccoli.devices.base import Snapshot  # noqa: E402
 from proccoli.metrics_bus import BUS_NAME, INTERFACE, OBJECT_PATH  # noqa: E402
 from proccoli.metrics_service import MetricsService, device_info  # noqa: E402
@@ -148,14 +148,7 @@ class ReaderTest(unittest.TestCase):
             self.assertEqual([e.message for e in validator().iter_errors(message)], [])
 
 
-class BusTest(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.bus = PrivateBus()
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.bus.stop()
+class BusTest(PrivateBusTest):
 
     def call(self, conn, method, reply="(s)"):
         """Call the recorder, answering it meanwhile: it runs on this

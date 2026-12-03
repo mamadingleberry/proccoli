@@ -1,12 +1,15 @@
-"""Proccoli's own CSS, and its icons when run from a source checkout.
-Loading it, and the theme's colors (``ThemeCss``), are the library's
-(``mamadingleberry_app.ui.style``)."""
+"""Proccoli's look: its own CSS, its theme (``new_theme``), and its icons
+when run from a source checkout. Loading the CSS, and the theme's colors
+(``ThemeCss``), are the library's (``mamadingleberry_app.ui.style``)."""
 
 from __future__ import annotations
 
 from gi.repository import Gdk, Gtk
 
 from mamadingleberry_app.ui import style
+from mamadingleberry_app.ui.theme import Theme
+
+from .widgets.meter import ENTRY_CSS_COUNT
 
 CSS = """
 /* The Intel Details tab: intel_gpu_top_gui's look. */
@@ -40,6 +43,16 @@ progressbar.slim > trough > progress {
   min-height: 5px;
 }
 """
+
+
+# The settings the library's Theme reads, by name: the schema must keep them.
+THEME_SETTINGS = {"style_key": "color-scheme", "palette_key": "palette"}
+
+
+def new_theme(settings, style_manager) -> Theme:
+    """Proccoli's look: the library's ``Theme``, with a color rule for each
+    sidebar entry's progress bar."""
+    return Theme(settings, style_manager, entry_count=ENTRY_CSS_COUNT, **THEME_SETTINGS)
 
 
 def add_source_icons() -> None:

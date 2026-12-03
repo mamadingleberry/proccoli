@@ -363,7 +363,7 @@ class WindowTest(unittest.TestCase):
 
     def test_injected_theme_is_used(self):
         from helpers import FakeStyleManager, make_context
-        from proccoli.ui.window import new_theme
+        from proccoli.ui.style import new_theme
         settings = Settings.for_tests({"color-scheme": "dark"})
         ctx = make_context(self, demo=True, settings=settings)
         sm = FakeStyleManager()
@@ -421,7 +421,7 @@ class WindowTest(unittest.TestCase):
     def test_each_chart_entry_has_its_own_color(self):
         from helpers import FakeStyleManager, make_context
         from mamadingleberry_app.core.palette import hex_to_rgb
-        from proccoli.ui.window import new_theme
+        from proccoli.ui.style import new_theme
         settings = Settings.for_tests({"palette": "tango"})
         ctx = make_context(self, settings=settings)
         ctx.theme = new_theme(settings, FakeStyleManager())

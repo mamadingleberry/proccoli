@@ -505,6 +505,20 @@ class PrivateBus:
         os.unlink(self._config.name)
 
 
+class PrivateBusTest(unittest.TestCase):
+    """A test case whose class shares a ``PrivateBus``, ``self.bus``."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.bus = PrivateBus()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.bus.stop()
+        super().tearDownClass()
+
+
 def pump_until(until, timeout: float = 5.0) -> bool:
     """``pump`` with a longer default wait, for work on other threads."""
     return pump(until, timeout)

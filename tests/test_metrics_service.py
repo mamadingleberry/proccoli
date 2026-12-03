@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 from gi.repository import Gio, GLib  # noqa: E402
 
-from helpers import FIXTURES, LAPTOP, RENOIR, FakeSystem  # noqa: E402
+from helpers import FIXTURES, LAPTOP, RENOIR, FakeSystem, PrivateBusTest  # noqa: E402
 from helpers import pump_until as pump  # noqa: E402
 from proccoli import metrics  # noqa: E402
 from proccoli.context import build_metrics_context  # noqa: E402
@@ -39,6 +39,19 @@ def collector_context(test, root=LAPTOP):
                                 connection_name=None, ticker=ticker)
     test.addCleanup(ctx.stop)
     return ctx
+
+
+class RecorderBusTest(PrivateBusTest):
+    """A private bus, and ``serve()``: a recorder on it reading the Renoir
+    fixture."""
+
+    def serve(self, service_class=MetricsService):
+        ctx = collector_context(self, RENOIR)
+        ctx.start()
+        service = service_class(ctx.devices, ctx.ticker, settings=ctx.settings)
+        service.start(self.bus.connect(self))
+        self.addCleanup(service.stop)
+        return ctx, service
 
 
 class CodecTest(unittest.TestCase):

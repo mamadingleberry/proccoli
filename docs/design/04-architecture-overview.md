@@ -191,7 +191,7 @@ classDiagram
     backends exist.
   - `Application(context_factory=...)`: the whole graph.
   - `Theme(settings, style_manager)`: the look ([§9.3](09.3-appearance.md)), the library's
-    `mamadingleberry_app.ui.theme`. `Application` builds it with `window.new_theme()` (a color
+    `mamadingleberry_app.ui.theme`. `Application` builds it with `style.new_theme()` (a color
     rule for each sidebar entry) and `Adw.StyleManager.get_default()`; tests pass a fake.
 - **Demo mode** uses the same seams: `build_context(demo=True)` gives the
   real readers a made-up computer, `DemoRoot` (a `SysRoot` computed in

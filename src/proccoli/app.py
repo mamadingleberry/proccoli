@@ -120,7 +120,7 @@ class Application(Adw.Application):
         else:
             self.ctx = self.context_factory(settings, self.args.demo)
         if self.ctx.theme is None:      # the UI half of the composition root
-            from .ui.window import new_theme
+            from .ui.style import new_theme
             self.ctx.theme = new_theme(settings, Adw.StyleManager.get_default())
         from mamadingleberry_app.ui.style import ThemeCss
         self.theme_css = ThemeCss(self.ctx.theme) if self.ctx.profile.theme_css else None

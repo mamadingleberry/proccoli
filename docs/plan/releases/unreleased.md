@@ -16,3 +16,4 @@
 
 - [Spike 19: Standards audit](../spikes/spike-19-standards-audit.md): nothing to fix.
 - [Spike 20: Security review](../spikes/spike-20-security-review.md): Bugs 48–49.
+- [Spike 21: Refactoring audit](../spikes/spike-21-refactoring-audit.md): light refactoring only.
