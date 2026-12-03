@@ -28,6 +28,19 @@ file can't; where the two disagree, fix whichever is wrong in the same
 change. **Design first** is on: `work_log.py` won't mark work started or
 done before its design note exists.
 
+**New features use the shared library.** Every new feature builds on
+`mamadingleberry-app` (`../mamadingleberry-app`, imported as
+`mamadingleberry_app`): its widgets, charts, rows, settings, colors,
+dialogs, history and testing helpers, rather than new copies in Proccoli.
+Before designing a feature, list what it needs and check each piece
+against the library's modules and docs; the design note names the
+library modules it uses. **If the library doesn't have something the
+feature needs, stop and ask the user** with a selection prompt, before
+writing that part: add it to the library first (recommended when other
+apps could use it), build it in Proccoli for now (logged to move later),
+or change the feature. Never quietly write a Proccoli-only version of
+something that belongs in the library.
+
 **A prototype** follows `software-prototype` instead, on a
 `prototype/<name>` branch in `prototypes/<name>/`; `tests/test_static.py`
 and the docs tests don't look there. Graduating it brings it under this
@@ -199,6 +212,8 @@ otherwise `git tag -a`, and say so.
 
 ## Finishing checklist
 
+- [ ] A new feature uses `mamadingleberry_app` for everything the library
+      has; anything it lacked was asked about, and the answer followed
 - [ ] New code is injectable and reaches the OS only through `SysRoot` /
       `System` / other injected seams
 - [ ] Tests added or updated; `make check` passes (and `make screenshots`
