@@ -2,7 +2,7 @@
 
 Design note: [design/features/feature-77-bluetooth-traffic-graph-and-history.md](../../design/features/feature-77-bluetooth-traffic-graph-and-history.md)
 
-*Open.*
+*In progress.*
 
 **Asked for (2026-12-02):** "add a spike to look into supporting Bluetooth monitoring and metrics"; [Spike 11](../spikes/spike-11-bluetooth-monitoring-and-metrics.md) recommended a *Bluetooth* page, and the user chose it.
 
@@ -14,7 +14,7 @@ Design note: [design/features/feature-77-bluetooth-traffic-graph-and-history.md]
 
 | Step | Create / change | Test |
 |---|---|---|
-| F77.1 | The design note's options settled (device identity, what's stored, what exports show) | The design note reviewed with the user |
+| F77.1 ✅ | The design note's options settled (device identity, what's stored, what exports show) | The design note reviewed with the user (approved 2026-12-02) |
 | F77.2 | A `System` method that reads an adapter's counters (the `HCIGETDEVINFO` ioctl on a raw HCI socket: bytes, packets, errors) | Unit tests on a recorded buffer; a fake in `FakeSystem` |
 | F77.3 | The recorder samples the counters each tick and stores rates and battery levels; `DESIGN_DB.md` | History tests; the database test names every new table |
 | F77.4 | The page's traffic graph and battery history, on the shared chart family | A UI smoke test; screenshot scene |
