@@ -7,7 +7,7 @@ fixes.
 
 | Version | Supported |
 |---|---|
-| 1.7.x (newest: 1.7.0) | Yes |
+| 1.7.x (newest: 1.7.1) | Yes |
 | 1.6.x | No: update to 1.7 |
 | anything older | No: update to the newest release |
 

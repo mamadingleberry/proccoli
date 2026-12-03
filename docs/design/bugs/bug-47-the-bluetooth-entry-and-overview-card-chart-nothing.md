@@ -2,7 +2,7 @@
 
 Plan: [plan/bugs/bug-47-the-bluetooth-entry-and-overview-card-chart-nothing.md](../../plan/bugs/bug-47-the-bluetooth-entry-and-overview-card-chart-nothing.md)
 
-*Fixed, not released yet.*
+*Fixed in v1.7.1.*
 
 ### Cause
 

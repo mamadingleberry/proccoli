@@ -70,6 +70,14 @@
     <control>keyboard</control>
   </supports>
   <releases>
+    <release version="1.7.1" date="2026-12-02">
+      <description>
+        <p>Proccoli 1.7.1: the Bluetooth chart.</p>
+        <ul>
+          <li>The Bluetooth card on the Overview, and the Bluetooth entry in the sidebar, chart what's received and sent</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.7.0" date="2026-12-02">
       <description>
         <p>Proccoli 1.7: Bluetooth devices in the sidebar.</p>

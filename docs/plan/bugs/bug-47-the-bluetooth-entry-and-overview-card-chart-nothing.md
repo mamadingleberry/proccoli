@@ -2,7 +2,7 @@
 
 Design note: [design/bugs/bug-47-the-bluetooth-entry-and-overview-card-chart-nothing.md](../../design/bugs/bug-47-the-bluetooth-entry-and-overview-card-chart-nothing.md)
 
-*Fixed, not released yet.*
+*Fixed in v1.7.1.*
 
 **Seen (2026-12-02):** by the user: "the bluetooth overview graph shows
 no data". The Overview's *Bluetooth* card, and the sidebar's *Bluetooth*
