@@ -131,6 +131,8 @@ classDiagram
     class DevicePage
     class OverviewPage
     class GroupPage { a sidebar group: cards per device, totals }
+    class AdapterDevices { follows each Bluetooth adapter's devices }
+    class BluetoothDevicePage { one connected device, beneath its adapter }
     class ChartCard
     class Section { a titled block: List, Card or Chart body }
     class SectionGrid { the Overview's blocks, small ones side by side }
@@ -162,6 +164,10 @@ classDiagram
     OverviewPage o-- SectionGrid
     SectionGrid o-- Section : CardSection
     DevicePage ..> Monitor : shows
+    DevicePage <|-- BluetoothDevicePage
+    MainWindow *-- AdapterDevices
+    AdapterDevices ..> BluetoothDevicePage : adds and removes
+    BluetoothDevicePage ..> Monitor : the adapter's, filtered to its key
 ```
 
 ## Classes made of parts

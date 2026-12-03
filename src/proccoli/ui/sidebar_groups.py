@@ -10,6 +10,10 @@ its devices are then top-level, where the group was, and its group has
 no page. The Processor and Memory stay top-level (there's only ever
 one of each), as do Apps, Processes and the Overview.
 
+Bluetooth nests without a group: each connected device sits beneath its
+adapter's own entry (the page names it, ``ResourcePage.parent_id``).
+It's turned off the same way, as ``bluetooth`` in ``GROUPED_SETTING``.
+
 Everything here works on page IDs, without a display: which group a page
 belongs to, the display order (each group followed by its devices), and
 moving an entry among its neighbours (a device within its group, a group
@@ -49,6 +53,24 @@ GROUPS = {spec.kind: spec for spec in (
               "battery", "batteries"),
 )}
 GROUP_IDS = {spec.page_id for spec in GROUPS.values()}
+
+# Kinds whose devices sit beneath another entry without a group page:
+# their title in Preferences.
+NESTED = {PageKind.BLUETOOTH: "Bluetooth"}
+
+
+def choices() -> list[tuple[str, str]]:
+    """``(kind, title)`` of every kind that can be turned off in
+    Preferences, in sidebar order: the groups, then the nested kinds."""
+    kinds = [(s.kind, s.title) for s in GROUPS.values()] + list(NESTED.items())
+    order = list(PageKind)
+    return [(k.value, t) for k, t in sorted(kinds, key=lambda kt: order.index(kt[0]))]
+
+
+def nests(kind, grouped: Optional[Sequence[str]] = None) -> bool:
+    """Whether a nested kind's devices sit beneath their entry
+    (``GROUPED_SETTING``; None: yes)."""
+    return PageKind(kind) in NESTED and (grouped is None or PageKind(kind).value in grouped)
 
 
 def group_for(kind, grouped: Optional[Sequence[str]] = None) -> Optional[GroupSpec]:

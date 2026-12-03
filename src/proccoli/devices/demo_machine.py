@@ -336,10 +336,13 @@ def demo_system(base_class=None):
 
 def demo_bluez() -> dict:
     """The made-up computer's Bluetooth, as BlueZ would describe it: an
-    adapter that's on, with headphones playing over AAC and a mouse."""
+    adapter that's on, with headphones playing over AAC, a mouse, a
+    keyboard, and a phone that gives no battery."""
     adapter = "/org/bluez/hci0"
     headphones = f"{adapter}/dev_00_00_00_00_00_0A"
     mouse = f"{adapter}/dev_00_00_00_00_00_0B"
+    keyboard = f"{adapter}/dev_00_00_00_00_00_0C"
+    phone = f"{adapter}/dev_00_00_00_00_00_0D"
 
     def device(name: str, icon: str, path: str) -> dict:
         address = path.removeprefix(f"{adapter}/dev_").replace("_", ":")   # made up
@@ -356,6 +359,9 @@ def demo_bluez() -> dict:
             "UUID": "0000110b-0000-1000-8000-00805f9b34fb"}},
         mouse: {"org.bluez.Device1": device("Demo Mouse", "input-mouse", mouse),
                 "org.bluez.Battery1": {"Percentage": 45}},
+        keyboard: {"org.bluez.Device1": device("Demo Keyboard", "input-keyboard", keyboard),
+                   "org.bluez.Battery1": {"Percentage": 92}},
+        phone: {"org.bluez.Device1": device("Demo Phone", "phone", phone)},
     }
 
 

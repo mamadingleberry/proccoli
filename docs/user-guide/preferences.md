@@ -37,8 +37,9 @@ bottom; the search button finds any setting.
 
 Its *Style*: *Full*, *Icons Only* or *Hidden*, as in the main menu (no
 *Full* in Lightweight Mode); the *Graph Type* (an area chart or a
-progress bar); *Groups* (which kinds are grouped, *Group a Single
-Device*, *Show Devices on Collapsed Groups*); and for each entry what it
+progress bar); *Groups* (which kinds are grouped, and whether
+Bluetooth devices sit beneath *Bluetooth*; *Group a Single Device*,
+*Show Devices on Collapsed Groups*); and for each entry what it
 shows, where it sits, and its own *Graph Type* if it should differ from
 the rest (*Default* follows the one for all entries).
 

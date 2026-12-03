@@ -110,6 +110,9 @@ class ResourcePage(Adw.Bin):
         self.icon_name = icon_name
         self.description = description
         self.sort_name = sort_name
+        # The entry this one sits beneath in the sidebar (a Bluetooth
+        # device beneath its adapter); None: its group's, or none.
+        self.parent_id: Optional[str] = None
         self._connections: list[tuple[object, int]] = []
 
     def track(self, source, handler_id: int) -> int:

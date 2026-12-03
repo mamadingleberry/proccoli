@@ -137,6 +137,11 @@ DOC_SCENES = {
     "network": (1024, 768, "net-wlp2s0", {}, False),
     "battery": (1024, 768, "battery", {}, False),
     "bluetooth": (1024, 768, "bluetooth-hci0", {}, False),
+    "bluetooth-device": (1024, 768, "bluetooth-hci0-device-", {
+        "sidebar-minimized": ["cpu", "memory", "group-gpu", "group-drive", "group-network",
+                              "battery-BAT0"],
+        "sidebar-collapsed-groups": ["group-gpu", "group-drive", "group-network"],
+        "sidebar-collapsed-meters": False}, False),
     "gpu": (1024, 768, "gpu", {"gpu-view": "overview"}, False),
     "gpu-intel-details": (1024, 768, "gpu", {"gpu-view": "details"}, False),
     "gpu-amd-details": (1024, 768, "gpu", {"gpu-view": "details", "_pick": "last"}, False),
@@ -306,6 +311,9 @@ def shoot(app: Adw.Application, name: str, scene, outdir: str, real: bool = Fals
     win = MainWindow(app, ctx)
     win.set_default_size(width, height)
     order = win.sidebar.order()
+    if not any(i.startswith(page) for i in order):
+        ticker.tick_now()           # entries that come with the first reading
+        order = win.sidebar.order()
     matches = [page] if page in order and not pick_last else \
         [i for i in order if i.startswith(page)]
     win.select_page(matches[-1] if pick_last else matches[0])

@@ -395,13 +395,15 @@ class HistoryTest(unittest.TestCase):
 
 
 class DemoTest(unittest.TestCase):
-    def test_the_demo_has_headphones_and_a_mouse(self):
+    def test_the_demo_has_four_devices_one_without_a_battery(self):
         from proccoli.devices.demo_machine import demo_system
         system = demo_system(FakeSystem)
         monitor = monitor_for(system, FakeRoot(self, {}))
         monitor.refresh(1.0)
         self.assertEqual([(d.name, d.codec) for d in monitor.latest.devices],
-                         [("Demo Headphones", "AAC"), ("Demo Mouse", "")])
+                         [("Demo Headphones", "AAC"), ("Demo Keyboard", ""), ("Demo Mouse", ""),
+                          ("Demo Phone", "")])
+        self.assertEqual([d.battery for d in monitor.latest.devices], [80, 92, 45, None])
 
     def test_the_demo_adapter_sends_music(self):
         from proccoli.devices.demo_machine import demo_hci_dev_info

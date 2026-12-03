@@ -336,5 +336,76 @@ class WindowGroupsTest(unittest.TestCase):
                                                   "gpu-demo-amd": "group-gpu"})
 
 
+@unittest.skipUnless(HAVE_DISPLAY, "no display")
+class BluetoothDevicesInTheSidebarTest(unittest.TestCase):
+    """The demo's Bluetooth devices, each an entry beneath its adapter."""
+
+    @classmethod
+    def setUpClass(cls):
+        Adw.init()
+        cls.app = Adw.Application(flags=Gio.ApplicationFlags.NON_UNIQUE)
+        cls.app.register(None)
+
+    def make(self, lightweight=False):
+        from helpers import make_context
+        from proccoli.ui.window import MainWindow
+        self.settings = Settings.for_tests()
+        self.settings.set("lightweight", lightweight)
+        ctx = make_context(self, demo=True, demo_computer=True, settings=self.settings)
+        ctx.start()
+        ctx.ticker.tick_now()
+        win = MainWindow(self.app, ctx)
+        self.addCleanup(win.destroy)
+        return win
+
+    def devices(self, win):
+        return [i for i in win.sidebar.order() if i.startswith("bluetooth-hci0-device-")]
+
+    def test_four_devices_beneath_the_adapter(self):
+        win = self.make()
+        sidebar = win.sidebar
+        devices = self.devices(win)
+        self.assertEqual([win.page(d).title for d in devices],
+                         ["Demo Headphones", "Demo Keyboard", "Demo Mouse", "Demo Phone"])
+        order = sidebar.order()
+        self.assertEqual(order[order.index("bluetooth-hci0") + 1:][:4], devices)
+        self.assertTrue(all(sidebar.group_of()[d] == "bluetooth-hci0" for d in devices))
+        self.assertTrue(sidebar.items[devices[0]].nested)
+        self.assertTrue(sidebar.items["bluetooth-hci0"].expander.get_visible())
+        phone = win.page(devices[3]).sidebar_summary()
+        self.assertEqual((phone.usage, phone.text()), (None, "Connected · Phone"))
+        mouse = win.page(devices[2]).sidebar_summary()
+        self.assertEqual(mouse.text(), "45 % · Mouse")
+        headphones = win.page(devices[0])
+        self.assertEqual(headphones.sidebar_summary().text(), "80 % · AAC · Playing")
+        self.assertEqual(headphones.state_row.get_value(), "Playing")
+
+    def test_collapsing_the_adapter_hides_its_devices(self):
+        win = self.make()
+        [first, *_] = self.devices(win)
+        win.sidebar.toggle_group("bluetooth-hci0")
+        self.assertFalse(win.sidebar.items[first].get_visible())
+        self.assertIn("bluetooth-hci0", list(self.settings.get("sidebar-collapsed-groups")))
+
+    def test_turned_off_one_entry_as_before(self):
+        win = self.make()
+        [first, *_] = self.devices(win)
+        win.select_page(first)
+        self.settings.set("sidebar-grouped-kinds", ["gpu", "drive", "network", "battery"])
+        self.assertEqual(self.devices(win), [])
+        self.assertEqual(win.visible_page_id(), "bluetooth-hci0")
+        self.assertFalse(win.sidebar.items["bluetooth-hci0"].expander.get_visible())
+        self.settings.set("sidebar-grouped-kinds", ["bluetooth"])
+        self.assertEqual(len(self.devices(win)), 4)
+
+    def test_lightweight_mode_builds_a_device_page_when_shown(self):
+        from proccoli.ui.pages.bluetooth_device import BluetoothDevicePage
+        win = self.make(lightweight=True)
+        [first, *_] = self.devices(win)
+        self.assertTrue(win.sidebar.items[first].nested)
+        win.select_page(first)
+        self.assertIsInstance(win.page(first), BluetoothDevicePage)
+
+
 if __name__ == "__main__":
     unittest.main()

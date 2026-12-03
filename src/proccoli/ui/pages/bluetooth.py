@@ -9,6 +9,7 @@ from gi.repository import Adw, Gtk
 from ...core.units import format_percent, format_rate
 from ...devices.bluetooth import BluetoothDevice, BluetoothMonitor, BluetoothSnapshot
 from ..axes import network_top
+from ..bluetooth_devices import device_subtitle
 from ..page import PageKind
 from ..summaries import series_peak
 from ..widgets.info_row import InfoRow
@@ -21,10 +22,6 @@ def adapter_state(snap: BluetoothSnapshot) -> str:
     if not snap.powered:
         return "Off"
     return "On, visible to nearby devices" if snap.discoverable else "On"
-
-
-def device_subtitle(device: BluetoothDevice) -> str:
-    return f"{device.kind} · {device.codec}" if device.codec else device.kind
 
 
 class BluetoothPage(DevicePage):

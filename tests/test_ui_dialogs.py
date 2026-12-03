@@ -405,11 +405,12 @@ class SidebarPreferencesTest(unittest.TestCase):
     def test_a_switch_per_kind_that_groups(self):
         rows = self.dialog.group_rows
         self.assertEqual([r.get_title() for r in rows.values()],
-                         ["GPUs", "Drives", "Network", "Batteries"])
+                         ["GPUs", "Drives", "Network", "Bluetooth", "Batteries"])
+        self.assertEqual(rows["bluetooth"].get_subtitle(), "Each connected device beneath it")
         self.assertTrue(all(r.get_active() for r in rows.values()))
         rows["drive"].set_active(False)
         self.assertEqual(list(self.settings.get("sidebar-grouped-kinds")),
-                         ["gpu", "network", "battery"])
+                         ["gpu", "network", "bluetooth", "battery"])
         self.settings.set("sidebar-grouped-kinds", ["drive"])     # set elsewhere: followed
         self.assertEqual([k for k, r in rows.items() if r.get_active()], ["drive"])
 
