@@ -30,7 +30,8 @@ from gi.repository import Adw, Gdk, Gio, GLib, Graphene, Gtk  # noqa: E402
 from proccoli.context import build_context  # noqa: E402
 from proccoli.core.profile import Profile, profile_settings  # noqa: E402
 from proccoli.core.settings import Settings  # noqa: E402
-from proccoli.ui.style import ThemeCss, add_source_icons, install_css  # noqa: E402
+from mamadingleberry_app.ui.style import ThemeCss  # noqa: E402
+from proccoli.ui.style import add_source_icons, install_css  # noqa: E402
 from proccoli.ui.window import MainWindow, new_theme  # noqa: E402
 
 # name: (width, height, page (ID prefix), settings overrides,

@@ -21,7 +21,7 @@ Design note: [design/features/feature-83-colors-styles-and-settings-from-the-sha
 | F83.3 ✅ | `ui/compat.py` | its tests; the static libadwaita check |
 | F83.4 ✅ | `core/palette.py` | its tests; screenshots unchanged in light and dark |
 | F83.5 ✅ | `ui/theme.py` | its tests; screenshots unchanged in light and dark |
-| F83.6 | `ui/style.py` | its tests; screenshots unchanged |
+| F83.6 ✅ | `ui/style.py` | its tests; screenshots unchanged |
 | F83.7 | `core/settings.py`, the schema as an argument; `ProfileSettings` becomes `PinnedSettings` | `make check`; settings kept across an upgrade |
 
 ## Found while doing it
@@ -31,3 +31,4 @@ Design note: [design/features/feature-83-colors-styles-and-settings-from-the-sha
 - `tests/test_palette.py` had 19 palette tests the same as the library's, and its own copy of the color-blindness math: they went; it keeps the check that Proccoli's schema offers every palette, and the Theme's tests. The logo's color-blindness test (`test_packaging`) had a third copy of that math; it uses the library's `simulate` and `lab` now.
 - Screenshots before and after F83.4 (light and dark): every difference was the demo's moving readings; the colors were the same. A full run takes about 30 minutes, and both runs stopped early (97 and 100 of the scenes), for a reason not looked into.
 - The library's `Theme` draws no sidebar color rules unless asked (`entry_count`); Proccoli's always drew 24. `window.new_theme()` asks for them (`ENTRY_CSS_COUNT`, now beside the meter that uses it), and the app, the window and the screenshot tool build the theme through it. Every Theme and style test in `test_theme.py` and `test_palette.py` was the library's too: what's left is in `test_theme.py` (the schema offers every style and palette, the 24 rules, `ThemeCss`), and `test_palette.py` went.
+- `ui/style.py` stays, with Proccoli's own CSS rules and `add_source_icons()`; the loading and `ThemeCss` are the library's, and `test_theme.py`'s `ThemeCssTest` was the library's too. On GTK before 4.12 the library loads with `load_from_data(css, -1)` where Proccoli passed bytes; Ubuntu 24.04's GTK 4.14 has `load_from_string`, so neither runs there.

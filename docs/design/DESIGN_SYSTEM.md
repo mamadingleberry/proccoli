@@ -4,7 +4,7 @@ Proccoli's look is libadwaita's, plus a small layer of its own: chart
 palettes and tinted styles (pure data in the library's `mamadingleberry_app.core.palette`
 and `mamadingleberry_app.core.styles`), a `Theme` that resolves them for the current
 light or dark style (`mamadingleberry_app.ui.theme`), a little application CSS
-(`ui/style.py`), and graphs drawn with Cairo (`ui/widgets/graph.py`).
+(`ui/style.py`, loaded by the library's `mamadingleberry_app.ui.style`), and graphs drawn with Cairo (`ui/widgets/graph.py`).
 This page lists the tokens, sizes, components and wording rules that
 code uses today, with the checks that hold them; how the theme is wired
 is in [Appearance](09.3-appearance.md), and the widgets themselves in
