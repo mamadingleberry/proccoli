@@ -433,8 +433,11 @@ class ServiceTest(unittest.TestCase):
             watching.append(appeared)
             return lambda: stopped.append(True)
         ctx = collector_context(self, RENOIR)
+        shared = Path(tmp.name) / "machine.sqlite3"
+        shared.write_bytes(b"")                       # in the proccoli group: readable
         collector = metrics.Collector(ctx, Path(tmp.name) / "h.sqlite3", bus=False,
-                                      on_superseded=left.append, watch_machine=watch)
+                                      on_superseded=left.append, watch_machine=watch,
+                                      machine_history=shared)
         collector.start()
         self.assertEqual(len(watching), 1)
         with self.assertLogs("proccoli.metrics", "INFO") as logs:
@@ -449,6 +452,29 @@ class ServiceTest(unittest.TestCase):
         machine.start()
         self.addCleanup(machine.stop)
         self.assertEqual(len(watching), 1)           # the machine's doesn't watch itself
+
+    def test_someone_outside_the_group_keeps_their_own_recorder(self):
+        """They can't read the machine recorder, so theirs keeps recording
+        when it appears."""
+        import tempfile
+        from pathlib import Path
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        watching, left = [], []
+        ctx = collector_context(self, RENOIR)
+        shared = Path(tmp.name) / "machine.sqlite3"
+        shared.write_bytes(b"")
+        ctx.system.unreadable.add(str(shared))         # not in the proccoli group
+        collector = metrics.Collector(ctx, Path(tmp.name) / "h.sqlite3", bus=False,
+                                      on_superseded=left.append,
+                                      watch_machine=lambda a: watching.append(a) or (lambda: None),
+                                      machine_history=shared)
+        collector.start()
+        self.addCleanup(collector.stop)
+        with self.assertLogs("proccoli.metrics", "INFO") as logs:
+            watching[0](4321)
+        self.assertEqual(left, [])
+        self.assertIn("keeps recording", logs.output[-1])
 
     def test_without_a_bus_it_stays(self):
         lost = []

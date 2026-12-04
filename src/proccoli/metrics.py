@@ -236,7 +236,8 @@ class Collector:
     def __init__(self, context, history_path: Path, *, wall_clock=time.time,
                  idle=None, bus=None, import_dir=None,
                  on_superseded: Optional[Callable[[Optional[int]], None]] = None,
-                 machine: bool = False, watch_machine=None) -> None:
+                 machine: bool = False, watch_machine=None,
+                 machine_history: Optional[Path] = None) -> None:
         """``bus``: a ``Gio.DBusConnection`` to serve readings on (tests);
         None: the session bus (the system bus when ``machine``); False:
         don't serve. ``import_dir``: the old per-day statistics files,
@@ -245,7 +246,8 @@ class Collector:
         machine recorder. ``watch_machine(appeared)``: watches for the
         machine recorder and returns a function that stops watching
         (``metrics_service.watch_machine_recorder``; a person's recorder
-        stands down when it appears)."""
+        stands down when it appears, if this person may read the machine
+        recorder's history, ``machine_history``: the proccoli group)."""
         from .core.history_lock import HistoryLock, lock_path
         from .core.history_store import HistoryStore
         self.context = context
@@ -260,6 +262,10 @@ class Collector:
         self.on_superseded = on_superseded
         self.machine = machine
         self.watch_machine = watch_machine
+        if machine_history is None:
+            from .core.machine_config import machine_history_path
+            machine_history = machine_history_path(os.environ)
+        self.machine_history = machine_history
         self._unwatch: Optional[Callable[[], None]] = None
         self.service = None
 
@@ -285,7 +291,14 @@ class Collector:
 
     def _machine_appeared(self, pid: Optional[int]) -> None:
         """The machine recorder serves the readings: this person's isn't
-        needed (their history stays, for the times before)."""
+        needed (their history stays, for the times before), unless they
+        may not read the machine's (outside the proccoli group), when
+        theirs is all they have."""
+        if not self.context.system.readable(self.machine_history):
+            log.info("the machine recorder (PID %s) started; this person can't read it, "
+                     "so this recorder keeps recording",
+                     pid if pid is not None else "unknown")
+            return
         log.info("the machine recorder (PID %s) serves the readings",
                  pid if pid is not None else "unknown")
         if self.on_superseded is not None:
