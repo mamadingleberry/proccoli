@@ -2,7 +2,7 @@
 
 Design note: [design/features/feature-84-charts-rows-ranges-and-the-toolbar-from-the-shared.md](../../design/features/feature-84-charts-rows-ranges-and-the-toolbar-from-the-shared.md)
 
-*In progress.*
+*✅ Built (2026-12-04); in Unreleased.*
 
 **Asked for (2026-12-03):** the migration's step M4 (the library's `docs/app_migrations/MIGRATION_PROCCOLI.md`), chosen as "Start M4: Feature 84". Done like M3 ([Feature 83](feature-83-colors-styles-and-settings-from-the-shared-library.md)): a piece at a time, with a build for the user to check after each.
 

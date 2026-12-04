@@ -2,7 +2,7 @@
 
 Plan: [plan/features/feature-84-charts-rows-ranges-and-the-toolbar-from-the-shared.md](../../plan/features/feature-84-charts-rows-ranges-and-the-toolbar-from-the-shared.md)
 
-*In progress.*
+*✅ Built (2026-12-04); in Unreleased.*
 
 ### Context
 
@@ -38,3 +38,5 @@ Option 1, as Features 82 and 83 did (the user, for the migration, 2026-12-03).
 ### Trade-offs
 
 Proccoli's charts now change when the library's do: a change there needs Proccoli's screenshots compared. What stays Proccoli's: which readings each page charts, the sidebar's entries and their colors, the toolbar's own buttons.
+
+**Project overview window:** nothing: this is a refactor with no new work-log data.
