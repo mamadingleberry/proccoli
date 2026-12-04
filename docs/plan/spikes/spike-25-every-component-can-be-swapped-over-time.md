@@ -2,7 +2,7 @@
 
 Design note: [design/spikes/spike-25-every-component-can-be-swapped-over-time.md](../../design/spikes/spike-25-every-component-can-be-swapped-over-time.md)
 
-*✅ Answered (2026-12-03):* the user accepted the recommendations; logged as Features 86 to 89, with the library holding part identity, roles, the made-up computer's counts and swaps, and the demo's switch.
+*✅ Answered (2026-12-03): the user accepted the recommendations; logged as Features 86 to 89, with the library holding part identity, roles, the made-up computer's counts and swaps, and the demo's switch.*
 
 **Question (2026-12-03):** like Bluetooth devices ([Feature 85](../features/feature-85-previously-seen-bluetooth-devices-and-their-history.md)), almost every part of a computer can be upgraded or swapped over its life: a drive, the memory, a graphics card, a network adapter, a battery, even the processor or the whole board. How should Proccoli remember each part it has seen, keep its history apart from the part that replaced it, and show that history? The user asked for a dedicated analysis of the database design and of the GUI design.
 

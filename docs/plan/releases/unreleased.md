@@ -14,6 +14,8 @@
 - [Spike 20: Security review](../spikes/spike-20-security-review.md): Bugs 48–49.
 - [Spike 21: Refactoring audit](../spikes/spike-21-refactoring-audit.md): light refactoring only.
 - [Spike 23: Standards audit](../spikes/spike-23-standards-audit.md): two stale test-file names, fixed.
+- [Spike 25: Every component can be swapped over time](../spikes/spike-25-every-component-can-be-swapped-over-time.md): Features 86–89.
+- [Spike 26: Standards audit](../spikes/spike-26-standards-audit.md): four doc slips, fixed.
 
 ## Bugs
 

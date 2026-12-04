@@ -132,6 +132,7 @@ Each spike's notes (sources, findings, options, answer), which link its plan sid
 - ✅ [Spike 23: Standards audit](design/spikes/spike-23-standards-audit.md)
 - 💡 [Spike 24: Ctrl+Q doesn't always quit](design/spikes/spike-24-ctrl-q-doesnt-always-quit.md)
 - ✅ [Spike 25: Every component can be swapped over time](design/spikes/spike-25-every-component-can-be-swapped-over-time.md)
+- ✅ [Spike 26: Standards audit](design/spikes/spike-26-standards-audit.md)
 
 ### Spikes that Require Human Input
 

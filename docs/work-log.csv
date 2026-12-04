@@ -163,3 +163,4 @@ Spike,22,A battery full below 100%,open,,,2026-12-03T20:46:57Z,,,,,,,,,,,,,,Aske
 Spike,23,Standards audit,done,,,2026-12-03T20:52:36Z,2026-12-03T20:54:39Z,Unreleased,,Easy,,2.70,6,3737,6492,681256,0.26,claude-opus-5-5,none: docs only,Asked for by the ending after Spike 21,,2026-12-03T20:52:00Z..2026-12-03T20:54:39Z
 Spike,24,Ctrl+Q doesn't always quit,open,,,2026-12-03T22:37:43Z,,,,,,,,,,,,,,Asked for by the user: Ctrl+Q sometimes doesn't close the app,,
 Spike,25,Every component can be swapped over time,done,,,2026-12-03T23:35:52Z,2026-12-03T23:57:22Z,Unreleased,,Moderate,,7,37,33944,112990,3905690,2.36,claude-opus-5-5,nothing: docs only,,,2026-12-03T23:35:52Z..2026-12-03T23:57:22Z
+Spike,26,Standards audit,done,,,2026-12-04T16:57:15Z,2026-12-04T16:58:20Z,Unreleased,,Easy,,1.10,11,6453,12143,1751157,0.58,claude-opus-5-5,,"Feature 84 and Spike 25 audited: three slips in Spike 25's index lines, fixed in the audit",,2026-12-04T16:57:15Z..2026-12-04T16:58:20Z
