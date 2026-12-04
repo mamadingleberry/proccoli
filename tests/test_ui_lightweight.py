@@ -129,7 +129,7 @@ class LightweightWindowTest(unittest.TestCase):
         with progress bars whatever each entry chose."""
         from mamadingleberry_app.ui.widgets.meter import MeterType
         from mamadingleberry_app.ui.chart_settings import ChartKind
-        from proccoli.ui.widgets.graph import GraphStyle
+        from mamadingleberry_app.ui.widgets.graph import GraphStyle
         win = self.window(light_settings(**{"sidebar-style": "full",
                                             "sidebar-graph-types": {"demo": "graph"}}))
         cards = win.overview.cards

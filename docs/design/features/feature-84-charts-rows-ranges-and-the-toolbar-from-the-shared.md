@@ -31,6 +31,7 @@ Option 1, as Features 82 and 83 did (the user, for the migration, 2026-12-03).
 - **`info_row`, `double_graph_box`, `range_editor`, `reorderable`:** the same code but for their docstrings; the library's `InfoRow` also takes a `metric` (its title from the metric). The device pages, the dialogs, Preferences, the sidebar's menu and the graph toolbar import them from there.
 
 - **`legend`, `legend_chart`:** the same code; the library's `LegendChart` also takes a `metric`. It's built on the library's `GraphBox`, so until F84.7 the per-CPU chart's card is the library's and its neighbors' are Proccoli's; they size alike, as nothing checks the class. The meter stays Proccoli's: the library's loses a color set before it's in a window ([Feature 90](feature-90-the-sidebar-meter-from-the-app-library.md)).
+- **`graph`, `graph_hover`, `graph_box`:** the same behavior; the library moves the drawing helpers to `graph_paint` (re-exported by `graph`) and splits painting into smaller methods; `GraphPane` and `GraphBox` take a `metric`. From here every chart Proccoli draws is the library's widget.
 
 ### Trade-offs
 

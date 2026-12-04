@@ -110,12 +110,12 @@ proccoli/
 │                   # from mamadingleberry_app.ui instead (Feature 83): cursor (the hand cursor, Feature 62), compat, theme;
 │                   # hover, layout, axes (Feature 84; axes' tick arithmetic is core.axes), chart_settings;
 │                   # style.py keeps Proccoli's own CSS, the library's loads it (ThemeCss too)
-│       ├── widgets/  graph.py  graph_hover.py  graph_box.py
-│       │             app_icon.py  top_table.py
+│       ├── widgets/  app_icon.py  top_table.py
 │       │             chart_card.py  chart_grid.py  detail_charts.py
 │       │             graph_toolbar.py                                     # Feature 12's design
 │       │             # from mamadingleberry_app.ui.widgets instead (Feature 84): info_row,
-│       │             # double_graph_box, range_editor, reorderable, legend, legend_chart, meter
+│       │             # double_graph_box, range_editor, reorderable, legend, legend_chart, meter,
+│       │             # graph (its drawing helpers in graph_paint), graph_hover, graph_box
 │       │             section.py   # Section, ListSection, CardSection, SectionGrid (Feature 56)
 │       ├── pages/    device.py  table.py  factory.py  cpu.py  memory.py  drive.py  network.py
 │       │             battery.py  gpu.py  apps.py  processes.py  demo.py  overview.py  error.py
