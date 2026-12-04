@@ -2,7 +2,7 @@
 
 Plan: [plan/spikes/spike-20-security-review.md](../../plan/spikes/spike-20-security-review.md)
 
-*✅ Answered: two Bugs, fixed.*
+*✅ Answered (2026-12-03): two Bugs, fixed.*
 
 ## Looked at
 

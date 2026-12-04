@@ -2,11 +2,11 @@
 
 Design note: [design/bugs/bug-48-another-user-can-reuse-the-browser-views-sign.md](../../design/bugs/bug-48-another-user-can-reuse-the-browser-views-sign.md)
 
-*Fixed.*
+*✅ Fixed (2026-12-03); in Unreleased.*
 
 **Seen (2026-12-03):** the security review ([Spike 20](../spikes/spike-20-security-review.md), S1 and S2): "the browser view's sign-in never changes and isn't tied to its port".
 
-**Cause:** `web/access.py` made the token once and kept it, and the cookie was a fixed HMAC of it with no lifetime. Browsers send a `127.0.0.1` cookie to every port there, so another local user's listener could catch it and replay it for good; a token caught on its way to the browser (`xdg-open`'s command line, the browser's history) worked for good too. Proven by `test_a_token_lets_a_page_in_once`, which fails with the renewal taken out.
+**Cause:** in the [design note](../../design/bugs/bug-48-another-user-can-reuse-the-browser-views-sign.md). Proven by `test_a_token_lets_a_page_in_once`, which fails with the renewal taken out.
 
 ## Steps
 

@@ -2,7 +2,7 @@
 
 Plan: [plan/spikes/spike-24-ctrl-q-doesnt-always-quit.md](../../plan/spikes/spike-24-ctrl-q-doesnt-always-quit.md)
 
-*💡 Not started.*
+*Open.*
 
 ## Looked at
 

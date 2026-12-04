@@ -13,7 +13,7 @@ import os
 import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
-from typing import Iterable, Mapping, Optional
+from typing import Iterable, Mapping, NamedTuple, Optional
 
 from .. import APP_ID, APP_NAME
 
@@ -81,34 +81,53 @@ def metainfo_candidates(package_dir: Path) -> list[Path]:
             Path("/usr/share/metainfo") / name]
 
 
-def release_notes(metainfo: str, version: str) -> str:
+class ReleaseNotes(NamedTuple):
+    """A release's notes: the version they belong to, and the markup
+    ``Adw.AboutDialog`` takes (paragraphs and lists). False when empty."""
+
+    version: str
+    markup: str
+
+    def __bool__(self) -> bool:
+        return bool(self.markup)
+
+
+NO_NOTES = ReleaseNotes("", "")
+
+
+def release_notes(metainfo: str, version: str) -> ReleaseNotes:
     """The ``<description>`` of ``version``'s ``<release>`` in the
-    metainfo XML ``metainfo``, as the markup ``Adw.AboutDialog`` takes
-    (paragraphs and lists); "" if there's none."""
+    metainfo XML ``metainfo``; ``NO_NOTES`` if there's none.
+
+    A development version between releases (``1.8.0-dev``) has no
+    ``<release>`` of its own, so it gets the newest release's notes (the
+    metainfo lists it first), under that release's number."""
     try:
         root = ET.fromstring(metainfo)
     except ET.ParseError:
-        return ""
-    for release in root.iter("release"):
-        if release.get("version") != version:
-            continue
-        description = release.find("description")
-        if description is None:
-            return ""
-        inner = "".join(ET.tostring(child, encoding="unicode") for child in description)
-        return re.sub(r"\s+", " ", inner).strip()
-    return ""
+        return NO_NOTES
+    releases = list(root.iter("release"))
+    chosen = next((r for r in releases if r.get("version") == version), None)
+    if chosen is None and "-" in version and releases:
+        chosen = releases[0]
+    if chosen is None:
+        return NO_NOTES
+    description = chosen.find("description")
+    if description is None:
+        return NO_NOTES
+    inner = "".join(ET.tostring(child, encoding="unicode") for child in description)
+    return ReleaseNotes(chosen.get("version") or "", re.sub(r"\s+", " ", inner).strip())
 
 
-def read_release_notes(version: str, candidates: Iterable[Path]) -> str:
-    """``release_notes`` from the first metainfo file found, or ""."""
+def read_release_notes(version: str, candidates: Iterable[Path]) -> ReleaseNotes:
+    """``release_notes`` from the first metainfo file found, or ``NO_NOTES``."""
     for path in candidates:
         try:
             text = path.read_text(encoding="utf-8")
         except OSError:
             continue
         return release_notes(text, version)
-    return ""
+    return NO_NOTES
 
 
 def os_name(os_release: Optional[str]) -> str:

@@ -2,7 +2,7 @@
 
 Plan: [plan/features/feature-86-none-one-and-several-of-each-part-in-the-demo-and-tests.md](../../plan/features/feature-86-none-one-and-several-of-each-part-in-the-demo-and-tests.md)
 
-*Not started.*
+*Open.*
 
 ### Context
 

@@ -60,11 +60,11 @@ class RepositoryLogTest(unittest.TestCase):
                 status = next((line for line in f
                                if line.startswith("*") and not line.startswith("**")), "")
             with self.subTest(item=f"{row['Kind']} {row['No']}", plan=status.strip()[:40]):
-                if re.match(r"\*(✅ Built|✅ Answered|✅ Done|Fixed|Done)", status):
+                if re.match(r"\*(✅ Built|✅ Fixed|✅ Answered|✅ Done|Fixed|Done)", status):
                     self.assertEqual(row["Status"], "done")
                     release = re.search(r"v\d+\.\d+\.\d+|Unreleased", status)
                     self.assertEqual(row["Release"], release.group(0) if release else row["Release"])
-                elif status.startswith("*Cancelled"):
+                elif re.match(r"\*(✖ )?(Cancelled|Dropped)", status):
                     self.assertEqual(row["Status"], "cancelled")
                 else:
                     self.assertNotIn(row["Status"], ("done", "cancelled"))

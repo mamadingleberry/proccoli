@@ -2,7 +2,7 @@
 
 Plan: [plan/bugs/bug-49-refused-requests-keep-the-browser-view-from-going.md](../../plan/bugs/bug-49-refused-requests-keep-the-browser-view-from-going.md)
 
-*Fixed.*
+*✅ Fixed (2026-12-03); in Unreleased.*
 
 ### Cause
 

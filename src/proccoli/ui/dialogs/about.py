@@ -13,7 +13,9 @@ LICENSE = ("Permission to use, copy, modify, and/or distribute this software for
 from ..shortcuts import SHORTCUTS  # noqa: F401  (the dialog's list; tests read it here too)
 
 
-def about_dialog(debug_info: str = "", release_notes: str = "") -> Adw.AboutDialog:
+def about_dialog(debug_info: str = "",
+                 release_notes: about_text.ReleaseNotes = about_text.NO_NOTES
+                 ) -> Adw.AboutDialog:
     """*About Proccoli*: what it does, its links, who makes it and what it
     builds on (``ui/about_text.py``), this release's notes, and
     ``debug_info`` under *Troubleshooting*."""
@@ -30,8 +32,8 @@ def about_dialog(debug_info: str = "", release_notes: str = "") -> Adw.AboutDial
     for title, names in about_text.ACKNOWLEDGEMENTS:
         dialog.add_acknowledgement_section(title, list(names))
     if release_notes:
-        dialog.set_release_notes_version(__version__)
-        dialog.set_release_notes(release_notes)
+        dialog.set_release_notes_version(release_notes.version)
+        dialog.set_release_notes(release_notes.markup)
     if debug_info:
         dialog.set_debug_info(debug_info)
         dialog.set_debug_info_filename(f"{APP_NAME.lower()}-{__version__}-details.txt")

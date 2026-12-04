@@ -2,11 +2,11 @@
 
 Design note: [design/bugs/bug-49-refused-requests-keep-the-browser-view-from-going.md](../../design/bugs/bug-49-refused-requests-keep-the-browser-view-from-going.md)
 
-*Fixed.*
+*✅ Fixed (2026-12-03); in Unreleased.*
 
 **Seen (2026-12-03):** the security review ([Spike 20](../spikes/spike-20-security-review.md), S3): "refused requests reset the idle timer".
 
-**Cause:** `WebServer._handle` set `last_request` before the gate's check. Proven by `test_refused_requests_dont_keep_it_running`, red before the fix.
+**Cause:** in the [design note](../../design/bugs/bug-49-refused-requests-keep-the-browser-view-from-going.md). Proven by `test_refused_requests_dont_keep_it_running`, red before the fix.
 
 ## Steps
 

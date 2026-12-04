@@ -2,7 +2,7 @@
 
 Design note: [design/spikes/spike-20-security-review.md](../../design/spikes/spike-20-security-review.md)
 
-*✅ Answered: two Bugs, fixed.*
+*✅ Answered (2026-12-03): two Bugs, fixed.*
 
 **Question (2026-12-03):** a security review is due (16 items finished since Spike 6). Is the work since v1.3.0 safe?
 

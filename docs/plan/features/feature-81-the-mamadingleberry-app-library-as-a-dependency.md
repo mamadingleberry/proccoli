@@ -2,7 +2,9 @@
 
 Design note: [design/features/feature-81-the-mamadingleberry-app-library-as-a-dependency.md](../../design/features/feature-81-the-mamadingleberry-app-library-as-a-dependency.md)
 
-*In progress: the package is built; CI and the install steps wait on how people get it.*
+*🚧 In progress.*
+
+**Where it stands:** The package is built; CI and the install steps wait on how people get it.
 
 **Asked for (2026-12-03):** the migration to the shared library, its step M1 (the library's `docs/app_migrations/MIGRATION_PROCCOLI.md`): "prioritize migrating to the standard mamadingleberry-app UI library". Asked why not a dependency rather than a copy: "why cant it reference it as a dependency rather than copying the code?"; then chose a `.deb` dependency, and "Let's rename the deb package to simply mamadingleberry-app".
 

@@ -2,7 +2,7 @@
 
 Plan: [plan/features/feature-89-past-parts-and-swaps-in-the-window.md](../../plan/features/feature-89-past-parts-and-swaps-in-the-window.md)
 
-*Not started.*
+*Open.*
 
 ### Context
 

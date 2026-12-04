@@ -1,6 +1,6 @@
 ---
 name: proccoli-engineer
-description: How to make any change in Proccoli (feature, bug fix, refactor, docs, release). Use before and while editing anything under src/, tests/, data/, packaging/ or docs/. Says where Proccoli's seams, tests, docs and version strings live, on top of the general software-project, software-design, software-testing and application-design skills.
+description: How to make any change in Proccoli (feature, bug fix, refactor, docs, release). Use before and while editing anything under src/, tests/, data/, packaging/ or docs/. Says where Proccoli's seams, tests, docs and version strings live, on top of the general software-project, software-design, software-testing, kind-desktop-app and kind-service skills.
 ---
 
 # Engineering on Proccoli
@@ -10,12 +10,13 @@ so the setup step's question doesn't apply).
 
 **Depends on:** `software-project` (the `software-engineering` plugin,
 `software-engineering:software-project`), which loads `software-design`,
-`software-testing` and `application-design`; the plugin itself depends on
+`software-testing` and the kind skills (`kind-desktop-app`, `kind-service`:
+`project_config.py skills` lists them); the plugin itself depends on
 `engineering-skills`. Load `software-project` before anything else here.
 
 **Load `software-project` first** (from the `software-engineering`
 plugin, see `CLAUDE.md`); it brings in `software-design`,
-`software-testing` and `application-design`. Those say *what* good
+`software-testing`, `kind-desktop-app` and `kind-service`. Those say *what* good
 practice is. This skill says *where* it lives in Proccoli, and where
 Proccoli is stricter. A change isn't finished until every section below
 is done and the tests pass.
@@ -195,8 +196,11 @@ Follow `software-project`'s release steps. The version is written in:
 - `SECURITY.md` (`X.Y.x (newest: X.Y.Z)`; `tests/test_meta.py` and
   `check_release.py` check it).
 
-These are `version.files` and `version.mentions` in
-`docs/project-engineer.yml`. A release file is titled `# vX.Y.Z` and
+These are `version.files`, `version.mentions` and `app.metainfo` in
+`docs/project-engineer.yml`. Between releases `__version__` is the next
+release's `X.Y.Z-dev` (a Feature in Unreleased: the next minor), while
+the metainfo, the `.deb` names and `SECURITY.md` keep naming the newest
+release; the release drops the suffix and updates them all. A release file is titled `# vX.Y.Z` and
 its status line is `*Released YYYY-MM-DD as tag vX.Y.Z.*`.
 
 Before tagging: `make check`, then `make screenshots` (it also refreshes

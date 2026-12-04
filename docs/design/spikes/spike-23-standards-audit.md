@@ -2,7 +2,7 @@
 
 Plan: [plan/spikes/spike-23-standards-audit.md](../../plan/spikes/spike-23-standards-audit.md)
 
-*✅ Answered: two stale test-file names, fixed in the audit.*
+*✅ Answered (2026-12-03): two stale test-file names, fixed in the audit.*
 
 ## Looked at
 

@@ -2,7 +2,7 @@
 
 Plan: [plan/spikes/spike-22-a-battery-full-below-100.md](../../plan/spikes/spike-22-a-battery-full-below-100.md)
 
-*💡 Not started.*
+*Open.*
 
 ## Looked at
 

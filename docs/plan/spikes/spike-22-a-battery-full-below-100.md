@@ -2,7 +2,7 @@
 
 Design note: [design/spikes/spike-22-a-battery-full-below-100.md](../../design/spikes/spike-22-a-battery-full-below-100.md)
 
-*💡 Not started.*
+*Open.*
 
 **Question (2026-12-03):** a laptop on its charger often stops charging below 100% to make the battery last longer (a charge limit, a conservation mode, or the firmware's own rule). The user asked: how should the charts, the sidebar's first, show a battery that's as full as it will get, so 100% on the chart means *full*, not only 100% charge?
 

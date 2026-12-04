@@ -2,7 +2,7 @@
 
 Design note: [design/features/feature-88-parts-and-roles-in-the-history.md](../../design/features/feature-88-parts-and-roles-in-the-history.md)
 
-*Not started.*
+*Open.*
 
 **Asked for (2026-12-03):** from [Spike 25](../../plan/spikes/spike-25-every-component-can-be-swapped-over-time.md), whose recommendations the user accepted.
 

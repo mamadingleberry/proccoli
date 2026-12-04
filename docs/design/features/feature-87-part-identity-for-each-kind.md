@@ -2,7 +2,7 @@
 
 Plan: [plan/features/feature-87-part-identity-for-each-kind.md](../../plan/features/feature-87-part-identity-for-each-kind.md)
 
-*Not started.*
+*Open.*
 
 ### Context
 

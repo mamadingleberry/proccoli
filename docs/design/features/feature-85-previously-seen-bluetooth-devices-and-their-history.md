@@ -2,7 +2,7 @@
 
 Plan: [plan/features/feature-85-previously-seen-bluetooth-devices-and-their-history.md](../../plan/features/feature-85-previously-seen-bluetooth-devices-and-their-history.md)
 
-*Not started.*
+*Open.*
 
 ### Context
 

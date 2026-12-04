@@ -2,7 +2,7 @@
 
 Design note: [design/features/feature-86-none-one-and-several-of-each-part-in-the-demo-and-tests.md](../../design/features/feature-86-none-one-and-several-of-each-part-in-the-demo-and-tests.md)
 
-*Not started.*
+*Open.*
 
 **Asked for (2026-12-03):** from [Spike 25](../../plan/spikes/spike-25-every-component-can-be-swapped-over-time.md), whose recommendations the user accepted.
 

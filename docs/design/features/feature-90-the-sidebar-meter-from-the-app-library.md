@@ -2,7 +2,9 @@
 
 Plan: [plan/features/feature-90-the-sidebar-meter-from-the-app-library.md](../../plan/features/feature-90-the-sidebar-meter-from-the-app-library.md)
 
-*Built (2026-12-03), on the library's fix; its build waits for that fix's release.*
+*🚧 In progress.*
+
+**Where it stands:** Built (2026-12-03) on the library's fix; its build waits for that fix's release.
 
 ### Context
 

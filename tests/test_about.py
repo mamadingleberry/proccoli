@@ -30,17 +30,27 @@ METAINFO = """<component><releases>
 
 class ReleaseNotesTest(unittest.TestCase):
     def test_the_versions_description_as_markup(self):
-        self.assertEqual(about_text.release_notes(METAINFO, "1.0.0"),
-                         "<p>A recorder &amp; a window.</p> <ul> <li>One</li> <li>Two</li> </ul>")
+        self.assertEqual(about_text.release_notes(METAINFO, "1.0.0"), about_text.ReleaseNotes(
+            "1.0.0", "<p>A recorder &amp; a window.</p> <ul> <li>One</li> <li>Two</li> </ul>"))
 
     def test_nothing_for_an_unknown_version_or_bad_xml(self):
-        self.assertEqual(about_text.release_notes(METAINFO, "9.9.9"), "")
-        self.assertEqual(about_text.release_notes("<oops", "1.0.0"), "")
+        self.assertEqual(about_text.release_notes(METAINFO, "9.9.9"), about_text.NO_NOTES)
+        self.assertEqual(about_text.release_notes("<oops", "1.0.0"), about_text.NO_NOTES)
+        self.assertFalse(about_text.NO_NOTES)
+
+    def test_a_development_version_shows_the_newest_releases_notes(self):
+        """Between releases the version is the next one's ``-dev``, which
+        has no notes of its own: the newest release's are shown, under its
+        own number."""
+        self.assertEqual(about_text.release_notes(METAINFO, "2.1.0-dev"),
+                         about_text.ReleaseNotes("2.0.0", "<p>Newer.</p>"))
 
     def test_this_release_has_notes_in_the_shipped_metainfo(self):
         notes = about_text.read_release_notes(
             __version__, about_text.metainfo_candidates(ROOT / "src" / "proccoli"))
-        self.assertTrue(notes.startswith("<p>"), notes)
+        self.assertTrue(notes.markup.startswith("<p>"), notes)
+        if "-" not in __version__:                     # a release names its own notes
+            self.assertEqual(notes.version, __version__)
 
     def test_the_installed_metainfo_is_found_beside_the_package(self):
         candidates = about_text.metainfo_candidates(Path("/usr/share/proccoli/proccoli"))
@@ -117,8 +127,9 @@ class AboutDialogTest(unittest.TestCase):
         self.assertEqual(d.get_website(), about_text.HOMEPAGE)
         self.assertEqual(d.get_issue_url(), about_text.ISSUES)
         self.assertEqual(d.get_debug_info(), info)
-        self.assertEqual(d.get_release_notes(), notes)
-        self.assertEqual(d.get_release_notes_version(), __version__)
+        self.assertEqual(d.get_release_notes(), notes.markup)
+        self.assertEqual(d.get_release_notes_version(), notes.version)
+        self.assertTrue(notes.version)
         self.assertIn("Zero-Clause BSD", d.get_license())
 
 

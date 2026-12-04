@@ -2,7 +2,7 @@
 
 Design note: [design/features/feature-87-part-identity-for-each-kind.md](../../design/features/feature-87-part-identity-for-each-kind.md)
 
-*Not started.*
+*Open.*
 
 **Asked for (2026-12-03):** from [Spike 25](../../plan/spikes/spike-25-every-component-can-be-swapped-over-time.md), whose recommendations the user accepted.
 

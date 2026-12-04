@@ -36,7 +36,8 @@ version files, the AI statement) are in `docs/project-engineer.yml`.
 **Before making any change, load the `proccoli-engineer` skill**
 (`.claude/skills/proccoli-engineer/SKILL.md`), which loads
 `software-project` and through it `software-design`, `software-testing`
-and `application-design`. Follow them.
+and the kind skills for a desktop app and a service (`kind-desktop-app`,
+`kind-service`: `project_config.py skills` lists them). Follow them.
 
 **The `software-engineering` plugin is required** (marketplace
 `mamadingleberry-claude-skills`, checked out at
@@ -52,7 +53,7 @@ isn't installed, ask the user to run
 (on GitHub; or `../mamadingleberry-claude-skills`, the local checkout) and
 `/plugin install software-engineering@mamadingleberry-claude-skills`.
 The skills form a tree: `proccoli-engineer` → `software-project` →
-`software-design`, `software-testing`, `application-design` →
+`software-design`, `software-testing`, `kind-desktop-app`, `kind-service` →
 `engineering-skills`.
 
 **The `engineering-skills` plugin is required** (alirezarezvani/claude-skills,

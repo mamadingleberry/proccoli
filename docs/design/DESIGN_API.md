@@ -31,7 +31,7 @@ What is versioned:
 
 | What | Where | Meaning |
 |---|---|---|
-| The package version | `src/proccoli/__init__.py` `__version__` (semantic versioning) | Every interface below; printed by `--version`, in D-Bus `Status`, in `export.json` |
+| The package version | `src/proccoli/__init__.py` `__version__` (semantic versioning); between releases the next one's `X.Y.Z-dev`, which a package build spells `X.Y.Z~dev.<time>.<commit>` (`packaging/deb_version.py`) so the release replaces it, and whose *About* shows the newest release's notes | Every interface below; printed by `--version`, in D-Bus `Status`, in `export.json` |
 | The history database schema | `meta.schema` row, `SCHEMA_VERSION` in `core/history_db.py` (now `2`) | [DESIGN_DB.md](DESIGN_DB.md): older files gain tables, a newer one stops a writer |
 | The privileged helper's protocol | `PROTOCOL = 4` in `helper/proccoli_helper.py` | Read from the installed file before any call (below) |
 | The readings protocol | `"protocol": [1, 2]` in every message; `VERSION` in `protocol/__init__.py` | [PROTOCOL.md](PROTOCOL.md): readers take their own major version and ignore unknown fields ([Feature 43](features/feature-43-a-versioned-readings-protocol.md)) |

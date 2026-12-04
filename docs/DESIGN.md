@@ -84,7 +84,7 @@ Released Features, Bugs and Spikes are listed by release in [DONE.md](design/DON
 - 🚧 [Feature 81: The mamadingleberry-app library as a dependency](design/features/feature-81-the-mamadingleberry-app-library-as-a-dependency.md)
 - ✅ [Feature 82: The basic modules and logging from the shared library](design/features/feature-82-the-basic-modules-and-logging-from-the-shared.md)
 - ✅ [Feature 83: Colors, styles and settings from the shared library](design/features/feature-83-colors-styles-and-settings-from-the-shared-library.md)
-- 🚧 [Feature 84: Charts, rows, ranges and the toolbar from the shared library](design/features/feature-84-charts-rows-ranges-and-the-toolbar-from-the-shared.md)
+- ✅ [Feature 84: Charts, rows, ranges and the toolbar from the shared library](design/features/feature-84-charts-rows-ranges-and-the-toolbar-from-the-shared.md)
 - 💡 [Feature 85: Previously seen Bluetooth devices and their history](design/features/feature-85-previously-seen-bluetooth-devices-and-their-history.md)
 - 💡 [Feature 86: None, one and several of each part in the demo and tests](design/features/feature-86-none-one-and-several-of-each-part-in-the-demo-and-tests.md)
 - 💡 [Feature 87: Part identity for each kind](design/features/feature-87-part-identity-for-each-kind.md)

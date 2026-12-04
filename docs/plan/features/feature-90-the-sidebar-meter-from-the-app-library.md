@@ -2,7 +2,9 @@
 
 Design note: [design/features/feature-90-the-sidebar-meter-from-the-app-library.md](../../design/features/feature-90-the-sidebar-meter-from-the-app-library.md)
 
-*In progress: built on the library's fix (its Bug 12); the build check waits for that fix's library release.*
+*🚧 In progress.*
+
+**Where it stands:** Built on the library's fix (its Bug 12); the build check waits for that fix's library release.
 
 **Asked for (2026-12-03):** while moving the meter in [Feature 84](feature-84-charts-rows-ranges-and-the-toolbar-from-the-shared.md)'s F84.6, the library's `Meter` lost the sidebar's entry colors; the user: "I'm working with an agent in that library. Log a feature to migrate to it once complete."
 

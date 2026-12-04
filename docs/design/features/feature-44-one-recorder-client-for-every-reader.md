@@ -2,7 +2,9 @@
 
 Plan: [plan/features/feature-44-one-recorder-client-for-every-reader.md](../../plan/features/feature-44-one-recorder-client-for-every-reader.md)
 
-*In progress: the client and the D-Bus transport are built (2026-11-30), and the window and `--watch` read through them; the SSH transport waits for Feature 17, the automatic choice of bus for Feature 25.*
+*🚧 In progress.*
+
+**Where it stands:** The client and the D-Bus transport are built (2026-11-30), and the window and `--watch` read through them; the SSH transport waits for Feature 17, the automatic choice of bus for Feature 25.
 
 The window and `--watch` each have their own D-Bus client of the recorder, and the Web GUI and the machine-wide recorder would add more. This makes one client, with the transport chosen when it's built.
 

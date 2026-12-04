@@ -2,7 +2,7 @@
 
 Plan: [plan/features/feature-88-parts-and-roles-in-the-history.md](../../plan/features/feature-88-parts-and-roles-in-the-history.md)
 
-*Not started.*
+*Open.*
 
 ### Context
 

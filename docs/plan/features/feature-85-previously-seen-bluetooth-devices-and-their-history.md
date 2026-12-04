@@ -2,7 +2,7 @@
 
 Design note: [design/features/feature-85-previously-seen-bluetooth-devices-and-their-history.md](../../design/features/feature-85-previously-seen-bluetooth-devices-and-their-history.md)
 
-*Not started.*
+*Open.*
 
 **Asked for (2026-12-03):** "a feature to track and display previously seen bluetooth devices along with their historical measurements (ie. write this to a database)".
 

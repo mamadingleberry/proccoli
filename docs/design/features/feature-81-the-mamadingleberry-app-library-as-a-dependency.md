@@ -2,7 +2,7 @@
 
 Plan: [plan/features/feature-81-the-mamadingleberry-app-library-as-a-dependency.md](../../plan/features/feature-81-the-mamadingleberry-app-library-as-a-dependency.md)
 
-*In progress.*
+*🚧 In progress.*
 
 ### Context
 

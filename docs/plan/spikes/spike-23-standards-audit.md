@@ -2,7 +2,7 @@
 
 Design note: [design/spikes/spike-23-standards-audit.md](../../design/spikes/spike-23-standards-audit.md)
 
-*✅ Answered: two stale test-file names, fixed in the audit.*
+*✅ Answered (2026-12-03): two stale test-file names, fixed in the audit.*
 
 **Question (2026-12-03):** Spike 21 finishing made a standards audit due, and the user chose *Run a standards audit*. Are the items finished since Spike 19 up to the standards?
 

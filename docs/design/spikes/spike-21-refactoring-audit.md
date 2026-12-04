@@ -2,7 +2,7 @@
 
 Plan: [plan/spikes/spike-21-refactoring-audit.md](../../plan/spikes/spike-21-refactoring-audit.md)
 
-*✅ Answered: light refactoring done; nothing new for a Feature.*
+*✅ Answered (2026-12-03): light refactoring done; nothing new for a Feature.*
 
 ## Looked at
 

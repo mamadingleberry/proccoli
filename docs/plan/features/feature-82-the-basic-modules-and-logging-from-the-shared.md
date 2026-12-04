@@ -2,7 +2,7 @@
 
 Design note: [design/features/feature-82-the-basic-modules-and-logging-from-the-shared.md](../../design/features/feature-82-the-basic-modules-and-logging-from-the-shared.md)
 
-*Done (2026-12-03).*
+*✅ Built (2026-12-03); in Unreleased.*
 
 **Asked for (2026-12-03):** the migration's step M2 (the library's `docs/app_migrations/MIGRATION_PROCCOLI.md`), chosen as "Start M2's first piece". Done "one pane/menu/menu entry at a time", with a build for the user to check after each piece.
 

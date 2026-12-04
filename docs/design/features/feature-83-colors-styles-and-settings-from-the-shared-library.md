@@ -2,7 +2,7 @@
 
 Plan: [plan/features/feature-83-colors-styles-and-settings-from-the-shared-library.md](../../plan/features/feature-83-colors-styles-and-settings-from-the-shared-library.md)
 
-*Done (2026-12-03).*
+*✅ Built (2026-12-03); in Unreleased.*
 
 ### Context
 

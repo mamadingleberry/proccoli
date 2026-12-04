@@ -2,7 +2,7 @@
 
 Design note: [design/spikes/spike-19-standards-audit.md](../../design/spikes/spike-19-standards-audit.md)
 
-*✅ Answered: nothing to fix.*
+*✅ Answered (2026-12-03): nothing to fix.*
 
 **Question (2026-12-03):** the upgrade to the software-engineering plugin 1.40.0-dev changed `docs/project-engineer.yml`, which makes an audit due. Is that change, and the project around it, up to the standards?
 

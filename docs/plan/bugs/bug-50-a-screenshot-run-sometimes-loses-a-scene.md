@@ -6,7 +6,7 @@ Design note: [design/bugs/bug-50-a-screenshot-run-sometimes-loses-a-scene.md](..
 
 **Seen (2026-12-03):** during [Feature 84](../features/feature-84-charts-rows-ranges-and-the-toolbar-from-the-shared.md)'s comparisons, every full `tests/ui/shoot.py` run on the headless display exited 1 and saved 98 or 99 of its 100 pictures. A different scene was missing each time (`battery-light`, `wide-placeholder`, `offline-dark`...), so the code under test isn't the cause.
 
-**Cause:** not found yet. `shoot()` returns false for the lost scene, but the run doesn't say which or why.
+**Cause:** not found yet; what's known is in the [design note](../../design/bugs/bug-50-a-screenshot-run-sometimes-loses-a-scene.md).
 
 ## Steps
 

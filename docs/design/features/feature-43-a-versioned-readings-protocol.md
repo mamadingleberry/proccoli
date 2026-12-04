@@ -2,7 +2,9 @@
 
 Plan: [plan/features/feature-43-a-versioned-readings-protocol.md](../../plan/features/feature-43-a-versioned-readings-protocol.md)
 
-*In progress: the protocol, `--watch` and the browser view are built (2026-11-30); the window's pages move over later.*
+*🚧 In progress.*
+
+**Where it stands:** The protocol, `--watch` and the browser view are built (2026-11-30); the window's pages move over later.
 
 Today the recorder's readings on the wire are its Python classes turned into JSON. This makes the format a documented contract with a version, so the window, `--watch`, the Web GUI and other machines can read it without Proccoli's classes.
 

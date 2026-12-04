@@ -18,6 +18,7 @@ from proccoli import (APP_ID, GPU_ICON, MEMORY_ICON, MISSING_APP_ICON, OVERVIEW_
 from proccoli.core.privileged import INSTALLED_HELPERS  # noqa: E402
 from proccoli.metrics import EXIT_SUPERSEDED  # noqa: E402
 from proccoli.helper.proccoli_helper import COMMANDS  # noqa: E402
+from versions import newest_release  # noqa: E402
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), ".."))
 DATA = os.path.join(ROOT, "data")
@@ -53,7 +54,7 @@ class DataFilesTest(unittest.TestCase):
         self.assertEqual(root.findtext("id"), APP_ID)
         self.assertEqual(root.findtext("launchable"), f"{APP_ID}.desktop")
         self.assertEqual(root.findtext("project_license"), "0BSD")
-        self.assertEqual(root.find("releases/release").get("version"), __version__)
+        self.assertEqual(root.find("releases/release").get("version"), newest_release())
 
 
 class PolicyTest(unittest.TestCase):
@@ -703,6 +704,22 @@ class DebVersionTest(unittest.TestCase):
             self.skipTest("no dpkg")
         dev = self.dv.deb_version("0.6.0", None, True, "ba1e13d", self.now)
         for older, newer in (("0.6.0", dev), (dev, "0.6.1")):
+            r = subprocess.run(["dpkg", "--compare-versions", older, "lt", newer])
+            self.assertEqual(r.returncode, 0, (older, newer))
+
+    def test_a_development_version_sorts_before_its_release(self):
+        """Between releases ``__version__`` is the next one's ``-dev``;
+        Debian reads a ``-`` as a package revision, which would sort a dev
+        build after the release itself, so the build spells it ``~dev``."""
+        self.assertEqual(self.dv.deb_version("0.7.0-dev", None, True, "ba1e13d", self.now),
+                         "0.7.0~dev.20261128T1546.ba1e13d")
+        self.assertEqual(self.dv.deb_version("0.7.0-dev", None, False, None, self.now),
+                         "0.7.0~dev.20261128T1546")
+        import shutil
+        if not shutil.which("dpkg"):
+            self.skipTest("no dpkg")
+        dev = self.dv.deb_version("0.7.0-dev", None, True, "ba1e13d", self.now)
+        for older, newer in (("0.6.0", dev), (dev, "0.7.0")):
             r = subprocess.run(["dpkg", "--compare-versions", older, "lt", newer])
             self.assertEqual(r.returncode, 0, (older, newer))
 

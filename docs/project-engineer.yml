@@ -169,8 +169,7 @@ version:               # software-project's *The version scheme* and *Where a ve
   scheme: semver  # semver (the default), calver, pep440, sequential, or custom:
   pattern: ""          # custom only: one regular expression a version must match
   files:  # where the version IS the value: pyproject.toml, package.json,
-    - src/proccoli/__init__.py
-    - data/io.github.mamadingleberry.Proccoli.metainfo.xml
+    - src/proccoli/__init__.py   # the metainfo's newest <release> is checked as app.metainfo
                        # plugin.json, src/<app>/__init__.py, debian/changelog, the
                        # metainfo... A kind check_release.py doesn't know:
                        #   - path: VERSION.txt
@@ -187,3 +186,6 @@ version:               # software-project's *The version scheme* and *Where a ve
 
 vendor:   # project-engineer's *Scripts the project runs without Claude*
   scripts: [run_quiet]   # which: run_quiet, check_screenshots, package_version; [] none. A copy is never edited here: a change goes to the plugin
+
+kind:   # Feature 38: what the project is and what it's for (the user's decisions; `project_config.py kinds` proposes them from the files)
+  is: [desktop-app, service]   # one or more: desktop-app, web-app, mobile-app, cli, tui, service, library, plugin, game, data, infrastructure, embedded, site, skills. Each with a skill (kind-<kind>) loads it (`project_config.py skills`); TBD until decided (asked every request)

@@ -4,8 +4,10 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
+sys.path.insert(0, os.path.dirname(__file__))
 
 import proccoli  # noqa: E402
+from versions import newest_release  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 SCREENSHOTS = os.path.join(ROOT, "docs", "screenshots")
@@ -29,7 +31,8 @@ def read_guide() -> str:
 
 class MetaTest(unittest.TestCase):
     def test_version_is_semver(self):
-        self.assertRegex(proccoli.__version__, r"^\d+\.\d+\.\d+$")
+        """A release, or between releases the next one's ``-dev``."""
+        self.assertRegex(proccoli.__version__, r"^\d+\.\d+\.\d+(-dev)?$")
 
     def test_app_id_is_a_valid_application_id(self):
         import gi
@@ -46,18 +49,18 @@ class MetaTest(unittest.TestCase):
         with open(readme, encoding="utf-8") as fh:
             text = fh.read()
         versions = set(re.findall(r"proccoli_(\d+\.\d+\.\d+)_all\.deb", text))
-        self.assertEqual(versions, {proccoli.__version__})
+        self.assertEqual(versions, {newest_release()})
         # ... and the checksums file published with them.
         sums = set(re.findall(r"proccoli_(\d+\.\d+\.\d+)_SHA256SUMS", text))
-        self.assertEqual(sums, {proccoli.__version__})
+        self.assertEqual(sums, {newest_release()})
 
     def test_the_user_guide_installs_this_version(self):
         text = read_guide()
         versions = set(re.findall(r"proccoli_(\d+\.\d+\.\d+)_all\.deb", text))
-        self.assertEqual(versions, {proccoli.__version__})
+        self.assertEqual(versions, {newest_release()})
         # ... and the checksums file published with them.
         sums = set(re.findall(r"proccoli_(\d+\.\d+\.\d+)_SHA256SUMS", text))
-        self.assertEqual(sums, {proccoli.__version__})
+        self.assertEqual(sums, {newest_release()})
 
     def test_app_name(self):
         self.assertTrue(proccoli.APP_NAME.strip())
@@ -166,10 +169,10 @@ class ReadmeTest(unittest.TestCase):
         self.assertIn("Claude", text)
 
     def test_the_security_policy_supports_this_release(self):
-        from proccoli import __version__
-        major, minor = __version__.split(".")[:2]
+        newest = newest_release()
+        major, minor = newest.split(".")[:2]
         text = self.read("SECURITY.md")
-        self.assertIn(f"| {major}.{minor}.x (newest: {__version__}) | Yes |", text)
+        self.assertIn(f"| {major}.{minor}.x (newest: {newest}) | Yes |", text)
         self.assertNotIn("extension", text)          # nothing Proccoli no longer ships
 
     def test_the_metainfo_screenshots_are_the_readmes(self):

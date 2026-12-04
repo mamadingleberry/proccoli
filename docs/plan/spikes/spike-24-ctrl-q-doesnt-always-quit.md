@@ -2,7 +2,7 @@
 
 Design note: [design/spikes/spike-24-ctrl-q-doesnt-always-quit.md](../../design/spikes/spike-24-ctrl-q-doesnt-always-quit.md)
 
-*💡 Not started.*
+*Open.*
 
 **Question (2026-12-03):** the user finds that Ctrl+Q sometimes doesn't close Proccoli. When doesn't it, and why?
 

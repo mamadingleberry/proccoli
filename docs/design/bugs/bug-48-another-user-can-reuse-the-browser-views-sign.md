@@ -2,7 +2,7 @@
 
 Plan: [plan/bugs/bug-48-another-user-can-reuse-the-browser-views-sign.md](../../plan/bugs/bug-48-another-user-can-reuse-the-browser-views-sign.md)
 
-*Fixed.*
+*✅ Fixed (2026-12-03); in Unreleased.*
 
 ### Cause
 

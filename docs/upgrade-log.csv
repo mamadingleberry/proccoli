@@ -68,3 +68,21 @@ Plugin version,Migration,Title,Status,Date (UTC),Changes
 1.36.0,,Do 1.36.0/1: run `/software-engineering:statusline install` (or `upgrade.py apply`) to refresh the line's copies; `statusline.py show` says when they're older.,done,2026-12-03T16:10:49Z,upgrade.py apply refreshed the line's copies
 1.37.0,,"Do 1.37.0/1: run `/software-engineering:statusline install` (or `upgrade.py apply`) to copy the pin module beside the line, then bind a shortcut if you want one (the user gu",not needed,2026-12-03T16:10:49Z,upgrade.py apply copied the pin module; no shortcut wanted (the user pins with /tab)
 1.40.0-dev,,verified at 1.40.0-dev,verified,2026-12-03T16:17:56Z,"settings, cross_check, work_log, audit, context, skill_refs, commands"
+1.40.0,,brought to 1.40.0,reached,2026-12-04T16:31:09Z,
+1.41.0,,brought to 1.41.0,reached,2026-12-04T16:31:09Z,
+1.41.1,,brought to 1.41.1,reached,2026-12-04T16:31:09Z,
+1.41.2,,brought to 1.41.2,reached,2026-12-04T16:31:09Z,
+1.42.0,,brought to 1.42.0,reached,2026-12-04T16:31:09Z,
+1.43.0,,brought to 1.43.0,reached,2026-12-04T16:31:09Z,
+1.44.0,,brought to 1.44.0,reached,2026-12-04T16:31:09Z,
+1.44.1,,brought to 1.44.1,reached,2026-12-04T16:31:09Z,
+1.44.2,,brought to 1.44.2,reached,2026-12-04T16:31:09Z,
+1.44.3,,brought to 1.44.3,reached,2026-12-04T16:31:09Z,
+1.45.0,,brought to 1.45.0,reached,2026-12-04T16:31:09Z,
+1.42.0,,Do 1.42.0/1: run `/software-engineering:upgrade`; its 1.42.0 migration renames the two old headings in `docs/plan/releases/unreleased.md`. Move or rename any other section t,done,2026-12-04T16:32:26Z,"unreleased.md: Fixed renamed Bugs and moved after Spikes (Features, Spikes, Bugs); released notes left as they are"
+1.42.0,,Do 1.42.0/2: run `cross_check.py` (or `work_log.py check`) and fix what it names in current notes; set `docs.index_order` to `number` or `newest` if you want the indexes' or,done,2026-12-04T16:32:26Z,"work_log.py check: 35 status lines rewritten to the standard forms (extra words kept as a 'Where it stands' line), Bugs 48-50's plans point to the design note for the cause, Feature 84 marked ✅ in DESIGN.md; index order left unchecked"
+1.43.0,,"Do 1.43.0/1: run `project_config.py kinds`, choose with the user, and set `kind.is` (and `kind.domain` if one fits): `project_config.py set kind.is ""[desktop-app, service]""`",done,2026-12-04T16:46:55Z,"kind.is set to [desktop-app, service] with the user (skills not chosen: Proccoli's one skill is for working on it); CLAUDE.md and the proccoli-engineer skill name the kind skills instead of application-design"
+1.41.0,,"Do 1.41.0/1: `/software-engineering:upgrade`, then `/software-engineering:statusline` to copy the new line to `~/.claude/`.",not needed,2026-12-04T16:46:55Z,the status line is a copy in the user's home; the user chose not to update it this session (/software-engineering:statusline when they want)
+1.41.0,,Do 1.41.0/2: `/software-engineering:statusline` to copy the new line to `~/.claude/`.,not needed,2026-12-04T16:46:55Z,"same as 1.41.0/1: the user's home copy, left to the user"
+1.43.0,,Do 1.43.0/2: run `/software-engineering:upgrade`. A project that chose `table` before 1.32.0 sets it back afterwards: `project_config.py set statusline.view table`.,not needed,2026-12-04T16:46:55Z,"the project never chose the table view (no statusline setting), so nothing to set back; the home copy is left to the user"
+1.45.0,,verified at 1.45.0,verified,2026-12-04T16:53:17Z,"settings, cross_check, work_log, audit, context, skill_refs, commands"
