@@ -2,9 +2,11 @@
 
 Plan: [plan/features/feature-90-the-sidebar-meter-from-the-app-library.md](../../plan/features/feature-90-the-sidebar-meter-from-the-app-library.md)
 
-*🚧 In progress.*
+*✅ Built (2026-12-04); in Unreleased.*
 
-**Where it stands:** Built (2026-12-03) on the library's fix; its build waits for that fix's release.
+**Where it stands:** Built (2026-12-03) on the library's fix, which shipped in its v0.6.0; Proccoli's packages require that version since 2026-12-04 (`packaging/app-library-version`).
+
+**Project overview window:** nothing: this is a refactor with no new work-log data.
 
 ### Context
 

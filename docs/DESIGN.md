@@ -90,7 +90,7 @@ Released Features, Bugs and Spikes are listed by release in [DONE.md](design/DON
 - 💡 [Feature 87: Part identity for each kind](design/features/feature-87-part-identity-for-each-kind.md)
 - 💡 [Feature 88: Parts and roles in the history](design/features/feature-88-parts-and-roles-in-the-history.md)
 - 💡 [Feature 89: Past parts and swaps in the window](design/features/feature-89-past-parts-and-swaps-in-the-window.md)
-- 🚧 [Feature 90: The sidebar meter from the app library](design/features/feature-90-the-sidebar-meter-from-the-app-library.md)
+- ✅ [Feature 90: The sidebar meter from the app library](design/features/feature-90-the-sidebar-meter-from-the-app-library.md)
 
 ### Features that Require Human Input
 

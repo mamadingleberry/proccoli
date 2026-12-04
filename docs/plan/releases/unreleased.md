@@ -9,6 +9,7 @@
 - [Feature 84: Charts, rows, ranges and the toolbar from the shared library](../features/feature-84-charts-rows-ranges-and-the-toolbar-from-the-shared.md): Proccoli's charts, rows, time ranges, graph toolbar and the pages it builds when you open them come from the same library. Nothing you see changes.
 - [Feature 43: A versioned readings protocol](../features/feature-43-a-versioned-readings-protocol.md) (F43.5): the recorder speaks only the documented protocol. Install `proccoli` and `proccoli-gui` from the same release: a window, `--watch` or browser view can't read a recorder from before v1.4.0, and says to update Proccoli.
 - [Feature 44: One recorder client for every reader](../features/feature-44-one-recorder-client-for-every-reader.md) (F44.5): the window, `proccoli --watch` and the browser view follow the same recorder. On a machine that records for everyone, members of the `proccoli` group see the machine's readings and history in each, and `--watch` no longer stops with *no answer* for people outside the group.
+- [Feature 90: The sidebar meter from the app library](../features/feature-90-the-sidebar-meter-from-the-app-library.md): the sidebar's bars and charts come from the shared library; Proccoli now needs mamadingleberry-app 0.6.0 or later.
 
 ## Spikes
 
