@@ -109,8 +109,9 @@ Each bug's cause and fix design, which links its plan side. ✅ fixed, 💡 not 
 
 - ✅ [Bug 48: Another user can reuse the browser view's sign-in](design/bugs/bug-48-another-user-can-reuse-the-browser-views-sign.md)
 - ✅ [Bug 49: Refused requests keep the browser view from going idle](design/bugs/bug-49-refused-requests-keep-the-browser-view-from-going.md)
-- 💡 [Bug 50: A screenshot run sometimes loses a scene](design/bugs/bug-50-a-screenshot-run-sometimes-loses-a-scene.md)
+- ✅ [Bug 50: A screenshot run sometimes loses a scene](design/bugs/bug-50-a-screenshot-run-sometimes-loses-a-scene.md)
 - ✅ [Bug 51: People outside the proccoli group lose their recorder](design/bugs/bug-51-people-outside-the-proccoli-group-lose-their-recorder.md)
+- 💡 [Bug 52: The browser view's picture can't start Firefox](design/bugs/bug-52-the-browser-views-picture-cant-start-firefox.md)
 
 ### Bugs that Require Human Input
 

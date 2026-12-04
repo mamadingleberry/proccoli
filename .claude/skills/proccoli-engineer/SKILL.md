@@ -95,8 +95,8 @@ skill.
   both ways).
 - Visual changes: add or update a scene in `tests/ui/shoot.py`, run
   `make screenshots` and look at the scenes that changed (a scene that
-  reports FAIL may be the headless display's blank-frame race: run it
-  again before suspecting the change).
+  reports FAIL says why, such as nothing painted in 20 s; every scene is
+  expected to pass, so look into one that doesn't).
 - **Documentation pictures** (the README's and the user guide's) are
   `DOC_SCENES` in `tests/ui/shoot.py` (the terminal's in
   `tests/ui/terminal_shot.py`): one picture per scene, in the light

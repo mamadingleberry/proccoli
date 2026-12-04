@@ -24,4 +24,5 @@
 
 - [Bug 48: Another user can reuse the browser view's sign-in](../bugs/bug-48-another-user-can-reuse-the-browser-views-sign.md): an address from *Open in Browser* or `proccoli --url` signs in once, and a page's sign-in lasts 12 hours or until the browser view stops.
 - [Bug 49: Refused requests keep the browser view from going idle](../bugs/bug-49-refused-requests-keep-the-browser-view-from-going.md)
+- [Bug 50: A screenshot run sometimes loses a scene](../bugs/bug-50-a-screenshot-run-sometimes-loses-a-scene.md): `make screenshots` saves every scene, even on a busy machine, and says why when it can't.
 - [Bug 51: People outside the proccoli group lose their recorder](../bugs/bug-51-people-outside-the-proccoli-group-lose-their-recorder.md): on a machine that records for everyone, people outside the `proccoli` group keep their own recorder and history, as the guide says, instead of losing both.
