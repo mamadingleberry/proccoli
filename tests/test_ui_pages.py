@@ -246,7 +246,7 @@ class GpuPagesTest(unittest.TestCase):
     def test_details_charts_are_the_shared_legend_charts(self):
         # every group is a LegendChart with the app's palette,
         # legend rules, hover, axes and Graph Time Range.
-        from proccoli.ui.widgets.legend_chart import LegendChart
+        from mamadingleberry_app.ui.widgets.legend_chart import LegendChart
         self.settings.set("show-graph-axes", True)
         self.settings.set("graph-time-range", "2-minutes")
         page = self.win.page("gpu-demo")
@@ -514,7 +514,7 @@ class GraphsFillThePageTest(unittest.TestCase):
     def test_the_per_cpu_chart_is_the_size_of_the_others(self):
         """Its legend is added under it rather than taken from its
         height, so it matches Frequency and Temperature."""
-        from proccoli.ui.widgets.graph_box import GraphBox
+        from mamadingleberry_app.ui.widgets.graph_box import GraphBox
         win, page = self.window("cpu", **{"show-logical-cpus": True})
         page.update_labels(page.monitor.latest)
         self.assertIs(page.legend.get_ancestor(GraphBox), page.threads)

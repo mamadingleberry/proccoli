@@ -191,7 +191,7 @@ class WindowGroupsTest(unittest.TestCase):
         return [m.progress for m in self.meters(item)]
 
     def test_a_collapsed_groups_devices_follow_the_graph_type(self):
-        from proccoli.ui.widgets.meter import MeterType
+        from mamadingleberry_app.ui.widgets.meter import MeterType
         win = self.make()
         group = win.sidebar.items["group-gpu"]
         self.ticker.tick_now()
@@ -205,6 +205,12 @@ class WindowGroupsTest(unittest.TestCase):
         self.settings.set("sidebar-meter-type", "progress-bar")
         self.assertEqual([m.meter_type for m in self.meters(group)],
                          [MeterType.PROGRESS_BAR] * 2)
+        # Each bar keeps its device's color, though it was colored
+        # before it was in the window.
+        for bar in self.bars(group):
+            self.assertTrue(any(c.startswith("entry-color-") for c in bar.get_css_classes()))
+        intel_meter = win.sidebar.items["gpu-demo"].meter
+        self.assertTrue(any(c.startswith("entry-color-") for c in intel_meter.progress.get_css_classes()))
         self.assertFalse(group.has_meter and group.meter.get_visible())
 
     def test_without_device_bars_a_groups_graph_has_every_device(self):

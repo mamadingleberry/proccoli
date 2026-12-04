@@ -26,7 +26,7 @@ from ..widgets.graph import Graph, GraphStyle
 from mamadingleberry_app.ui.widgets.double_graph_box import SPACING as PAIR_SPACING, DoubleGraphBox
 from ..widgets.graph_box import GraphBox
 from mamadingleberry_app.ui.widgets.info_row import InfoRow
-from ..widgets.legend_chart import LegendChart
+from mamadingleberry_app.ui.widgets.legend_chart import LegendChart
 from ..widgets.section import ListSection
 
 # Preferences that change how values are formatted.

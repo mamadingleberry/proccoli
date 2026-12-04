@@ -30,6 +30,8 @@ Option 1, as Features 82 and 83 did (the user, for the migration, 2026-12-03).
 - **`chart_settings`:** the same, but the library's `bind()` also takes `span_s` (a fixed span that *Graph Time Range* doesn't change) and `metric` (a `core.metrics.Metric`, whose `bits` says whether network units apply). The pages, the sidebar, the GPU tabs and the vendor views import it from there; only Preferences and the toolbar's items still name the graph keys in Proccoli's views.
 - **`info_row`, `double_graph_box`, `range_editor`, `reorderable`:** the same code but for their docstrings; the library's `InfoRow` also takes a `metric` (its title from the metric). The device pages, the dialogs, Preferences, the sidebar's menu and the graph toolbar import them from there.
 
+- **`legend`, `legend_chart`:** the same code; the library's `LegendChart` also takes a `metric`. It's built on the library's `GraphBox`, so until F84.7 the per-CPU chart's card is the library's and its neighbors' are Proccoli's; they size alike, as nothing checks the class. The meter stays Proccoli's: the library's loses a color set before it's in a window ([Feature 90](feature-90-the-sidebar-meter-from-the-app-library.md)).
+
 ### Trade-offs
 
 Proccoli's charts now change when the library's do: a change there needs Proccoli's screenshots compared. What stays Proccoli's: which readings each page charts, the sidebar's entries and their colors, the toolbar's own buttons.

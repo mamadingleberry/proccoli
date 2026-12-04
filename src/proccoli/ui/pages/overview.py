@@ -43,7 +43,7 @@ from mamadingleberry_app.core.units import Base, format_bytes, format_percent
 from ..sections import SectionSpec, sections_of, total_text, totals_for
 from ...processes.top import TOP_COUNT, TopMetric, top_apps, top_processes
 from ..widgets.graph import Graph, PaneGraph, SidebarGraph
-from ..widgets.meter import METER_HEIGHT, METER_HEIGHT_WITH_AXES
+from mamadingleberry_app.ui.widgets.meter import METER_HEIGHT, METER_HEIGHT_WITH_AXES
 from ..widgets.section import SECTION_SPACING, CardSection, SectionGrid
 from mamadingleberry_app.ui.cursor import clickable
 from ..widgets.top_table import TopTable

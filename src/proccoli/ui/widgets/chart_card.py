@@ -27,7 +27,7 @@ from typing import Optional, Sequence
 from gi.repository import Gtk
 
 from mamadingleberry_app.core.history import Series
-from .legend_chart import LegendChart
+from mamadingleberry_app.ui.widgets.legend_chart import LegendChart
 
 GRAPH_FLOOR = 64
 GRAPH_FLOOR_COMPACT = 56      # room for a plot between the axis labels

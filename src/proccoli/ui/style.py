@@ -9,7 +9,8 @@ from gi.repository import Gdk, Gtk
 from mamadingleberry_app.ui import style
 from mamadingleberry_app.ui.theme import Theme
 
-from .widgets.meter import ENTRY_CSS_COUNT
+# Sidebar entries that get their own color rule (more wrap around).
+ENTRY_CSS_COUNT = 24
 
 CSS = """
 /* The Intel Details tab: intel_gpu_top_gui's look. */

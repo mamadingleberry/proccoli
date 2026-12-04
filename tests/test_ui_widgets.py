@@ -27,7 +27,7 @@ if HAVE_DISPLAY:
     from proccoli.ui.pages.demo import DemoPage
     from proccoli.ui.widgets.graph import Graph, GraphStyle, accent_rgb
     from proccoli.ui.widgets.graph_box import GraphBox
-    from proccoli.ui.widgets.meter import Meter, MeterType
+    from mamadingleberry_app.ui.widgets.meter import Meter, MeterType
 
 
 def render(graph, w=200, h=100):
@@ -303,7 +303,8 @@ class GraphKindsTest(unittest.TestCase):
         self.assertEqual(PaneGraph().style, GraphStyle.NORMAL)
         self.assertEqual(SidebarGraph().style, GraphStyle.SMALL)
         self.assertTrue(issubclass(PaneGraph, Graph) and issubclass(SidebarGraph, Graph))
-        self.assertIsInstance(Meter().graph, SidebarGraph)
+        from mamadingleberry_app.ui.widgets import graph as app_graph
+        self.assertIsInstance(Meter().graph, app_graph.SidebarGraph)
         self.assertIsInstance(GraphBox("x", [("v", "%")]).graph, PaneGraph)
 
     def test_no_grid_on_the_sidebar(self):
@@ -365,45 +366,6 @@ class RowsTest(unittest.TestCase):
 
 
 @unittest.skipUnless(HAVE_DISPLAY, "no display")
-class MeterTest(unittest.TestCase):
-    def test_modes_and_fraction(self):
-        m = Meter()
-        self.assertIs(m.meter_type, MeterType.GRAPH)             # area chart by default
-        m.set_meter_type("progress-bar")
-        self.assertIs(m.meter_type, MeterType.PROGRESS_BAR)
-        m.set_fraction(1.7)
-        self.assertEqual(m.progress.get_fraction(), 1.0)
-        m.set_fraction(None)
-        self.assertEqual(m.progress.get_fraction(), 0.0)
-
-    def test_a_bar_is_as_slim_as_a_bar(self):
-        m = Meter("progress-bar")
-        bar = m.progress.measure(Gtk.Orientation.VERTICAL, 200)[1]
-        self.assertEqual(m.measure(Gtk.Orientation.VERTICAL, 200)[1], bar)   # not the graph's height
-        m.set_meter_type("graph")
-        self.assertGreater(m.measure(Gtk.Orientation.VERTICAL, 200)[1], bar)
-
-    def test_lines_in_entry_colors_are_unshaded(self):
-        m = Meter()
-        h = flat_history(40.0)
-        m.set_series([h.series("v"), h.series("v")], entries=[0, 3])
-        self.assertEqual(m.graph.series_entries, [0, 3])
-        self.assertFalse(m.graph.fill)                          # two lines: no shading
-        self.assertNotEqual(m.graph.color_for(0), m.graph.color_for(1))
-        m.set_series([h.series("v")])
-        self.assertTrue(m.graph.fill)
-
-    def test_area_chart_spans_the_row_and_has_no_grid(self):
-        m = Meter()
-        h = flat_history(40.0)
-        m.set_series([h.series("v")])
-        self.assertTrue(m.graph.get_hexpand())
-        self.assertFalse(m.graph.show_grid)
-        px = render(m.graph, 200, 36)
-        self.assertLess(px(100, 5)[3], px(100, 30)[3])          # filled under the line
-
-
-@unittest.skipUnless(HAVE_DISPLAY, "no display")
 class DemoPageTest(unittest.TestCase):
     def test_updates_from_monitor_and_settings(self):
         settings = Settings.for_tests()
@@ -428,58 +390,6 @@ class DemoPageTest(unittest.TestCase):
         settings.set("network-bits", True)                # not a network page
         self.assertEqual(read.format_for(0, 2048.0), "2.0 KiB/s")
         self.assertEqual(page.usage.graph.format_for(0, 42.0), "42 %")
-
-
-@unittest.skipUnless(HAVE_DISPLAY, "no display")
-class LegendChartTest(unittest.TestCase):
-    """The reusable many-line chart, on its own, outside any page."""
-
-    def make(self, n=4):
-        from proccoli.ui.widgets.legend_chart import LegendChart
-        from proccoli.ui.widgets.graph_box import GraphBox
-        history = History(30)
-        series = [history.define(f"s{i}", "%") for i in range(n)]
-        chart = LegendChart("Lines")
-        chart.set_lines(series, [f"Line {i}" for i in range(n)])
-        self.assertIs(chart.legend.get_ancestor(GraphBox), chart)    # inside the card
-        return chart, series
-
-    def test_lines_colors_values(self):
-        chart, series = self.make()
-        self.assertEqual(chart.graph.series, series)
-        self.assertFalse(chart.graph.fill)
-        self.assertEqual(len({chart.graph.color_for(i) for i in range(4)}), 4)
-        chart.set_values(["1 %", "2 %", "3 %", "4 %"])
-        self.assertEqual(chart.legend.items[2].value_label.get_label(), "3 %")
-        items = chart.legend.items
-        chart.set_lines(series, [f"Line {i}" for i in range(4)])          # unchanged: kept
-        self.assertIs(chart.legend.items[0], items[0])
-
-    def test_never_shows_nothing(self):
-        chart, _ = self.make()
-        legend, graph = chart.legend, chart.graph
-        legend.items[1].solo()
-        self.assertEqual(legend.shown(), [False, True, False, False])
-        legend.items[1].emit("clicked")                    # deselect the only one
-        self.assertEqual(legend.shown(), [True] * 4)
-        self.assertTrue(all(graph.series_shown(i) for i in range(4)))
-
-    def test_lines_without_data(self):
-        chart, _ = self.make(3)
-        legend, graph = chart.legend, chart.graph
-        legend.set_available(2, False)
-        self.assertFalse(legend.items[2].get_parent().get_visible())
-        self.assertFalse(graph.series_shown(2))
-        legend.items[0].emit("clicked")
-        legend.items[1].emit("clicked")                    # the last line with data
-        self.assertTrue(graph.series_shown(0) and graph.series_shown(1))
-        self.assertFalse(graph.series_shown(2))            # still nothing to draw
-
-    def test_standalone_legend_keeps_its_values(self):
-        chart, _ = self.make()
-        self.assertFalse(chart.fit_legend())               # not on screen: nothing to fit
-        self.assertFalse(chart.legend.compact)
-        self.assertGreater(chart.legend_height(0), 0)        # measurable for any page
 
 
 if __name__ == "__main__":

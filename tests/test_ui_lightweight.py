@@ -127,7 +127,7 @@ class LightweightWindowTest(unittest.TestCase):
     def test_overview_small_charts_and_a_full_sidebar_of_progress_bars(self):
         """the trend is on the Overview; the sidebar keeps the user's Full,
         with progress bars whatever each entry chose."""
-        from proccoli.ui.widgets.meter import MeterType
+        from mamadingleberry_app.ui.widgets.meter import MeterType
         from mamadingleberry_app.ui.chart_settings import ChartKind
         from proccoli.ui.widgets.graph import GraphStyle
         win = self.window(light_settings(**{"sidebar-style": "full",

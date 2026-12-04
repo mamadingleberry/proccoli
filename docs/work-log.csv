@@ -88,6 +88,7 @@ Feature,86,"None, one and several of each part in the demo and tests",open,,,202
 Feature,87,Part identity for each kind,open,,,2026-12-03T23:57:09Z,,,,,,,,,,,,,,,,
 Feature,88,Parts and roles in the history,open,,,2026-12-03T23:57:09Z,,,,,,,,,,,,,,,,
 Feature,89,Past parts and swaps in the window,open,,,2026-12-03T23:57:09Z,,,,,,,,,,,,,,,,
+Feature,90,The sidebar meter from the app library,in-progress,,,2026-12-04T00:20:49Z,,,,,,,,,,,,,,,,
 Bug,1,Graphs stretch old points after a time range change,done,,,2026-11-24,2026-11-24,v0.4.0,,Complex,4,,,,,,,,,logged date from git history; completed date is the release date; cost not measured; complexity estimated from the step count,,
 Bug,2,An APU's package power shown as the GPU's,done,,,2026-11-25,2026-11-25,v0.5.0,,Moderate,2,,,,,,,,,logged date from git history; completed date is the release date; cost not measured; complexity estimated from the step count,,
 Bug,3,An APU's graphics memory shown as the carve-out alone,done,,,2026-11-25,2026-11-25,v0.5.0,,Complex,4,,,,,,,,,logged date from git history; completed date is the release date; cost not measured; complexity estimated from the step count,,
