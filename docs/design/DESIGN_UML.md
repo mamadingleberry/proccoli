@@ -38,7 +38,7 @@ flowchart LR
         end
         WSrv -- "HTTP: page, /api/*, SSE" --> Browser["A browser on this computer"]
         Svc -- "Message (readings, device-added/removed)" --> WWC
-        Svc -- "Readings, DeviceAdded/Removed (signals)" --> RDM
+        Svc -- "Message (readings, device-added/removed)" --> RDM
         RDM -- "Describe(), Listen(), Flush(),<br/>AttachDetail(id, fd): a source started after the password" --> Svc
         Svc -- "Message (readings, device-added/removed)" --> WC
         WC -- "Describe(), Listen()" --> Svc
@@ -123,7 +123,7 @@ classDiagram
     class GpuBackend { <<strategy>> SUMMARY / DETAIL roles }
     class HistoryStore { record; backfill; housekeeping }
     class HistoryDb { SQL only }
-    class MetricsService { Devices(); Subscribe(); Flush(); Readings; Describe(); Listen(); Message }
+    class MetricsService { Describe(); Listen(); Unsubscribe(); Flush(); Message }
     class Collector
     class MainWindow
     class NavigationController { back; forward; mouse buttons; Go To }

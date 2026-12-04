@@ -147,12 +147,6 @@ class Monitor(GObject.Object):
                 # first reading.
                 "history": dict(self.history.keys())}
 
-    def reading(self, encode: Callable[[Any], Any]) -> Optional[dict]:
-        """The latest reading for a window (None before the first)."""
-        if self.latest is None:
-            return None
-        return {"snapshot": encode(self.latest)}
-
     def message_reading(self) -> Optional[dict]:
         """The latest reading in the documented form (``protocol``), or
         None before the first."""

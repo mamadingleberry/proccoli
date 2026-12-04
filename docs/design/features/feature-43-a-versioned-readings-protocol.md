@@ -2,9 +2,9 @@
 
 Plan: [plan/features/feature-43-a-versioned-readings-protocol.md](../../plan/features/feature-43-a-versioned-readings-protocol.md)
 
-*🚧 In progress.*
+*✅ Built (2026-12-04); in Unreleased.*
 
-**Where it stands:** The protocol, `--watch` and the browser view are built (2026-11-30); the window's pages move over later.
+**Where it stands:** Built. The protocol is the only way to read the recorder: the window, `--watch` and the browser view all use it, and the old form was removed on 2026-12-04 ([PROTOCOL.md](../PROTOCOL.md#the-only-form)).
 
 Today the recorder's readings on the wire are its Python classes turned into JSON. This makes the format a documented contract with a version, so the window, `--watch`, the Web GUI and other machines can read it without Proccoli's classes.
 
@@ -22,6 +22,8 @@ flowchart LR
       P -->|"SSH, JSON lines"| H["Feature 17 hub"]
     end
 ```
+
+**Project overview window:** nothing: this is a refactor with no new work-log data.
 
 ## Decision: a documented message format, separate from the classes
 
@@ -188,3 +190,5 @@ the same release.
 **Chosen by the user (2026-11-30):** option 1, the old form only. The
 class tags stay inside `x-proccoli` and `x-proccoli-gpu`; F43.5's check
 is that no old calls or signals are left.
+
+**Built (2026-12-04)** as chosen. `MetricsService` sends only `Message`, to `Listen` callers (all of them on the system bus, broadcast on the session bus), and nothing while nobody listens. `RecorderClient` treats `UnknownMethod` on `Describe` as `UNREADABLE`, logs that both packages should come from the same release, and calls nothing more; the window's banner then says to update Proccoli. Checked by `OneRecorderProtocolTest` (`tests/test_static.py`: no old name in any module outside `ui/`) and `test_the_old_calls_and_signals_are_gone` (`tests/test_protocol.py`: the introspection data offers only the documented calls and `Message`).

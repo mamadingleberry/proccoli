@@ -23,12 +23,12 @@ from proccoli.devices.remote import RemoteDeviceManager  # noqa: E402
 from proccoli.devices.remote_monitors import (RemoteDetailBackend,  # noqa: E402
                                               RemoteGpuController, RemoteMonitor)
 from proccoli.gpu.controller import DetailState, GpuSnapshot  # noqa: E402
-from proccoli.metrics_service import MESSAGES, OLD, MetricsService  # noqa: E402
+from proccoli.metrics_service import MetricsService  # noqa: E402
 
 
 class OldRecorder(MetricsService):
-    """A recorder from before the readings protocol: it knows only the
-    old form."""
+    """A recorder from before the readings protocol: ``Describe`` and
+    ``Listen`` are unknown to it."""
 
     def _method_call(self, connection, sender, path, iface, method, params, invocation):
         if method in ("Describe", "Listen"):
@@ -56,7 +56,7 @@ class RemoteDevicesTest(PrivateBusTest):
         self.service = service
         return ctx
 
-    def window(self, settings=None):
+    def window(self, settings=None, connects=True):
         clock = iter(range(5000, 1_000_000)).__next__
         devices = RemoteDeviceManager(settings or self.settings, self.bus.connect(self),
                                       clock=lambda: float(clock()), auto_start=False)
@@ -64,7 +64,8 @@ class RemoteDevicesTest(PrivateBusTest):
         added = []
         devices.connect("device-added", lambda _d, m: added.append(m))
         devices.start()
-        self.assertTrue(pump_until(lambda: devices.connected), devices.status)
+        if connects:
+            self.assertTrue(pump_until(lambda: devices.connected), devices.status)
         return devices, added
 
     def tick(self, ctx, devices, n=1):
@@ -118,8 +119,7 @@ class RemoteDevicesTest(PrivateBusTest):
     def test_the_window_reads_the_documented_form_only(self):
         ctx = self.collector(LAPTOP)
         devices, _ = self.window()
-        self.assertFalse(devices.old_form)
-        self.assertEqual(list(self.service.forms.values()), [{MESSAGES}])
+        self.assertEqual(len(self.service.subscribers), 1)
         self.tick(ctx, devices, 2)
         for local in ctx.devices.monitors():
             if local.latest is not None:
@@ -127,15 +127,14 @@ class RemoteDevicesTest(PrivateBusTest):
                 self.assertEqual(type(remote), type(local.latest), local.info.id)
                 self.assertEqual(remote.usage_text, local.latest.usage_text, local.info.id)
 
-    def test_a_recorder_older_than_the_protocol_is_read_in_its_old_form(self):
-        ctx = self.collector(RENOIR, service_class=OldRecorder)
-        devices, _ = self.window()
-        self.assertTrue(devices.old_form)
-        self.assertEqual(list(self.service.forms.values()), [{OLD}])
-        self.tick(ctx, devices, 2)
-        gpu = devices.monitor("gpu-0000:03:00.0")
-        self.assertEqual(gpu.detail_state, DetailState.RUNNING)
-        self.assertIsInstance(gpu.latest, GpuSnapshot)
+    def test_a_recorder_older_than_the_protocol_says_to_update(self):
+        self.collector(RENOIR, service_class=OldRecorder)
+        with self.assertLogs("proccoli.client.recorder", "WARNING"):
+            devices, added = self.window(connects=False)
+            self.assertTrue(pump_until(lambda: "update Proccoli" in devices.status),
+                            devices.status)
+        self.assertFalse(devices.connected)
+        self.assertEqual((added, self.service.subscribers), ([], {}))
 
     def test_a_gpu_with_its_details(self):
         ctx = self.collector(RENOIR)
@@ -300,7 +299,7 @@ class NoStrayCollectorTest(unittest.TestCase):
         self.addCleanup(bus.stop)
         conn = bus.connect(self)
         box = []
-        conn.call(BUS_NAME, OBJECT_PATH, INTERFACE, "Devices", None, None,
+        conn.call(BUS_NAME, OBJECT_PATH, INTERFACE, "Describe", None, None,
                   Gio.DBusCallFlags.NONE, 2000, None,
                   lambda c, r: box.append(self._error(c, r)))
         self.assertTrue(pump_until(lambda: box))

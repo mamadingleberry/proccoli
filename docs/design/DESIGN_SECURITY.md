@@ -35,7 +35,7 @@ Two reviews found and fixed the issues below:
 |---|---|---|
 | A program the person runs | Code as the person | Reuse a password prompt or a kept authorisation; replace the helper; plant code next to it |
 | Another local user | An account | Name a process to inject markup; read the machine's history or readings |
-| A member of the `proccoli` group | Group membership | Feed the machine recorder a forged or endless stream; flood `Retry` / `Subscribe` |
+| A member of the `proccoli` group | Group membership | Feed the machine recorder a forged or endless stream; flood `Retry` / `Listen` |
 | The `proccoli` user, compromised | A bug in the machine recorder first | Plant a view or trigger in the shared history that the window runs |
 | A USB device or a failing tool | Plugging it in | Text with markup or control characters in a model name or error |
 | A web page the person visits | Their browser | Read `127.0.0.1:8737` from its script (CSRF, DNS rebinding); frame the page |
@@ -91,8 +91,8 @@ flowchart LR
     REC --> STATE
     GUI --> STATE
     REC --- SM
-    GUI -- "Subscribe, AttachDetail(fd)" --> SM
-    GUI -- "group proccoli: Subscribe" --> SYM
+    GUI -- "Listen, AttachDetail(fd)" --> SM
+    GUI -- "group proccoli: Listen" --> SYM
     MR --- SYM
     MR --> MDB
     GUI -- "read-only, trusted_schema=OFF" --> MDB
@@ -126,7 +126,7 @@ under `tests/`.
 | T9 | I | Someone outside the group reads the machine's history | `0640` in `0750`, `UMask=0027`, `StateDirectoryMode=0750` | `test_history_store.py` `test_the_machines_history_is_group_readable`; `test_packaging.py` `test_the_machine_recorder_and_its_unit` |
 | T10 | S, I | Another program owns the system bus name, or a non-member listens | Only the `proccoli` user may own it; only the group and root may send; readings unicast to subscribers | `test_packaging.py` `test_the_machine_bus_policy`, `test_dbus_daemon_reads_the_policy`; `test_metrics_service.py` `test_on_the_system_bus_readings_go_to_subscribers_only` |
 | T11 | T, D | A group member forges GPU details or sends an endless object (S4) | `AttachDetail` root-only in the bus policy and in the recorder (`caller_uid`); 1 MiB cap per stream object ([Bug 32](bugs/bug-32-a-group-member-can-exhaust-or-forge-gpu-details.md)) | `test_metrics_service.py` `test_on_the_system_bus_only_root_attaches_a_stream`; the library's `tests/test_jsonstream.py` (`mamadingleberry-app`, from [Feature 82](features/feature-82-the-basic-modules-and-logging-from-the-shared.md)) `test_an_object_that_never_ends_is_dropped`, `test_the_cap_leaves_real_objects_alone` |
-| T12 | D | A group member floods `Retry` or `Subscribe` (S7) | One `Retry` per caller per interval; capped subscribers | `test_hardening.py` `test_retry_once_per_interval_per_caller`, `test_subscribers_are_capped`; `test_metrics_service.py` `test_on_the_system_bus_readers_and_retries_are_limited` |
+| T12 | D | A group member floods `Retry` or `Listen` (S7) | One `Retry` per caller per interval; capped subscribers | `test_hardening.py` `test_retry_once_per_interval_per_caller`, `test_subscribers_are_capped`; `test_metrics_service.py` `test_on_the_system_bus_readers_and_retries_are_limited` |
 | T13 | E | A bug in the machine recorder reaches more than it needs (S5) | The unit's sandbox (table above), exposure score under 4 | `test_packaging.py` `test_the_machine_recorder_and_its_unit`, `test_the_machine_unit_verifies`, `test_the_machine_unit_scores_well` |
 | T14 | E | A recorder asks for a password, or root, on its own | Recorder profiles never elevate | `test_metrics.py` `test_gpu_details_never_elevate`; `test_machine_config.py` `test_a_recorder_profile` |
 | T15 | T | A compromised `proccoli` user plants a view or trigger in the shared history (N4) | Read-only opens and `PRAGMA trusted_schema = OFF` on every connection | `test_hardening.py` `test_every_connection_distrusts_the_schema` |

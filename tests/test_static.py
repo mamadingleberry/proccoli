@@ -427,6 +427,31 @@ class InstallSplitTest(unittest.TestCase):
 
 
 
+class OneRecorderProtocolTest(unittest.TestCase):
+    """The recorder and its readers speak only the documented protocol
+    (``Describe``, ``Listen``, ``Message``): the calls and signals of the
+    form before it stay gone. Page and group titles in ``ui/`` may use
+    the same words."""
+
+    OLD = {"Devices", "Subscribe", "Readings", "DeviceAdded", "DeviceRemoved"}
+
+    def old_names(self, text: str) -> set:
+        found = {n.value for n in ast.walk(ast.parse(text))
+                 if isinstance(n, ast.Constant) and n.value in self.OLD}
+        found |= {m for m in re.findall(r'name="(\w+)"', text) if m in self.OLD}
+        return found
+
+    def test_no_old_calls_or_signals(self):
+        offenders = {rel: sorted(found) for rel, text in modules()
+                     if not rel.startswith("ui/") and (found := self.old_names(text))}
+        self.assertEqual(offenders, {})
+
+    def test_the_check_catches_each_form(self):
+        self.assertEqual(self.old_names('call("Subscribe")'), {"Subscribe"})
+        self.assertEqual(self.old_names('X = \'<signal name="Readings"/>\''), {"Readings"})
+        self.assertEqual(self.old_names('listen("Message")'), set())
+
+
 class NoPlanningReferencesTest(unittest.TestCase):
     """Code, comments, docstrings and tests carry no planning metadata
     (milestone, idea, bug or step numbers, DESIGN.md / PLAN.md sections):

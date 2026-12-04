@@ -4,16 +4,9 @@
 starting again), asks for its devices (``Describe``), listens
 (``Listen``), and hands its reader each documented message
 (``protocol``): ``readings``, ``device-added``, ``device-removed``. A
-recorder older than the protocol (``Describe`` is an unknown method) is
-read in its old form (``Devices``, ``Subscribe``, the ``Readings``,
-``DeviceAdded`` and ``DeviceRemoved`` signals) and turned into the same
-messages here, once, so readers have one form to read. While the old
-form is still served, a reader that needs the old readings themselves
-(the window, which rebuilds its snapshots from them) can take them
-with ``on_old_readings`` instead.
-
-Only the form it's reading is read: on the session bus the other form's
-signals go to everyone. How it reaches the recorder is the transport's
+recorder older than the protocol (``Describe`` is an unknown method)
+can't be read: the reader is told it's ``UNREADABLE``, so it can say to
+update Proccoli. How it reaches the recorder is the transport's
 business (``transports``).
 """
 
@@ -32,7 +25,7 @@ log = logging.getLogger(__name__)
 RECEIVING = "receiving"         # listening: messages come as they're sent
 GONE = "gone"                   # no recorder (at start, or it stopped)
 NO_ANSWER = "no-answer"         # it's there but didn't answer (the detail says why)
-UNREADABLE = "unreadable"       # it speaks a protocol this reader can't read
+UNREADABLE = "unreadable"       # it speaks another protocol, or none (it's older)
 NO_BUS = "no-bus"               # the transport couldn't open (the detail says why)
 
 
@@ -45,23 +38,19 @@ class RecorderClient:
       ``device-removed`` message, with its JSON text (passed on unread
       by the browser view);
     - ``on_status(connected, reason, detail)``: ``reason`` is one of
-      ``RECEIVING``, ``GONE``, ``NO_ANSWER``, ``UNREADABLE``, ``NO_BUS``;
-    - ``on_old_readings(time_ms, payload)``, optional: an old recorder's
-      readings as it sent them, instead of as a message.
+      ``RECEIVING``, ``GONE``, ``NO_ANSWER``, ``UNREADABLE``, ``NO_BUS``.
     """
 
     def __init__(self, transport: Transport, *,
                  on_devices: Callable[[list], None] = lambda _d: None,
                  on_message: Callable[[dict, str], None] = lambda _m, _t: None,
-                 on_status: Callable[[bool, str, str], None] = lambda _c, _r, _d: None,
-                 on_old_readings: Optional[Callable[[int, dict], None]] = None) -> None:
+                 on_status: Callable[[bool, str, str], None] = lambda _c, _r, _d: None
+                 ) -> None:
         self.transport = transport
         self.on_devices = on_devices
         self.on_message = on_message
         self.on_status = on_status
-        self.on_old_readings = on_old_readings
         self.connected = False
-        self.old_form = False               # a recorder older than the protocol
         self._refused: set = set()          # versions already said we can't read
 
     # -- lifecycle --------------------------------------------------------------------
@@ -78,9 +67,6 @@ class RecorderClient:
     def _follow(self) -> None:
         t = self.transport
         t.listen("Message", self._message)
-        t.listen("Readings", self._old_readings)
-        t.listen("DeviceAdded", self._old_added)
-        t.listen("DeviceRemoved", self._old_removed)
         t.watch(self._appeared, self._vanished)
 
     def stop(self) -> None:
@@ -125,8 +111,9 @@ class RecorderClient:
     def _described(self, text: Optional[str], failed: Optional[CallFailed]) -> None:
         if failed is not None:
             if failed.name == UNKNOWN_METHOD:
-                log.debug("the recorder predates the readings protocol: reading its old form")
-                self.transport.call("Devices", done=self._old_devices, reply="(s)")
+                log.warning("the recorder is older than the readings protocol: "
+                            "install both packages from the same release")
+                self._status(False, UNREADABLE)
             else:
                 self._status(False, NO_ANSWER, failed.message)
             return
@@ -138,22 +125,8 @@ class RecorderClient:
         if not self._accepts(message) or not isinstance(message.get("devices"), list):
             self._status(False, UNREADABLE)
             return
-        self.old_form = False
         self.on_devices([d for d in message["devices"] if isinstance(d, dict) and d.get("id")])
         self.transport.call("Listen", done=self._listening)
-
-    def _old_devices(self, text: Optional[str], failed: Optional[CallFailed]) -> None:
-        try:
-            if failed is not None:
-                raise ValueError(failed.message)
-            described = json.loads(text)
-        except ValueError as exc:
-            self._status(False, NO_ANSWER, str(exc))
-            return
-        self.old_form = True
-        self.on_devices(reader.from_old_devices(
-            described if isinstance(described, list) else [])["devices"])
-        self.transport.call("Subscribe", done=self._listening)
 
     def _listening(self, _answer, failed: Optional[CallFailed]) -> None:
         if failed is not None:
@@ -176,47 +149,12 @@ class RecorderClient:
         return False
 
     def _message(self, text: str) -> None:
-        if self.old_form:
-            return
         try:
             message = json.loads(text)
         except ValueError:
             return
         if self._accepts(message) and _complete(message):
             self.on_message(message, text)
-
-    # A recorder older than the protocol: the same, from its old signals.
-
-    def _old_readings(self, time_ms: int, _mono, text: str) -> None:
-        if not self.old_form:
-            return
-        try:
-            payload = json.loads(text)
-        except ValueError:
-            return
-        if not isinstance(payload, dict):
-            return
-        if self.on_old_readings is not None:
-            self.on_old_readings(time_ms, payload)
-            return
-        message = reader.from_old_readings(time_ms, payload)
-        self.on_message(message, messages.dumps(message))
-
-    def _old_added(self, text: str) -> None:
-        if not self.old_form:
-            return
-        try:
-            described = json.loads(text)
-        except ValueError:
-            return
-        if isinstance(described, dict) and described.get("id"):
-            message = messages.device_added(described)
-            self.on_message(message, messages.dumps(message))
-
-    def _old_removed(self, device_id: str) -> None:
-        if self.old_form:
-            message = messages.device_removed(device_id)
-            self.on_message(message, messages.dumps(message))
 
 
 def _complete(message: dict) -> bool:

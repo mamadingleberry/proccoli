@@ -307,14 +307,6 @@ class GpuController(Monitor):
             "processes": encode(self.process_usage()),
         }
 
-    def reading(self, encode) -> Optional[dict]:
-        """The Details state, sample and per-process use too."""
-        out = super().reading(encode)
-        if out is None:
-            return None
-        out["gpu"] = self.details(encode)
-        return out
-
     def message_reading(self) -> Optional[dict]:
         """Each process's share of this card too, in percent, and the
         Details for Proccoli's window in the internal field."""

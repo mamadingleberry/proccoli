@@ -67,7 +67,8 @@ on the way out.
 
 **Chosen by the user (2026-11-30):** D-Bus transports now, the SSH one
 with Feature 17; built now, with `on_old_readings` until the old form is
-retired.
+retired. (It was, with Feature 43 on 2026-12-04: the client has no
+fallback and no `on_old_readings` now.)
 
 ## How it's built (2026-11-30)
 
@@ -78,14 +79,14 @@ sequenceDiagram
     participant T as DBusTransport
     participant MS as MetricsService
     R->>C: start()
-    C->>T: open (gets the bus), listen (Message and the old signals), watch the name
+    C->>T: open (gets the bus), listen (Message), watch the name
     T-->>C: appeared
-    C->>MS: Describe() (UnknownMethod: Devices(), the old form)
+    C->>MS: Describe() (UnknownMethod: an older recorder, on_status(False, UNREADABLE))
     C-->>R: on_devices(protocol devices)
-    C->>MS: Listen() (old form: Subscribe())
+    C->>MS: Listen()
     C-->>R: on_status(True, RECEIVING)
-    MS-->>C: Message (old form: Readings, DeviceAdded, DeviceRemoved, turned into messages)
-    C-->>R: on_message(message, text) (or on_old_readings)
+    MS-->>C: Message (readings, device-added, device-removed)
+    C-->>R: on_message(message, text)
     T-->>C: vanished
     C-->>R: on_status(False, GONE)
     R->>C: stop(): Unsubscribe() when connected

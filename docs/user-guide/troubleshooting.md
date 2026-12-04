@@ -44,6 +44,11 @@ opens the project's issues). It names nothing about you or your machine.
 - **The window stops getting readings:** a banner above the pages says
   so, with *Try Again*; `proccoli --status` and `proccoli --watch`'s
   *Logs* tab say why the recorder stopped ([In a terminal](terminal.md)).
+- **The banner says to update Proccoli:** the window and the recorder
+  come from different releases, and the recorder is from before v1.4.0.
+  Install `proccoli` and `proccoli-gui` from the same release
+  ([Updating](getting-started.md#updating)); `proccoli --watch` and the
+  browser page then show readings again too.
 - **Something looks wrong or the window stops responding:** check the
   log (Preferences → *System* → *Diagnostics* → *Open Folder*). If the
   window ever stops responding for more than a few seconds, Proccoli

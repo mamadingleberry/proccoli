@@ -25,6 +25,7 @@ from mamadingleberry_app.core.ticker import Ticker  # noqa: E402
 from proccoli.devices import snapshot_codec  # noqa: E402
 from proccoli.devices.cpu import CpuSnapshot  # noqa: E402
 from proccoli.gpu.amdgpu.backend import demo_sample  # noqa: E402
+from proccoli.protocol import messages  # noqa: E402
 from proccoli.metrics_service import (BUS_NAME, INTERFACE, OBJECT_PATH,  # noqa: E402
                                       MetricsService)
 
@@ -147,14 +148,25 @@ class ServiceTest(unittest.TestCase):
         return reply.unpack()[0] if reply is not None and reply.n_children() else None
 
     def readings(self, conn=None):
+        """The readings messages ``conn`` receives."""
         got = []
+
+        def message(*a):
+            data = json.loads(a[5].unpack()[0])
+            if data.get("type") == "readings":
+                got.append(data)
         (conn or self.client).signal_subscribe(
-            BUS_NAME, INTERFACE, "Readings", OBJECT_PATH, None, Gio.DBusSignalFlags.NONE,
-            lambda *a: got.append(a[5].unpack()))
+            BUS_NAME, INTERFACE, "Message", OBJECT_PATH, None, Gio.DBusSignalFlags.NONE,
+            message)
         return got
 
+    def described(self):
+        """``Describe``'s devices, each as ``Monitor.describe`` said it."""
+        from proccoli.devices.remote_monitors import described_of
+        return [described_of(d) for d in json.loads(self.call("Describe"))["devices"]]
+
     def test_devices(self):
-        devices = json.loads(self.call("Devices"))
+        devices = self.described()
         ids = [d["id"] for d in devices]
         self.assertIn("cpu", ids)
         gpu = next(d for d in devices if d["kind"] == "gpu")
@@ -168,20 +180,17 @@ class ServiceTest(unittest.TestCase):
         pump(lambda: False, 0.2)
         self.assertEqual(got, [])                          # nobody subscribed
         self.assertEqual(self.service.sent, 0)
-        self.call("Subscribe")
+        self.call("Listen")
         for _ in range(2):
             self.ctx.ticker.tick_now()
         self.assertTrue(pump(lambda: len(got) == 2))
-        time_ms, _mono, text = got[-1]
-        self.assertGreater(time_ms, 1_700_000_000_000)
-        payload = json.loads(text)
+        self.assertGreater(got[-1]["time"], 1_700_000_000_000)
+        payload = got[-1]["devices"]
         # (The Renoir fixture is the GPU's files only: the processor and
         # memory have nothing to read, so the GPU is the one reading.)
         self.assertEqual(list(payload), ["gpu-0000:03:00.0"])
-        snap = snapshot_codec.decode(payload["gpu-0000:03:00.0"]["snapshot"])
-        self.assertEqual(type(snap).__name__, "GpuSnapshot")
-        self.assertIsNotNone(snap.summary.usage)
-        gpu = payload["gpu-0000:03:00.0"]["gpu"]
+        self.assertIsNotNone(payload["gpu-0000:03:00.0"]["usage"])
+        gpu = payload["gpu-0000:03:00.0"][messages.INTERNAL_GPU]
         self.assertEqual(gpu["detail_state"], "RUNNING")
         self.assertEqual(gpu["detail_source"], "amdgpu")
         self.assertEqual(snapshot_codec.decode(gpu["detail_sample"]).__class__.__name__,
@@ -193,15 +202,14 @@ class ServiceTest(unittest.TestCase):
 
     def test_a_client_that_leaves_is_forgotten(self):
         other = self.connect()
-        self.call("Subscribe", other)
+        self.call("Listen", other)
         self.assertTrue(pump(lambda: len(self.service.subscribers) == 1))
         other.close_sync(None)
         self.assertTrue(pump(lambda: len(self.service.subscribers) == 0))
 
     def test_gpu_devices_carry_what_the_window_needs(self):
         from proccoli.gpu.info import GpuInfo, GpuVendor
-        devices = json.loads(self.call("Devices"))
-        gpu = next(d for d in devices if d["kind"] == "gpu")["gpu"]
+        gpu = next(d for d in self.described() if d["kind"] == "gpu")["gpu"]
         info = snapshot_codec.decode(gpu["info"])
         self.assertIsInstance(info, GpuInfo)
         self.assertEqual(info.vendor, GpuVendor.AMD)
@@ -289,7 +297,7 @@ class ServiceTest(unittest.TestCase):
             self.ctx.ticker.tick_now()
             clock[0] += 1
         self.assertGreater(len(store._buffer), 0)
-        self.call("Subscribe")
+        self.call("Listen")
         self.assertEqual(store._buffer, [])
         db = HistoryDb(path, readonly=True)
         self.addCleanup(db.close)
@@ -309,7 +317,7 @@ class ServiceTest(unittest.TestCase):
                              lambda: clock[0])
         self.addCleanup(store.shutdown)
         self.service.store = store
-        self.call("Subscribe")
+        self.call("Listen")
         for _ in range(4):
             self.ctx.ticker.tick_now()
             clock[0] += 1
@@ -340,7 +348,7 @@ class ServiceTest(unittest.TestCase):
         self.assertTrue(pump(lambda: lost))
         self.assertEqual(lost, [os.getpid()])        # both connections are this process's
         self.assertEqual(self.owner(), first)        # the first keeps serving
-        self.assertIn("cpu", [d["id"] for d in json.loads(self.call("Devices"))])
+        self.assertIn("cpu", [d["id"] for d in self.described()])
 
     def test_a_second_recorder_leaves(self):
         """``run`` returns (its own status) once it finds the readings served,
@@ -368,12 +376,12 @@ class ServiceTest(unittest.TestCase):
         self.service.unicast = True                  # as when it serves the system bus
         outsider = self.connect()
         theirs, mine = self.readings(outsider), self.readings()
-        self.call("Subscribe")
+        self.call("Listen")
         self.ctx.ticker.tick_now()
         self.assertTrue(pump(lambda: mine))
         pump(lambda: False, 0.2)
         self.assertEqual(theirs, [])                 # never subscribed: nothing reaches it
-        self.call("Subscribe", outsider)
+        self.call("Listen", outsider)
         self.ctx.ticker.tick_now()
         self.assertTrue(pump(lambda: theirs))
 
@@ -383,9 +391,9 @@ class ServiceTest(unittest.TestCase):
         self.service.unicast = True
         outsider = self.connect()
         with mock.patch.object(service_module, "MAX_SUBSCRIBERS", 1):
-            self.call("Subscribe")
+            self.call("Listen")
             box = []
-            outsider.call(BUS_NAME, OBJECT_PATH, INTERFACE, "Subscribe", None, None,
+            outsider.call(BUS_NAME, OBJECT_PATH, INTERFACE, "Listen", None, None,
                           Gio.DBusCallFlags.NONE, 2000, None,
                           lambda c, res: box.append(self._error(c, res)))
             self.assertTrue(pump(lambda: box))

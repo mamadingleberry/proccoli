@@ -2,7 +2,7 @@
 
 Design note: [design/features/feature-43-a-versioned-readings-protocol.md](../../design/features/feature-43-a-versioned-readings-protocol.md)
 
-*In progress.* A refactor proposed on 2026-11-29 from a survey of the code. F43.1–F43.4 built on 2026-11-30 (the protocol, `--watch`, the browser view and the window, protocol 1.1); F43.5 (retiring the old form) after a release that carries both forms.
+*✅ Built (2026-12-04); in Unreleased.* A refactor proposed on 2026-11-29 from a survey of the code. F43.1–F43.4 built on 2026-11-30 (the protocol, `--watch`, the browser view and the window, protocol 1.1) and released in v1.4.0; F43.5 (retiring the old form) built on 2026-12-04.
 
 **Asked for (2026-11-29):** "Look for opportunities for medium to larger scale refactors. Keep in mind all the major aspects (proccoli (--watch and other options), the future Web GUI, database design, and proccoli-gui) and keep in mind future potential expansion to ARM machines. Document any and all refactors as new Features, do not implement any at this time."
 
@@ -27,7 +27,7 @@ Design note: [design/features/feature-43-a-versioned-readings-protocol.md](../..
 | ✅ F43.2 | `protocol/` (display-free, no device classes): `encode_reading(snapshot)` from each snapshot to the documented form, and light reader types for clients | Round trip for every snapshot type; `--watch`'s reader built only from the documented fields |
 | ✅ F43.3 | `metrics_service`: a `protocol` field in `Status()`; `Readings` carries the new form; the old form kept one release for a window older than its recorder | A client of each version against a recorder of the other, on `Gio.TestDBus` |
 | ✅ F43.4 | The window's pages read the documented form through `devices/remote.py` (the snapshot classes stay inside the recorder) | The page smoke tests, fed from recorded protocol messages |
-| F43.5 | Retire the old form: `Devices`, `Subscribe`, the old signals, the client's fallback (option 1 chosen: [design note](../../design/features/feature-43-a-versioned-readings-protocol.md#retiring-the-old-form-f435)) | `tests/test_static.py` and the bus tests: no old calls or signals |
+| ✅ F43.5 | Retire the old form: `Devices`, `Subscribe`, the old signals, the client's fallback (option 1 chosen: [design note](../../design/features/feature-43-a-versioned-readings-protocol.md#retiring-the-old-form-f435)) | `tests/test_static.py` and the bus tests: no old calls or signals |
 
 **Risks and open points:**
 
@@ -41,3 +41,4 @@ Design note: [design/features/feature-43-a-versioned-readings-protocol.md](../..
 - F43.3: `Describe`, `Listen` and the `Message` signal next to the old calls (not a changed `Readings`, so the window needs nothing); `Status` carries `protocol`. `--watch` and the browser view read only the protocol, falling back to the old form with an older recorder; tested against both on a private bus.
 - CI installs `python3-jsonschema` so the schema tests run there.
 - F43.4: protocol 1.1 (a reading's `state`); Proccoli's own `x-proccoli` and `x-proccoli-gpu` fields; `devices/from_protocol.py`; the window on `Describe`/`Listen`/`Message`, with the old form as its fallback.
+- F43.5 (2026-12-04): the old form removed: `Devices`, `Subscribe`, the `Readings`, `DeviceAdded` and `DeviceRemoved` signals, the per-subscriber forms, the client's fallback, `from_old_devices`/`from_old_readings`, `RemoteMonitor.feed` and `Monitor.reading`. A recorder older than the protocol is unreadable: the client logs a warning and every reader says to update Proccoli. `tests/test_static.py` `OneRecorderProtocolTest` and `tests/test_protocol.py` `test_the_old_calls_and_signals_are_gone` check nothing old is left.

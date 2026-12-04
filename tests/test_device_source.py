@@ -123,7 +123,7 @@ class DescribeTest(unittest.TestCase):
     def test_no_reading_before_the_first_sample(self):
         from proccoli.devices.cpu import CpuDiscoverer
         cpu = self.build(CpuDiscoverer("x86_64"))
-        self.assertIsNone(cpu.reading(self.encode))
+        self.assertIsNone(cpu.message_reading())
 
     def test_the_service_asks_instead_of_probing(self):
         # The recorder's service leaves the fields to each monitor.

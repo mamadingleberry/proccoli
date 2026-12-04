@@ -2,10 +2,7 @@
 browser view).
 
 A reader takes a message whose major version is its own and ignores
-fields and readings it doesn't know (``accepts``). A recorder older than
-the protocol sends only its old form: ``from_old_readings`` and
-``from_old_devices`` turn that into the same messages, so readers have
-one form to read.
+fields and readings it doesn't know (``accepts``).
 """
 
 from __future__ import annotations
@@ -13,7 +10,6 @@ from __future__ import annotations
 from typing import Any, Mapping, NamedTuple, Optional
 
 from . import VERSION
-from . import messages
 
 
 def accepts(message: Any) -> bool:
@@ -64,32 +60,3 @@ def gpu_use(message: Mapping) -> dict[int, float]:
             if str(pid).isdigit() and value is not None:
                 out[int(pid)] = min(out.get(int(pid), 0.0) + value, 100.0)
     return out
-
-
-# -- a recorder older than the protocol -------------------------------------------
-
-def from_old_devices(described: list) -> dict:
-    """A ``devices`` message from the old ``Devices()`` answer."""
-    return messages.devices([d for d in described if isinstance(d, dict) and "id" in d])
-
-
-def from_old_readings(time_ms: int, payload: Mapping) -> dict:
-    """A ``readings`` message from the old ``Readings`` payload (each
-    device's encoded snapshot, and a graphics card's process use). The
-    old form names no units, so ``values`` stay empty."""
-    out = {}
-    for device_id, data in payload.items():
-        data = data if isinstance(data, dict) else {}
-        snap = data.get("snapshot") if isinstance(data.get("snapshot"), dict) else {}
-        entry = {"usage": _percent(snap.get("usage")),
-                 "usage_text": str(snap.get("usage_text") or ""),
-                 "detail_text": str(snap.get("detail_text") or ""),
-                 "values": {}, "units": {}}
-        processes = (data.get("gpu") or {}).get("processes") \
-            if isinstance(data.get("gpu"), dict) else None
-        if isinstance(processes, dict):
-            entry["processes"] = {str(pid): value for pid, value in (
-                (pid, _percent(u.get("usage")) if isinstance(u, dict) else None)
-                for pid, u in processes.items()) if value is not None}
-        out[str(device_id)] = entry
-    return messages.readings(time_ms, out)

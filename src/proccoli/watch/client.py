@@ -3,8 +3,7 @@
 ``WatchClient`` is ``--watch``'s (and the browser view's) layer on the
 shared ``client.RecorderClient``, which finds the recorder, follows it
 stopping and starting, and hands on its documented messages
-(``protocol``), turning an older recorder's old form into the same
-messages. The device classes are never loaded: on a small computer
+(``protocol``). The device classes are never loaded: on a small computer
 they'd cost more memory than everything else here. ``print_updates`` is
 the plain output on top of it: a line per update, for pipes, files and
 ``--plain``.
@@ -59,11 +58,6 @@ class WatchClient:
         self.gpu_use: dict[int, float] = {}
         self.client = RecorderClient(DBusTransport(connection), on_devices=self._devices,
                                      on_message=self._message, on_status=self._status)
-
-    @property
-    def old_form(self) -> bool:
-        """Whether the recorder is older than the protocol."""
-        return self.client.old_form
 
     def start(self) -> None:
         self.client.start()

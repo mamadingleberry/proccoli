@@ -11,8 +11,7 @@ message (the documented protocol: ``Describe``, ``Listen``, ``Message``)
 is turned back into snapshots (``from_protocol``) and fed to each
 monitor's ``refresh``, which records it in its ``History`` and emits
 ``updated``, as a local monitor does after sampling. A recorder older
-than the protocol is read in its old form (its readings decoded by
-``snapshot_codec``).
+than the protocol can't be read: the banner says to update Proccoli.
 
 Finding the recorder, following it and reading its messages is the
 shared ``client.RecorderClient``'s work; this adds the window's own
@@ -71,8 +70,7 @@ class RemoteDeviceManager(DeviceSource):
             connection, bus=Gio.BusType.SYSTEM if machine else Gio.BusType.SESSION,
             auto_start=auto_start and not machine)
         self.client = RecorderClient(self.transport, on_devices=self._have_devices,
-                                     on_message=self._on_message, on_status=self._on_status,
-                                     on_old_readings=self._on_old_readings)
+                                     on_message=self._on_message, on_status=self._on_status)
         self.connections = Connections()
         self.connections.watch(settings, PLAN_KEYS, lambda *_: self._on_plan_changed())
 
@@ -86,7 +84,7 @@ class RemoteDeviceManager(DeviceSource):
 
     def retry(self, device_id: str) -> bool:
         """A failed device's *Try Again*: the collector rebuilds it (and
-        says so with ``DeviceRemoved`` / ``DeviceAdded``)."""
+        says so with ``device-removed`` and ``device-added``)."""
         if not isinstance(self._monitors.get(device_id), FailedMonitor):
             return False
         return self.client.call("Retry", ("(s)", (device_id,)))
@@ -157,11 +155,6 @@ class RemoteDeviceManager(DeviceSource):
     def auto_start(self, value: bool) -> None:
         self.transport.auto_start = value and not self.machine
 
-    @property
-    def old_form(self) -> bool:
-        """Whether the recorder is older than the protocol."""
-        return self.client.old_form
-
     # -- the collector comes and goes ------------------------------------------------------
 
     def _set_status(self, connected: bool, status: str) -> None:
@@ -226,15 +219,6 @@ class RemoteDeviceManager(DeviceSource):
             self._device_added(described_of(message["device"]))
         elif kind == "device-removed":
             self._remove(message["id"])
-
-    def _on_old_readings(self, _time_ms: int, payload: dict) -> None:
-        """An old recorder's readings: each device's encoded snapshot."""
-        now = self.clock()
-        self.readings += 1
-        for device_id, data in payload.items():
-            monitor = self._monitors.get(device_id)
-            if isinstance(monitor, RemoteMonitor):
-                monitor.feed(data, now)
 
     def _on_plan_changed(self) -> None:
         plan = graph_plan(self.settings)

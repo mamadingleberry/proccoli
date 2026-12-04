@@ -109,8 +109,9 @@ ID (desktop file, D-Bus names and settings schema all use it).
 Served by the recorder (`src/proccoli/metrics_service.py`; names in
 `metrics_bus.py`). Read in the [protocol](PROTOCOL.md) by the window (`devices/remote.py`)
 and by `--watch` and the browser view (`watch/client.py`), each through
-the shared `RecorderClient` (`client/recorder.py`, Feature 44), which
-falls back to the old form with a recorder older than it. [§10 Runtime flow](10-runtime-flow.md)
+the shared `RecorderClient` (`client/recorder.py`, Feature 44); a recorder
+older than the protocol can't be read, and the reader says to update
+Proccoli (Feature 43). [§10 Runtime flow](10-runtime-flow.md)
 shows the calls in order.
 
 | | Value |
@@ -123,18 +124,13 @@ shows the calls in order.
 
 | Member | Signature | Does / returns |
 |---|---|---|
-| `Devices()` | `→ s` | JSON list, one object per device: `id`, `kind`, `name`, `description`, `icon`, `properties`, `described`, `sort_name`, `history` (chart lines); a device that failed adds `failed: {message, details}`; GPUs add their own keys |
-| `Subscribe()` | `→ ()` | Starts `Readings` for the caller (commits buffered history first); forgotten when the caller leaves the bus. System bus: at most 64 subscribers, else `org.freedesktop.DBus.Error.LimitsExceeded` |
 | `Describe()` | `→ s` | The protocol's `devices` message ([PROTOCOL.md](PROTOCOL.md)) |
-| `Listen()` | `→ ()` | As `Subscribe`, for the `Message` signal; a caller may ask for both forms |
-| `Unsubscribe()` | `→ ()` | Stops both forms |
+| `Listen()` | `→ ()` | Starts `Message` for the caller (commits buffered history first); forgotten when the caller leaves the bus. System bus: at most 64 subscribers, else `org.freedesktop.DBus.Error.LimitsExceeded` |
+| `Unsubscribe()` | `→ ()` | Stops `Message` for the caller |
 | `Flush()` | `→ ()` | Writes buffered readings to the history now, before a reader refills its graphs from it |
 | `Status()` | `→ s` | The protocol's `status` message: `protocol`, `type`, `version`, `devices`, `subscribers`, `update_interval_ms`, `history`, `writing`, `session` |
 | `Retry(s id)` | `→ b` | Rebuilds a failed device; on the system bus once per caller per 10 s (else `false`) |
 | `AttachDetail(s id, h stream)` | `→ b` | Hands a GPU the output of a detail source the window started as root (e.g. `intel_gpu_top` through the helper); `false` for a device without one, a bad fd index, or a non-root caller on the system bus ([§7](07-the-gpu-carve-out.md), [Bug 32](bugs/bug-32-a-group-member-can-exhaust-or-forge-gpu-details.md)) |
-| `Readings` | signal `(x time_ms, d monotonic, s readings)` | Each update, to subscribers only (nothing is encoded with none): wall-clock UTC ms, the recorder's monotonic seconds, JSON `{device id: {"snapshot": {...}, "gpu": {...}}}` |
-| `DeviceAdded` | signal `(s device)` | One `Devices()` object |
-| `DeviceRemoved` | signal `(s id)` | |
 | `Message` | signal `(s message)` | A protocol message (`readings` each update, `device-added`, `device-removed`), to `Listen` callers only on the system bus; encoded only while someone listens |
 | unknown method | | `org.freedesktop.DBus.Error.UnknownMethod` |
 
@@ -268,7 +264,7 @@ fetches from this origin only), `X-Frame-Options: DENY`, `nosniff` and
 | `/guide/readme` | | The README, from the copy installed with the guide; its `docs/…` links go to the guide's pages and pictures, the rest to GitHub at the version's tag ([Bug 46](bugs/bug-46-the-user-guides-readme-link-goes-to-github.md)) |
 | `/guide/screenshots/<file>` | | A picture the guide shows, by name (`image/png`); anything else 404 |
 | `/api/session` | `X-Proccoli-Token: <the code>` | 204 with `Set-Cookie: proccoli=<a random value kept in the server's memory>; Path=/; Max-Age=43200; HttpOnly; SameSite=Strict`, and a new code in the file (each code signs in once: [Bug 48](bugs/bug-48-another-user-can-reuse-the-browser-views-sign.md)); 401 otherwise |
-| `/api/devices` | the cookie | `{"running": bool, "devices": [the recorder's Devices() entries]}` |
+| `/api/devices` | the cookie | `{"running": bool, "devices": [the devices of the protocol's `devices` message]}` |
 | `/api/history?range=5m\|1h\|24h\|7d` | the cookie | `{"start": ms, "step": ms, "devices": {id: {"name", "kind", "values": [percent or null, …]}}}`: 120 averages across the range (an unknown range is `1h`), from the history read-only |
 | `/api/processes` | the cookie | `{"processes": [{"pid", "name", "user", "cpu", "memory", "gpu"}, …]}`: the ten busiest by processor; read only while asked for |
 | `/api/live` | the cookie | `text/event-stream`: a `devices` event (as `/api/devices`), then a `readings` event per update (the protocol's `readings` message, as the recorder sent it) |

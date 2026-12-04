@@ -86,7 +86,7 @@ class ClientTest(RecorderBusTest):
         service.stop()                                   # the recorder stops
         self.assertTrue(pump_until(lambda: seen["gone"] == 2))
 
-    def test_a_recorder_older_than_the_protocol_is_read_in_its_old_form(self):
+    def test_a_recorder_older_than_the_protocol_is_unreadable(self):
         class Old(MetricsService):
             def _method_call(self, connection, sender, path, iface, method, params, invocation):
                 if method in ("Describe", "Listen"):
@@ -95,19 +95,17 @@ class ClientTest(RecorderBusTest):
                 else:
                     super()._method_call(connection, sender, path, iface, method, params,
                                          invocation)
-        ctx, service = self.serve(Old)
-        seen = {"devices": [], "readings": {}}
+        _ctx, service = self.serve(Old)
+        seen = {"devices": [], "gone": 0}
         client = WatchClient(self.bus.connect(self),
                              on_devices=lambda d: seen.__setitem__("devices", [x["id"] for x in d]),
-                             on_readings=lambda _t, r: seen.__setitem__("readings", r))
-        client.start()
-        self.addCleanup(client.stop)
-        self.assertTrue(pump_until(lambda: seen["devices"]))
-        self.assertTrue(client.old_form)
-        self.assertTrue(pump_until(lambda: service.subscribers))
-        ctx.ticker.tick_now()
-        self.assertTrue(pump_until(lambda: seen["readings"]))
-        self.assertTrue(all(isinstance(r, Reading) for r in seen["readings"].values()))
+                             on_gone=lambda: seen.__setitem__("gone", seen["gone"] + 1))
+        with self.assertLogs("proccoli.client.recorder", "WARNING"):
+            client.start()
+            self.addCleanup(client.stop)
+            self.assertTrue(pump_until(lambda: seen["gone"]))
+        self.assertFalse(client.running)
+        self.assertEqual((seen["devices"], service.subscribers), ([], {}))
 
     def test_gpu_use_adds_up_each_gpu(self):
         message = {"devices": {"gpu-a": {"processes": {"7": 60.0, "8": 5.0}},

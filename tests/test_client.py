@@ -18,7 +18,6 @@ from proccoli.client import recorder  # noqa: E402
 from proccoli.client.recorder import RecorderClient  # noqa: E402
 from proccoli.client.transports import (  # noqa: E402
     UNKNOWN_METHOD, CallFailed, DBusTransport, Transport)
-from proccoli.devices.remote_monitors import described_of  # noqa: E402
 from proccoli.protocol import messages  # noqa: E402
 from test_metrics_service import RecorderBusTest  # noqa: E402
 from test_remote import OldRecorder  # noqa: E402
@@ -31,14 +30,12 @@ class Seen:
         self.devices = []
         self.messages = []
         self.statuses = []
-        self.old = []
 
-    def client(self, transport, old=False):
+    def client(self, transport):
         return RecorderClient(
             transport, on_devices=self.devices.append,
             on_message=lambda m, t: self.messages.append((m, t)),
-            on_status=lambda c, r, d: self.statuses.append((c, r)),
-            on_old_readings=(lambda t, p: self.old.append(p)) if old else None)
+            on_status=lambda c, r, d: self.statuses.append((c, r)))
 
     def reasons(self):
         return [r for _c, r in self.statuses]
@@ -83,32 +80,17 @@ class BusTest(RecorderBusTest):
         self.assertTrue(pump_until(lambda: client.connected))
         self.assertEqual(len(seen.devices), 2)
 
-    def test_an_old_recorder_is_read_in_its_old_form(self):
-        ctx, _service = self.serve(OldRecorder)
+    def test_a_recorder_older_than_the_protocol_is_unreadable(self):
+        _ctx, service = self.serve(OldRecorder)
         seen = Seen()
         client = seen.client(DBusTransport(self.bus.connect(self)))
-        client.start()
-        self.addCleanup(client.stop)
-        self.assertTrue(pump_until(lambda: client.connected))
-        self.assertTrue(client.old_form)
-        cpu = next(d for d in seen.devices[0] if d["id"] == "cpu")
-        self.assertEqual(described_of(cpu)["kind"], "cpu")
-        self.assertIn("icon", described_of(cpu))     # the rest of what it said, kept
-        ctx.ticker.tick_now()
-        self.assertTrue(pump_until(lambda: seen.messages))
-        self.assertEqual(seen.messages[0][0]["type"], "readings")
-
-    def test_a_reader_can_take_the_old_readings_as_they_were_sent(self):
-        ctx, _service = self.serve(OldRecorder)
-        seen = Seen()
-        client = seen.client(DBusTransport(self.bus.connect(self)), old=True)
-        client.start()
-        self.addCleanup(client.stop)
-        self.assertTrue(pump_until(lambda: client.connected))
-        ctx.ticker.tick_now()
-        self.assertTrue(pump_until(lambda: seen.old and seen.old[-1]))
-        self.assertTrue(all("snapshot" in d for d in seen.old[-1].values()))
-        self.assertEqual(seen.messages, [])
+        with self.assertLogs("proccoli.client.recorder", "WARNING") as logs:
+            client.start()
+            self.addCleanup(client.stop)
+            self.assertTrue(pump_until(lambda: recorder.UNREADABLE in seen.reasons()))
+        self.assertIn("same release", logs.output[0])
+        self.assertFalse(client.connected)
+        self.assertEqual((seen.devices, service.subscribers), ([], {}))
 
     def test_the_recorders_own_methods_are_called_only_while_connected(self):
         _ctx, _service = self.serve()
@@ -189,7 +171,7 @@ class FakeTransportTest(unittest.TestCase):
         transport.appeared()
         self.assertEqual(seen.statuses, [(False, recorder.NO_ANSWER)])
 
-    def test_only_complete_messages_of_the_form_being_read_are_handed_on(self):
+    def test_only_complete_messages_are_handed_on(self):
         seen = Seen()
         transport = FakeTransport({"Describe": (DESCRIBED, None)})
         client = seen.client(transport)
@@ -199,26 +181,20 @@ class FakeTransportTest(unittest.TestCase):
         for text in ('{"protocol": [1, 1], "type": "device-added", "device": {}}',
                      '{"protocol": [1, 1], "type": "device-removed"}', "not json"):
             transport.send("Message", text)
-        transport.send("Readings", 1, 2, '{"cpu": {}}')        # the other form
-        transport.send("DeviceRemoved", "cpu")
         self.assertEqual(seen.messages, [])
         transport.send("Message", messages.dumps(messages.device_removed("cpu")))
         self.assertEqual(seen.messages[0][0]["id"], "cpu")
 
-    def test_an_old_recorders_devices_coming_and_going_become_messages(self):
+    def test_an_older_recorder_is_asked_nothing_more(self):
         seen = Seen()
-        transport = FakeTransport({"Describe": (None, CallFailed(UNKNOWN_METHOD, "")),
-                                   "Devices": ("[]", None)})
+        transport = FakeTransport({"Describe": (None, CallFailed(UNKNOWN_METHOD, ""))})
         client = seen.client(transport)
         client.start()
-        transport.appeared()
-        self.assertEqual(transport.calls, ["Describe", "Devices", "Subscribe"])
-        transport.send("DeviceAdded", json.dumps({"id": "net", "kind": "network", "icon": "x"}))
-        transport.send("DeviceRemoved", "net")
-        transport.send("Message", messages.dumps(messages.device_removed("cpu")))  # not read
-        added, removed = (m for m, _t in seen.messages)
-        self.assertEqual(described_of(added["device"])["icon"], "x")
-        self.assertEqual((removed["type"], removed["id"]), ("device-removed", "net"))
+        with self.assertLogs("proccoli.client.recorder", "WARNING"):
+            transport.appeared()
+        self.assertEqual(transport.calls, ["Describe"])            # no Listen
+        self.assertEqual(seen.statuses, [(False, recorder.UNREADABLE)])
+        self.assertEqual(sorted(transport.handlers), ["Message"])  # only the protocol's signal
 
     def test_stopping_unsubscribes_only_when_connected(self):
         transport = FakeTransport({"Describe": (DESCRIBED, None)})
