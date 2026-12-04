@@ -154,18 +154,16 @@ class Application(Adw.Application):
 
     def _recorder(self, own_history):
         """Which recorder this window follows (see ``__init__``)."""
-        from .core.machine_config import RecorderChoice, choose_recorder, machine_history_path
+        from .core.machine_config import RecorderChoice, machine_history_path
         if self.choose_recorder is not None:
             return self.choose_recorder(own_history)
         if self.context_factory is not None or self.args.demo:
             return RecorderChoice(False, own_history)
         from .core.system import System
-        from .metrics_bus import BUS_NAME
-        system, machine = System(), machine_history_path()
-        choice = choose_recorder(system.bus_name_owned(BUS_NAME, system_bus=True),
-                                 system.readable(machine), own_history, machine)
+        from .metrics_bus import find_recorder
+        choice = find_recorder(System(), own_history, machine_history_path())
         if choice.machine:
-            log.info("following the machine's recorder (%s)", machine)
+            log.info("following the machine's recorder (%s)", choice.history)
         return choice
 
     def do_shutdown(self) -> None:

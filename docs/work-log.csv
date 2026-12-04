@@ -42,7 +42,7 @@ Feature,40,"`proccoli --watch`, a terminal view in three tabs",done,,,2026-11-28
 Feature,41,A work log of every Feature and Bug,done,,,2026-11-28T18:53:44Z,2026-11-28T18:56:38Z,v0.8.0,,Moderate,5,6.80,23,31761,94387,3807301,1.87,claude-opus-5-5,,,,
 Feature,42,A group's only device shown on its own,done,,,2026-11-29T17:29:50Z,2026-11-29T17:44:46Z,v0.9.0,,Easy,4,18.80,31,17324,31162,6031623,1.80,claude-opus-5-5,,,,
 Feature,43,A versioned readings protocol,done,,,2026-11-29T18:15:43Z,2026-12-04T17:06:17Z,Unreleased,,Moderate,,6.20,56,35927,167333,6980495,3.45,claude-opus-5-5,the service's per-subscriber forms gone; send_readings and the device signals share one _message; unused imports and dataclasses dropped,F43.5: the old form removed; a recorder older than the protocol says to update Proccoli; OneRecorderProtocolTest and test_the_old_calls_and_signals_are_gone check nothing old is left,,2026-12-04T17:00:05Z..2026-12-04T17:06:17Z
-Feature,44,One recorder client for every reader,in-progress,,,2026-11-29T18:15:43Z,,,,,,,,,,,,,,,,
+Feature,44,One recorder client for every reader,done,,,2026-11-29T18:15:43Z,2026-12-04T17:15:13Z,Unreleased,,Moderate,,3.60,31,21103,40724,4521446,1.65,claude-opus-5-5,the bus probe _has_owner removed; the window's inline choice became find_recorder; the browser view's history follows the same choice,"F44.5: one rule for which recorder every reader follows (metrics_bus.find_recorder, the window's); JsonLines moved to Feature 17 (F17.3); found Bug 51",,2026-12-04T17:11:26Z..2026-12-04T17:15:13Z
 Feature,45,A package per program,open,,,2026-11-29T18:15:43Z,,,,,,,,,,,,,,,,
 Feature,46,Display-free views shared by every front end,open,,,2026-11-29T18:15:43Z,,,,,,,,,,,,,,,,
 Feature,47,History reading and writing apart,open,,,2026-11-29T18:15:43Z,,,,,,,,,,,,,,,,
@@ -139,6 +139,7 @@ Bug,47,The Bluetooth entry and Overview card chart nothing,done,,,2026-12-03T04:
 Bug,48,Another user can reuse the browser view's sign-in,done,,,2026-12-03T16:35:11Z,2026-12-03T16:40:18Z,Unreleased,,Moderate,,5.10,23,21563,108267,2560754,1.81,claude-opus-5-5,access.py: read_token and renew_token split out of read_or_create_token,,M5,2026-12-03T16:35:11Z..2026-12-03T16:40:18Z
 Bug,49,Refused requests keep the browser view from going idle,done,,,2026-12-03T16:35:11Z,2026-12-03T16:40:18Z,Unreleased,,Very Easy,,5.10,23,21563,108267,2560754,1.81,claude-opus-5-5,access.py: read_token and renew_token split out of read_or_create_token,,M5,2026-12-03T16:35:11Z..2026-12-03T16:40:18Z
 Bug,50,A screenshot run sometimes loses a scene,open,,,2026-12-03T23:03:24Z,,,,,,,,,,,,,,,,
+Bug,51,People outside the proccoli group lose their recorder,open,,,2026-12-04T17:14:40Z,,,,,,,,,,,,,,,,
 Spike,1,"Security: root, sudo and privilege escalation",done,,,2026-11-29T21:00:22Z,2026-11-29T21:13:59Z,v0.10.0,,Moderate,,13.60,17,21969,1113031,8382758,7.68,claude-opus-5-5,,,,
 Spike,2,"Security: a second review, beyond root",done,,,2026-11-29T21:32:48Z,2026-11-29T21:36:46Z,v0.10.0,,Moderate,,4,14,19447,639637,8528646,7.21,claude-opus-5-5,,,,
 Spike,4,"What's unfinished, and what the docs lack, before 1.0.0",done,,,2026-11-29T23:06:36Z,2026-11-29T23:53:04Z,v1.0.0,,Moderate,,13.90,46,39155,75654,42093273,9.81,claude-opus-5-5,,Measured with Features 61-62 (see their rows); the answer was recorded with Feature 63,M1,

@@ -67,7 +67,7 @@ Released Features, Bugs and Spikes are listed by release in [DONE.md](design/DON
 - 💡 [Feature 17: The Web GUI for machines on the local network (brainstorm)](design/features/feature-17-the-web-gui-for-machines-on.md)
 - ✖ [Feature 69: A shared app library: mamadingleberry-app (cancelled: moved to mamadingleberry-app)](design/features/feature-69-a-shared-app-library.md)
 - ✅ [Feature 43: A versioned readings protocol](design/features/feature-43-a-versioned-readings-protocol.md)
-- 🚧 [Feature 44: One recorder client for every reader](design/features/feature-44-one-recorder-client-for-every-reader.md)
+- ✅ [Feature 44: One recorder client for every reader](design/features/feature-44-one-recorder-client-for-every-reader.md)
 - 💡 [Feature 45: A package per program](design/features/feature-45-a-package-per-program.md)
 - 💡 [Feature 46: Display-free views shared by every front end](design/features/feature-46-display-free-views-shared-by-every-front-end.md)
 - 💡 [Feature 47: History reading and writing apart](design/features/feature-47-history-reading-and-writing-apart.md)
@@ -110,6 +110,7 @@ Each bug's cause and fix design, which links its plan side. ✅ fixed, 💡 not 
 - ✅ [Bug 48: Another user can reuse the browser view's sign-in](design/bugs/bug-48-another-user-can-reuse-the-browser-views-sign.md)
 - ✅ [Bug 49: Refused requests keep the browser view from going idle](design/bugs/bug-49-refused-requests-keep-the-browser-view-from-going.md)
 - 💡 [Bug 50: A screenshot run sometimes loses a scene](design/bugs/bug-50-a-screenshot-run-sometimes-loses-a-scene.md)
+- 💡 [Bug 51: People outside the proccoli group lose their recorder](design/bugs/bug-51-people-outside-the-proccoli-group-lose-their-recorder.md)
 
 ### Bugs that Require Human Input
 

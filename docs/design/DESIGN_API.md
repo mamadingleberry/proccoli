@@ -120,7 +120,7 @@ shows the calls in order.
 | Object path | `/io/github/mamadingleberry/Proccoli/Metrics` |
 | Session bus | A person's recorder; anyone in the session may call; signals broadcast |
 | System bus | The machine recorder (`--system`): only user `proccoli` may own the name; group `proccoli` and root may call; signals sent only to subscribers; `AttachDetail` root only (`data/dbus-system.conf.in`) |
-| Which bus a reader uses | The session bus if the name has an owner there, else the system bus if it has one there (`recorder_connection`) |
+| Which recorder a reader follows | One rule for the window, `--watch` and the browser view (`metrics_bus.find_recorder`, Feature 44): the machine recorder on the system bus when it serves and the person may read its history (the `proccoli` group); their own on the session bus otherwise. `recorder_connection` gives that recorder's bus; the browser view also reads that recorder's history |
 
 | Member | Signature | Does / returns |
 |---|---|---|
