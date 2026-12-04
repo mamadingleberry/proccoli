@@ -104,7 +104,8 @@ proccoli/
 │                   columns.py    # a table's columns
 │                   elevation.py  sidebar_fields.py
 │                   sidebar_visibility.py  sidebar_style.py  shortcuts.py  series_visibility.py
-│                   export.py  summaries.py  lazy.py  toolbar_items.py   # Feature 12's design
+│                   export.py  summaries.py  lazy.py  toolbar_items.py   # Feature 12's design;
+│                   # lazy keeps StubPage, toolbar_items Proccoli's items (Feature 84)
 │                   about_text.py # what About Proccoli says (Feature 60)
 │                   sections.py   # which section a device goes in; totals (Feature 56)
 │                   # from mamadingleberry_app.ui instead (Feature 83): cursor (the hand cursor, Feature 62), compat, theme;
@@ -112,12 +113,11 @@ proccoli/
 │                   # style.py loads the library's widget CSS (ui.widgets.CSS) and theme (ThemeCss)
 │       ├── widgets/  app_icon.py  top_table.py
 │       │             detail_charts.py
-│       │             graph_toolbar.py                                     # Feature 12's design
 │       │             # from mamadingleberry_app.ui.widgets instead (Feature 84): info_row,
 │       │             # double_graph_box, range_editor, reorderable, legend, legend_chart, meter,
 │       │             # graph (its drawing helpers in graph_paint), graph_hover, graph_box,
 │       │             # section (Section, ListSection, CardSection, SectionGrid: Feature 56),
-│       │             # chart_card, chart_grid
+│       │             # chart_card, chart_grid, graph_toolbar (Feature 12's design)
 │       ├── pages/    device.py  table.py  factory.py  cpu.py  memory.py  drive.py  network.py
 │       │             battery.py  gpu.py  apps.py  processes.py  demo.py  overview.py  error.py
 │       ├── preferences_layout.py  (which page, group and order each setting has)

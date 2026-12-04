@@ -220,10 +220,10 @@ class MainWindow(Adw.ApplicationWindow):
         self._toolbar_host: Optional[PageContainer] = None
         if not self.profile.graph_toolbar:
             return
-        from .widgets.graph_toolbar import GraphToolbar
-        from .toolbar_items import SHOW_SETTING
+        from mamadingleberry_app.ui.widgets.graph_toolbar import GraphToolbar
+        from .toolbar_items import ITEMS, PINNED_NOTE, SHOW_SETTING
         settings = self.settings
-        self.graph_toolbar = GraphToolbar(settings)
+        self.graph_toolbar = GraphToolbar(settings, ITEMS, pinned_note=PINNED_NOTE)
         self.toolbar_action = Gio.SimpleAction.new_stateful(
             TOOLBAR_ACTION, None, GLib.Variant("b", bool(settings.get(SHOW_SETTING))))
         self.toolbar_action.connect("activate", lambda a, _t: settings.set(
