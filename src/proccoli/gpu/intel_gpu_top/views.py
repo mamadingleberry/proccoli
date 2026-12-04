@@ -22,8 +22,8 @@ from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
 
 from mamadingleberry_app.ui.axes import AxisGutter  # noqa: E402
 from mamadingleberry_app.ui.chart_settings import ChartSettings  # noqa: E402
-from ...ui.widgets.chart_card import ChartCard  # noqa: E402
-from ...ui.widgets.chart_grid import ChartGridView  # noqa: E402
+from mamadingleberry_app.ui.widgets.chart_card import ChartCard  # noqa: E402
+from mamadingleberry_app.ui.widgets.chart_grid import ChartGridView  # noqa: E402
 from ..backend import DetailView, DetailViews  # noqa: E402
 from .clients import ClientsView  # noqa: E402
 from .labels import display_name  # noqa: E402

@@ -25,8 +25,10 @@ Each piece: Proccoli imports the modules from `mamadingleberry_app`, drops its o
 | F84.5 ✅ | `ui/widgets/info_row.py`, `double_graph_box.py`, `range_editor.py`, `reorderable.py` | their smoke tests; screenshots unchanged |
 | F84.6 ✅ | `ui/widgets/legend.py`, `legend_chart.py` (`meter.py` moved to [Feature 90](feature-90-the-sidebar-meter-from-the-app-library.md)) | as above |
 | F84.7 ✅ | `ui/widgets/graph.py`, `graph_hover.py`, `graph_box.py` | as above |
-| F84.8 | `ui/widgets/section.py`, `chart_card.py`, `chart_grid.py` | as above |
+| F84.8 ✅ | `ui/widgets/section.py`, `chart_card.py`, `chart_grid.py` | as above |
 | F84.9 | `ui/lazy.py`, `ui/toolbar_items.py` (their general halves), `ui/widgets/graph_toolbar.py` | as above |
+
+**Found in F84.8 (2026-12-03):** the three are the same code but for names: the library's types are `MamadingleberrySectionGrid` and `MamadingleberryChartGrid` (nothing in Proccoli names a type), and its grid caption's class is `chart-grid-caption` (Proccoli's was `device-caption`), styled by the library's widget CSS. Proccoli's `ui/style.py` CSS was the library's `ui.widgets.CSS` rule for rule, plus `.legend-off` and `.graph-section`, which nothing used; so Proccoli now installs `ui.widgets.CSS` and keeps no CSS of its own. The library has no tests of `Section`, `ListSection` and `CardSection`, so `test_sections.SectionWidgetTest` stays in Proccoli for now, pointed at the library's.
 
 **Found in F84.7 (2026-12-03):** the library's graph is Proccoli's split up: its drawing helpers (`graph_runs`, `snap_to_device`, the patterns, the colors) are in `graph_paint`, which `graph` re-exports, and `paint` is three methods; its hover draws the dots in a method of their own; `GraphPane` and `GraphBox` take a `metric`. Every graph and graph card test Proccoli had, `test_graph_helpers` whole, was the same test in the library, so they went; `test_ui_widgets` keeps the demo page's. The library's graph, meter and cards no longer sit beside Proccoli's own.
 

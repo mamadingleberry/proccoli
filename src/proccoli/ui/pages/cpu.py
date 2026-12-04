@@ -11,7 +11,7 @@ from mamadingleberry_app.core.settings import is_pinned
 from ...devices.cpu import CpuMonitor, CpuSnapshot, busiest_thread
 from ..page import PageKind
 from ..toolbar_items import SHOW_SETTING, toolbar_shown
-from ..widgets.section import ListSection
+from mamadingleberry_app.ui.widgets.section import ListSection
 from .device import DevicePage
 
 

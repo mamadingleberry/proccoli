@@ -11,7 +11,7 @@ icons.
 
 The cards come in sections (``ui/sections.py``): *System* (processor,
 memory, battery), *Graphics*, *Storage*, *Network*, each a titled block
-(``widgets/section.py``) whose header shows the section's total where
+(the library's ``ui.widgets.section``) whose header shows the section's total where
 adding up means something (all drives' reads and writes). Sections
 follow the sidebar's order. Together they form an N × M grid that tries
 to fill the height the page gives it, each chart shorter than it is wide:
@@ -44,7 +44,7 @@ from ..sections import SectionSpec, sections_of, total_text, totals_for
 from ...processes.top import TOP_COUNT, TopMetric, top_apps, top_processes
 from mamadingleberry_app.ui.widgets.graph import Graph, PaneGraph, SidebarGraph
 from mamadingleberry_app.ui.widgets.meter import METER_HEIGHT, METER_HEIGHT_WITH_AXES
-from ..widgets.section import SECTION_SPACING, CardSection, SectionGrid
+from mamadingleberry_app.ui.widgets.section import SECTION_SPACING, CardSection, SectionGrid
 from mamadingleberry_app.ui.cursor import clickable
 from ..widgets.top_table import TopTable
 

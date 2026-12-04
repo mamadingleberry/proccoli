@@ -110,7 +110,6 @@ ones; only the order changes.
 | Hover line, axis ticks | foreground at 45 % | the hover's time line, axes |
 | Section block | foreground at 3.5 %, border at 7 % | a page's related graphs in one block |
 | Legend, hidden series | swatch at 25 %, labels at 50 % | a series turned off |
-| `.legend-off` | opacity 0.45 | legend entries that are off |
 
 ### The logo
 

@@ -73,7 +73,7 @@ if HAVE_DISPLAY:
 @unittest.skipUnless(HAVE_DISPLAY, "no display")
 class PageTest(unittest.TestCase):
     def test_scrolling_page_sections(self):
-        from proccoli.ui.widgets.section import ListSection
+        from mamadingleberry_app.ui.widgets.section import ListSection
         page = FakeDevicePage()
         section = page.add_section("Usage", "desc")
         self.assertIsInstance(section, ListSection)

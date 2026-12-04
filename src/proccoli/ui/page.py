@@ -184,9 +184,9 @@ class ScrollingPage(ResourcePage):
         self.set_child(self.scroller)
 
     def add_section(self, title: str = "", description: str = ""):
-        """A ``ListSection`` (``widgets/section.py``) at the end of the
+        """A ``ListSection`` (the library's ``ui.widgets.section``) at the end of the
         column: a titled block of rows, the building block of every page."""
-        from .widgets.section import ListSection
+        from mamadingleberry_app.ui.widgets.section import ListSection
         section = ListSection(title, description)
         self.box.append(section)
         return section

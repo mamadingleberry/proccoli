@@ -180,7 +180,7 @@ class NvidiaViewTest(unittest.TestCase):
 
     def test_one_chart_family(self):
         # cards in a grid, the legend rule, units, live preferences.
-        from proccoli.ui.widgets.chart_card import ChartCard
+        from mamadingleberry_app.ui.widgets.chart_card import ChartCard
         backend, view = self.make(["smi-rtx5060-laptop.csv"],
                                   {"nvidia-smi": "/usr/bin/nvidia-smi"})
         with self.assertLogs("proccoli.gpu.nvidia.backend", "INFO"):

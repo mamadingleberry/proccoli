@@ -1,7 +1,7 @@
 """Which section a page's cards and graphs go in.
 
 The Overview and the sidebar groups' pages show their cards in sections:
-blocks with a title (``widgets/section.py``), so related devices read as
+blocks with a title (the library's ``ui.widgets.section``), so related devices read as
 one group: the processor, memory and battery as *System*, then *Graphics*,
 *Storage* and *Network*. Device pages and the GPU Details tabs put their
 graphs in sections too, each page naming its own.
