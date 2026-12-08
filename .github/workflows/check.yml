@@ -23,4 +23,17 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             python3-gi python3-gi-cairo gir1.2-gtk-4.0 gir1.2-adw-1 python3-jsonschema \
             libgtk-4-bin dbus fonts-cantarell librsvg2-common
-      - run: make check PYTHON=/usr/bin/python3
+      # The shared app library is a private repository: a read-only deploy
+      # key (the APP_LIBRARY_DEPLOY_KEY secret) checks out the release
+      # Proccoli needs, and the tests fail rather than skip without it.
+      - name: Find the app library release Proccoli needs
+        id: library
+        run: echo "version=$(cat packaging/app-library-version)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          repository: mamadingleberry/mamadingleberry-app
+          ref: v${{ steps.library.outputs.version }}
+          ssh-key: ${{ secrets.APP_LIBRARY_DEPLOY_KEY }}
+          persist-credentials: false
+          path: .app-library
+      - run: make check PYTHON=/usr/bin/python3 APP_LIBRARY=.app-library/src
