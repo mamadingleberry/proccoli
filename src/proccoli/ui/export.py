@@ -33,7 +33,7 @@ from gi.repository import Adw, Gio, GLib, Gtk
 from ..core.history_export import (Estimate, ExportCancelled, ExportScope, estimate,
                                    export_range, scope_range)
 from ..core.machine_info import machine_info
-from ..core.units import format_bytes
+from mamadingleberry_app.core.units import format_bytes
 
 log = logging.getLogger(__name__)
 

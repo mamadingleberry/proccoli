@@ -3,12 +3,12 @@ totals, then the interface's properties."""
 
 from __future__ import annotations
 
-from ...core.units import format_bytes, format_rate
-from ..axes import network_top
+from mamadingleberry_app.core.units import format_bytes, format_rate
+from mamadingleberry_app.core.axes import network_top
 from ..summaries import series_peak
 from ...devices.network import NetworkMonitor, NetworkSnapshot
 from ..page import PageKind
-from ..widgets.info_row import InfoRow
+from mamadingleberry_app.ui.widgets.info_row import InfoRow
 from .device import DevicePage
 
 

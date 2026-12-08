@@ -97,7 +97,7 @@ crossing routers.
 |---|---|---|
 | F17.1 | `proccoli --watch --json`: devices, then each reading, one JSON object a line, with the clock on the first | A private bus with a recorder: lines parse; the first has `time` and `devices` |
 | F17.2 | `proccoli --history --json --device ID --range R`: buckets from the database, read-only | Buckets match the window's for a test database |
-| F17.3 | `watch/remote.py`: `RemoteMachine(host, system)` over `System.stream_reader()`: `ssh -o BatchMode=yes`, `ControlMaster`; offline, reconnect with backoff, clock check | `FakeStreamReader` feeds lines; an exit shows offline and schedules a retry (injected clock); a password prompt shows the key hint |
+| F17.3 | `watch/remote.py`: `RemoteMachine(host, system)` over `System.stream_reader()`, read through `RecorderClient` with a `JsonLines` transport (`client/transports.py`; moved here from Feature 44 on 2026-12-04): `ssh -o BatchMode=yes`, `ControlMaster`; offline, reconnect with backoff, clock check | `FakeStreamReader` feeds lines; an exit shows offline and schedules a retry (injected clock); a password prompt shows the key hint |
 | F17.4 | The machines file, with hosts offered from `~/.ssh/config` | Parsing `Host` lines (wildcards skipped) |
 | F17.5 | The hub page in Feature 16's `data/web/`: a row per machine | A smoke test with two fake machines, one offline |
 | F17.6 | Comparison charts | Two machines' buckets on one grid |

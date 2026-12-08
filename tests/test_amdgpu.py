@@ -19,7 +19,7 @@ from gi.repository import Adw, Gtk  # noqa: E402
 
 from proccoli.core import pciids  # noqa: E402
 from proccoli.core.settings import Settings  # noqa: E402
-from proccoli.core.sysroot import SysRoot  # noqa: E402
+from mamadingleberry_app.core.sysroot import SysRoot  # noqa: E402
 from proccoli.devices.base import DeviceInfo, DeviceKind  # noqa: E402
 from proccoli.gpu.amdgpu import metrics  # noqa: E402
 from proccoli.gpu.amdgpu.backend import AmdgpuBackend  # noqa: E402
@@ -286,7 +286,7 @@ class SharedFdinfoTest(unittest.TestCase):
 class AmdgpuDetailsViewTest(unittest.TestCase):
     def view(self, gpu=None, sysroot=None):
         from proccoli.gpu.amdgpu.views import AmdgpuDetailsView
-        from proccoli.ui.chart_settings import ChartSettings
+        from mamadingleberry_app.ui.chart_settings import ChartSettings
         settings = Settings.for_tests()
         b = AmdgpuBackend(gpu or apu(), deps(sysroot, settings))
         view = AmdgpuDetailsView(b, ChartSettings(settings))

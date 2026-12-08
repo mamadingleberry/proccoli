@@ -241,9 +241,9 @@ def log_files(env=None) -> dict:
     """Each program's log file: the recorder's and the window's."""
     import os
     from .. import COLLECTOR, WINDOW
-    from ..core.applog import log_path
-    window = log_path(env if env is not None else os.environ)
-    return {COLLECTOR: window.with_name(f"{COLLECTOR}.log"), WINDOW: window}
+    from ..core.logs import log_path
+    env = env if env is not None else os.environ
+    return {program: log_path(program, env=env) for program in (COLLECTOR, WINDOW)}
 
 
 def run_watch(log_lines: int, env=None) -> int:
@@ -257,8 +257,8 @@ def run_watch(log_lines: int, env=None) -> int:
     from gi.repository import GLib
 
     from ..core.system import System
-    from ..core.sysroot import SysRoot
-    from ..core.ticker import update_interval_ms
+    from mamadingleberry_app.core.sysroot import SysRoot
+    from mamadingleberry_app.core.ticker import update_interval_ms
     from ..metrics import metrics_settings
     from ..processes.monitor import ProcessMonitor
     from .client import WatchClient

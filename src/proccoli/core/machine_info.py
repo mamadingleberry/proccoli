@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import shlex
 
-from .sysroot import SysRoot
+from mamadingleberry_app.core.sysroot import SysRoot
 
 OS_RELEASE = ("/etc/os-release", "/usr/lib/os-release")
 KERNEL = "/proc/sys/kernel/osrelease"

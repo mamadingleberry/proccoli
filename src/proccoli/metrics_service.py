@@ -6,25 +6,18 @@ for the machine recorder (``proccoli --system``), on the system bus,
 where a D-Bus policy lets only the ``proccoli`` user own the name and the
 ``proccoli`` group talk to it:
 
-- ``Devices() → s``: every device (JSON list: id, kind, name, description,
-  icon, properties);
-- ``Subscribe()`` / ``Unsubscribe()``: start or stop ``Readings`` for the
-  caller; the service watches the caller's bus name and forgets it when it
-  leaves, so with nobody subscribed nothing is encoded or sent;
-- ``Readings(x time_ms, d monotonic, s readings)`` (signal, each update):
-  ``{device id: {"snapshot": …, "gpu": {…}}}`` with snapshots encoded by
-  ``devices/snapshot_codec``; a GPU adds its Details state, sample and
-  per-process use;
-- ``DeviceAdded(s device)``, ``DeviceRemoved(s id)`` (signals);
+- ``Describe() → s``: the ``devices`` message, in the documented,
+  versioned form (``protocol``, ``docs/design/PROTOCOL.md``) every reader
+  takes (the window, ``--watch``, the browser view);
+- ``Listen()`` / ``Unsubscribe()``: start or stop the ``Message`` signal
+  for the caller; the service watches the caller's bus name and forgets
+  it when it leaves, so with nobody listening nothing is encoded or sent;
+- ``Message(s message)`` (signal): each update a ``readings`` message,
+  and devices coming and going as ``device-added`` and
+  ``device-removed``; Proccoli's window finds what only it reads (a
+  GPU's Details, memory modules) in the ``x-proccoli`` fields;
 - ``Status() → s``: version, protocol version, update interval, history
   state;
-- ``Describe() → s``, ``Listen()``, ``Message(s message)`` (signal): the
-  same in the documented, versioned form (``protocol``,
-  ``docs/design/PROTOCOL.md``), for readers without Proccoli's classes
-  (``--watch``, the browser view): ``Describe`` is the ``devices``
-  message, and after ``Listen`` each update is a ``readings`` message and
-  devices coming and going are ``device-added`` and ``device-removed``.
-  ``Unsubscribe`` stops both forms;
 - ``Flush()``: write out the buffered readings now, so a window that is
   about to refill its graphs from the history finds the last seconds;
 - ``Retry(s id) → b``: try a device that failed again;
@@ -39,7 +32,6 @@ so tests run it on a private bus (a ``dbus-daemon`` of their own).
 
 from __future__ import annotations
 
-import json
 import logging
 import os
 import time
@@ -49,7 +41,7 @@ from gi.repository import Gio, GLib
 
 from . import __version__
 from .metrics_bus import BUS_NAME, INTERFACE, OBJECT_PATH
-from .core.connections import Connections
+from mamadingleberry_app.core.connections import Connections
 from .devices import snapshot_codec
 from .protocol import messages
 
@@ -58,9 +50,7 @@ log = logging.getLogger(__name__)
 INTROSPECTION = f"""
 <node>
   <interface name="{INTERFACE}">
-    <method name="Devices"><arg type="s" direction="out" name="devices"/></method>
     <method name="Describe"><arg type="s" direction="out" name="devices"/></method>
-    <method name="Subscribe"/>
     <method name="Listen"/>
     <method name="Unsubscribe"/>
     <method name="Flush"/>
@@ -70,12 +60,6 @@ INTROSPECTION = f"""
     <method name="AttachDetail"><arg type="s" direction="in" name="id"/>
       <arg type="h" direction="in" name="stream"/>
       <arg type="b" direction="out" name="attached"/></method>
-    <signal name="Readings">
-      <arg type="x" name="time_ms"/><arg type="d" name="monotonic"/>
-      <arg type="s" name="readings"/>
-    </signal>
-    <signal name="DeviceAdded"><arg type="s" name="device"/></signal>
-    <signal name="DeviceRemoved"><arg type="s" name="id"/></signal>
     <signal name="Message"><arg type="s" name="message"/></signal>
   </interface>
 </node>
@@ -88,16 +72,10 @@ def device_info(monitor) -> dict:
     return monitor.describe(snapshot_codec.encode)
 
 
-def reading(monitor) -> Optional[dict]:
-    """A device's latest reading (``Monitor.reading``), or None."""
-    return monitor.reading(snapshot_codec.encode)
-
-
 # On the system bus, callers are other people (members of the proccoli
 # group): at most this many subscribers, and one Retry per caller per
 # interval, so one member can't make the recorder rescan or send without end.
 MAX_SUBSCRIBERS = 64
-OLD, MESSAGES = "old", "messages"       # the two forms a subscriber can ask for
 RETRY_INTERVAL_S = 10.0
 
 
@@ -175,9 +153,6 @@ class MetricsService:
         self.wall_clock = wall_clock
         self.connection: Optional[Gio.DBusConnection] = None
         self.subscribers: dict[str, int] = {}        # bus name -> name watch id
-        # Which form each subscriber asked for: OLD (Subscribe: the
-        # window's) and MESSAGES (Listen: the documented one), or both.
-        self.forms: dict[str, set[str]] = {}
         # On the system bus, signals go to subscribers only: a broadcast
         # would reach people outside the proccoli group too.
         self.unicast = False
@@ -234,7 +209,6 @@ class MetricsService:
         for watch in self.subscribers.values():
             Gio.bus_unwatch_name(watch)
         self.subscribers.clear()
-        self.forms.clear()
         if self.connection is not None and self._registration:
             self.connection.unregister_object(self._registration)
             self._registration = 0
@@ -245,13 +219,10 @@ class MetricsService:
     # -- methods ------------------------------------------------------------------------
 
     def _method_call(self, connection, sender, _path, _iface, method, params, invocation):
-        if method == "Devices":
-            invocation.return_value(GLib.Variant("(s)", (json.dumps(
-                [device_info(m) for m in self.devices.monitors()]),)))
-        elif method == "Describe":
+        if method == "Describe":
             invocation.return_value(GLib.Variant("(s)", (messages.dumps(messages.devices(
                 [device_info(m) for m in self.devices.monitors()])),)))
-        elif method in ("Subscribe", "Listen") and self.unicast \
+        elif method == "Listen" and self.unicast \
                 and sender not in self.subscribers \
                 and len(self.subscribers) >= MAX_SUBSCRIBERS:
             log.warning("too many subscribers: refusing %s", sender)
@@ -259,7 +230,7 @@ class MetricsService:
                                          "Too many readers")
         elif method == "Retry" and self.unicast and not self.retries.allow(sender):
             invocation.return_value(GLib.Variant("(b)", (False,)))
-        elif method in ("Subscribe", "Listen"):
+        elif method == "Listen":
             # write out what's buffered (up to COMMIT_EVERY_S) before
             # the window fills its graphs from the history, or it shows those
             # seconds as a gap (and as time nothing was recording).
@@ -270,7 +241,6 @@ class MetricsService:
                     connection, sender, Gio.BusNameWatcherFlags.NONE, None,
                     lambda _c, name: self._unsubscribe(name))
                 log.info("readings for %s", sender)
-            self.forms.setdefault(sender, set()).add(OLD if method == "Subscribe" else MESSAGES)
             invocation.return_value(None)
         elif method == "Flush":
             if self.store is not None:
@@ -316,13 +286,12 @@ class MetricsService:
 
     def _unsubscribe(self, name: str) -> None:
         watch = self.subscribers.pop(name, None)
-        self.forms.pop(name, None)
         if watch is not None:
             Gio.bus_unwatch_name(watch)
             log.info("no more readings for %s", name)
 
     def status(self) -> dict:
-        from .core.ticker import update_interval_ms
+        from mamadingleberry_app.core.ticker import update_interval_ms
         out = messages.status({"version": __version__,
                                "devices": len(self.devices.monitors()),
                                "subscribers": len(self.subscribers)})
@@ -336,58 +305,31 @@ class MetricsService:
 
     # -- signals ------------------------------------------------------------------------
 
-    def wants(self, form: str) -> list[str]:
-        """The subscribers that asked for ``form``."""
-        return [name for name, forms in self.forms.items() if form in forms]
-
-    def _emit(self, signal: str, params: GLib.Variant, form: Optional[str] = None) -> None:
-        """Send ``signal``: on the system bus to each subscriber (that asked
-        for ``form``), on the session bus to everyone (once someone asked
-        for ``form``)."""
-        if self.connection is None or not self._registration:
-            return
-        wanting = list(self.subscribers) if form is None else self.wants(form)
-        if self.unicast:
-            destinations = wanting
-        else:
-            destinations = [None] if form is None or wanting else []
-        for destination in destinations:
-            self.connection.emit_signal(destination, OBJECT_PATH, INTERFACE, signal, params)
-
     def _message(self, data: dict) -> None:
-        self._emit("Message", GLib.Variant("(s)", (messages.dumps(data),)), MESSAGES)
+        """Send a ``Message``: on the system bus to each subscriber, on the
+        session bus to everyone, and with nobody listening, not at all."""
+        if self.connection is None or not self._registration or not self.subscribers:
+            return
+        params = GLib.Variant("(s)", (messages.dumps(data),))
+        for destination in (list(self.subscribers) if self.unicast else [None]):
+            self.connection.emit_signal(destination, OBJECT_PATH, INTERFACE, "Message", params)
 
     def _device_added(self, monitor) -> None:
-        described = device_info(monitor)
-        self._emit("DeviceAdded", GLib.Variant("(s)", (json.dumps(described),)))
-        self._message(messages.device_added(described))
+        self._message(messages.device_added(device_info(monitor)))
 
     def _device_removed(self, device_id: str) -> None:
-        self._emit("DeviceRemoved", GLib.Variant("(s)", (device_id,)))
         self._message(messages.device_removed(device_id))
 
     def send_readings(self) -> bool:
         """After each update (the devices refresh first: they connected to
         the ticker earlier): every device's reading, to subscribers only."""
-        old, new = self.wants(OLD), self.wants(MESSAGES)
-        if not old and not new:
+        if not self.subscribers:
             return False
-        time_ms = int(round(self.wall_clock() * 1000))
-        monitors = self.devices.monitors()
-        if old:
-            payload = {}
-            for monitor in monitors:
-                data = reading(monitor)
-                if data is not None:
-                    payload[monitor.info.id] = data
-            self._emit("Readings", GLib.Variant("(xds)", (
-                time_ms, time.monotonic(), json.dumps(payload, separators=(",", ":")))), OLD)
-        if new:
-            found = {}
-            for monitor in monitors:
-                data = monitor.message_reading()
-                if data is not None:
-                    found[monitor.info.id] = data
-            self._message(messages.readings(time_ms, found))
+        found = {}
+        for monitor in self.devices.monitors():
+            data = monitor.message_reading()
+            if data is not None:
+                found[monitor.info.id] = data
+        self._message(messages.readings(int(round(self.wall_clock() * 1000)), found))
         self.sent += 1
         return True

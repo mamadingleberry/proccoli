@@ -15,8 +15,8 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gio, Gtk  # noqa: E402
 
 from proccoli.core.settings import Settings  # noqa: E402
-from proccoli.core.units import Base  # noqa: E402
-from proccoli.ui.layout import (  # noqa: E402
+from mamadingleberry_app.core.units import Base  # noqa: E402
+from mamadingleberry_app.ui.layout import (  # noqa: E402
     GridPlan, SectionChrome, SectionPlace, band_rows, block_width, pack_sections, plan_grid,
     plan_sections, section_card_width)
 from proccoli.ui.page import PageKind  # noqa: E402
@@ -177,7 +177,7 @@ if HAVE_DISPLAY:
 @unittest.skipUnless(HAVE_DISPLAY, "no display")
 class SectionWidgetTest(unittest.TestCase):
     def test_header_parts_show_only_when_set(self):
-        from proccoli.ui.widgets.section import Section
+        from mamadingleberry_app.ui.widgets.section import Section
         section = Section("Storage")
         self.assertTrue(section.header.get_visible())
         self.assertFalse(section.summary_label.get_visible())
@@ -192,8 +192,8 @@ class SectionWidgetTest(unittest.TestCase):
         self.assertFalse(Section().header.get_visible())          # untitled: no header
 
     def test_list_section_takes_rows(self):
-        from proccoli.ui.widgets.info_row import InfoRow
-        from proccoli.ui.widgets.section import ListSection
+        from mamadingleberry_app.ui.widgets.info_row import InfoRow
+        from mamadingleberry_app.ui.widgets.section import ListSection
         section = ListSection("Properties")
         row = InfoRow("Model", "X")
         section.add(row)
@@ -203,7 +203,7 @@ class SectionWidgetTest(unittest.TestCase):
         self.assertIsNone(row.get_ancestor(ListSection))
 
     def test_card_section_places_and_takes(self):
-        from proccoli.ui.widgets.section import CardSection
+        from mamadingleberry_app.ui.widgets.section import CardSection
         a, b = CardSection("A"), CardSection("B")
         one, two = Gtk.Label(label="1"), Gtk.Label(label="2")
         a.place(one, 0)
@@ -306,7 +306,7 @@ class DevicePagesInSectionsTest(unittest.TestCase):
     def test_every_graph_has_a_section(self):
         from helpers import make_context
         from proccoli.ui.pages.device import DevicePage
-        from proccoli.ui.widgets.section import ListSection
+        from mamadingleberry_app.ui.widgets.section import ListSection
         from proccoli.ui.window import MainWindow
         ctx = make_context(self, demo=True)
         ctx.start()

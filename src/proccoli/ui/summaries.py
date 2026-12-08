@@ -8,8 +8,8 @@ from __future__ import annotations
 
 from typing import Optional
 
-from ..core.units import Base, TemperatureUnit, device_facts, format_rate
-from .axes import network_top
+from mamadingleberry_app.core.units import Base, TemperatureUnit, device_facts, format_rate
+from mamadingleberry_app.core.axes import network_top
 from ..devices.base import DeviceKind
 from .page import SidebarSummary
 

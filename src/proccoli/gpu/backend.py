@@ -13,8 +13,8 @@ from typing import Callable, Optional
 
 from gi.repository import GObject
 
-from ..core.sysroot import SysRoot
-from ..core.units import format_frequency
+from mamadingleberry_app.core.sysroot import SysRoot
+from mamadingleberry_app.core.units import format_frequency
 from .info import GpuInfo
 
 
@@ -45,7 +45,7 @@ class DetailView:
 class DetailServices:
     """What a detail backend's views may use (injected by the page
     factory): preferences, the app icon of a PID (None: no icon), and
-    ``charts`` (``ui.chart_settings.ChartSettings``): where every graph
+    ``charts`` (the library's ``ui.chart_settings.ChartSettings``): where every graph
     gets its preferences, units and the GPU entry's color. The
     GPU page makes a new one for each set of views and releases it with
     them."""

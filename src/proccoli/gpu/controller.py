@@ -18,17 +18,17 @@ from typing import Mapping, Optional
 from gi.repository import GObject
 
 from .. import GPU_ICON
-from ..core.connections import Connections
-from ..core.units import format_percent
+from mamadingleberry_app.core.connections import Connections
+from mamadingleberry_app.core.units import format_percent
 from ..devices.base import DeviceInfo, DeviceKind, Monitor, Snapshot
 from ..devices.manager import Discoverer
 from .backend import DetailBackend, GpuBackend, GpuDeps, GpuSummary, Probe, frequency_text
 from .detect import GpuPlan, plan_gpu
 from .info import GpuInfo, discover_gpus
 from .registry import GpuBackendRegistry
-from ..core.history import DETAIL_PREFIX
+from ..core.history_store import DETAIL_PREFIX
 from ..core.profile import profile_of
-from ..core.ticker import graph_points
+from mamadingleberry_app.core.ticker import graph_points
 
 log = logging.getLogger(__name__)
 
@@ -306,14 +306,6 @@ class GpuController(Monitor):
             "detail_sample": encode(getattr(backend, "sample", None)),
             "processes": encode(self.process_usage()),
         }
-
-    def reading(self, encode) -> Optional[dict]:
-        """The Details state, sample and per-process use too."""
-        out = super().reading(encode)
-        if out is None:
-            return None
-        out["gpu"] = self.details(encode)
-        return out
 
     def message_reading(self) -> Optional[dict]:
         """Each process's share of this card too, in percent, and the

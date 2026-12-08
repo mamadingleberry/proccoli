@@ -13,7 +13,7 @@ sys.path.insert(0, HERE)
 
 from gi.repository import Gio, GLib  # noqa: E402
 
-from helpers import LAPTOP, RENOIR, PrivateBus, pump_until  # noqa: E402
+from helpers import LAPTOP, RENOIR, PrivateBusTest, pump_until  # noqa: E402
 from proccoli.devices.base import Snapshot  # noqa: E402
 from proccoli.metrics_bus import BUS_NAME, INTERFACE, OBJECT_PATH  # noqa: E402
 from proccoli.metrics_service import MetricsService, device_info  # noqa: E402
@@ -133,29 +133,8 @@ class ReaderTest(unittest.TestCase):
         self.assertEqual(reader.Reading.from_message(None), reader.Reading())
         self.assertEqual(reader.readings({"devices": "x"}), {})
 
-    def test_the_old_form_becomes_the_same_messages(self):
-        from proccoli.devices import snapshot_codec
-        from proccoli.gpu.backend import GpuProcessUsage
-        snap = Snapshot(1.0, usage=42.0, usage_text="42 %", detail_text="3 of 8 GB")
-        old = {"cpu": {"snapshot": snapshot_codec.encode(snap)},
-               "gpu": {"snapshot": None, "gpu": {"processes": snapshot_codec.encode(
-                   {7: GpuProcessUsage(7, usage=60.0)})}}}
-        message = reader.from_old_readings(5, old)
-        self.assertTrue(reader.accepts(message))
-        self.assertEqual(reader.readings(message)["cpu"], reader.Reading(42.0, "42 %", "3 of 8 GB"))
-        self.assertEqual(reader.gpu_use(message), {7: 60.0})
-        if jsonschema is not None:
-            self.assertEqual([e.message for e in validator().iter_errors(message)], [])
 
-
-class BusTest(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.bus = PrivateBus()
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.bus.stop()
+class BusTest(PrivateBusTest):
 
     def call(self, conn, method, reply="(s)"):
         """Call the recorder, answering it meanwhile: it runs on this
@@ -167,40 +146,45 @@ class BusTest(unittest.TestCase):
         self.assertTrue(pump_until(lambda: out))
         return out[0].unpack()[0] if reply else None
 
-    def test_describe_listen_and_message_beside_the_old_form(self):
+    def test_describe_listen_and_message(self):
         ctx = collector_context(self, LAPTOP)
         ctx.start()
         service = MetricsService(ctx.devices, ctx.ticker, settings=ctx.settings)
         service.start(self.bus.connect(self))
         self.addCleanup(service.stop)
         conn = self.bus.connect(self)
-        got = {"Message": [], "Readings": []}
-        for name in got:
-            conn.signal_subscribe(None, INTERFACE, name, OBJECT_PATH, None,
-                                  Gio.DBusSignalFlags.NONE,
-                                  lambda *a: got[a[4]].append(a[5].unpack()[-1]))
+        got = []
+        conn.signal_subscribe(None, INTERFACE, "Message", OBJECT_PATH, None,
+                              Gio.DBusSignalFlags.NONE, lambda *a: got.append(a[5].unpack()[0]))
         devices = json.loads(self.call(conn, "Describe"))
         self.assertEqual((devices["type"], devices["protocol"]), ("devices", list(VERSION)))
         self.assertIn("cpu", [d["id"] for d in devices["devices"]])
         status = json.loads(self.call(conn, "Status"))
         self.assertEqual(status["type"], "status")
 
+        ctx.ticker.tick_now()
+        pump_until(lambda: False, 0.2)
+        self.assertEqual(got, [])                        # nobody listening: nothing sent
         self.call(conn, "Listen", reply=None)
         self.assertTrue(pump_until(lambda: service.subscribers))
         ctx.ticker.tick_now()
-        self.assertTrue(pump_until(lambda: got["Message"]))
-        message = json.loads(got["Message"][0])
+        self.assertTrue(pump_until(lambda: got))
+        message = json.loads(got[0])
         self.assertEqual(message["type"], "readings")
         self.assertTrue(message["devices"])              # what has a first reading
         self.assertTrue(all("values" in d for d in message["devices"].values()))
-        self.assertEqual(got["Readings"], [])            # only the form asked for
-
-        self.call(conn, "Subscribe", reply=None)
-        ctx.ticker.tick_now()
-        self.assertTrue(pump_until(lambda: got["Readings"]))
         self.call(conn, "Unsubscribe", reply=None)
-        self.assertTrue(pump_until(lambda: not service.forms))
+        self.assertTrue(pump_until(lambda: not service.subscribers))
 
+    def test_the_old_calls_and_signals_are_gone(self):
+        """Every reader takes the documented form: a recorder offers
+        nothing else."""
+        from proccoli.metrics_service import INTROSPECTION
+        node = Gio.DBusNodeInfo.new_for_xml(INTROSPECTION).interfaces[0]
+        self.assertEqual(sorted(m.name for m in node.methods),
+                         ["AttachDetail", "Describe", "Flush", "Listen", "Retry", "Status",
+                          "Unsubscribe"])
+        self.assertEqual([s.name for s in node.signals], ["Message"])
 
 if __name__ == "__main__":
     unittest.main()

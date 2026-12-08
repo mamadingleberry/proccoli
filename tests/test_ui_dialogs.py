@@ -195,7 +195,7 @@ class PreferencesTest(unittest.TestCase):
             self.assertEqual(row.get_active(), before, key)
 
     def test_style_combo(self):
-        from proccoli.core.styles import STYLES, style_by_id
+        from mamadingleberry_app.core.styles import STYLES, style_by_id
         ids = [s.id for s in STYLES]
         row = self.dialog.rows["color-scheme"]
         self.assertEqual(row.get_model().get_n_items(), len(STYLES))
@@ -217,7 +217,7 @@ class PreferencesTest(unittest.TestCase):
         self.assertEqual((r, g, b), (0x0f, 0x14, 0x20))
 
     def test_palette_combo_lists_every_palette_with_swatches(self):
-        from proccoli.core.palette import PALETTES
+        from mamadingleberry_app.core.palette import PALETTES
         row = self.dialog.rows["palette"]
         self.assertEqual(row.get_model().get_n_items(), len(PALETTES))
         self.assertEqual(row.get_selected(), 0)                 # System

@@ -14,7 +14,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 sys.path.insert(0, os.path.dirname(__file__))
 
-from proccoli.core.history import Averager, History  # noqa: E402
+from mamadingleberry_app.core.history import Averager, History  # noqa: E402
 from proccoli.core.history_db import (DAY_MS, HOUR_MS, MINUTE_MS, HistoryDb, delete_files,  # noqa: E402
                                       column_name, from_fixed, scale_for, table_name,
                                       mend_drift, to_fixed, unit_of_column)
@@ -24,8 +24,8 @@ from proccoli.core import history_store  # noqa: E402
 from proccoli.core.history_store import (HistoryStore, history_path, import_csv,  # noqa: E402
                                          offline_slots, old_stats_dir, open_run)
 from proccoli.core.settings import Settings  # noqa: E402
-from proccoli.core.sysroot import SysRoot  # noqa: E402
-from proccoli.core.units import iso_utc, parse_iso_utc  # noqa: E402
+from mamadingleberry_app.core.sysroot import SysRoot  # noqa: E402
+from mamadingleberry_app.core.units import iso_utc, parse_iso_utc  # noqa: E402
 from proccoli.devices.base import DeviceInfo, DeviceKind, Monitor, Snapshot  # noqa: E402
 from proccoli.devices.manager import DeviceManager, Discoverer  # noqa: E402
 from proccoli.devices.memory import MemorySnapshot  # noqa: E402

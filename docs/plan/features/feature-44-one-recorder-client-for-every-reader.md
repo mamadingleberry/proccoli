@@ -2,7 +2,7 @@
 
 Design note: [design/features/feature-44-one-recorder-client-for-every-reader.md](../../design/features/feature-44-one-recorder-client-for-every-reader.md)
 
-*In progress.* A refactor proposed on 2026-11-29 from a survey of the code; F44.1, F44.3 and F44.4 built on 2026-11-30 (the D-Bus transport of F44.2 with them); the SSH transport comes with Feature 17, F44.5 with Feature 25.
+*✅ Built (2026-12-04); in Unreleased.* A refactor proposed on 2026-11-29 from a survey of the code; F44.1, F44.3 and F44.4 built on 2026-11-30 (the D-Bus transport of F44.2 with them), F44.5 on 2026-12-04. The SSH transport (`JsonLines`) moved to Feature 17's F17.3, the first thing that reads it.
 
 **Asked for (2026-11-29):** "Look for opportunities for medium to larger scale refactors. Keep in mind all the major aspects (proccoli (--watch and other options), the future Web GUI, database design, and proccoli-gui) and keep in mind future potential expansion to ARM machines. Document any and all refactors as new Features, do not implement any at this time."
 
@@ -21,10 +21,10 @@ Design note: [design/features/feature-44-one-recorder-client-for-every-reader.md
 | Step | Create / change | Test |
 |---|---|---|
 | ✅ F44.1 | `client/recorder.py`: `RecorderClient` with callbacks (devices, readings, added, removed, gone) over a `Transport` | On `Gio.TestDBus` with a real recorder service: the same callbacks `WatchClient`'s tests expect |
-| F44.2 (D-Bus ✅; `JsonLines` with Feature 17) | `client/transports.py`: `SessionBus`, `SystemBus`, `JsonLines` (a stream through `System`'s stream reader) | Each transport against a fake recorder; the stream one from a recorded transcript |
+| ✅ F44.2 (D-Bus; `JsonLines` moved to Feature 17, F17.3) | `client/transports.py`: `SessionBus`, `SystemBus`, `JsonLines` (a stream through `System`'s stream reader) | Each transport against a fake recorder; the stream one from a recorded transcript |
 | ✅ F44.3 | `watch/client.py` built on it | The existing `--watch` tests unchanged |
 | ✅ F44.4 | `devices/remote.py` built on it: monitors and pages only | The existing window tests unchanged |
-| F44.5 | Choosing the transport: the system bus when the machine recorder serves (Feature 25), otherwise the session bus | Unit with both names on test buses |
+| ✅ F44.5 | Choosing the recorder: one rule for every reader, the window's (the machine recorder when it serves and you may read it, otherwise your own) | Unit with both names on a fake system: `tests/test_machine_config.py` `FindRecorderTest` |
 
 **Risks and open points:**
 
@@ -38,3 +38,4 @@ Design note: [design/features/feature-44-one-recorder-client-for-every-reader.md
 - F44.2 (D-Bus part): `src/proccoli/client/transports.py`, `Transport` and `DBusTransport` (one class for both buses: `bus=`; `call_with_fd` for `AttachDetail`). No `JsonLines` yet: nothing reads it before Feature 17.
 - F44.3: `WatchClient` on it, same interface; it now sends `Unsubscribe` when it stops.
 - F44.4: `RemoteDeviceManager` on it, same interface; its old-form readings come through `on_old_readings`, which goes when the old form is retired (Feature 43, F43.5).
+- F44.5 (2026-12-04): `metrics_bus.find_recorder`, one rule for the window, `--watch` and the browser view (the window's, chosen by the user: [design note](../../design/features/feature-44-one-recorder-client-for-every-reader.md#which-recorder-each-reader-follows-f445)); `recorder_connection(choice)` gives its bus; the browser view reads the same recorder's history. `--watch` no longer reaches a machine recorder it may not read. `tests/test_machine_config.py` `FindRecorderTest`.

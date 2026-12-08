@@ -50,14 +50,17 @@ from pathlib import Path
 from typing import Callable, Mapping, Optional
 
 from .. import WINDOW
-from .connections import Connections
-from .history import DETAIL_PREFIX
+from mamadingleberry_app.core.connections import Connections
 from .history_db import (DAY_MS, HOUR_MS, HistoryDb, NewerSchema, column_name, delete_files,
                          files_size, from_fixed, table_name, to_fixed, unit_of_column)
-from .ticker import PLAN_KEYS, update_interval_ms
-from .units import parse_iso_utc
+from mamadingleberry_app.core.ticker import PLAN_KEYS, update_interval_ms
+from mamadingleberry_app.core.units import parse_iso_utc
 
 log = logging.getLogger(__name__)
+
+# Readings of a GPU's Details tab are recorded as "detail/<key>", so they
+# can fill that tab again.
+DETAIL_PREFIX = "detail/"
 
 COMMIT_EVERY_S = 10
 HOUSEKEEPING_EVERY_S = 600

@@ -41,25 +41,30 @@ class RepositoryLogTest(unittest.TestCase):
                 no = str(int(re.search(r"-(\d+)-", os.path.basename(path)).group(1)))
                 row = rows.get((kind.capitalize(), no))
                 self.assertIsNotNone(row, path)
-                self.assertTrue(os.path.exists(os.path.join(ROOT, "docs", row["Plan"])), path)
-                if row["Design"]:
-                    self.assertTrue(os.path.exists(os.path.join(ROOT, "docs", row["Design"])))
+                plan, design = work_log.doc_links(ROOT, row["Kind"], int(no))
+                self.assertTrue(plan and os.path.exists(os.path.join(ROOT, "docs", plan)), path)
+                if design:
+                    self.assertTrue(os.path.exists(os.path.join(ROOT, "docs", design)))
 
     def test_each_row_agrees_with_its_plan_files_status(self):
         """A row's status and release say what its plan file's status line
-        says, so built work isn't offered as work still to do."""
+        says, so built work isn't offered as work still to do. The log no
+        longer names the plan file; it's found from the item's kind and number."""
         for row in work_log.load(LOG):
-            if not row["No"] or not row["Plan"]:
+            if not row["No"]:
                 continue
-            with open(os.path.join(ROOT, "docs", row["Plan"]), encoding="utf-8") as f:
+            plan, _design = work_log.doc_links(ROOT, row["Kind"], int(row["No"]))
+            if not plan:
+                continue
+            with open(os.path.join(ROOT, "docs", plan), encoding="utf-8") as f:
                 status = next((line for line in f
                                if line.startswith("*") and not line.startswith("**")), "")
             with self.subTest(item=f"{row['Kind']} {row['No']}", plan=status.strip()[:40]):
-                if re.match(r"\*(✅ Built|✅ Answered|Fixed|Done)", status):
+                if re.match(r"\*(✅ Built|✅ Fixed|✅ Answered|✅ Done|Fixed|Done)", status):
                     self.assertEqual(row["Status"], "done")
                     release = re.search(r"v\d+\.\d+\.\d+|Unreleased", status)
                     self.assertEqual(row["Release"], release.group(0) if release else row["Release"])
-                elif status.startswith("*Cancelled"):
+                elif re.match(r"\*(✖ )?(Cancelled|Dropped)", status):
                     self.assertEqual(row["Status"], "cancelled")
                 else:
                     self.assertNotIn(row["Status"], ("done", "cancelled"))

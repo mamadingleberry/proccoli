@@ -5,3 +5,4 @@ __pycache__/
 # Screenshots written by the UI test harness
 tests/ui/out/
 docs/work-log.csv.lock
+.app-library/

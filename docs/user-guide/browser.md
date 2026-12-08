@@ -19,10 +19,12 @@ same readings and history.
   view in the terminal instead, until Ctrl+C, and prints the address too.
 
 The address carries a sign-in code after its `#`, so only you can open
-the page. Your browser keeps the sign-in for as long as it's open, and
-takes the code out of the address bar, so a bookmark of the page won't
-sign you in: open it from Proccoli again. Opened without the code, the
-page says *Locked* and how to get the address.
+the page. Each code works once: the page takes it out of the address
+bar as it signs in, so a bookmark or an address from your history won't
+sign you in again. For another page, choose *Open in Browser* again or
+run `proccoli --url` for a new address. A page stays signed in for up to
+12 hours, or until the browser view stops; then it says *Locked* and
+how to get a new address, as it does when opened without the code.
 
 The browser view starts on the first visit and stops by itself about 5
 minutes after the last page is closed, so it uses nothing while nobody

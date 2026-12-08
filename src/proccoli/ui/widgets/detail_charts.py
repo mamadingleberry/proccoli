@@ -16,10 +16,10 @@ from typing import Optional
 
 from gi.repository import GLib
 
-from ..axes import AxisGutter
-from ..chart_settings import ChartSettings
-from .chart_card import ChartCard
-from .chart_grid import ChartGridView
+from mamadingleberry_app.ui.axes import AxisGutter
+from mamadingleberry_app.ui.chart_settings import ChartSettings
+from mamadingleberry_app.ui.widgets.chart_card import ChartCard
+from mamadingleberry_app.ui.widgets.chart_grid import ChartGridView
 
 # (title, [(series, legend name)], fixed max or None, min of an automatic
 # max, relative height)

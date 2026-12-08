@@ -11,7 +11,7 @@ icons.
 
 The cards come in sections (``ui/sections.py``): *System* (processor,
 memory, battery), *Graphics*, *Storage*, *Network*, each a titled block
-(``widgets/section.py``) whose header shows the section's total where
+(the library's ``ui.widgets.section``) whose header shows the section's total where
 adding up means something (all drives' reads and writes). Sections
 follow the sidebar's order. Together they form an N × M grid that tries
 to fill the height the page gives it, each chart shorter than it is wide:
@@ -33,19 +33,19 @@ from typing import Callable, Optional, Sequence
 from gi.repository import Gtk, Pango
 
 from ... import OVERVIEW_ICON
-from ...core.connections import Connections
+from mamadingleberry_app.core.connections import Connections
 from ...core.profile import Profile
-from ..chart_settings import ChartKind, ChartSettings
-from ..layout import (GRID_MAX_RATIO, GRID_MIN_CHART, LIMITS, GridPlan, SectionChrome,
+from mamadingleberry_app.ui.chart_settings import ChartKind, ChartSettings
+from mamadingleberry_app.ui.layout import (GRID_MAX_RATIO, GRID_MIN_CHART, LIMITS, GridPlan, SectionChrome,
                       card_width, needs_update, plan_sections)
 from ..page import FittingPage, PageKind, ResourcePage, ScrollingPage, SidebarSummary
-from ...core.units import Base, format_bytes, format_percent
+from mamadingleberry_app.core.units import Base, format_bytes, format_percent
 from ..sections import SectionSpec, sections_of, total_text, totals_for
 from ...processes.top import TOP_COUNT, TopMetric, top_apps, top_processes
-from ..widgets.graph import Graph, PaneGraph, SidebarGraph
-from ..widgets.meter import METER_HEIGHT, METER_HEIGHT_WITH_AXES
-from ..widgets.section import SECTION_SPACING, CardSection, SectionGrid
-from ..cursor import clickable
+from mamadingleberry_app.ui.widgets.graph import Graph, PaneGraph, SidebarGraph
+from mamadingleberry_app.ui.widgets.meter import METER_HEIGHT, METER_HEIGHT_WITH_AXES
+from mamadingleberry_app.ui.widgets.section import SECTION_SPACING, CardSection, SectionGrid
+from mamadingleberry_app.ui.cursor import clickable
 from ..widgets.top_table import TopTable
 
 CARD_MIN_WIDTH = LIMITS.min_width      # narrower cards would cramp the chart

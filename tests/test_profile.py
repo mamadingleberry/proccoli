@@ -171,47 +171,6 @@ class OnDemandPciTest(unittest.TestCase):
         self.assertIsNone(lazy.device(0x8086, 0x1))
 
 
-class _Page:
-    def __init__(self, name):
-        self.name = name
-
-
-class LazyPagesTest(unittest.TestCase):
-    def setUp(self):
-        from proccoli.ui.lazy import LazyPages
-        self.timers = []
-        self.lazy = LazyPages(60, schedule=lambda s, cb: self.timers.append((s, cb)))
-        self.dropped = []
-        self.lazy.on_drop = self.dropped.append
-        self.stub = self.lazy.add("cpu", lambda: _Page("real"), lambda: _Page("stub"))
-
-    def test_built_on_first_visit_dropped_a_while_after(self):
-        self.assertEqual(self.stub.name, "stub")
-        self.assertEqual(self.lazy.shown("cpu").name, "real")
-        self.assertIsNone(self.lazy.shown("cpu"))             # already built
-        self.assertIsNone(self.lazy.shown("overview"))         # not lazy
-        self.assertEqual(self.timers[0][0], 60)
-        self.assertFalse(self.timers[0][1]())                  # one-shot
-        self.assertEqual(self.dropped, ["cpu"])
-        self.assertEqual(self.lazy.shown("cpu").name, "real")  # built again
-
-    def test_coming_back_before_the_timer_keeps_it(self):
-        self.lazy.shown("cpu")
-        self.lazy.shown("overview")
-        self.lazy.shown("cpu")                                 # back in time
-        self.timers[0][1]()
-        self.assertEqual(self.dropped, [])
-        self.lazy.shown("overview")
-        self.timers[-1][1]()                                   # the newer timer
-        self.assertEqual(self.dropped, ["cpu"])
-
-    def test_removed_pages_are_forgotten(self):
-        self.lazy.shown("cpu")
-        self.lazy.remove("cpu")
-        self.lazy.shown("overview")
-        self.assertEqual(self.timers, [])
-
-
 class ContextTest(unittest.TestCase):
     def test_lightweight_context(self):
         settings = profile_settings(Settings.for_tests(), Profile.lightweight())
@@ -235,7 +194,7 @@ class ContextTest(unittest.TestCase):
     def test_pci_on_demand_only_without_an_injected_database(self):
         from proccoli.context import build_context
         from helpers import FakeSystem
-        from proccoli.core.sysroot import SysRoot
+        from mamadingleberry_app.core.sysroot import SysRoot
         settings = profile_settings(Settings.for_tests(), Profile.lightweight())
         ctx = build_context(settings, system=FakeSystem(), sysroot=SysRoot(FIXTURES),
                             helper_command=None, connection_name=None)
@@ -256,7 +215,7 @@ class GpuDetailsTest(unittest.TestCase):
         from proccoli.gpu.backend import GpuDeps
         from proccoli.gpu.controller import GpuController
         from proccoli.gpu.registry import standard_registry
-        from proccoli.core.sysroot import SysRoot
+        from mamadingleberry_app.core.sysroot import SysRoot
         from proccoli.devices.base import DeviceInfo, DeviceKind
         import test_gpu
         settings = profile_settings(Settings.for_tests(), Profile.lightweight())

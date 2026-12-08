@@ -33,6 +33,7 @@ classDiagram
         +link_name(path) str|None
     }
     class Settings {
+        <<on mamadingleberry_app.core.settings>>
         +load()$ Settings
         +for_tests(overrides)$ Settings
         +in_memory_gio(dir)$ Settings
@@ -53,6 +54,7 @@ classDiagram
         +signal tick(now)
     }
     class History {
+        <<mamadingleberry_app.core.history>>
         +step_s: float
         +offline: deque~bool~
         +define(name, unit) Series
@@ -130,4 +132,8 @@ classDiagram
   `choose_schema` skips any schema missing a key the app's schema
   describes (`schema_covers`): GSettings aborts the whole program on an
   unknown key. This happened once, when an installed package older than
-  the checkout lacked `sidebar-shown`.
+  the checkout lacked `sidebar-shown`. The stores, `choose_schema` and
+  `PinnedSettings` are the library's (`mamadingleberry_app.core.settings`,
+  Feature 83); Proccoli's `core/settings.py` names its schema (the
+  checkout's XML, else the installed copy `installed_schema_path()` finds
+  where GSettings looks) and keeps `migrate()`.

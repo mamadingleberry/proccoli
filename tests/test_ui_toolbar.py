@@ -19,47 +19,19 @@ from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
 from helpers import make_context  # noqa: E402
 from proccoli.core.profile import Profile, profile_settings  # noqa: E402
 from proccoli.core.settings import Settings  # noqa: E402
-from proccoli.ui.toolbar_items import BY_ID, DEFAULT_ORDER  # noqa: E402
+from proccoli.ui.toolbar_items import ITEMS, PINNED_NOTE  # noqa: E402
 
 HAVE_DISPLAY = os.environ.get("PROCCOLI_UI_TESTS") == "1" and Gtk.init_check()
 if HAVE_DISPLAY:
     Adw.init()
-    from proccoli.ui.widgets.graph_toolbar import GraphToolbar
-
-
-class ReorderKeysTest(unittest.TestCase):
-    """The keys that move an item (no display needed)."""
-
-    def press(self, keyval, state, keys, modifiers):
-        from proccoli.ui.widgets.reorderable import _on_key
-        moves = []
-        handled = _on_key("x", keyval, state, keys, modifiers,
-                          lambda i, d: moves.append(d), lambda: True)
-        return handled, moves
-
-    def test_sidebar_alt_up_and_down(self):
-        from gi.repository import Gdk
-        from proccoli.ui.widgets.reorderable import ALT, VERTICAL
-        self.assertEqual(self.press(Gdk.KEY_Up, ALT, VERTICAL, ALT), (True, [-1]))
-        self.assertEqual(self.press(Gdk.KEY_Down, ALT, VERTICAL, ALT), (True, [1]))
-        self.assertEqual(self.press(Gdk.KEY_Up, 0, VERTICAL, ALT), (False, []))
-
-    def test_toolbar_ctrl_shift_left_and_right_leave_alt_for_back_and_forward(self):
-        from gi.repository import Gdk
-        from proccoli.ui.widgets.reorderable import ALT, CTRL_SHIFT, HORIZONTAL
-        self.assertEqual(self.press(Gdk.KEY_Left, CTRL_SHIFT, HORIZONTAL, CTRL_SHIFT),
-                         (True, [-1]))
-        self.assertEqual(self.press(Gdk.KEY_Left, ALT, HORIZONTAL, CTRL_SHIFT), (False, []))
-        lock = Gdk.ModifierType.LOCK_MASK                       # Caps Lock doesn't matter
-        self.assertEqual(self.press(Gdk.KEY_Right, CTRL_SHIFT | lock, HORIZONTAL, CTRL_SHIFT),
-                         (True, [1]))
+    from mamadingleberry_app.ui.widgets.graph_toolbar import GraphToolbar
 
 
 @unittest.skipUnless(HAVE_DISPLAY, "no display")
 class GraphToolbarTest(unittest.TestCase):
     def make(self, settings=None):
         self.settings = settings or Settings.for_tests()
-        bar = GraphToolbar(self.settings)
+        bar = GraphToolbar(self.settings, ITEMS, pinned_note=PINNED_NOTE)
         self.addCleanup(bar.release)
         bar.set_page("cpu", True)
         return bar
@@ -70,115 +42,13 @@ class GraphToolbarTest(unittest.TestCase):
         self.assertEqual([bar.text(i) for i in bar.visible_items()],
                          ["Time Range 1 Minute", "Graph Axes", "Graph Grid", "Logical CPUs"])
 
-    def test_every_item_has_its_title_above_it(self):
-        bar = self.make(Settings.for_tests({"toolbar-items": list(DEFAULT_ORDER)}))
-        for item_id, cell in bar.cells.items():
-            with self.subTest(item_id):
-                title, control = cell.get_first_child(), cell.get_last_child()
-                self.assertIsInstance(title, Gtk.Label)
-                self.assertEqual(title.get_label(), BY_ID[item_id].title)
-                self.assertIs(control, bar.buttons[item_id])
-                self.assertEqual(cell.get_orientation(), Gtk.Orientation.VERTICAL)
-
-    def test_toggles_are_switches_without_text(self):
-        bar = self.make()
-        for item_id in ("axes", "grids", "logical-cpus"):
-            with self.subTest(item_id):
-                self.assertIsInstance(bar.buttons[item_id], Gtk.Switch)
-        self.assertFalse(bar.buttons["grids"].get_active())
-        bar.buttons["grids"].set_active(True)                    # slides on
-        self.assertTrue(self.settings.get("show-graph-grids"))
-        self.assertIsInstance(bar.buttons["time-range"], Gtk.MenuButton)
-
-    def test_a_toggle_sets_its_setting_and_follows_it(self):
-        bar = self.make()
-        bar.buttons["grids"].set_active(True)
-        self.assertTrue(self.settings.get("show-graph-grids"))
-        self.settings.set("show-graph-axes", False)
-        self.assertFalse(bar.buttons["axes"].get_active())
-
-    def test_a_menu_choice_sets_the_range(self):
-        bar = self.make()
-        bar.actions.activate_action("time-range", GLib.Variant("s", "1-hour"))
-        self.assertEqual(self.settings.get("graph-time-range"), "1-hour")
-        self.assertEqual(bar.text("time-range"), "Time Range 1 Hour")
-        self.settings.set("graph-time-range", "5-minutes")       # e.g. from Preferences
-        self.assertEqual(bar.text("time-range"), "Time Range 5 Minutes")
-        self.assertEqual(bar.actions.get_action_state("time-range").get_string(), "5-minutes")
-
-    def test_custom_range_from_the_toolbar(self):
-        from proccoli.ui.widgets.graph_toolbar import choices_menu
-        from test_ui_lightweight import menu_labels
-        bar = self.make()
-        self.assertIn("Custom…", menu_labels(choices_menu(BY_ID["time-range"])))
-        bar.actions.activate_action("custom-range", None)
-        dialog = bar.custom_dialog
-        self.assertEqual(dialog.editor.seconds(), 7200)                # the stored one
-        dialog.editor.set_seconds(5400)
-        dialog.emit("response", "set")
-        self.assertEqual(self.settings.get("graph-time-range"), "custom")
-        self.assertEqual(self.settings.get("graph-time-range-custom"), 5400)
-        self.assertEqual(bar.text("time-range"), "Time Range 90 Minutes")
-        self.settings.set("graph-time-range-custom", 2 * 86400)        # from Preferences
-        self.assertEqual(bar.text("time-range"), "Time Range 2 Days")
-
-    def test_custom_range_dialog_clamps_and_cancels(self):
-        bar = self.make()
-        dialog = bar.edit_custom_range()
-        dialog.editor.number.set_value(40)
-        dialog.editor.unit.set_selected(3)                              # 40 days
-        self.assertEqual(dialog.get_body(), "At most 30 Days")
-        dialog.emit("response", "set")
-        self.assertEqual(self.settings.get("graph-time-range-custom"), 30 * 86400)
-        dialog = bar.edit_custom_range()
-        dialog.editor.set_seconds(60)
-        dialog.emit("response", "cancel")
-        self.assertEqual(self.settings.get("graph-time-range-custom"), 30 * 86400)
-
-    def test_an_answered_custom_range_dialog_is_freed(self):
-        """The dialog and its editor handed GTK callbacks that refer
-        back to them, which kept every answered dialog alive."""
-        import gc
-        import weakref
-        bar = self.make()
-        for response in ("set", "cancel"):
-            dialog = bar.edit_custom_range()
-            refs = [weakref.ref(dialog), weakref.ref(dialog.editor)]
-            dialog.emit("response", response)
-            del dialog
-            for _ in range(3):
-                gc.collect()
-            self.assertEqual([r() for r in refs], [None, None], response)
-
-    def test_dragging_and_alt_arrows_store_the_order(self):
-        bar = self.make()
-        self.assertTrue(bar.move_before("grids", "time-range"))
-        self.assertEqual(self.settings.get("toolbar-items"), ["grids", "time-range", "axes"])
-        self.assertEqual(bar.visible_items(), ["grids", "time-range", "axes", "logical-cpus"])
-        bar.move("grids", 1)
-        self.assertEqual(self.settings.get("toolbar-items"), ["time-range", "grids", "axes"])
-        bar.set_item_shown("axes", False)
-        self.assertFalse(bar.move_before("axes", "grids"))              # not shown
-        self.assertFalse(bar.move_before("logical-cpus", "axes"))       # fixed
-
-    def test_showing_hiding_and_reset(self):
-        bar = self.make()
-        bar.actions.activate_action("show-axes", None)
-        self.assertNotIn("axes", bar.buttons)
-        self.assertFalse(bar.actions.get_action_state("show-axes").get_boolean())
-        bar.actions.activate_action("show-axes", None)                 # back in its place
-        self.assertEqual(bar.order(), ["time-range", "axes", "grids"])
-        bar.set_item_shown("time-range", False)
-        bar.actions.activate_action("reset", None)
-        self.assertEqual(bar.order(), ["time-range", "axes", "grids"])
-
     def test_logical_cpus_cant_be_shown_hidden_or_stored(self):
-        from proccoli.ui.widgets.graph_toolbar import customize_menu
+        from mamadingleberry_app.ui.widgets.graph_toolbar import customize_menu
         from test_ui_lightweight import menu_labels
         bar = self.make(Settings.for_tests({"toolbar-items": ["logical-cpus", "axes"]}))
         self.assertEqual(bar.order(), ["axes"])                          # an old saved entry
         self.assertIsNone(bar.actions.lookup_action("show-logical-cpus"))
-        self.assertNotIn("Show Each Logical CPU", menu_labels(customize_menu()))
+        self.assertNotIn("Show Each Logical CPU", menu_labels(customize_menu(ITEMS)))
         bar.set_item_shown("logical-cpus", True)
         self.assertEqual(self.settings.get("toolbar-items"), ["axes"])
 
@@ -192,34 +62,22 @@ class GraphToolbarTest(unittest.TestCase):
         self.assertFalse(bar.get_visible())
 
     def test_update_interval_isnt_a_toolbar_item(self):
-        from proccoli.ui.widgets.graph_toolbar import customize_menu
+        from mamadingleberry_app.ui.widgets.graph_toolbar import customize_menu
         from test_ui_lightweight import menu_labels
         bar = self.make(Settings.for_tests({"toolbar-items": ["update-interval", "axes"]}))
         self.assertEqual(bar.order(), ["axes"])                     # an old saved entry
         self.assertNotIn("update-interval", bar.buttons)
-        self.assertFalse(any("Interval" in label for label in menu_labels(customize_menu())))
+        self.assertFalse(any("Interval" in label for label in menu_labels(customize_menu(ITEMS))))
 
-    def test_hidden_on_pages_without_graphs_when_nothing_applies(self):
-        bar = self.make()
-        bar.set_page("processes", False)
-        self.assertFalse(bar.get_visible())
-        bar.set_page("drive", True)
-        self.assertTrue(bar.get_visible())
-
-    def test_an_empty_toolbar_stays_on_graph_pages_to_be_customized(self):
-        bar = self.make(Settings.for_tests({"toolbar-items": []}))
-        bar.set_page("memory", True)
-        self.assertEqual(bar.visible_items(), [])
-        self.assertTrue(bar.get_visible())
-
-    def test_pinned_settings_show_grayed_out(self):
+    def test_lightweight_mode_grays_out_what_it_fixes(self):
         settings = profile_settings(Settings.for_tests({"show-graph-grids": True}),
                                     Profile.lightweight())
         bar = self.make(settings)
         self.assertFalse(bar.buttons["grids"].get_sensitive())
         self.assertFalse(bar.buttons["grids"].get_active())           # the pinned value
         self.assertFalse(bar.actions.get_action_enabled("time-range"))
-        bar.choose(BY_ID["time-range"], "1-day")
+        self.assertIn("(fixed by Lightweight Mode)", bar.buttons["grids"].get_tooltip_text())
+        bar.choose(ITEMS.by_id["time-range"], "1-day")
         self.assertEqual(settings.base.get("graph-time-range"), "1-minute")
 
 

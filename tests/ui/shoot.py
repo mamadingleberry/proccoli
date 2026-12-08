@@ -24,14 +24,14 @@ import gi  # noqa: E402
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-gi.require_version("Graphene", "1.0")
-from gi.repository import Adw, Gdk, Gio, GLib, Graphene, Gtk  # noqa: E402
+from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
 from proccoli.context import build_context  # noqa: E402
 from proccoli.core.profile import Profile, profile_settings  # noqa: E402
 from proccoli.core.settings import Settings  # noqa: E402
-from proccoli.ui.style import ThemeCss, add_source_icons, install_css  # noqa: E402
-from proccoli.ui.theme import Theme  # noqa: E402
+from mamadingleberry_app.ui.style import ThemeCss  # noqa: E402
+from mamadingleberry_app.ui.testing import shots  # noqa: E402
+from proccoli.ui.style import add_source_icons, install_css, new_theme  # noqa: E402
 from proccoli.ui.window import MainWindow  # noqa: E402
 
 # name: (width, height, page (ID prefix), settings overrides,
@@ -239,29 +239,26 @@ def pump(seconds: float) -> None:
         time.sleep(0.01)
 
 
-def snapshot(win: Gtk.Window, path: str, widget=None) -> bool:
-    """Render the window (or ``widget``, e.g. a dialog) to a PNG. The whole
-    window, not just its content: the window draws the page background,
-    which a dark style needs."""
-    widget = widget or win
-    # Headless frames are slow: right after a page switch the widget may
-    # have nothing painted yet. Wait for it (up to 3 s) instead of failing.
-    node = None
-    for _attempt in range(12):
-        w, h = widget.get_width(), widget.get_height()
-        if w > 0 and h > 0:
-            snap = Gtk.Snapshot()
-            Gtk.WidgetPaintable(widget=widget).snapshot(snap, w, h)
-            node = snap.to_node()
-            if node is not None:
-                break
-        pump(0.25)
-    if node is None:
-        return False
-    rect = Graphene.Rect()
-    rect.init(0, 0, w, h)
-    win.get_renderer().render_texture(node, rect).save_to_png(path)
-    return True
+# How long a scene may take to paint. A window that missed its frame is
+# asked to draw again meanwhile (the library's snapshot), so this is a
+# safety net for a very slow machine, not the usual wait.
+PAINT_TIMEOUT = 20.0
+
+
+def shoot_settled(win: Gtk.Window, ticker, path: str, widget=None,
+                  timeout: float = PAINT_TIMEOUT) -> bool:
+    """Stop the readings, let the window lay itself out, then save it (or
+    ``widget``) to ``path``.
+
+    Each reading changes the window, and a changed window needs a new
+    layout; GTK draws nothing while one is waiting. The headless display
+    draws about one frame a second (slower on a busy machine), so with
+    several readings a second a layout is nearly always waiting when the
+    shot is taken. Stopping them first leaves the window still."""
+    ticker.stop()
+    win.get_frame_clock().request_phase(Gdk.FrameClockPhase.LAYOUT)
+    pump(1.5)
+    return shots.snapshot(widget or win, path, timeout=timeout)
 
 
 def add_earlier_run(ctx) -> None:
@@ -297,7 +294,7 @@ def shoot(app: Adw.Application, name: str, scene, outdir: str, real: bool = Fals
     # Demo scenes never touch the system; --real ones use the real services,
     # minus the privileged helper (nothing here should prompt).
     ctx = build_context(settings, demo=not real, helper_command=None)
-    ctx.theme = Theme(settings, Adw.StyleManager.get_default())   # as Application does
+    ctx.theme = new_theme(settings, Adw.StyleManager.get_default())   # as Application does
     if desktop_dark:
         Adw.StyleManager.get_default().set_color_scheme(Adw.ColorScheme.FORCE_DARK)
     theme_css = ThemeCss(ctx.theme)
@@ -396,16 +393,14 @@ def shoot(app: Adw.Application, name: str, scene, outdir: str, real: bool = Fals
         visible = win.page(win.visible_page_id())
         adj = visible.scroller.get_vadjustment()
         adj.set_value(adj.get_upper() - adj.get_page_size())
-    win.get_frame_clock().request_phase(Gdk.FrameClockPhase.LAYOUT)
-    pump(1.5)
-    # Broadway sometimes hands back an empty render node (seemingly when the
-    # snapshot races a frame); retrying for a few seconds always gets one.
-    ok = False
-    for _ in range(25):
-        ok = snapshot(win, os.path.join(outdir, f"{name}.png"), shown)
-        if ok:
-            break
-        pump(0.3)
+    path = os.path.join(outdir, f"{name}.png")
+    clock = win.get_frame_clock()
+    frames = clock.get_frame_counter() if clock else 0
+    ok = shoot_settled(win, ticker, path, shown)
+    # When nothing was painted, say what the window was doing meanwhile.
+    why = "" if ok else (
+        f": nothing painted in {PAINT_TIMEOUT:.0f} s (mapped: {win.get_mapped()}, "
+        f"frames drawn while waiting: {clock.get_frame_counter() - frames if clock else '?'})")
     size = f"{win.get_width()}×{win.get_height()}"
     ctx.stop()
     win.close()
@@ -414,7 +409,7 @@ def shoot(app: Adw.Application, name: str, scene, outdir: str, real: bool = Fals
     ctx.theme.shutdown()
     if desktop_dark:
         Adw.StyleManager.get_default().set_color_scheme(Adw.ColorScheme.DEFAULT)
-    print(f"{'ok  ' if ok else 'FAIL'} {name} ({size})", flush=True)
+    print(f"{'ok  ' if ok else 'FAIL'} {name} ({size}){why}", flush=True)
     return ok
 
 

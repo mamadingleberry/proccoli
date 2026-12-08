@@ -58,7 +58,8 @@ class MachineSettingsTest(unittest.TestCase):
         return metrics.machine_settings(FakeRoot(self, files).sysroot, Settings.for_tests())
 
     def test_the_files_values_are_pinned(self):
-        from proccoli.core.profile import fixed_by_machine, is_pinned
+        from mamadingleberry_app.core.settings import is_pinned
+        from proccoli.core.profile import fixed_by_machine
         s = self.settings("[Recorder]\nupdate-interval = 5-seconds\nhistory-max-size = 64\n")
         self.assertEqual(s.get("update-interval"), "5-seconds")
         self.assertEqual(s.get("history-max-size"), 64)
@@ -129,3 +130,65 @@ class ChooseRecorderTest(unittest.TestCase):
         app = Application(argparse.Namespace(demo=False),
                           choose_recorder=lambda own: "chosen")
         self.assertEqual(app._recorder(Path("/x")), "chosen")
+
+
+class FindRecorderTest(unittest.TestCase):
+    """The window, ``--watch`` and the browser view follow the same
+    recorder, chosen by one rule."""
+
+    def setUp(self):
+        import tempfile
+        from pathlib import Path
+        from helpers import FakeSystem
+        from proccoli.metrics_bus import BUS_NAME
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.own = Path(tmp.name, "own.sqlite3")
+        self.machine = Path(tmp.name, "machine.sqlite3")
+        self.machine.write_bytes(b"")
+        self.system = FakeSystem()
+        self.system.system_names.add(BUS_NAME)          # the machine recorder serves
+        self.bus_name = BUS_NAME
+
+    def find(self):
+        from proccoli.metrics_bus import find_recorder
+        return find_recorder(self.system, self.own, self.machine)
+
+    def test_a_member_follows_the_machines(self):
+        from proccoli.core.machine_config import RecorderChoice
+        self.assertEqual(self.find(), RecorderChoice(True, self.machine, self.own))
+
+    def test_even_while_their_own_runs_too(self):
+        self.system.session_names.add(self.bus_name)
+        self.assertTrue(self.find().machine)
+
+    def test_anyone_else_follows_their_own(self):
+        from proccoli.core.machine_config import RecorderChoice
+        self.system.unreadable.add(str(self.machine))   # not in the proccoli group
+        self.assertEqual(self.find(), RecorderChoice(False, self.own))
+
+    def test_without_the_machine_recorder_everyone_follows_their_own(self):
+        self.system.system_names.clear()
+        self.assertFalse(self.find().machine)
+
+    def test_the_programs_use_this_persons_and_the_machines_files(self):
+        from pathlib import Path
+        from proccoli.metrics_bus import default_recorder
+        env = {"XDG_STATE_HOME": str(self.own.parent), "STATE_DIRECTORY": str(self.machine.parent)}
+        self.machine.rename(self.machine.with_name("history.sqlite3"))
+        choice = default_recorder(self.system, env)
+        self.assertEqual((choice.machine, choice.history, choice.earlier),
+                         (True, self.machine.with_name("history.sqlite3"),
+                          Path(self.own.parent, "proccoli", "history.sqlite3")))
+
+    def test_the_browser_view_reads_the_history_of_the_recorder_it_follows(self):
+        from proccoli.core.history_db import HistoryDb
+        from proccoli.web.run import history_opener
+        machine_choice = self.find()
+        HistoryDb(machine_choice.history).close()          # the machine's history, written
+        db = history_opener(machine_choice)()
+        self.addCleanup(db.close)
+        self.assertEqual(db.path, self.machine)
+        self.system.unreadable.add(str(self.machine))
+        self.assertIsNone(history_opener(self.find())())  # their own, not written yet
+

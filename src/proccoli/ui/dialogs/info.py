@@ -7,9 +7,9 @@ from typing import Optional
 
 from gi.repository import Adw, Gtk, Pango
 
-from ...core.units import Base, format_bytes, format_duration, format_percent, format_rate
+from mamadingleberry_app.core.units import Base, format_bytes, format_duration, format_percent, format_rate
 from ..markup import plain
-from ..widgets.info_row import InfoRow
+from mamadingleberry_app.ui.widgets.info_row import InfoRow
 
 
 def _since(epoch: Optional[float]) -> Optional[str]:

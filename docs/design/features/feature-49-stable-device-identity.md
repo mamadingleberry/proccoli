@@ -2,7 +2,7 @@
 
 Plan: [plan/features/feature-49-stable-device-identity.md](../../plan/features/feature-49-stable-device-identity.md)
 
-*Open: a proposed refactor, not built.*
+*Cancelled (2026-12-03): replaced by [Feature 87](feature-87-part-identity-for-each-kind.md) and [Feature 88](feature-88-parts-and-roles-in-the-history.md), from [Spike 25](../spikes/spike-25-every-component-can-be-swapped-over-time.md).*
 
 Device IDs are kernel names (`sda`, `eno1`, a PCI slot) that can change between boots and don't exist for every GPU. This keys devices on what identifies the hardware, and moves the history and settings over once.
 

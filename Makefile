@@ -6,19 +6,24 @@ PYTHON ?= python3
 PREFIX ?= /usr/local
 DESTDIR ?=
 
+# The shared library (mamadingleberry_app): the installed package, or a
+# checkout beside this one, which comes first when it's there.
+APP_LIBRARY ?= $(wildcard ../mamadingleberry-app/src)
+export PYTHONPATH := $(if $(APP_LIBRARY),$(abspath $(APP_LIBRARY)))$(if $(PYTHONPATH),:$(PYTHONPATH))
+
 .PHONY: all run demo worklog worklog-text test test-verbose ui-test ui-test-verbose check screenshots install uninstall deb icons man clean
 
 all:
 	@true
 
 run:
-	PYTHONPATH=src $(PYTHON) -m proccoli
+	PYTHONPATH=src$(if $(PYTHONPATH),:$(PYTHONPATH)) $(PYTHON) -m proccoli
 
 demo:
-	PYTHONPATH=src $(PYTHON) -m proccoli --demo
+	PYTHONPATH=src$(if $(PYTHONPATH),:$(PYTHONPATH)) $(PYTHON) -m proccoli --demo
 
 # The software-engineering plugin's work-log report (tests/skill_scripts.py finds it).
-WORK_LOG_REPORT = $(shell $(PYTHON) tests/skill_scripts.py work_log_report.py)
+WORK_LOG_REPORT = $(shell $(PYTHON) tests/skill_scripts.py project_overview_report.py)
 
 worklog:        # the work-log report (the software-engineering plugin's script)
 	$(PYTHON) $(WORK_LOG_REPORT)

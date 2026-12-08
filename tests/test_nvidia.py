@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from helpers import FIXTURES, FakeSystem, read_file  # noqa: E402
 
 from proccoli.core.settings import Settings  # noqa: E402
-from proccoli.core.sysroot import SysRoot  # noqa: E402
+from mamadingleberry_app.core.sysroot import SysRoot  # noqa: E402
 from proccoli.devices.base import DeviceInfo, DeviceKind  # noqa: E402
 from proccoli.gpu.backend import BackendRole, GpuDeps, SupportLevel  # noqa: E402
 from proccoli.gpu.controller import DetailState, GpuController  # noqa: E402

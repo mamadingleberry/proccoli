@@ -17,7 +17,8 @@ sys.path.insert(0, os.path.dirname(__file__))
 from helpers import read_file  # noqa: E402
 
 from proccoli import GPU_ICON, MEMORY_ICON, MISSING_APP_ICON, PROCESSOR_ICON  # noqa: E402
-from proccoli.core.settings import SchemaSpec, Settings, source_schema_path  # noqa: E402
+from mamadingleberry_app.core.settings import SchemaSpec  # noqa: E402
+from proccoli.core.settings import Settings, source_schema_path  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 SRC = os.path.join(ROOT, "src", "proccoli")
@@ -104,13 +105,13 @@ class LayeringTest(unittest.TestCase):
         self.assertEqual(offenders, [])
 
     def test_graph_preferences_come_through_chart_settings(self):
-        """One chart family: only ui/chart_settings.py applies the
+        """One chart family: only the library's ui.chart_settings applies the
         graph preferences to graphs (Preferences and the graph toolbar's
         items set them; domain code may read the time range to size
         histories)."""
         keys = re.compile(r"[\"'](show-graph-axes|show-graph-grids|graph-time-range)[\"']")
         # (preferences_layout only says which page each setting is on.)
-        allowed = {"ui/chart_settings.py", "ui/dialogs/preferences.py",
+        allowed = {"ui/dialogs/preferences.py",
                    "ui/preferences_layout.py", "ui/toolbar_items.py"}
         offenders = []
         for rel, text in modules():
@@ -168,10 +169,14 @@ class SettingsKeysTest(unittest.TestCase):
         from proccoli.ui.sidebar_style import STYLE_SETTING
         from proccoli.ui.sidebar_visibility import SETTING
         from proccoli.ui.toolbar_items import SETTING as TOOLBAR_SETTING, SHOW_SETTING
-        from proccoli.core.ticker import CUSTOM_KEY
+        from mamadingleberry_app.core.ticker import CUSTOM_KEY
         from proccoli.ui.sidebar_groups import GROUPED_SETTING, SINGLE_SETTING
+        from proccoli.core.logs import SETTINGS_KEYS as LOG_SETTINGS
+        from proccoli.ui.style import THEME_SETTINGS
+        from mamadingleberry_app.ui.chart_settings import GRAPH_KEYS, UNIT_KEYS
         keys |= {SETTING, STYLE_SETTING, TOOLBAR_SETTING, SHOW_SETTING, CUSTOM_KEY,
-                 GROUPED_SETTING, SINGLE_SETTING}
+                 GROUPED_SETTING, SINGLE_SETTING, *LOG_SETTINGS,
+                 *THEME_SETTINGS.values(), *GRAPH_KEYS, *UNIT_KEYS}
         return keys
 
     def test_used_keys_exist(self):
@@ -248,7 +253,7 @@ class TestSuiteTest(unittest.TestCase):
 
 class PlatformFloorTest(unittest.TestCase):
     """Ubuntu 24.04 ships libadwaita 1.5: newer classes are used only behind
-    a ``hasattr`` check (or through ``ui/compat.py``). An unguarded
+    a ``hasattr`` check (or through the library's ``ui.compat``). An unguarded
     ``Adw.Spinner()`` once crashed every GPU page there."""
 
     # Class -> the libadwaita version that added it (all newer than 1.5).
@@ -367,6 +372,27 @@ class InstallSplitTest(unittest.TestCase):
         return [m[len("proccoli."):].replace(".", "/") + ".py" for m in mods
                 if m.startswith("proccoli.")]
 
+    @staticmethod
+    def imports_library_ui(node):
+        """Whether an import loads the shared library's GTK half."""
+        ui = "mamadingleberry_app.ui"
+        if isinstance(node, ast.Import):
+            return any(a.name == ui or a.name.startswith(ui + ".") for a in node.names)
+        module = node.module or ""
+        if node.level:
+            return False
+        if module == "mamadingleberry_app":
+            return any(a.name == "ui" for a in node.names)
+        return module == ui or module.startswith(ui + ".")
+
+    def test_the_library_ui_check_sees_every_form(self):
+        found = [self.imports_library_ui(ast.parse(code).body[0]) for code in (
+            "import mamadingleberry_app.ui.style", "from mamadingleberry_app.ui import style",
+            "from mamadingleberry_app import ui", "from mamadingleberry_app.ui.widgets import graph",
+            "from mamadingleberry_app.core import units", "import mamadingleberry_app.core",
+            "from mamadingleberry_app import core")]
+        self.assertEqual(found, [True, True, True, True, False, False, False])
+
     def test_the_library_never_imports_the_gui(self):
         offenders = []
         for rel, text in modules():
@@ -382,6 +408,8 @@ class InstallSplitTest(unittest.TestCase):
                 if isinstance(node, ast.ImportFrom) and node.module == "gi.repository" \
                         and {a.name for a in node.names} & self.GTK:
                     offenders.append(f"{rel}:{node.lineno} Gtk")
+                if self.imports_library_ui(node):
+                    offenders.append(f"{rel}:{node.lineno} mamadingleberry_app.ui")
                 for target in self.targets(rel, node):
                     if os.path.exists(os.path.join(SRC, target)) and SPLIT.part(target) == "gui":
                         offenders.append(f"{rel}:{node.lineno} {target}")
@@ -397,6 +425,31 @@ class InstallSplitTest(unittest.TestCase):
         self.assertIn("app.py", gui)
         self.assertTrue(SPLIT.GUI_IN_DOMAIN <= gui)
 
+
+
+class OneRecorderProtocolTest(unittest.TestCase):
+    """The recorder and its readers speak only the documented protocol
+    (``Describe``, ``Listen``, ``Message``): the calls and signals of the
+    form before it stay gone. Page and group titles in ``ui/`` may use
+    the same words."""
+
+    OLD = {"Devices", "Subscribe", "Readings", "DeviceAdded", "DeviceRemoved"}
+
+    def old_names(self, text: str) -> set:
+        found = {n.value for n in ast.walk(ast.parse(text))
+                 if isinstance(n, ast.Constant) and n.value in self.OLD}
+        found |= {m for m in re.findall(r'name="(\w+)"', text) if m in self.OLD}
+        return found
+
+    def test_no_old_calls_or_signals(self):
+        offenders = {rel: sorted(found) for rel, text in modules()
+                     if not rel.startswith("ui/") and (found := self.old_names(text))}
+        self.assertEqual(offenders, {})
+
+    def test_the_check_catches_each_form(self):
+        self.assertEqual(self.old_names('call("Subscribe")'), {"Subscribe"})
+        self.assertEqual(self.old_names('X = \'<signal name="Readings"/>\''), {"Readings"})
+        self.assertEqual(self.old_names('listen("Message")'), set())
 
 
 class NoPlanningReferencesTest(unittest.TestCase):

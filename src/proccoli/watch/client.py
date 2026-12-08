@@ -3,8 +3,7 @@
 ``WatchClient`` is ``--watch``'s (and the browser view's) layer on the
 shared ``client.RecorderClient``, which finds the recorder, follows it
 stopping and starting, and hands on its documented messages
-(``protocol``), turning an older recorder's old form into the same
-messages. The device classes are never loaded: on a small computer
+(``protocol``). The device classes are never loaded: on a small computer
 they'd cost more memory than everything else here. ``print_updates`` is
 the plain output on top of it: a line per update, for pipes, files and
 ``--plain``.
@@ -60,11 +59,6 @@ class WatchClient:
         self.client = RecorderClient(DBusTransport(connection), on_devices=self._devices,
                                      on_message=self._message, on_status=self._status)
 
-    @property
-    def old_form(self) -> bool:
-        """Whether the recorder is older than the protocol."""
-        return self.client.old_form
-
     def start(self) -> None:
         self.client.start()
 
@@ -109,7 +103,7 @@ def reading_label(snap) -> str:
 def emit_line(print_line: Callable[[str], None], text: str) -> None:
     """One line of plain output: device and tool text may carry control
     characters, which a terminal would obey."""
-    from ..core.textsafe import single_line
+    from mamadingleberry_app.core.textsafe import single_line
     print_line(single_line(text))
 
 
@@ -119,7 +113,7 @@ def print_updates(print_line: Callable[[str], None] = print, loop=None,
     stop after that many; 0: until Ctrl+C). Waits for a recorder that
     isn't running yet. Returns how many updates were printed. Calls are
     asynchronous, so it also works in the recorder's own process (tests)."""
-    from ..core.units import iso_utc
+    from mamadingleberry_app.core.units import iso_utc
     if connection is None:
         from ..metrics_bus import recorder_connection
         connection = recorder_connection()

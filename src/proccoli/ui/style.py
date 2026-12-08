@@ -1,45 +1,26 @@
-"""Application-wide CSS."""
+"""Proccoli's look: its theme (``new_theme``), the widgets' CSS, and its
+icons when run from a source checkout. The CSS (legends, sections, the
+slim meter bar) and the theme's colors (``ThemeCss``) are the library's
+(``mamadingleberry_app.ui.widgets.CSS``, ``mamadingleberry_app.ui.style``)."""
 
 from __future__ import annotations
 
-from typing import Optional
-
 from gi.repository import Gdk, Gtk
 
-from .compat import has_css_variables, without_css_variables
+from mamadingleberry_app.ui import style, widgets
+from mamadingleberry_app.ui.theme import Theme
 
-CSS = """
-/* The Intel Details tab: intel_gpu_top_gui's look. */
-.graph-section { padding: 12px 6px 6px 6px; }
-.legend-item { padding: 2px 8px; min-height: 0; }
-/* The per-CPU legend: no slot padding, so it takes little of the
-   chart's area. */
-flowbox.graph-legend > flowboxchild { padding: 0; margin: 0; }
-.legend-off { opacity: 0.45; }
-.device-caption { padding: 0 12px; }
-.compact .graph-section { padding: 4px 0 0 0; }
-.compact .legend-item { padding: 0 6px; }
+# Sidebar entries that get their own color rule (more wrap around).
+ENTRY_CSS_COUNT = 24
 
-/* Sections: a page's related graphs in one tinted block. A faint
-   border keeps the block visible where the tint is too weak to see
-   (high-contrast styles). */
-.section-block {
-  padding: 12px;
-  border-radius: 14px;
-  background-color: alpha(currentColor, 0.035);
-  border: 1px solid alpha(currentColor, 0.07);
-}
-/* The GPU Details grid's blocks: tighter, the grid is dense. */
-.section-block.chart-section { padding: 6px 6px 6px 6px; border-radius: 12px; }
-.section-block.chart-section > box:first-child { margin: 2px 4px 0 4px; }
-.compact .section-block { padding: 4px; }
+# The settings the library's Theme reads, by name: the schema must keep them.
+THEME_SETTINGS = {"style_key": "color-scheme", "palette_key": "palette"}
 
-/* Sidebar meters: a thinner progress bar than the default. */
-progressbar.slim > trough,
-progressbar.slim > trough > progress {
-  min-height: 5px;
-}
-"""
+
+def new_theme(settings, style_manager) -> Theme:
+    """Proccoli's look: the library's ``Theme``, with a color rule for each
+    sidebar entry's progress bar."""
+    return Theme(settings, style_manager, entry_count=ENTRY_CSS_COUNT, **THEME_SETTINGS)
 
 
 def add_source_icons() -> None:
@@ -54,46 +35,5 @@ def add_source_icons() -> None:
 
 
 def install_css() -> None:
-    display = Gdk.Display.get_default()
-    if display is None:
-        return
-    provider = Gtk.CssProvider()
-    if hasattr(provider, "load_from_string"):   # GTK >= 4.12
-        provider.load_from_string(CSS)
-    else:
-        provider.load_from_data(CSS.encode())
-    Gtk.StyleContext.add_provider_for_display(
-        display, provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
-
-
-class ThemeCss:
-    """Keeps a CSS provider loaded with ``theme.accent_css()`` (the
-    palette's accent color), following the theme's changes."""
-
-    def __init__(self, theme, display=None, css_variables: Optional[bool] = None) -> None:
-        self.theme = theme
-        # GTK 4.14 (Ubuntu 24.04) can't read :root variables: leave them out
-        # there (compat.has_css_variables()); injectable for tests.
-        self.css_variables = has_css_variables() if css_variables is None else css_variables
-        self.provider = Gtk.CssProvider()
-        self.display = display or Gdk.Display.get_default()
-        if self.display is not None:
-            # Above the app's own CSS, so it wins over libadwaita's defaults.
-            Gtk.StyleContext.add_provider_for_display(
-                self.display, self.provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 1)
-        self._handler = theme.connect("changed", lambda *_: self.reload())
-        self.reload()
-
-    def reload(self) -> None:
-        css = self.theme.css()
-        if not self.css_variables:
-            css = without_css_variables(css)
-        if hasattr(self.provider, "load_from_string"):   # GTK >= 4.12
-            self.provider.load_from_string(css)
-        else:
-            self.provider.load_from_data(css.encode())
-
-    def shutdown(self) -> None:
-        self.theme.disconnect(self._handler)
-        if self.display is not None:
-            Gtk.StyleContext.remove_provider_for_display(self.display, self.provider)
+    """Add the widgets' CSS for the whole display (nothing without one)."""
+    style.install_css(widgets.CSS)

@@ -27,7 +27,7 @@ class Application(Adw.Application):
                  choose_recorder=None) -> None:
         """``context_factory(settings, demo)`` builds the AppContext; tests
         can pass their own (default: ``proccoli.context.build_context()``).
-        ``log_file`` is the diagnostics log (default: ``applog.log_path()``),
+        ``log_file`` is the diagnostics log (default: ``logs.log_path()``),
         ``history_path`` the history database (``history_store.history_path()``)
         and ``import_dir`` the old statistics files to import once
         (``history_store.old_stats_dir()``). ``choose_recorder(own history
@@ -79,7 +79,7 @@ class Application(Adw.Application):
         from .core.settings import Settings
         from .ui.style import add_source_icons, install_css
 
-        from .ui.compat import ensure_font_dpi
+        from mamadingleberry_app.ui.compat import ensure_font_dpi
         ensure_font_dpi(Gtk.Settings.get_default())   # sp breakpoints on libadwaita 1.5
         install_css()
         add_source_icons()
@@ -96,16 +96,15 @@ class Application(Adw.Application):
         if self.recorder.machine:
             # The machine recorder's settings, from /etc: fixed here.
             from .core.machine_config import machine_profile, read_machine_config
-            from .core.sysroot import SysRoot
+            from mamadingleberry_app.core.sysroot import SysRoot
             self.profile = machine_profile(self.profile, read_machine_config(SysRoot("/")))
         from .core.profile import apply_renderer
         renderer = apply_renderer(self.profile, os.environ)   # before any window
         settings = profile_settings(base, self.profile)
-        from .core.applog import log_path
-        from .core.runtime import Runtime
+        from .core.logs import log_path, runtime
         # the log file, the stall watchdog (logs stalls with stacks) and the
         # uncaught-exception hook
-        self.runtime = Runtime(settings, self.log_file or log_path()).start()
+        self.runtime = runtime(settings, self.log_file or log_path()).start()
         self.file_log = self.runtime.file_log
         self.watchdog = self.runtime.watchdog
         for change in changes:
@@ -121,9 +120,9 @@ class Application(Adw.Application):
         else:
             self.ctx = self.context_factory(settings, self.args.demo)
         if self.ctx.theme is None:      # the UI half of the composition root
-            from .ui.theme import Theme
-            self.ctx.theme = Theme(settings, Adw.StyleManager.get_default())
-        from .ui.style import ThemeCss
+            from .ui.style import new_theme
+            self.ctx.theme = new_theme(settings, Adw.StyleManager.get_default())
+        from mamadingleberry_app.ui.style import ThemeCss
         self.theme_css = ThemeCss(self.ctx.theme) if self.ctx.profile.theme_css else None
         self.ctx.start()
         if self.context_factory is None and not self.args.demo:
@@ -155,18 +154,16 @@ class Application(Adw.Application):
 
     def _recorder(self, own_history):
         """Which recorder this window follows (see ``__init__``)."""
-        from .core.machine_config import RecorderChoice, choose_recorder, machine_history_path
+        from .core.machine_config import RecorderChoice, machine_history_path
         if self.choose_recorder is not None:
             return self.choose_recorder(own_history)
         if self.context_factory is not None or self.args.demo:
             return RecorderChoice(False, own_history)
         from .core.system import System
-        from .metrics_bus import BUS_NAME
-        system, machine = System(), machine_history_path()
-        choice = choose_recorder(system.bus_name_owned(BUS_NAME, system_bus=True),
-                                 system.readable(machine), own_history, machine)
+        from .metrics_bus import find_recorder
+        choice = find_recorder(System(), own_history, machine_history_path())
         if choice.machine:
-            log.info("following the machine's recorder (%s)", machine)
+            log.info("following the machine's recorder (%s)", choice.history)
         return choice
 
     def do_shutdown(self) -> None:
@@ -400,7 +397,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     args = parse_args(sys.argv[1:] if argv is None else argv)
-    from .core.runtime import console_logging
+    from mamadingleberry_app.core.runtime import console_logging
     console_logging(logging.DEBUG if args.debug else logging.WARNING)
     log.debug("starting %s %s (demo=%s)", APP_NAME, __version__, args.demo)
 

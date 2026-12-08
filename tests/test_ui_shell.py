@@ -73,7 +73,7 @@ if HAVE_DISPLAY:
 @unittest.skipUnless(HAVE_DISPLAY, "no display")
 class PageTest(unittest.TestCase):
     def test_scrolling_page_sections(self):
-        from proccoli.ui.widgets.section import ListSection
+        from mamadingleberry_app.ui.widgets.section import ListSection
         page = FakeDevicePage()
         section = page.add_section("Usage", "desc")
         self.assertIsInstance(section, ListSection)
@@ -363,11 +363,11 @@ class WindowTest(unittest.TestCase):
 
     def test_injected_theme_is_used(self):
         from helpers import FakeStyleManager, make_context
-        from proccoli.ui.theme import Theme
+        from proccoli.ui.style import new_theme
         settings = Settings.for_tests({"color-scheme": "dark"})
         ctx = make_context(self, demo=True, settings=settings)
         sm = FakeStyleManager()
-        ctx.theme = Theme(settings, sm)
+        ctx.theme = new_theme(settings, sm)
         self.addCleanup(ctx.theme.shutdown)
         win = MainWindow(self.app, ctx)
         self.addCleanup(win.destroy)
@@ -420,11 +420,11 @@ class WindowTest(unittest.TestCase):
 
     def test_each_chart_entry_has_its_own_color(self):
         from helpers import FakeStyleManager, make_context
-        from proccoli.core.palette import hex_to_rgb
-        from proccoli.ui.theme import Theme
+        from mamadingleberry_app.core.palette import hex_to_rgb
+        from proccoli.ui.style import new_theme
         settings = Settings.for_tests({"palette": "tango"})
         ctx = make_context(self, settings=settings)
-        ctx.theme = Theme(settings, FakeStyleManager())
+        ctx.theme = new_theme(settings, FakeStyleManager())
         self.addCleanup(ctx.theme.shutdown)
         ctx.start()
         win = MainWindow(self.app, ctx)

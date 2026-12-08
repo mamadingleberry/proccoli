@@ -15,10 +15,10 @@ from typing import Optional
 from gi.repository import Adw, GLib, GObject, Gtk
 
 from .. import APP_ID, APP_NAME
-from ..core.connections import Connections
-from ..core.history import Series
-from ..core.units import format_percent
-from .layout import CONTENT_TIGHTENING, MAX_CONTENT_WIDTH
+from mamadingleberry_app.core.connections import Connections
+from mamadingleberry_app.core.history import Series
+from mamadingleberry_app.core.units import format_percent
+from mamadingleberry_app.ui.layout import CONTENT_TIGHTENING, MAX_CONTENT_WIDTH
 from .markup import plain
 
 
@@ -184,9 +184,9 @@ class ScrollingPage(ResourcePage):
         self.set_child(self.scroller)
 
     def add_section(self, title: str = "", description: str = ""):
-        """A ``ListSection`` (``widgets/section.py``) at the end of the
+        """A ``ListSection`` (the library's ``ui.widgets.section``) at the end of the
         column: a titled block of rows, the building block of every page."""
-        from .widgets.section import ListSection
+        from mamadingleberry_app.ui.widgets.section import ListSection
         section = ListSection(title, description)
         self.box.append(section)
         return section

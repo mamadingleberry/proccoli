@@ -11,13 +11,14 @@ import unittest
 import xml.etree.ElementTree as ET
 
 sys.path.insert(0, os.path.dirname(__file__))
-from helpers import read_file  # noqa: E402
+from helpers import app_library_path, read_file  # noqa: E402
 
 from proccoli import (APP_ID, GPU_ICON, MEMORY_ICON, MISSING_APP_ICON, OVERVIEW_ICON,  # noqa: E402
                      PROCESSOR_ICON, __version__)
 from proccoli.core.privileged import INSTALLED_HELPERS  # noqa: E402
 from proccoli.metrics import EXIT_SUPERSEDED  # noqa: E402
 from proccoli.helper.proccoli_helper import COMMANDS  # noqa: E402
+from versions import newest_release  # noqa: E402
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), ".."))
 DATA = os.path.join(ROOT, "data")
@@ -53,7 +54,7 @@ class DataFilesTest(unittest.TestCase):
         self.assertEqual(root.findtext("id"), APP_ID)
         self.assertEqual(root.findtext("launchable"), f"{APP_ID}.desktop")
         self.assertEqual(root.findtext("project_license"), "0BSD")
-        self.assertEqual(root.find("releases/release").get("version"), __version__)
+        self.assertEqual(root.find("releases/release").get("version"), newest_release())
 
 
 class PolicyTest(unittest.TestCase):
@@ -270,11 +271,12 @@ class Block(importlib.abc.MetaPathFinder):
             raise ImportError("blocked: " + name)
 sys.meta_path.insert(0, Block())
 sys.path.insert(0, {os.path.join(self.dest, "usr/share/proccoli")!r})
+sys.path.append({app_library_path() or ""!r})
 from proccoli import metrics
 from proccoli.context import build_metrics_context
 from proccoli.core import pciids
 from proccoli.core.settings import Settings
-from proccoli.core.sysroot import SysRoot
+from mamadingleberry_app.core.sysroot import SysRoot
 ctx = build_metrics_context(metrics.metrics_settings(Settings.for_tests(
           schema_path={os.path.join(ROOT, "data", APP_ID + ".gschema.xml")!r})),
       sysroot=SysRoot({os.path.join(ROOT, "tests", "fixtures", "alderlake-laptop")!r}),
@@ -293,7 +295,7 @@ print(len(ctx.devices.monitors()), metrics.__file__)
 
     def test_the_machine_recorder_and_its_unit(self):
         from proccoli.core.machine_config import DEFAULTS, read_machine_config
-        from proccoli.core.sysroot import SysRoot
+        from mamadingleberry_app.core.sysroot import SysRoot
         self.install()
         unit = read_file(os.path.join(self.dest, "usr/lib/systemd/system/proccoli-system.service"))
         self.assertIn("ExecStart=/usr/bin/proccoli --system", unit)
@@ -495,6 +497,12 @@ class DebTest(unittest.TestCase):
         self.assertEqual(files["./usr/libexec/proccoli/proccoli-helper"], "-rwxr-xr-x")
         self.assertIn("./usr/share/proccoli/proccoli/ui/window.py", files)
 
+    def test_both_need_the_app_library(self):
+        with open(os.path.join(ROOT, "packaging", "app-library-version")) as f:
+            needed = f.read().strip()
+        for name in self.debs:
+            self.assertIn(f"mamadingleberry-app (>= {needed})", self.field(name, "Depends"), name)
+
     def test_no_file_in_two_packages(self):
         metrics, gui = set(self.contents("proccoli")), set(self.contents("proccoli-gui"))
         shared = {f for f in metrics & gui if "/doc/" not in f}
@@ -623,54 +631,22 @@ class IconsTest(unittest.TestCase):
         its underside) for protanopia, deuteranopia and tritanopia,
         simulated with Machado et al. (2009) at full severity: CIE76 delta E
         of 20 or more everywhere along the scale."""
+        import math
+        from mamadingleberry_app.core.palette import VISIONS, hex_to_rgb, lab, simulate
         logo = self.logo()
 
-        def rgb(h):
-            return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+        def delta_e(a, b, vision):
+            return math.dist(lab(simulate(a, vision)), lab(simulate(b, vision)))
 
-        def lin(c):
-            c /= 255
-            return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
-
-        def enc(v):
-            v = min(max(v, 0.0), 1.0)
-            return round(255 * (12.92 * v if v <= 0.0031308 else 1.055 * v ** (1 / 2.4) - 0.055))
-
-        def simulate(c, m):
-            lc = [lin(x) for x in c]
-            return tuple(enc(sum(m[i][j] * lc[j] for j in range(3))) for i in range(3))
-
-        def lab(c):
-            r, g, b = (lin(x) for x in c)
-            x = (0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047
-            y = 0.2126 * r + 0.7152 * g + 0.0722 * b
-            z = (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883
-
-            def f(t):
-                return t ** (1 / 3) if t > 0.008856 else 7.787 * t + 16 / 116
-            return 116 * f(y) - 16, 500 * (f(x) - f(y)), 200 * (f(y) - f(z))
-
-        def delta_e(a, b):
-            return sum((p - q) ** 2 for p, q in zip(lab(a), lab(b))) ** 0.5
-
-        machado = {
-            "protanopia": ((0.152286, 1.052583, -0.204868), (0.114503, 0.786281, 0.099216),
-                           (-0.003882, -0.048116, 1.051998)),
-            "deuteranopia": ((0.367322, 0.860646, -0.227968), (0.280085, 0.672501, 0.047413),
-                             (-0.011820, 0.042940, 0.968881)),
-            "tritanopia": ((1.255528, -0.076749, -0.178779), (-0.078411, 0.930809, 0.147602),
-                           (0.004733, 0.691367, 0.303900)),
-        }
-        stops = [rgb(c) for _, c in logo.SCALE_STOPS]
-        along = [tuple(round(a + (b - a) * t / 8) for a, b in zip(stops[i], stops[i + 1]))
+        stops = [hex_to_rgb(c) for _, c in logo.SCALE_STOPS]
+        along = [tuple(a + (b - a) * t / 8 for a, b in zip(stops[i], stops[i + 1]))
                  for i in range(len(stops) - 1) for t in range(8)] + [stops[-1]]
-        ours = along + [rgb(logo.SPARK)]
-        greens = [rgb(c) for c in logo.CROWN[1:]] + [rgb(logo.UNDERSIDE)]
-        for kind, m in machado.items():
+        ours = along + [hex_to_rgb(logo.SPARK)]
+        greens = [hex_to_rgb(c) for c in logo.CROWN[1:]] + [hex_to_rgb(logo.UNDERSIDE)]
+        for vision in VISIONS:
             for a in ours:
                 for g in greens:
-                    self.assertGreaterEqual(delta_e(simulate(a, m), simulate(g, m)), 20,
-                                            (kind, a, g))
+                    self.assertGreaterEqual(delta_e(a, g, vision), 20, (vision, a, g))
 
     def test_pngs_match_the_svg(self):
         import gi
@@ -728,6 +704,22 @@ class DebVersionTest(unittest.TestCase):
             self.skipTest("no dpkg")
         dev = self.dv.deb_version("0.6.0", None, True, "ba1e13d", self.now)
         for older, newer in (("0.6.0", dev), (dev, "0.6.1")):
+            r = subprocess.run(["dpkg", "--compare-versions", older, "lt", newer])
+            self.assertEqual(r.returncode, 0, (older, newer))
+
+    def test_a_development_version_sorts_before_its_release(self):
+        """Between releases ``__version__`` is the next one's ``-dev``;
+        Debian reads a ``-`` as a package revision, which would sort a dev
+        build after the release itself, so the build spells it ``~dev``."""
+        self.assertEqual(self.dv.deb_version("0.7.0-dev", None, True, "ba1e13d", self.now),
+                         "0.7.0~dev.20261128T1546.ba1e13d")
+        self.assertEqual(self.dv.deb_version("0.7.0-dev", None, False, None, self.now),
+                         "0.7.0~dev.20261128T1546")
+        import shutil
+        if not shutil.which("dpkg"):
+            self.skipTest("no dpkg")
+        dev = self.dv.deb_version("0.7.0-dev", None, True, "ba1e13d", self.now)
+        for older, newer in (("0.6.0", dev), (dev, "0.7.0")):
             r = subprocess.run(["dpkg", "--compare-versions", older, "lt", newer])
             self.assertEqual(r.returncode, 0, (older, newer))
 

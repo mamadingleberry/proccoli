@@ -1,6 +1,6 @@
 """Names of intel_gpu_top's measures in legends (kept from the graph code
 ported from intel_gpu_top_gui). Their numbers are formatted
-by ``core.units`` in the user's units, like every other chart.
+by the library's ``units`` in the user's units, like every other chart.
 Pure, so it's unit-tested without a display."""
 
 from __future__ import annotations

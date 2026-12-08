@@ -39,17 +39,15 @@ def activated_fd(env: Mapping[str, str], pid: int) -> Optional[int]:
     return SD_LISTEN_FDS_START if count >= 1 else None
 
 
-def history_opener(env: Mapping[str, str]) -> Callable[[], object]:
-    """Opens the history read-only: yours, or else the whole machine's;
-    None while there's neither."""
+def history_opener(choice) -> Callable[[], object]:
+    """Opens read-only the history of the recorder the page follows
+    (``choice``, a ``RecorderChoice``), so its charts and its readings
+    come from the same one; None while there's none yet."""
     from ..core.history_db import HistoryDb
-    from ..core.history_store import history_path
-    from ..core.machine_config import machine_history_path
 
     def open_history():
-        for path in (history_path(env), machine_history_path(env)):
-            if Path(path).exists():
-                return HistoryDb(path, readonly=True)
+        if Path(choice.history).exists():
+            return HistoryDb(choice.history, readonly=True)
         return None
     return open_history
 
@@ -95,17 +93,18 @@ def print_url(port: int, system=None, env: Mapping[str, str] = os.environ,
     return 1
 
 
-def connect_recorder(server):
-    """Feed ``server`` the recorder's devices and readings, as they
-    come, unread; the started client, or None when there's no session
-    bus (the history and processes still show, and the page says there's
-    no recorder)."""
+def connect_recorder(server, choice=None):
+    """Feed ``server`` the devices and readings of the recorder
+    ``choice`` follows (None: ``default_recorder()``), as they come,
+    unread; the started client, or None when its bus can't be reached
+    (the history and processes still show, and the page says there's no
+    recorder)."""
     from gi.repository import GLib
 
     from ..metrics_bus import recorder_connection
     from ..watch.client import WatchClient
     try:
-        client = WatchClient(recorder_connection(), on_devices=server.set_devices,
+        client = WatchClient(recorder_connection(choice), on_devices=server.set_devices,
                              on_raw=server.readings, on_added=server.device_added,
                              on_removed=server.device_removed, on_gone=server.recorder_gone)
     except GLib.Error as exc:
@@ -134,23 +133,26 @@ def run_web(port: int = DEFAULT_PORT, env: Mapping[str, str] = os.environ,
         return 1
     from gi.repository import Gio, GLib
 
-    from ..core.sysroot import SysRoot
+    from mamadingleberry_app.core.sysroot import SysRoot
     from ..core.system import System
-    from ..core.ticker import update_interval_ms
+    from mamadingleberry_app.core.ticker import update_interval_ms
     from ..metrics import metrics_settings
     from ..processes.monitor import ProcessMonitor
     from .access import Gate
     from .server import WebServer
 
     loop = GLib.MainLoop()
-    token = read_or_create_token(token_path(env))
+    tokens = token_path(env)
+    token = read_or_create_token(tokens)
     settings = metrics_settings()
     fd = activated_fd(env, os.getpid())
     server_port = port
     if fd is not None:
         sock = Gio.Socket.new_from_fd(fd)
         server_port = sock.get_local_address().get_port()
-    server = WebServer(Gate(server_port, token), history=history_opener(env), guide=open_guide(),
+    from ..metrics_bus import default_recorder
+    choice = default_recorder(env=env)
+    server = WebServer(Gate(server_port, tokens), history=history_opener(choice), guide=open_guide(),
                        processes=ProcessMonitor(SysRoot("/"), settings, System()),
                        idle_s=IDLE_S if fd is not None else None, on_idle=loop.quit,
                        process_interval_s=update_interval_ms(settings) / 1000)
@@ -162,7 +164,7 @@ def run_web(port: int = DEFAULT_PORT, env: Mapping[str, str] = os.environ,
     except GLib.Error as exc:
         print_line(f"Proccoli couldn't listen on 127.0.0.1:{port}: {exc.message}")
         return 1
-    client = connect_recorder(server)
+    client = connect_recorder(server, choice)
     server.start()
     if fd is None:
         print_line(f"Open {page_url(server_port, token)} (Ctrl+C stops)")

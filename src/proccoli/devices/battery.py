@@ -5,11 +5,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Mapping, Optional
 
-from ..core.sysroot import SysRoot
-from ..core.units import format_percent, format_power
+from mamadingleberry_app.core.sysroot import SysRoot
+from mamadingleberry_app.core.units import format_percent, format_power
 from .base import DeviceInfo, DeviceKind, Monitor, Snapshot
 from .manager import Discoverer
-from ..core.ticker import graph_points
+from mamadingleberry_app.core.ticker import graph_points
 
 BASE = "/sys/class/power_supply"
 

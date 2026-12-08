@@ -9,6 +9,11 @@ its own: ``0.6.0+dev.20261128T1546.2fd9db0``. Debian sorts that after
 two builds both called 0.6.0 let apt keep an older ``proccoli`` under a
 newer window.
 
+Between releases ``__version__`` is the next one's ``0.7.0-dev``. Debian
+reads a ``-`` as a package revision, which sorts ``0.7.0-dev`` after
+``0.7.0``, so a build spells it ``0.7.0~dev.20261128T1546.2fd9db0``: after
+0.6.0 and before 0.7.0.
+
     packaging/deb_version.py           # prints the version
     PROCCOLI_DEB_VERSION=1.2.3 …       # forces one
 """
@@ -36,7 +41,9 @@ def deb_version(base: str, tag: Optional[str], dirty: bool, commit: Optional[str
     if tag == f"v{base}" and not dirty:
         return base
     stamp = now.astimezone(timezone.utc).strftime("%Y%m%dT%H%M")
-    return f"{base}+dev.{stamp}" + (f".{commit}" if commit else "")
+    release, _, prerelease = base.partition("-")
+    joint = f"~{prerelease}." if prerelease else "+dev."
+    return f"{release}{joint}{stamp}" + (f".{commit}" if commit else "")
 
 
 def git(*args: str) -> Optional[str]:

@@ -13,7 +13,7 @@ from typing import Any, Callable, Mapping, Optional
 
 from gi.repository import GObject
 
-from ..core.history import History
+from mamadingleberry_app.core.history import History
 
 log = logging.getLogger(__name__)
 
@@ -146,12 +146,6 @@ class Monitor(GObject.Object):
                 # The chart lines, so the window draws them before the
                 # first reading.
                 "history": dict(self.history.keys())}
-
-    def reading(self, encode: Callable[[Any], Any]) -> Optional[dict]:
-        """The latest reading for a window (None before the first)."""
-        if self.latest is None:
-            return None
-        return {"snapshot": encode(self.latest)}
 
     def message_reading(self) -> Optional[dict]:
         """The latest reading in the documented form (``protocol``), or

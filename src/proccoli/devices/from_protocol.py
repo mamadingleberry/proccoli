@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from typing import Any, Callable, Mapping, Optional
 
-from ..core.history import DETAIL_PREFIX
+from ..core.history_store import DETAIL_PREFIX
 from ..gpu.backend import GpuSummary
 from ..gpu.controller import GpuSnapshot
 from .base import Snapshot

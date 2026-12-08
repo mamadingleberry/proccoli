@@ -18,8 +18,8 @@ import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 
-from ...core.units import format_bytes, format_frequency, format_percent, format_power  # noqa: E402
-from ...ui.chart_settings import ChartSettings  # noqa: E402
+from mamadingleberry_app.core.units import format_bytes, format_frequency, format_percent, format_power  # noqa: E402
+from mamadingleberry_app.ui.chart_settings import ChartSettings  # noqa: E402
 from ...ui.widgets.detail_charts import DetailChartsView  # noqa: E402
 from ..backend import DetailView, DetailViews  # noqa: E402
 

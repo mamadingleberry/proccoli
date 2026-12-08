@@ -14,20 +14,20 @@ from typing import Iterable, Mapping, Optional
 from gi.repository import Adw, GLib, Gtk
 
 from ...core.profile import profile_of
-from ...core.units import Base, TemperatureUnit
+from mamadingleberry_app.core.units import Base, TemperatureUnit
 from ...devices.base import Monitor, Snapshot
-from ..axes import AxisGutter
-from ..chart_settings import ChartKind, ChartSettings
+from mamadingleberry_app.ui.axes import AxisGutter
+from mamadingleberry_app.ui.chart_settings import ChartKind, ChartSettings
 from ..page import FittingPage, PageKind, ScrollingPage, SidebarSummary
 from ..summaries import sort_name_for, summary_for
-from ..layout import (LIMITS, GraphLimits, group_height, group_rows, needs_update,
+from mamadingleberry_app.ui.layout import (LIMITS, GraphLimits, group_height, group_rows, needs_update,
                       stack_pair)
-from ..widgets.graph import Graph, GraphStyle
-from ..widgets.double_graph_box import SPACING as PAIR_SPACING, DoubleGraphBox
-from ..widgets.graph_box import GraphBox
-from ..widgets.info_row import InfoRow
-from ..widgets.legend_chart import LegendChart
-from ..widgets.section import ListSection
+from mamadingleberry_app.ui.widgets.graph import Graph, GraphStyle
+from mamadingleberry_app.ui.widgets.double_graph_box import SPACING as PAIR_SPACING, DoubleGraphBox
+from mamadingleberry_app.ui.widgets.graph_box import GraphBox
+from mamadingleberry_app.ui.widgets.info_row import InfoRow
+from mamadingleberry_app.ui.widgets.legend_chart import LegendChart
+from mamadingleberry_app.ui.widgets.section import ListSection
 
 # Preferences that change how values are formatted.
 UNIT_KEYS = ("base", "network-bits", "temperature-unit")

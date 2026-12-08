@@ -43,8 +43,8 @@ class HandCursorTest(unittest.TestCase):
             self.assertEqual(cursor_name(row), "pointer")
 
     def test_legend_chips(self):
-        from proccoli.ui.widgets.graph import PaneGraph
-        from proccoli.ui.widgets.legend import LegendItem
+        from mamadingleberry_app.ui.widgets.graph import PaneGraph
+        from mamadingleberry_app.ui.widgets.legend import LegendItem
         self.assertEqual(cursor_name(LegendItem(PaneGraph(), 0, "CPU 0")), "pointer")
 
     def test_sidebar_entries(self):

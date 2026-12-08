@@ -13,7 +13,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gio, Gtk  # noqa: E402
 
-from proccoli.core.history import History  # noqa: E402
+from mamadingleberry_app.core.history import History  # noqa: E402
 from proccoli.core.settings import Settings  # noqa: E402
 from proccoli.ui.page import PageKind, SidebarSummary  # noqa: E402
 
@@ -22,7 +22,7 @@ if HAVE_DISPLAY:
     Adw.init()
     from proccoli.ui.page import ScrollingPage
     from proccoli.ui.pages.overview import CARD_SPACING, OverviewCard, OverviewPage
-    from proccoli.ui.layout import GRID_MIN_CHART, plan_sections
+    from mamadingleberry_app.ui.layout import GRID_MIN_CHART, plan_sections
     from test_ui_shell import pump
 
 

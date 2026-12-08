@@ -3,10 +3,10 @@ battery's state, health and details."""
 
 from __future__ import annotations
 
-from ...core.units import format_percent, format_power
+from mamadingleberry_app.core.units import format_percent, format_power
 from ...devices.battery import BatteryMonitor, BatterySnapshot
 from ..page import PageKind
-from ..widgets.info_row import InfoRow
+from mamadingleberry_app.ui.widgets.info_row import InfoRow
 from .device import DevicePage
 
 

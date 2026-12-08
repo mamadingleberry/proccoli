@@ -19,13 +19,13 @@ from gi.repository import GObject, Gtk, Pango
 
 from .sidebar_fields import (GRAPH_TYPES_SETTING, Field, graph_type_for, hidden,
                              set_graph_type, visible)
-from .cursor import clickable
+from mamadingleberry_app.ui.cursor import clickable
 from .sidebar_style import compact_tooltip
 from ..core.profile import profile_of
-from ..core.units import format_axis_label
-from .chart_settings import ChartKind, ChartSettings
+from mamadingleberry_app.core.units import format_axis_label
+from mamadingleberry_app.ui.chart_settings import ChartKind, ChartSettings
 from .page import ResourcePage, SidebarSummary
-from .widgets.meter import Meter, MeterType
+from mamadingleberry_app.ui.widgets.meter import Meter, MeterType
 from .sidebar_arrangement import PINNED, UNCHARTED, SidebarArrangement
 from .sidebar_groups import group_for
 from .sidebar_row_menu import SidebarRowMenu

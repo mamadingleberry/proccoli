@@ -8,10 +8,10 @@ sys.path.insert(0, os.path.dirname(__file__))
 from helpers import FIXTURES, LAPTOP, RENOIR, FakeRoot, FakeSystem  # noqa: E402
 from helpers import pump_until as pump  # noqa: E402
 from proccoli.core import pciids  # noqa: E402
-from proccoli.core.jsonstream import JsonStreamParser  # noqa: E402
+from mamadingleberry_app.core.jsonstream import JsonStreamParser  # noqa: E402
 from proccoli.core.runner import StreamReader  # noqa: E402
 from proccoli.core.settings import Settings  # noqa: E402
-from proccoli.core.sysroot import SysRoot  # noqa: E402
+from mamadingleberry_app.core.sysroot import SysRoot  # noqa: E402
 from proccoli.devices.base import DeviceInfo, DeviceKind  # noqa: E402
 from proccoli.gpu.backend import (BackendRole, DetailBackend, GpuBackend, GpuDeps,  # noqa: E402
                                  GpuProcessUsage, GpuSummary, Probe, SupportLevel, TabSpec,
@@ -582,6 +582,15 @@ class IntelGpuTopTest(unittest.TestCase):
         self.assertIn("2000", b.command("igt"))
         b.settings.set("intel-gpu-top-interval", "fast")          # an old nick: 1 s now
         self.assertIn("1000", b.command("igt"))
+
+    def test_an_old_refresh_speed_keeps_its_interval(self):
+        """The recorder can start before the window has carried an old
+        *Refresh Speed* value over, so the Intel reader reads one too."""
+        b = self.backend()
+        for old, ms in (("very-fast", 1000), ("fast", 1000), ("normal", 1000),
+                        ("slow", 2000), ("very-slow", 5000)):
+            b.settings.set("intel-gpu-top-interval", old)
+            self.assertEqual(b.interval_ms, ms, old)
 
     def test_summary_and_processes_from_records(self):
         b = self.backend()

@@ -85,33 +85,12 @@ packaging:             # software-packaging: what the project ships to install (
                        # macos-pkg, msix, msi, winget, zip, pypi, npm, crates, go, container
   maintainer: "mamadingleberry <maintainers@example.invalid>"  # a role and a project address, never a personal email
                        # ("Example maintainers <maintainers@example.invalid>")
-forge:                 # software-project's *The repository's forge*: how the GitHub or
-                       # GitLab repository is set up. check_forge.py compares it with the
-                       # live repository (read-only); --apply only after the user agrees
-  host: github  # github, gitlab or none; proposed from git's origin
-  ci:
-    enabled: true      # commands.check on every push, pull request and v* tag
-    check_name: check  # the CI job whose result merging waits for
-  code_scanning: default # GitHub: CodeQL's default setup (default), a codeql.yml
-                       # (advanced), or none. GitLab: the SAST template
-  secret_scanning: true  # GitLab: the Secret-Detection template
-  push_protection: true  # refuse pushes that carry a secret
-  dependency_updates: security # security (alerts and fix PRs), all (version PRs too:
-                       # dependabot.yml or renovate.json), or none
-  private_vulnerability_reporting: true # GitHub's private reports (security.contact)
-  branch:              # the default branch's rules (a ruleset on GitHub)
-    protect_default: true  # no force-push, no deletion
-    require_ci: false  # merging needs ci.check_name to pass (off: it would refuse direct
-                       # pushes to main, how releases are made today; the user decides)
-    require_review: false  # an approving review (true for a team)
-    linear_history: false
-  merge:
-    delete_branch_on_merge: true
-    methods: [squash, merge] # squash, merge, rebase
-  templates:
-    issues: true       # bug and feature forms
-    pull_request: true # with project-engineer's checklist
-  watch_checks: true   # after every push, tag and release Claude makes, wait for that
+checks:                # the forge's checks after a push (software-project, *The repository's
+                       # forge*). The repository's one-time setup (CI, scanning, branch
+                       # rules, templates) isn't kept here: the repository-setup skill asks
+                       # it once (Feature 62); the forge is git's origin
+  name: check          # the CI job a release and merging wait for
+  watch: true          # after every push, tag and release Claude makes, wait for that
                        # commit's checks (watch_checks.py) and report them
   watch_timeout: 1800  # seconds; then report what's still running
 platform_floor: "Ubuntu 24.04: Python 3.10+, GTK 4.14 (4.10+), libadwaita 1.5+, GLib 2.80, PyGObject 3.48"  # the oldest library and runtime versions supported (Python 3.12...)
@@ -190,8 +169,7 @@ version:               # software-project's *The version scheme* and *Where a ve
   scheme: semver  # semver (the default), calver, pep440, sequential, or custom:
   pattern: ""          # custom only: one regular expression a version must match
   files:  # where the version IS the value: pyproject.toml, package.json,
-    - src/proccoli/__init__.py
-    - data/io.github.mamadingleberry.Proccoli.metainfo.xml
+    - src/proccoli/__init__.py   # the metainfo's newest <release> is checked as app.metainfo
                        # plugin.json, src/<app>/__init__.py, debian/changelog, the
                        # metainfo... A kind check_release.py doesn't know:
                        #   - path: VERSION.txt
@@ -208,3 +186,6 @@ version:               # software-project's *The version scheme* and *Where a ve
 
 vendor:   # project-engineer's *Scripts the project runs without Claude*
   scripts: [run_quiet]   # which: run_quiet, check_screenshots, package_version; [] none. A copy is never edited here: a change goes to the plugin
+
+kind:   # Feature 38: what the project is and what it's for (the user's decisions; `project_config.py kinds` proposes them from the files)
+  is: [desktop-app, service]   # one or more: desktop-app, web-app, mobile-app, cli, tui, service, library, plugin, game, data, infrastructure, embedded, site, skills. Each with a skill (kind-<kind>) loads it (`project_config.py skills`); TBD until decided (asked every request)

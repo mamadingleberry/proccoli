@@ -44,7 +44,7 @@ def journal_line(record) -> Optional[str]:
         level = LEVELS.get(int(record.get("PRIORITY")), "INFO")
     except (TypeError, ValueError):
         level = "INFO"
-    from ..core.units import iso_utc
+    from mamadingleberry_app.core.units import iso_utc
     return f"{iso_utc(seconds)} {level} {message.rstrip()}"
 
 

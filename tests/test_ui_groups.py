@@ -18,7 +18,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gio, Gtk  # noqa: E402
 
 from proccoli.core.settings import Settings  # noqa: E402
-from proccoli.core.units import Base  # noqa: E402
+from mamadingleberry_app.core.units import Base  # noqa: E402
 from proccoli.ui.pages.group import TOTALS, total_text  # noqa: E402
 from proccoli.ui.page import PageKind  # noqa: E402
 
@@ -61,7 +61,7 @@ class MeterFractionTest(unittest.TestCase):
 
     def test_a_network_connection_gets_no_bar(self):
         """Two speeds and no "full": a bar would mean nothing."""
-        from proccoli.core.history import Series
+        from mamadingleberry_app.core.history import Series
         from proccoli.ui.pages.group import meter_fraction
         rx, tx = Series("rx", "B/s", 5), Series("tx", "B/s", 5)
         rx.values.append(25_000.0)
@@ -191,7 +191,7 @@ class WindowGroupsTest(unittest.TestCase):
         return [m.progress for m in self.meters(item)]
 
     def test_a_collapsed_groups_devices_follow_the_graph_type(self):
-        from proccoli.ui.widgets.meter import MeterType
+        from mamadingleberry_app.ui.widgets.meter import MeterType
         win = self.make()
         group = win.sidebar.items["group-gpu"]
         self.ticker.tick_now()
@@ -205,6 +205,12 @@ class WindowGroupsTest(unittest.TestCase):
         self.settings.set("sidebar-meter-type", "progress-bar")
         self.assertEqual([m.meter_type for m in self.meters(group)],
                          [MeterType.PROGRESS_BAR] * 2)
+        # Each bar keeps its device's color, though it was colored
+        # before it was in the window.
+        for bar in self.bars(group):
+            self.assertTrue(any(c.startswith("entry-color-") for c in bar.get_css_classes()))
+        intel_meter = win.sidebar.items["gpu-demo"].meter
+        self.assertTrue(any(c.startswith("entry-color-") for c in intel_meter.progress.get_css_classes()))
         self.assertFalse(group.has_meter and group.meter.get_visible())
 
     def test_without_device_bars_a_groups_graph_has_every_device(self):

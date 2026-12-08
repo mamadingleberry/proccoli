@@ -16,7 +16,7 @@ from typing import Callable, Iterator, Optional, Sequence
 
 from gi.repository import GLib, GObject
 
-from .jsonstream import JsonStreamParser
+from mamadingleberry_app.core.jsonstream import JsonStreamParser
 
 
 class StreamReader(GObject.Object):

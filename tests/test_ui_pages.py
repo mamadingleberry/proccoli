@@ -16,8 +16,8 @@ from gi.repository import Adw, Gio, Gtk  # noqa: E402
 
 from proccoli.core import pciids  # noqa: E402
 from proccoli.core.settings import Settings  # noqa: E402
-from proccoli.core.ticker import history_points  # noqa: E402
-from proccoli.core.sysroot import SysRoot  # noqa: E402
+from mamadingleberry_app.core.ticker import history_points  # noqa: E402
+from mamadingleberry_app.core.sysroot import SysRoot  # noqa: E402
 
 HAVE_DISPLAY = os.environ.get("PROCCOLI_UI_TESTS") == "1" and Gtk.init_check()
 if HAVE_DISPLAY:
@@ -81,7 +81,7 @@ class LaptopPagesTest(unittest.TestCase):
         self.assertEqual(len(colors), 12)                 # every line its own color
         # Unchanging fixture files: no busiest CPU yet, but the count shows.
         self.assertEqual(page.threads.pane.info_label.get_label(), "12 logical CPUs")
-        from proccoli.core.units import NO_DATA
+        from mamadingleberry_app.core.units import NO_DATA
         self.assertEqual({i.value_label.get_label() for i in page.legend.items}, {NO_DATA})
         self.assertTrue(page.sensors.get_visible())        # coretemp present
         self.assertEqual(page.property_rows["Physical Cores"].get_value(), "8")
@@ -246,7 +246,7 @@ class GpuPagesTest(unittest.TestCase):
     def test_details_charts_are_the_shared_legend_charts(self):
         # every group is a LegendChart with the app's palette,
         # legend rules, hover, axes and Graph Time Range.
-        from proccoli.ui.widgets.legend_chart import LegendChart
+        from mamadingleberry_app.ui.widgets.legend_chart import LegendChart
         self.settings.set("show-graph-axes", True)
         self.settings.set("graph-time-range", "2-minutes")
         page = self.win.page("gpu-demo")
@@ -514,7 +514,7 @@ class GraphsFillThePageTest(unittest.TestCase):
     def test_the_per_cpu_chart_is_the_size_of_the_others(self):
         """Its legend is added under it rather than taken from its
         height, so it matches Frequency and Temperature."""
-        from proccoli.ui.widgets.graph_box import GraphBox
+        from mamadingleberry_app.ui.widgets.graph_box import GraphBox
         win, page = self.window("cpu", **{"show-logical-cpus": True})
         page.update_labels(page.monitor.latest)
         self.assertIs(page.legend.get_ancestor(GraphBox), page.threads)
@@ -630,7 +630,7 @@ class GraphsFillThePageTest(unittest.TestCase):
         resize_or_skip(self, win, 1024, 500)
         self.assertTrue(pump(lambda: 0 < grid.get_height() < tall, timeout=3))
         # Portrait: one tall column, graphs capped by width.
-        from proccoli.ui.layout import graph_cap
+        from mamadingleberry_app.ui.layout import graph_cap
         resize_or_skip(self, win, 700, 1800)
         pump(timeout=2.0)
         for section in grid.sections:
@@ -717,7 +717,7 @@ class GenericGpuPageTest(unittest.TestCase):
         """An APU's honest readings, on this Ryzen 3 4300U's files."""
         from helpers import RENOIR
         from proccoli.core import pciids
-        from proccoli.core.sysroot import SysRoot
+        from mamadingleberry_app.core.sysroot import SysRoot
         from proccoli.devices.base import DeviceInfo, DeviceKind
         from proccoli.gpu.backend import GpuDeps
         from proccoli.gpu.controller import GpuController

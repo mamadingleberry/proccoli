@@ -14,17 +14,18 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 from gi.repository import Gio, GLib  # noqa: E402
 
-from helpers import FIXTURES, LAPTOP, RENOIR, FakeSystem  # noqa: E402
+from helpers import FIXTURES, LAPTOP, RENOIR, FakeSystem, PrivateBusTest  # noqa: E402
 from helpers import pump_until as pump  # noqa: E402
 from proccoli import metrics  # noqa: E402
 from proccoli.context import build_metrics_context  # noqa: E402
 from proccoli.core import pciids  # noqa: E402
 from proccoli.core.settings import Settings  # noqa: E402
-from proccoli.core.sysroot import SysRoot  # noqa: E402
-from proccoli.core.ticker import Ticker  # noqa: E402
+from mamadingleberry_app.core.sysroot import SysRoot  # noqa: E402
+from mamadingleberry_app.core.ticker import Ticker  # noqa: E402
 from proccoli.devices import snapshot_codec  # noqa: E402
 from proccoli.devices.cpu import CpuSnapshot  # noqa: E402
 from proccoli.gpu.amdgpu.backend import demo_sample  # noqa: E402
+from proccoli.protocol import messages  # noqa: E402
 from proccoli.metrics_service import (BUS_NAME, INTERFACE, OBJECT_PATH,  # noqa: E402
                                       MetricsService)
 
@@ -39,6 +40,19 @@ def collector_context(test, root=LAPTOP):
                                 connection_name=None, ticker=ticker)
     test.addCleanup(ctx.stop)
     return ctx
+
+
+class RecorderBusTest(PrivateBusTest):
+    """A private bus, and ``serve()``: a recorder on it reading the Renoir
+    fixture."""
+
+    def serve(self, service_class=MetricsService):
+        ctx = collector_context(self, RENOIR)
+        ctx.start()
+        service = service_class(ctx.devices, ctx.ticker, settings=ctx.settings)
+        service.start(self.bus.connect(self))
+        self.addCleanup(service.stop)
+        return ctx, service
 
 
 class CodecTest(unittest.TestCase):
@@ -134,14 +148,25 @@ class ServiceTest(unittest.TestCase):
         return reply.unpack()[0] if reply is not None and reply.n_children() else None
 
     def readings(self, conn=None):
+        """The readings messages ``conn`` receives."""
         got = []
+
+        def message(*a):
+            data = json.loads(a[5].unpack()[0])
+            if data.get("type") == "readings":
+                got.append(data)
         (conn or self.client).signal_subscribe(
-            BUS_NAME, INTERFACE, "Readings", OBJECT_PATH, None, Gio.DBusSignalFlags.NONE,
-            lambda *a: got.append(a[5].unpack()))
+            BUS_NAME, INTERFACE, "Message", OBJECT_PATH, None, Gio.DBusSignalFlags.NONE,
+            message)
         return got
 
+    def described(self):
+        """``Describe``'s devices, each as ``Monitor.describe`` said it."""
+        from proccoli.devices.remote_monitors import described_of
+        return [described_of(d) for d in json.loads(self.call("Describe"))["devices"]]
+
     def test_devices(self):
-        devices = json.loads(self.call("Devices"))
+        devices = self.described()
         ids = [d["id"] for d in devices]
         self.assertIn("cpu", ids)
         gpu = next(d for d in devices if d["kind"] == "gpu")
@@ -155,20 +180,17 @@ class ServiceTest(unittest.TestCase):
         pump(lambda: False, 0.2)
         self.assertEqual(got, [])                          # nobody subscribed
         self.assertEqual(self.service.sent, 0)
-        self.call("Subscribe")
+        self.call("Listen")
         for _ in range(2):
             self.ctx.ticker.tick_now()
         self.assertTrue(pump(lambda: len(got) == 2))
-        time_ms, _mono, text = got[-1]
-        self.assertGreater(time_ms, 1_700_000_000_000)
-        payload = json.loads(text)
+        self.assertGreater(got[-1]["time"], 1_700_000_000_000)
+        payload = got[-1]["devices"]
         # (The Renoir fixture is the GPU's files only: the processor and
         # memory have nothing to read, so the GPU is the one reading.)
         self.assertEqual(list(payload), ["gpu-0000:03:00.0"])
-        snap = snapshot_codec.decode(payload["gpu-0000:03:00.0"]["snapshot"])
-        self.assertEqual(type(snap).__name__, "GpuSnapshot")
-        self.assertIsNotNone(snap.summary.usage)
-        gpu = payload["gpu-0000:03:00.0"]["gpu"]
+        self.assertIsNotNone(payload["gpu-0000:03:00.0"]["usage"])
+        gpu = payload["gpu-0000:03:00.0"][messages.INTERNAL_GPU]
         self.assertEqual(gpu["detail_state"], "RUNNING")
         self.assertEqual(gpu["detail_source"], "amdgpu")
         self.assertEqual(snapshot_codec.decode(gpu["detail_sample"]).__class__.__name__,
@@ -180,15 +202,14 @@ class ServiceTest(unittest.TestCase):
 
     def test_a_client_that_leaves_is_forgotten(self):
         other = self.connect()
-        self.call("Subscribe", other)
+        self.call("Listen", other)
         self.assertTrue(pump(lambda: len(self.service.subscribers) == 1))
         other.close_sync(None)
         self.assertTrue(pump(lambda: len(self.service.subscribers) == 0))
 
     def test_gpu_devices_carry_what_the_window_needs(self):
         from proccoli.gpu.info import GpuInfo, GpuVendor
-        devices = json.loads(self.call("Devices"))
-        gpu = next(d for d in devices if d["kind"] == "gpu")["gpu"]
+        gpu = next(d for d in self.described() if d["kind"] == "gpu")["gpu"]
         info = snapshot_codec.decode(gpu["info"])
         self.assertIsInstance(info, GpuInfo)
         self.assertEqual(info.vendor, GpuVendor.AMD)
@@ -276,7 +297,7 @@ class ServiceTest(unittest.TestCase):
             self.ctx.ticker.tick_now()
             clock[0] += 1
         self.assertGreater(len(store._buffer), 0)
-        self.call("Subscribe")
+        self.call("Listen")
         self.assertEqual(store._buffer, [])
         db = HistoryDb(path, readonly=True)
         self.addCleanup(db.close)
@@ -296,7 +317,7 @@ class ServiceTest(unittest.TestCase):
                              lambda: clock[0])
         self.addCleanup(store.shutdown)
         self.service.store = store
-        self.call("Subscribe")
+        self.call("Listen")
         for _ in range(4):
             self.ctx.ticker.tick_now()
             clock[0] += 1
@@ -327,7 +348,7 @@ class ServiceTest(unittest.TestCase):
         self.assertTrue(pump(lambda: lost))
         self.assertEqual(lost, [os.getpid()])        # both connections are this process's
         self.assertEqual(self.owner(), first)        # the first keeps serving
-        self.assertIn("cpu", [d["id"] for d in json.loads(self.call("Devices"))])
+        self.assertIn("cpu", [d["id"] for d in self.described()])
 
     def test_a_second_recorder_leaves(self):
         """``run`` returns (its own status) once it finds the readings served,
@@ -355,12 +376,12 @@ class ServiceTest(unittest.TestCase):
         self.service.unicast = True                  # as when it serves the system bus
         outsider = self.connect()
         theirs, mine = self.readings(outsider), self.readings()
-        self.call("Subscribe")
+        self.call("Listen")
         self.ctx.ticker.tick_now()
         self.assertTrue(pump(lambda: mine))
         pump(lambda: False, 0.2)
         self.assertEqual(theirs, [])                 # never subscribed: nothing reaches it
-        self.call("Subscribe", outsider)
+        self.call("Listen", outsider)
         self.ctx.ticker.tick_now()
         self.assertTrue(pump(lambda: theirs))
 
@@ -370,9 +391,9 @@ class ServiceTest(unittest.TestCase):
         self.service.unicast = True
         outsider = self.connect()
         with mock.patch.object(service_module, "MAX_SUBSCRIBERS", 1):
-            self.call("Subscribe")
+            self.call("Listen")
             box = []
-            outsider.call(BUS_NAME, OBJECT_PATH, INTERFACE, "Subscribe", None, None,
+            outsider.call(BUS_NAME, OBJECT_PATH, INTERFACE, "Listen", None, None,
                           Gio.DBusCallFlags.NONE, 2000, None,
                           lambda c, res: box.append(self._error(c, res)))
             self.assertTrue(pump(lambda: box))
@@ -412,8 +433,11 @@ class ServiceTest(unittest.TestCase):
             watching.append(appeared)
             return lambda: stopped.append(True)
         ctx = collector_context(self, RENOIR)
+        shared = Path(tmp.name) / "machine.sqlite3"
+        shared.write_bytes(b"")                       # in the proccoli group: readable
         collector = metrics.Collector(ctx, Path(tmp.name) / "h.sqlite3", bus=False,
-                                      on_superseded=left.append, watch_machine=watch)
+                                      on_superseded=left.append, watch_machine=watch,
+                                      machine_history=shared)
         collector.start()
         self.assertEqual(len(watching), 1)
         with self.assertLogs("proccoli.metrics", "INFO") as logs:
@@ -428,6 +452,29 @@ class ServiceTest(unittest.TestCase):
         machine.start()
         self.addCleanup(machine.stop)
         self.assertEqual(len(watching), 1)           # the machine's doesn't watch itself
+
+    def test_someone_outside_the_group_keeps_their_own_recorder(self):
+        """They can't read the machine recorder, so theirs keeps recording
+        when it appears."""
+        import tempfile
+        from pathlib import Path
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        watching, left = [], []
+        ctx = collector_context(self, RENOIR)
+        shared = Path(tmp.name) / "machine.sqlite3"
+        shared.write_bytes(b"")
+        ctx.system.unreadable.add(str(shared))         # not in the proccoli group
+        collector = metrics.Collector(ctx, Path(tmp.name) / "h.sqlite3", bus=False,
+                                      on_superseded=left.append,
+                                      watch_machine=lambda a: watching.append(a) or (lambda: None),
+                                      machine_history=shared)
+        collector.start()
+        self.addCleanup(collector.stop)
+        with self.assertLogs("proccoli.metrics", "INFO") as logs:
+            watching[0](4321)
+        self.assertEqual(left, [])
+        self.assertIn("keeps recording", logs.output[-1])
 
     def test_without_a_bus_it_stays(self):
         lost = []

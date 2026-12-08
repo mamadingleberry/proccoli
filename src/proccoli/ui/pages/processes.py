@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from ...core.units import Base, format_bytes, format_duration, format_percent, format_rate
+from mamadingleberry_app.core.units import Base, format_bytes, format_duration, format_percent, format_rate
 from ...processes.model import ProcessInfo
 from ...processes.monitor import ProcessMonitor
 from gi.repository import Gtk
 
-from ...core.ticker import update_interval_ms
+from mamadingleberry_app.core.ticker import update_interval_ms
 from ..dialogs.info import ProcessInfoDialog
 from ..dialogs.process_options import ProcessOptionsDialog
 from ..page import PageKind

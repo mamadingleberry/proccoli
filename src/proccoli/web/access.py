@@ -4,8 +4,15 @@ A local port can be reached by every user of the computer and by any web
 page open in a browser, so the readings are behind a token: a random
 secret in a file only you can read. Its address carries it in the URL's
 ``#fragment``, which browsers never send to a server or in a
-``Referer``; the page trades it once for a cookie (``HttpOnly``,
+``Referer``; the page trades it for a cookie (``HttpOnly``,
 ``SameSite=Strict``) and wipes it from the address bar.
+
+A token works once: signing in puts a new one in the file, so one caught
+on its way to the browser (a command line, the browser's history) lets
+nobody in. Browsers send a cookie for 127.0.0.1 to every port there,
+another user's included, so the cookie is random, kept only in this
+server's memory and good for ``SESSION_S``: one that leaks tells nothing
+about the token or the next cookie, and dies with the server.
 
 Every request is also checked for its ``Host`` (a page on another site
 that renamed itself to 127.0.0.1, DNS rebinding, is refused), its
@@ -14,12 +21,12 @@ that renamed itself to 127.0.0.1, DNS rebinding, is refused), its
 
 from __future__ import annotations
 
-import hashlib
 import hmac
 import os
 import secrets
+import time
 from pathlib import Path
-from typing import Mapping, NamedTuple, Optional
+from typing import Callable, Mapping, NamedTuple, Optional
 
 DEFAULT_PORT = 8737
 HOSTS = ("127.0.0.1", "localhost")
@@ -28,6 +35,7 @@ TOKEN_HEADER = "X-Proccoli-Token"
 SESSION_PATH = "/api/session"
 READ_METHODS = frozenset({"GET", "HEAD"})
 TOKEN_MODE = 0o600
+SESSION_S = 12 * 3600       # how long a signed-in page's cookie lets it read
 
 
 def token_path(env: Mapping[str, str] = os.environ, home: Optional[Path] = None) -> Path:
@@ -48,6 +56,19 @@ def read_or_create_token(path: Path) -> str:
         if path.stat().st_mode & 0o077:
             path.chmod(TOKEN_MODE)
         return text
+    return renew_token(path)
+
+
+def read_token(path: Path) -> Optional[str]:
+    """The token in ``path``; None when there's none (nothing is made)."""
+    try:
+        return path.read_text(encoding="ascii").strip() or None
+    except (OSError, UnicodeDecodeError):
+        return None
+
+
+def renew_token(path: Path) -> str:
+    """A new token in ``path``, readable only by you, in place of the old."""
     path.parent.mkdir(parents=True, exist_ok=True)
     token = secrets.token_urlsafe(32)
     tmp = path.with_name(path.name + ".new")
@@ -62,12 +83,6 @@ def read_or_create_token(path: Path) -> str:
 def page_url(port: int, token: str) -> str:
     """The address that opens the page and lets it in."""
     return f"http://127.0.0.1:{port}/#{token}"
-
-
-def cookie_value(token: str) -> str:
-    """The cookie the page gets for the token: derived from it, so the
-    token itself is never stored by the browser."""
-    return hmac.new(token.encode(), b"proccoli web session", hashlib.sha256).hexdigest()
 
 
 def cookie_from_header(header: Optional[str]) -> Optional[str]:
@@ -91,12 +106,15 @@ class Gate:
     """Decides each request. The page and its files hold no readings, so
     they're open to any request that passes the ``Host``, ``Origin`` and
     method checks; ``/api/session`` wants the token, and the rest of
-    ``/api/`` the cookie."""
+    ``/api/`` the cookie. ``token_file``: where the token is, read at
+    each sign-in (the window writes it, and each sign-in replaces it)."""
 
-    def __init__(self, port: int, token: str) -> None:
+    def __init__(self, port: int, token_file: Path, *,
+                 monotonic: Callable[[], float] = time.monotonic) -> None:
         self.port = port
-        self._token = token
-        self._cookie = cookie_value(token)
+        self.token_file = token_file
+        self.monotonic = monotonic
+        self._sessions: dict[str, float] = {}     # cookie: when it stops working
         self.hosts = {f"{h}:{port}" for h in HOSTS}
         self.origins = {f"http://{h}" for h in self.hosts}
 
@@ -120,11 +138,27 @@ class Gate:
         return Verdict(401, "no cookie")
 
     def token_matches(self, given: Optional[str]) -> bool:
-        return given is not None and hmac.compare_digest(given.encode(), self._token.encode())
+        token = read_token(self.token_file)
+        return (given is not None and token is not None
+                and hmac.compare_digest(given.encode(), token.encode()))
 
     def cookie_matches(self, given: Optional[str]) -> bool:
-        return given is not None and hmac.compare_digest(given.encode(), self._cookie.encode())
+        now = self.monotonic()
+        for cookie, ends in list(self._sessions.items()):
+            if ends <= now:
+                del self._sessions[cookie]
+        if given is None:
+            return False
+        found = False
+        for cookie in self._sessions:         # every one compared: no early answer to time
+            found |= hmac.compare_digest(given.encode(), cookie.encode())
+        return found
 
-    def set_cookie(self) -> str:
-        """The ``Set-Cookie`` header ``/api/session`` answers with."""
-        return f"{COOKIE}={self._cookie}; Path=/; HttpOnly; SameSite=Strict"
+    def start_session(self) -> str:
+        """For a request the token let in: the token is used up (a new
+        one goes in the file), and the page gets a cookie of its own; the
+        ``Set-Cookie`` header ``/api/session`` answers with."""
+        renew_token(self.token_file)
+        cookie = secrets.token_urlsafe(32)
+        self._sessions[cookie] = self.monotonic() + SESSION_S
+        return f"{COOKIE}={cookie}; Path=/; Max-Age={SESSION_S}; HttpOnly; SameSite=Strict"

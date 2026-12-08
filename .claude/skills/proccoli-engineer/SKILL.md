@@ -1,6 +1,6 @@
 ---
 name: proccoli-engineer
-description: How to make any change in Proccoli (feature, bug fix, refactor, docs, release). Use before and while editing anything under src/, tests/, data/, packaging/ or docs/. Says where Proccoli's seams, tests, docs and version strings live, on top of the general software-project, software-design, software-testing and application-design skills.
+description: How to make any change in Proccoli (feature, bug fix, refactor, docs, release). Use before and while editing anything under src/, tests/, data/, packaging/ or docs/. Says where Proccoli's seams, tests, docs and version strings live, on top of the general software-project, software-design, software-testing, kind-desktop-app and kind-service skills.
 ---
 
 # Engineering on Proccoli
@@ -10,12 +10,13 @@ so the setup step's question doesn't apply).
 
 **Depends on:** `software-project` (the `software-engineering` plugin,
 `software-engineering:software-project`), which loads `software-design`,
-`software-testing` and `application-design`; the plugin itself depends on
+`software-testing` and the kind skills (`kind-desktop-app`, `kind-service`:
+`project_config.py skills` lists them); the plugin itself depends on
 `engineering-skills`. Load `software-project` before anything else here.
 
 **Load `software-project` first** (from the `software-engineering`
 plugin, see `CLAUDE.md`); it brings in `software-design`,
-`software-testing` and `application-design`. Those say *what* good
+`software-testing`, `kind-desktop-app` and `kind-service`. Those say *what* good
 practice is. This skill says *where* it lives in Proccoli, and where
 Proccoli is stricter. A change isn't finished until every section below
 is done and the tests pass.
@@ -27,6 +28,19 @@ This skill says the same things in Proccoli's words and adds what the
 file can't; where the two disagree, fix whichever is wrong in the same
 change. **Design first** is on: `work_log.py` won't mark work started or
 done before its design note exists.
+
+**New features use the shared library.** Every new feature builds on
+`mamadingleberry-app` (`../mamadingleberry-app`, imported as
+`mamadingleberry_app`): its widgets, charts, rows, settings, colors,
+dialogs, history and testing helpers, rather than new copies in Proccoli.
+Before designing a feature, list what it needs and check each piece
+against the library's modules and docs; the design note names the
+library modules it uses. **If the library doesn't have something the
+feature needs, stop and ask the user** with a selection prompt, before
+writing that part: add it to the library first (recommended when other
+apps could use it), build it in Proccoli for now (logged to move later),
+or change the feature. Never quietly write a Proccoli-only version of
+something that belongs in the library.
 
 **A prototype** follows `software-prototype` instead, on a
 `prototype/<name>` branch in `prototypes/<name>/`; `tests/test_static.py`
@@ -54,7 +68,7 @@ skill.
     (`Theme(settings, style_manager)`, `PreferencesDialog(launcher=...)`,
     `Application(log_file=...)`).
 - **Logic out of widgets:** pure, display-free modules such as
-  `ui/layout.py`, `ui/navigation.py`, `ui/reorder.py`,
+  `ui/navigation.py`,
   `ui/sidebar_style.py`, `processes/top.py`.
 - **Layers:** UI → Domain → Core, never back. Domain modules don't import
   Gtk at module level and report changes through GObject signals. The
@@ -64,7 +78,7 @@ skill.
   only a registration line outside it (the checklist in
   `docs/plan/archive/milestones/M16-*.md`).
 - **Platform floor:** Ubuntu 24.04 (GTK 4.14, libadwaita 1.5, GLib 2.80).
-  Newer APIs go through `ui/compat.py` or a `hasattr` check.
+  Newer APIs go through the library's `mamadingleberry_app.ui.compat` or a `hasattr` check.
 - `tests/test_static.py` enforces much of this (OS calls, Gtk imports,
   docstrings, settings keys, icons, the install split, libadwaita
   versions, no planning references, even across a line break). Don't
@@ -81,8 +95,8 @@ skill.
   both ways).
 - Visual changes: add or update a scene in `tests/ui/shoot.py`, run
   `make screenshots` and look at the scenes that changed (a scene that
-  reports FAIL may be the headless display's blank-frame race: run it
-  again before suspecting the change).
+  reports FAIL says why, such as nothing painted in 20 s; every scene is
+  expected to pass, so look into one that doesn't).
 - **Documentation pictures** (the README's and the user guide's) are
   `DOC_SCENES` in `tests/ui/shoot.py` (the terminal's in
   `tests/ui/terminal_shot.py`): one picture per scene, in the light
@@ -182,8 +196,11 @@ Follow `software-project`'s release steps. The version is written in:
 - `SECURITY.md` (`X.Y.x (newest: X.Y.Z)`; `tests/test_meta.py` and
   `check_release.py` check it).
 
-These are `version.files` and `version.mentions` in
-`docs/project-engineer.yml`. A release file is titled `# vX.Y.Z` and
+These are `version.files`, `version.mentions` and `app.metainfo` in
+`docs/project-engineer.yml`. Between releases `__version__` is the next
+release's `X.Y.Z-dev` (a Feature in Unreleased: the next minor), while
+the metainfo, the `.deb` names and `SECURITY.md` keep naming the newest
+release; the release drops the suffix and updates them all. A release file is titled `# vX.Y.Z` and
 its status line is `*Released YYYY-MM-DD as tag vX.Y.Z.*`.
 
 Before tagging: `make check`, then `make screenshots` (it also refreshes
@@ -199,6 +216,8 @@ otherwise `git tag -a`, and say so.
 
 ## Finishing checklist
 
+- [ ] A new feature uses `mamadingleberry_app` for everything the library
+      has; anything it lacked was asked about, and the answer followed
 - [ ] New code is injectable and reaches the OS only through `SysRoot` /
       `System` / other injected seams
 - [ ] Tests added or updated; `make check` passes (and `make screenshots`

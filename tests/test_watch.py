@@ -21,7 +21,8 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 from gi.repository import GLib  # noqa: E402
 
-from helpers import RENOIR, FakeRoot, FakeSystem, PrivateBus, pump_until  # noqa: E402
+from helpers import (FakeRoot, FakeSystem, PrivateBus, pump_until,  # noqa: E402
+                     with_app_library)
 from proccoli import metrics  # noqa: E402
 from proccoli.core.settings import Settings  # noqa: E402
 from proccoli.devices.base import Snapshot  # noqa: E402
@@ -33,7 +34,7 @@ from proccoli.watch.journal import ARGV, JournalFollower, journal_line  # noqa: 
 from proccoli.watch.logs import LogFollower  # noqa: E402
 from proccoli.watch.state import ProcessRow, WatchState  # noqa: E402
 from proccoli.watch.terminal import STYLES, WatchApp, attributes, key_name, log_files  # noqa: E402
-from test_metrics_service import collector_context  # noqa: E402
+from test_metrics_service import RecorderBusTest  # noqa: E402
 
 SRC = os.path.join(os.path.dirname(__file__), "..", "src")
 
@@ -52,22 +53,7 @@ def row(name, pid, cpu=0.0, memory=0, user="user", gpu=None):
 
 # -- the client ---------------------------------------------------------------------
 
-class ClientTest(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.bus = PrivateBus()
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.bus.stop()
-
-    def serve(self, service_class=MetricsService):
-        ctx = collector_context(self, RENOIR)
-        ctx.start()
-        service = service_class(ctx.devices, ctx.ticker, settings=ctx.settings)
-        service.start(self.bus.connect(self))
-        self.addCleanup(service.stop)
-        return ctx, service
+class ClientTest(RecorderBusTest):
 
     def test_watch_prints_each_update(self):
         ctx, _service = self.serve()
@@ -100,7 +86,7 @@ class ClientTest(unittest.TestCase):
         service.stop()                                   # the recorder stops
         self.assertTrue(pump_until(lambda: seen["gone"] == 2))
 
-    def test_a_recorder_older_than_the_protocol_is_read_in_its_old_form(self):
+    def test_a_recorder_older_than_the_protocol_is_unreadable(self):
         class Old(MetricsService):
             def _method_call(self, connection, sender, path, iface, method, params, invocation):
                 if method in ("Describe", "Listen"):
@@ -109,19 +95,17 @@ class ClientTest(unittest.TestCase):
                 else:
                     super()._method_call(connection, sender, path, iface, method, params,
                                          invocation)
-        ctx, service = self.serve(Old)
-        seen = {"devices": [], "readings": {}}
+        _ctx, service = self.serve(Old)
+        seen = {"devices": [], "gone": 0}
         client = WatchClient(self.bus.connect(self),
                              on_devices=lambda d: seen.__setitem__("devices", [x["id"] for x in d]),
-                             on_readings=lambda _t, r: seen.__setitem__("readings", r))
-        client.start()
-        self.addCleanup(client.stop)
-        self.assertTrue(pump_until(lambda: seen["devices"]))
-        self.assertTrue(client.old_form)
-        self.assertTrue(pump_until(lambda: service.subscribers))
-        ctx.ticker.tick_now()
-        self.assertTrue(pump_until(lambda: seen["readings"]))
-        self.assertTrue(all(isinstance(r, Reading) for r in seen["readings"].values()))
+                             on_gone=lambda: seen.__setitem__("gone", seen["gone"] + 1))
+        with self.assertLogs("proccoli.client.recorder", "WARNING"):
+            client.start()
+            self.addCleanup(client.stop)
+            self.assertTrue(pump_until(lambda: seen["gone"]))
+        self.assertFalse(client.running)
+        self.assertEqual((seen["devices"], service.subscribers), ([], {}))
 
     def test_gpu_use_adds_up_each_gpu(self):
         message = {"devices": {"gpu-a": {"processes": {"7": 60.0, "8": 5.0}},
@@ -133,8 +117,9 @@ class ClientTest(unittest.TestCase):
         code = ("import sys; import proccoli.metrics, proccoli.watch.terminal, "
                 "proccoli.watch.client; "
                 "print(sorted(m for m in sys.modules if m.startswith(('proccoli.devices', "
-                "'proccoli.gpu', 'proccoli.metrics_service', 'proccoli.core.history'))))")
-        out = subprocess.run([sys.executable, "-c", code], env={**os.environ, "PYTHONPATH": SRC},
+                "'proccoli.gpu', 'proccoli.metrics_service', 'proccoli.core.history', "
+                "'mamadingleberry_app.core.history'))))")
+        out = subprocess.run([sys.executable, "-c", code], env={**os.environ, "PYTHONPATH": with_app_library(SRC)},
                              capture_output=True, text=True, check=True).stdout.strip()
         self.assertEqual(out, "[]")
 
@@ -728,7 +713,7 @@ class PtySessionTest(unittest.TestCase):
         self.addCleanup(bus.stop)
         state = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, state)
-        env = {**os.environ, "PYTHONPATH": SRC, "DBUS_SESSION_BUS_ADDRESS": bus.address,
+        env = {**os.environ, "PYTHONPATH": with_app_library(SRC), "DBUS_SESSION_BUS_ADDRESS": bus.address,
                "GSETTINGS_BACKEND": "memory", "XDG_STATE_HOME": state,
                "TERM": "xterm-256color", "COLUMNS": "100", "LINES": "30"}
         master, slave = pty.openpty()

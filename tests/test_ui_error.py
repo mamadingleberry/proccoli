@@ -17,7 +17,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gio, Gtk  # noqa: E402
 
 from proccoli.core.settings import Settings  # noqa: E402
-from proccoli.core.sysroot import SysRoot  # noqa: E402
+from mamadingleberry_app.core.sysroot import SysRoot  # noqa: E402
 from proccoli.devices.base import DeviceInfo, DeviceKind, FailedMonitor, Monitor  # noqa: E402
 from proccoli.devices.manager import Discoverer  # noqa: E402
 
@@ -145,7 +145,7 @@ class NvidiaViewTest(unittest.TestCase):
         from proccoli.gpu.backend import DetailServices, GpuDeps
         from proccoli.gpu.info import GpuInfo, GpuVendor
         from proccoli.gpu.nvidia.backend import NvidiaBackend
-        from proccoli.ui.chart_settings import ChartSettings
+        from mamadingleberry_app.ui.chart_settings import ChartSettings
         settings = self.settings = Settings.for_tests()
         system = FakeSystem(programs=programs)
         system.run_results = [(0, read_file(os.path.join(FIXTURES, "nvidia", f)), "")
@@ -180,7 +180,7 @@ class NvidiaViewTest(unittest.TestCase):
 
     def test_one_chart_family(self):
         # cards in a grid, the legend rule, units, live preferences.
-        from proccoli.ui.widgets.chart_card import ChartCard
+        from mamadingleberry_app.ui.widgets.chart_card import ChartCard
         backend, view = self.make(["smi-rtx5060-laptop.csv"],
                                   {"nvidia-smi": "/usr/bin/nvidia-smi"})
         with self.assertLogs("proccoli.gpu.nvidia.backend", "INFO"):

@@ -2,7 +2,11 @@
 
 Plan: [plan/features/feature-44-one-recorder-client-for-every-reader.md](../../plan/features/feature-44-one-recorder-client-for-every-reader.md)
 
-*In progress: the client and the D-Bus transport are built (2026-11-30), and the window and `--watch` read through them; the SSH transport waits for Feature 17, the automatic choice of bus for Feature 25.*
+*✅ Built (2026-12-04); in Unreleased.*
+
+**Where it stands:** Built (2026-12-04). The client and the D-Bus transport carry every reader, and one rule picks the recorder they follow ([below](#which-recorder-each-reader-follows-f445)); the SSH transport is Feature 17's (F17.3).
+
+**Project overview window:** nothing: this is a refactor with no new work-log data.
 
 The window and `--watch` each have their own D-Bus client of the recorder, and the Web GUI and the machine-wide recorder would add more. This makes one client, with the transport chosen when it's built.
 
@@ -65,7 +69,8 @@ on the way out.
 
 **Chosen by the user (2026-11-30):** D-Bus transports now, the SSH one
 with Feature 17; built now, with `on_old_readings` until the old form is
-retired.
+retired. (It was, with Feature 43 on 2026-12-04: the client has no
+fallback and no `on_old_readings` now.)
 
 ## How it's built (2026-11-30)
 
@@ -76,14 +81,14 @@ sequenceDiagram
     participant T as DBusTransport
     participant MS as MetricsService
     R->>C: start()
-    C->>T: open (gets the bus), listen (Message and the old signals), watch the name
+    C->>T: open (gets the bus), listen (Message), watch the name
     T-->>C: appeared
-    C->>MS: Describe() (UnknownMethod: Devices(), the old form)
+    C->>MS: Describe() (UnknownMethod: an older recorder, on_status(False, UNREADABLE))
     C-->>R: on_devices(protocol devices)
-    C->>MS: Listen() (old form: Subscribe())
+    C->>MS: Listen()
     C-->>R: on_status(True, RECEIVING)
-    MS-->>C: Message (old form: Readings, DeviceAdded, DeviceRemoved, turned into messages)
-    C-->>R: on_message(message, text) (or on_old_readings)
+    MS-->>C: Message (readings, device-added, device-removed)
+    C-->>R: on_message(message, text)
     T-->>C: vanished
     C-->>R: on_status(False, GONE)
     R->>C: stop(): Unsubscribe() when connected
@@ -103,17 +108,57 @@ sequenceDiagram
   dropped here; a message of another major version is logged once per
   version. `call()` runs the recorder's own methods (`Retry`, `Flush`)
   only while connected.
-- An old recorder's devices become protocol devices with
-  `messages.device` (the rest in `x-proccoli`), which the window turns
-  back with `described_of`, so it reads one form of device either way.
+- An old recorder's devices became protocol devices here until the
+  old form was retired (Feature 43, 2026-12-04); a recorder that old is
+  now `UNREADABLE`.
 - `watch/client.py`: `WatchClient` keeps its callbacks and `running`,
-  `gpu_use` and `old_form`; it now also sends `Unsubscribe` when it
+  `gpu_use` (and, until Feature 43 retired the old form, `old_form`); it now also sends `Unsubscribe` when it
   stops, as the window always did.
 - `devices/remote.py`: `RemoteDeviceManager` keeps its interface
-  (`connected`, `status`, `old_form`, `auto_start`, `retry`, `flush`,
+  (`connected`, `status`, `auto_start`, `retry`, `flush`,
   `reconnect`, `start_elevated_detail`) and went from 369 lines to
   about 240.
 - Tests: `tests/test_client.py` (on a private bus with a real recorder
   and an old one, and on a fake transport); the window's and
   `--watch`'s tests unchanged, apart from the one that reached into the
   manager for `Describe`.
+
+## Which recorder each reader follows (F44.5)
+
+**Today (2026-12-04) there are three rules,** written in three places:
+
+| Reader | How it chooses | With the machine recorder running |
+|---|---|---|
+| The window (`app.py`, `machine_config.choose_recorder`) | The machine recorder when it serves on the system bus *and* this person may read its history (the `proccoli` group); otherwise their own, started by the bus | A member follows the machine's; anyone else gets their own |
+| `--watch` (`metrics_bus.recorder_connection`) | Their own when it's running on the session bus; otherwise the system bus if the name has an owner there; otherwise the session bus, waiting | Anyone not in the group reaches the machine recorder, is refused, and sees *no answer* |
+| The browser view (`web/run.py`) | Readings as `--watch`; history from their own file first, then the machine's | Readings and history can come from different recorders |
+
+So the same person on the same machine can see a different recorder in
+each front end, and `--watch` fails where the window works.
+
+| Option | How | For | Against |
+|---|---|---|---|
+| *1 (recommended)* | One rule for every reader, the window's: `choose_recorder` decides once (the machine's when it serves and you may read it, else your own), and `recorder_connection` and the browser view's history both follow that choice, through `System` | One answer everywhere; `--watch` no longer reaches a recorder it's refused by; the browser view's readings and history always match; tested once, display-free | `--watch` follows the machine recorder for a group member even when they also run their own (rare: the window doesn't start one then) |
+| 2 | One rule, `--watch`'s: their own recorder first whenever it runs | Never surprises someone running their own | The window changes behavior; a member who starts their own by accident stops seeing the machine's history |
+| 3 | Leave the rules, add the missing tests | No behavior change | Three rules to keep in step; the `--watch` failure stays |
+
+Either way, choosing stays out of the transports: they're given a
+connection or a bus, and `RecorderClient` doesn't know which recorder
+it follows.
+
+**Chosen by the user (2026-12-04):** option 1, the window's rule for
+every reader.
+
+**Built (2026-12-04):** `metrics_bus.find_recorder(system, own, machine)`
+wraps `machine_config.choose_recorder` with `System.bus_name_owned` and
+`System.readable`; `default_recorder(system, env)` gives it the two
+history files. The window's `Application._recorder`, `--watch`
+(`recorder_connection()`) and the browser view (`run_web`: one choice
+for both `connect_recorder` and `history_opener`) all use it, once, at
+start. Tested in `tests/test_machine_config.py` (`FindRecorderTest`).
+
+**Found while building:** a person's own recorder stands down whenever
+the machine recorder runs, even for someone outside the `proccoli`
+group, who then has no recorder at all; the user guide says they keep
+their own ([Bug 51](../bugs/bug-51-people-outside-the-proccoli-group-lose-their-recorder.md)).
+

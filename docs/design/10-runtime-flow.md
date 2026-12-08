@@ -49,8 +49,8 @@ sequenceDiagram
     A->>C: build_context(settings, remote=True)
     C-->>A: AppContext (RemoteDeviceManager, ProcessMonitor, ProcessActions, helper)
     RDM->>MS: its RecorderClient watches the bus name (starts the recorder if it's away), Describe()
-    MS-->>RDM: the devices message → a RemoteMonitor each (an older recorder: Devices())
-    RDM->>MS: Listen() (an older recorder: Subscribe()); the recorder commits its buffer first
+    MS-->>RDM: the devices message → a RemoteMonitor each (an older recorder: the banner says to update Proccoli)
+    RDM->>MS: Listen(); the recorder commits its buffer first
     MS-->>RDM: Message: readings → snapshots again (from_protocol) → each monitor's refresh
     A->>HS: open the history read-only
     A->>W: create the window
@@ -108,7 +108,7 @@ sequenceDiagram
     participant T as Terminal (curses)
     U->>A: proccoli --watch (a terminal at both ends; else a line per update)
     A->>WC: watch APP_ID.Metrics
-    WC->>MS: Describe(), Listen() (when the name appears; an older recorder: Devices(), Subscribe())
+    WC->>MS: Describe(), Listen() (when the name appears)
     A->>LF: open each log at its end
     A->>JF: journalctl --follow (systemd's lines about proccoli.service, the last 10 first)
     loop each update
@@ -149,7 +149,8 @@ sequenceDiagram
     B->>S: GET / (the first request starts proccoli --web with the socket)
     WS->>MS: Describe(), Listen() (WatchClient, the messages' text)
     B->>WS: GET /api/session, X-Proccoli-Token: code
-    WS-->>B: 204, Set-Cookie (HttpOnly, SameSite=Strict)
+    WS->>WS: a new web-token (this code is used up), a random cookie kept in memory for 12 h
+    WS-->>B: 204, Set-Cookie (HttpOnly, SameSite=Strict, Max-Age)
     B->>WS: /api/devices, /api/history?range=1h, /api/live
     loop each update
         MS-->>WS: Message (a readings message) → an SSE readings event to each open page, unread
@@ -157,7 +158,7 @@ sequenceDiagram
     loop every 2 s, while the tab shows
         B->>WS: /api/processes (ProcessMonitor held while asked for)
     end
-    Note over WS: 5 min with no request and no open stream → leaves; the socket waits again
+    Note over WS: 5 min with no request let in and no open stream → leaves (its cookies with it); the socket waits again
 ```
 
 - **Help** (F1, [Feature 75](features/feature-75-the-user-guide-from-the-app.md)):

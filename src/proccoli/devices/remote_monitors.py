@@ -12,14 +12,13 @@ connected to the recorder. Display-free.
 
 from __future__ import annotations
 
-import dataclasses
 import logging
 from typing import Callable, Optional
 
 from gi.repository import GObject
 
-from ..core.history import History
-from ..core.ticker import graph_plan
+from mamadingleberry_app.core.history import History
+from mamadingleberry_app.core.ticker import graph_plan
 from ..gpu.backend import GpuProcessUsage, GpuSummary
 from ..gpu.controller import DetailState
 from ..protocol import messages
@@ -39,9 +38,9 @@ def detail_classes() -> dict:
 
 
 def described_of(device: dict) -> dict:
-    """What the old ``Devices()`` said of a device, from its documented
-    form: the protocol's fields and the rest Proccoli's window reads
-    (``messages.INTERNAL``)."""
+    """What the recorder said of a device (``Monitor.describe``), from its
+    documented form: the protocol's fields and the rest Proccoli's window
+    reads (``messages.INTERNAL``)."""
     internal = device.get(messages.INTERNAL)
     return {**{k: device.get(k, "") for k in messages.DEVICE_FIELDS},
             **({"failed": device["failed"]} if "failed" in device else {}),
@@ -55,7 +54,7 @@ def device_info_of(data: dict) -> DeviceInfo:
 
 
 class RemoteMonitor(Monitor):
-    """A device the collector reads; ``feed`` gives it each reading."""
+    """A device the collector reads; ``feed_message`` gives it each reading."""
 
     def __init__(self, data: dict, settings) -> None:
         super().__init__(device_info_of(data))
@@ -82,14 +81,6 @@ class RemoteMonitor(Monitor):
 
     def thread_names(self) -> list[str]:
         return list(self._thread_names)
-
-    def feed(self, data: dict, now: float) -> None:
-        """One reading in the old form, on this process's clock ``now``."""
-        snap = snapshot_codec.decode(data.get("snapshot"))
-        if not dataclasses.is_dataclass(snap):
-            return
-        self._pending = dataclasses.replace(snap, time=now)
-        self.refresh(now)
 
     def feed_message(self, data: dict, now: float) -> None:
         """One reading from a readings message, on this process's clock."""
@@ -288,10 +279,6 @@ class RemoteGpuController(RemoteMonitor):
         super().set_history_plan(points, every, step_s)
         if self.detail_backend is not None:
             self.detail_backend.set_plan(points, every, step_s)
-
-    def feed(self, data: dict, now: float) -> None:
-        super().feed(data, now)
-        self._feed_details(data.get("gpu") or {}, now)
 
     def feed_message(self, data: dict, now: float) -> None:
         super().feed_message(data, now)

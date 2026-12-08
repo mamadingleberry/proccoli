@@ -31,7 +31,7 @@ What is versioned:
 
 | What | Where | Meaning |
 |---|---|---|
-| The package version | `src/proccoli/__init__.py` `__version__` (semantic versioning) | Every interface below; printed by `--version`, in D-Bus `Status`, in `export.json` |
+| The package version | `src/proccoli/__init__.py` `__version__` (semantic versioning); between releases the next one's `X.Y.Z-dev`, which a package build spells `X.Y.Z~dev.<time>.<commit>` (`packaging/deb_version.py`) so the release replaces it, and whose *About* shows the newest release's notes | Every interface below; printed by `--version`, in D-Bus `Status`, in `export.json` |
 | The history database schema | `meta.schema` row, `SCHEMA_VERSION` in `core/history_db.py` (now `2`) | [DESIGN_DB.md](DESIGN_DB.md): older files gain tables, a newer one stops a writer |
 | The privileged helper's protocol | `PROTOCOL = 4` in `helper/proccoli_helper.py` | Read from the installed file before any call (below) |
 | The readings protocol | `"protocol": [1, 2]` in every message; `VERSION` in `protocol/__init__.py` | [PROTOCOL.md](PROTOCOL.md): readers take their own major version and ignore unknown fields ([Feature 43](features/feature-43-a-versioned-readings-protocol.md)) |
@@ -109,8 +109,9 @@ ID (desktop file, D-Bus names and settings schema all use it).
 Served by the recorder (`src/proccoli/metrics_service.py`; names in
 `metrics_bus.py`). Read in the [protocol](PROTOCOL.md) by the window (`devices/remote.py`)
 and by `--watch` and the browser view (`watch/client.py`), each through
-the shared `RecorderClient` (`client/recorder.py`, Feature 44), which
-falls back to the old form with a recorder older than it. [§10 Runtime flow](10-runtime-flow.md)
+the shared `RecorderClient` (`client/recorder.py`, Feature 44); a recorder
+older than the protocol can't be read, and the reader says to update
+Proccoli (Feature 43). [§10 Runtime flow](10-runtime-flow.md)
 shows the calls in order.
 
 | | Value |
@@ -119,22 +120,17 @@ shows the calls in order.
 | Object path | `/io/github/mamadingleberry/Proccoli/Metrics` |
 | Session bus | A person's recorder; anyone in the session may call; signals broadcast |
 | System bus | The machine recorder (`--system`): only user `proccoli` may own the name; group `proccoli` and root may call; signals sent only to subscribers; `AttachDetail` root only (`data/dbus-system.conf.in`) |
-| Which bus a reader uses | The session bus if the name has an owner there, else the system bus if it has one there (`recorder_connection`) |
+| Which recorder a reader follows | One rule for the window, `--watch` and the browser view (`metrics_bus.find_recorder`, Feature 44): the machine recorder on the system bus when it serves and the person may read its history (the `proccoli` group); their own on the session bus otherwise. `recorder_connection` gives that recorder's bus; the browser view also reads that recorder's history |
 
 | Member | Signature | Does / returns |
 |---|---|---|
-| `Devices()` | `→ s` | JSON list, one object per device: `id`, `kind`, `name`, `description`, `icon`, `properties`, `described`, `sort_name`, `history` (chart lines); a device that failed adds `failed: {message, details}`; GPUs add their own keys |
-| `Subscribe()` | `→ ()` | Starts `Readings` for the caller (commits buffered history first); forgotten when the caller leaves the bus. System bus: at most 64 subscribers, else `org.freedesktop.DBus.Error.LimitsExceeded` |
 | `Describe()` | `→ s` | The protocol's `devices` message ([PROTOCOL.md](PROTOCOL.md)) |
-| `Listen()` | `→ ()` | As `Subscribe`, for the `Message` signal; a caller may ask for both forms |
-| `Unsubscribe()` | `→ ()` | Stops both forms |
+| `Listen()` | `→ ()` | Starts `Message` for the caller (commits buffered history first); forgotten when the caller leaves the bus. System bus: at most 64 subscribers, else `org.freedesktop.DBus.Error.LimitsExceeded` |
+| `Unsubscribe()` | `→ ()` | Stops `Message` for the caller |
 | `Flush()` | `→ ()` | Writes buffered readings to the history now, before a reader refills its graphs from it |
 | `Status()` | `→ s` | The protocol's `status` message: `protocol`, `type`, `version`, `devices`, `subscribers`, `update_interval_ms`, `history`, `writing`, `session` |
 | `Retry(s id)` | `→ b` | Rebuilds a failed device; on the system bus once per caller per 10 s (else `false`) |
 | `AttachDetail(s id, h stream)` | `→ b` | Hands a GPU the output of a detail source the window started as root (e.g. `intel_gpu_top` through the helper); `false` for a device without one, a bad fd index, or a non-root caller on the system bus ([§7](07-the-gpu-carve-out.md), [Bug 32](bugs/bug-32-a-group-member-can-exhaust-or-forge-gpu-details.md)) |
-| `Readings` | signal `(x time_ms, d monotonic, s readings)` | Each update, to subscribers only (nothing is encoded with none): wall-clock UTC ms, the recorder's monotonic seconds, JSON `{device id: {"snapshot": {...}, "gpu": {...}}}` |
-| `DeviceAdded` | signal `(s device)` | One `Devices()` object |
-| `DeviceRemoved` | signal `(s id)` | |
 | `Message` | signal `(s message)` | A protocol message (`readings` each update, `device-added`, `device-removed`), to `Listen` callers only on the system bus; encoded only while someone listens |
 | unknown method | | `org.freedesktop.DBus.Error.UnknownMethod` |
 
@@ -267,14 +263,16 @@ fetches from this origin only), `X-Frame-Options: DENY`, `nosniff` and
 | `/guide/<page>` | | A topic page by name (`devices`, `browser`…: the files in `user-guide/`); anything else 404 |
 | `/guide/readme` | | The README, from the copy installed with the guide; its `docs/…` links go to the guide's pages and pictures, the rest to GitHub at the version's tag ([Bug 46](bugs/bug-46-the-user-guides-readme-link-goes-to-github.md)) |
 | `/guide/screenshots/<file>` | | A picture the guide shows, by name (`image/png`); anything else 404 |
-| `/api/session` | `X-Proccoli-Token: <the code>` | 204 with `Set-Cookie: proccoli=<HMAC of the code>; HttpOnly; SameSite=Strict; Path=/`; 401 otherwise |
-| `/api/devices` | the cookie | `{"running": bool, "devices": [the recorder's Devices() entries]}` |
+| `/api/session` | `X-Proccoli-Token: <the code>` | 204 with `Set-Cookie: proccoli=<a random value kept in the server's memory>; Path=/; Max-Age=43200; HttpOnly; SameSite=Strict`, and a new code in the file (each code signs in once: [Bug 48](bugs/bug-48-another-user-can-reuse-the-browser-views-sign.md)); 401 otherwise |
+| `/api/devices` | the cookie | `{"running": bool, "devices": [the devices of the protocol's `devices` message]}` |
 | `/api/history?range=5m\|1h\|24h\|7d` | the cookie | `{"start": ms, "step": ms, "devices": {id: {"name", "kind", "values": [percent or null, …]}}}`: 120 averages across the range (an unknown range is `1h`), from the history read-only |
 | `/api/processes` | the cookie | `{"processes": [{"pid", "name", "user", "cpu", "memory", "gpu"}, …]}`: the ten busiest by processor; read only while asked for |
 | `/api/live` | the cookie | `text/event-stream`: a `devices` event (as `/api/devices`), then a `readings` event per update (the protocol's `readings` message, as the recorder sent it) |
 
 The sign-in code is `$XDG_STATE_HOME/proccoli/web-token` (`0600`),
-created on first use; deleting it signs out every browser.
+created on first use and replaced at each sign-in, so an address works
+once. A cookie lasts 12 hours or until the browser view stops, whichever
+is sooner.
 
 **Breaking:** removing or renaming a path or a JSON key the page reads,
 or changing the default port (a bookmark or `--url` in a script would

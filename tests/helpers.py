@@ -11,7 +11,7 @@ from typing import Mapping, Optional
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
-from proccoli.core.sysroot import SysRoot  # noqa: E402
+from mamadingleberry_app.core.sysroot import SysRoot  # noqa: E402
 
 FIXTURES = os.path.join(os.path.dirname(__file__), "fixtures")
 LAPTOP = os.path.join(FIXTURES, "alderlake-laptop")
@@ -22,7 +22,7 @@ RENOIR = os.path.join(FIXTURES, "renoir-apu")
 def _prepare_headless_display() -> None:
     """Make widget tests see what the app sees: a font DPI (Broadway has
     none, so libadwaita 1.5's ``sp`` breakpoints would never match: see
-    ``ui.compat.ensure_font_dpi()``) and the app's own CSS, which
+    ``mamadingleberry_app.ui.compat.ensure_font_dpi()``) and the app's own CSS, which
     ``Application`` installs (the legend's compact slots)."""
     if os.environ.get("PROCCOLI_UI_TESTS") != "1":
         return
@@ -30,7 +30,7 @@ def _prepare_headless_display() -> None:
     gi.require_version("Gtk", "4.0")
     from gi.repository import Gtk
     if Gtk.init_check():
-        from proccoli.ui.compat import ensure_font_dpi
+        from mamadingleberry_app.ui.compat import ensure_font_dpi
         from proccoli.ui.style import install_css
         ensure_font_dpi(Gtk.Settings.get_default())
         install_css()
@@ -377,6 +377,22 @@ def make_context(test: unittest.TestCase, *, demo: bool = False, sysroot=None,
     return ctx
 
 
+def app_library_path() -> Optional[str]:
+    """The folder holding the mamadingleberry_app package this run imports,
+    for a child process whose path is set by hand; None when it isn't found."""
+    try:
+        import mamadingleberry_app
+    except ImportError:
+        return None
+    return os.path.dirname(os.path.dirname(os.path.abspath(mamadingleberry_app.__file__)))
+
+
+def with_app_library(path: str) -> str:
+    """``path`` for PYTHONPATH, with the library's folder after it."""
+    library = app_library_path()
+    return path + os.pathsep + library if library else path
+
+
 def read_file(path) -> str:
     with open(path, encoding="utf-8") as fh:
         return fh.read()
@@ -487,6 +503,20 @@ class PrivateBus:
         self.daemon.wait(5)
         self.daemon.stdout.close()
         os.unlink(self._config.name)
+
+
+class PrivateBusTest(unittest.TestCase):
+    """A test case whose class shares a ``PrivateBus``, ``self.bus``."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.bus = PrivateBus()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.bus.stop()
+        super().tearDownClass()
 
 
 def pump_until(until, timeout: float = 5.0) -> bool:

@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 sys.path.insert(0, os.path.dirname(__file__))
 
 from proccoli.core.settings import Settings  # noqa: E402
-from proccoli.core.sysroot import SysRoot  # noqa: E402
+from mamadingleberry_app.core.sysroot import SysRoot  # noqa: E402
 from proccoli.devices.manager import DeviceManager  # noqa: E402
 from proccoli.devices.remote import RemoteDeviceManager  # noqa: E402
 from proccoli.devices.source import DeviceSource  # noqa: E402
@@ -123,7 +123,7 @@ class DescribeTest(unittest.TestCase):
     def test_no_reading_before_the_first_sample(self):
         from proccoli.devices.cpu import CpuDiscoverer
         cpu = self.build(CpuDiscoverer("x86_64"))
-        self.assertIsNone(cpu.reading(self.encode))
+        self.assertIsNone(cpu.message_reading())
 
     def test_the_service_asks_instead_of_probing(self):
         # The recorder's service leaves the fields to each monitor.

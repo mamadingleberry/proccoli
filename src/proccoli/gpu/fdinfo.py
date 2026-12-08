@@ -11,7 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Optional
 
-from ..core.sysroot import SysRoot
+from mamadingleberry_app.core.sysroot import SysRoot
 from .backend import GpuProcessUsage
 
 # Engine names that do video work, per driver family.

@@ -8,7 +8,7 @@ import gi  # noqa: E402
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from proccoli.ui.layout import split_columns  # noqa: E402
+from mamadingleberry_app.ui.layout import split_columns  # noqa: E402
 from proccoli.gpu.intel_gpu_top.views import GROUPS  # noqa: E402
 from proccoli.gpu.intel_gpu_top.views import group_meta as _group_meta  # noqa: E402
 
@@ -37,7 +37,7 @@ class GroupMetaTest(unittest.TestCase):
 class IntervalMenuTest(unittest.TestCase):
     def test_nothing_faster_than_a_second(self):
         # the Update Interval menu has the app's choices.
-        from proccoli.core.ticker import UPDATE_INTERVALS_MS
+        from mamadingleberry_app.core.ticker import UPDATE_INTERVALS_MS
         from proccoli.gpu.intel_gpu_top.views import INTERVALS
         nicks = [n for n, _ in INTERVALS]
         self.assertEqual(sorted(n for n in nicks if n), sorted(UPDATE_INTERVALS_MS))

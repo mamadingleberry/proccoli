@@ -36,13 +36,14 @@ version files, the AI statement) are in `docs/project-engineer.yml`.
 **Before making any change, load the `proccoli-engineer` skill**
 (`.claude/skills/proccoli-engineer/SKILL.md`), which loads
 `software-project` and through it `software-design`, `software-testing`
-and `application-design`. Follow them.
+and the kind skills for a desktop app and a service (`kind-desktop-app`,
+`kind-service`: `project_config.py skills` lists them). Follow them.
 
 **The `software-engineering` plugin is required** (marketplace
 `mamadingleberry-claude-skills`, checked out at
 `../mamadingleberry-claude-skills`): it holds those four skills,
 `software-prototype`, the work-log scripts (`work_log.py`,
-`work_log_report.py`, `usage.py`: in its `software-project` skill's
+`project_overview_report.py`, `usage.py`: in its `software-project` skill's
 `scripts/` folder; `tests/skill_scripts.py` finds them) and the Stop hook.
 It's named in `.claude/settings.json`
 (`enabledPlugins`, `extraKnownMarketplaces`: the GitHub repository), and
@@ -52,7 +53,7 @@ isn't installed, ask the user to run
 (on GitHub; or `../mamadingleberry-claude-skills`, the local checkout) and
 `/plugin install software-engineering@mamadingleberry-claude-skills`.
 The skills form a tree: `proccoli-engineer` → `software-project` →
-`software-design`, `software-testing`, `application-design` →
+`software-design`, `software-testing`, `kind-desktop-app`, `kind-service` →
 `engineering-skills`.
 
 **The `engineering-skills` plugin is required** (alirezarezvani/claude-skills,
@@ -106,7 +107,7 @@ make check      # everything, quietly: run before saying a change is done
 make test-verbose / make ui-test-verbose   # every test by name (people, not the agent)
 make screenshots  # the UI scenes into tests/ui/out (visual changes, releases)
 make man         # data/man/*.1 from the programs' options (after changing one)
-make worklog     # the work-log report: the plugin's work_log_report.py (make worklog-text)
+make worklog     # the work-log report: the plugin's project_overview_report.py (make worklog-text)
 ```
 
 Run tests quietly (`make test`, `make check`) and read their output as

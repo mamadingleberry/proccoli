@@ -76,11 +76,12 @@ sudo systemctl enable --now proccoli-system.service
 sudo adduser YOUR-NAME proccoli      # for each person who should see it; log in again
 ```
 
-- **Who sees it:** members of the `proccoli` group. Their window shows
-  the machine's recorder and its history, and fills the time before it
-  started from their own history. Everyone else keeps their own recorder
+- **Who sees it:** members of the `proccoli` group. Their window,
+  `proccoli --watch` and browser view show the machine's recorder and
+  its history; the window fills the time before it started from their
+  own history. Everyone else keeps their own recorder
   and history, as before.
-- **Their own recorders stand down** while the machine's runs; their
+- **Members' own recorders stand down** while the machine's runs; their
   history stays on disk. If the machine's recorder is stopped, start your
   own again with `systemctl --user start proccoli` (or log in again).
 - **Settings:** `/etc/proccoli/recorder.conf` sets how often it reads

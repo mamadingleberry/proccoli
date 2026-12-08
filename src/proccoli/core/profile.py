@@ -18,9 +18,10 @@ memory low while still showing every device's usage and the process list:
 - **What's pinned** (``pins``): preferences that cost memory or drawing
   take a fixed value while the mode is on, whatever the user chose; the
   choice is kept and comes back when the mode is off. ``ProfileSettings``
-  is the settings everything reads: the same store, with pinned keys
-  answered by the profile (also in change notifications), so pages,
-  graphs, the theme and the log follow without knowing about the mode.
+  (the library's ``PinnedSettings``) is the settings everything reads:
+  the same store, with pinned keys answered by the profile (also in change
+  notifications), so pages, graphs, the theme and the log follow without
+  knowing about the mode.
   Preferences grays pinned rows out.
 
 The profile applies at the next start (``lightweight`` setting or
@@ -32,8 +33,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Callable, Mapping, Optional
 
-from .settings import Settings
-from .ticker import CUSTOM, CUSTOM_KEY, TIME_RANGES_S
+from mamadingleberry_app.core.settings import PinnedSettings, is_pinned
+from mamadingleberry_app.core.ticker import CUSTOM, CUSTOM_KEY, TIME_RANGES_S
 
 # Log levels from the most to the least detailed (applog's nicks).
 _LOG_ORDER = ("debug", "info", "warning", "error", "off")
@@ -184,43 +185,21 @@ def choose_profile(settings, flag: bool = False) -> Profile:
     return Profile.lightweight() if flag or settings.get("lightweight") else Profile.full()
 
 
-class ProfileSettings(Settings):
-    """``settings`` as seen under ``profile``: the same store (so changes
-    persist and notify as usual), with pinned keys answered by the
-    profile."""
+class ProfileSettings(PinnedSettings):
+    """``settings`` as seen under ``profile``: the library's
+    ``PinnedSettings`` with the profile's pins, remembering the profile."""
 
-    def __init__(self, settings: Settings, profile: Profile) -> None:
-        super().__init__(settings.spec, settings._store)
-        self.base = settings
+    def __init__(self, settings, profile: Profile) -> None:
+        super().__init__(settings, profile.pins)
         self.profile = profile
 
-    def is_pinned(self, key: str) -> bool:
-        return key in self.profile.pins
 
-    def get(self, key: str) -> Any:
-        value = super().get(key)
-        pin = self.profile.pins.get(key)
-        return value if pin is None else pin(value)
-
-    def bind(self, key: str, obj, prop: str) -> None:
-        if self.is_pinned(key):
-            obj.set_property(prop, self.get(key))      # shown, not changeable
-            return
-        super().bind(key, obj, prop)
-
-
-def profile_settings(settings: Settings, profile: Profile):
+def profile_settings(settings, profile: Profile):
     """The settings to hand out: ``settings`` itself for the full profile
     (any other carries its profile, even without pins)."""
     if not profile.pins and profile.name == "full":
         return settings
     return ProfileSettings(settings, profile)
-
-
-def is_pinned(settings, key: str) -> bool:
-    """True when ``key`` is fixed by the running profile."""
-    check = getattr(settings, "is_pinned", None)
-    return bool(check and check(key))
 
 
 def fixed_by_machine(settings, key: str) -> bool:

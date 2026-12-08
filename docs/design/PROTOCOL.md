@@ -99,21 +99,25 @@ change in any release; nothing outside Proccoli should read them.
 - **SSH** (planned, [Feature 17](features/feature-17-the-web-gui-for-machines-on.md)):
   one message per line.
 
-## Beside the old form
+## The only form
 
-The recorder still serves the old form (`Devices()`, `Subscribe()`, the
-`Readings` signal with class-tagged snapshots) for one release, for a
-window older than the protocol; it encodes each form only while someone
-asked for it. The window turns the messages back into its snapshot
-classes (`devices/from_protocol.py`), so its pages are unchanged.
+The protocol is the only way to read the recorder. The form before it
+(`Devices()`, `Subscribe()`, the `Readings`, `DeviceAdded` and
+`DeviceRemoved` signals with class-tagged snapshots) was served beside
+it from v1.4.0 to v1.7.1, so either half could be upgraded first, and
+then removed (Feature 43). The window turns the messages back into its
+snapshot classes (`devices/from_protocol.py`), so its pages are
+unchanged; the class tags it needs travel in `x-proccoli` and
+`x-proccoli-gpu`.
 
-A reader (the window included) that finds a recorder older than the protocol (`Describe`
-answers `org.freedesktop.DBus.Error.UnknownMethod`) falls back to the
-old form and turns it into the same messages
-(`protocol.reader.from_old_devices`, `from_old_readings`), with empty
-`values`: the old form names no units. Both forms stay for at least one
-release, so a window, `--watch` or browser view of one version works
-with a recorder of the other during an upgrade.
+A reader that finds a recorder older than the protocol (`Describe`
+answers `org.freedesktop.DBus.Error.UnknownMethod`) asks it nothing
+more: it logs a warning and says to update Proccoli (the window's
+banner; `--watch` and the browser view: no recorder). Both packages come
+from the same release, so this happens only partway through an upgrade
+from before v1.4.0. `tests/test_protocol.py`
+`test_the_old_calls_and_signals_are_gone` checks the interface offers
+nothing else.
 
 **Not in the protocol:** the GPU *Details* samples (engines, clients,
 the vendor tool's figures). They're in `x-proccoli-gpu`, above.
@@ -122,13 +126,13 @@ the vendor tool's figures). They're in `x-proccoli-gpu`, above.
 
 `src/proccoli/protocol/`: `messages.py` builds the messages (the
 recorder; `Monitor.message_reading`), `reader.py` reads them
-(`accepts`, `Reading`, `readings`, `gpu_use`, the old-form converters).
+(`accepts`, `Reading`, `readings`, `gpu_use`).
 Neither imports a device class, so `--watch` stays small
 (`tests/test_watch.py` checks that no device module loads).
 
 `src/proccoli/client/`: `RecorderClient` (`recorder.py`), every reader's
 link to the recorder, which finds it, follows it coming and going,
-listens, turns an older recorder's old form into these messages, and
+listens, and
 hands its reader each one; `transports.py`, how it reaches the recorder
 (`DBusTransport`: the session or the system bus). Built in
 [Feature 44](features/feature-44-one-recorder-client-for-every-reader.md);

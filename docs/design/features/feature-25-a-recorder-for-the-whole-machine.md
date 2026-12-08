@@ -12,12 +12,14 @@ flowchart LR
     S --> N["system bus name<br/>(readings for windows)"]
     H --> W1["a window of someone<br/>in the proccoli group (read-only)"]
     H --> WEB["Web GUI (Features 16, 17)"]
-    U["per-user proccoli"] -. "machine recorder serves:<br/>stands down" .-> N
+    U["per-user proccoli<br/>(a group member)"] -. "machine recorder serves:<br/>stands down" .-> N
     O[("a person's own history<br/>(before the machine one)")] --> W1
 ```
 
-- One writer for the machine; per-user recorders find its bus name and
-  leave, as a second per-user recorder does now (Bug 15).
+- One writer for the machine; a group member's own recorder finds its
+  bus name and leaves, as a second per-user recorder does (Bug 15).
+  Someone outside the group can't read the machine's history, so theirs
+  keeps recording (Bug 51).
 - A window reads the machine history and, for the times before it
   started, the person's own history. Both are opened read-only.
 
